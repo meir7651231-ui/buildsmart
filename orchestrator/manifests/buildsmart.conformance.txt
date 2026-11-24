@@ -101,7 +101,7 @@ lib/data/product_images.dart:::defaultValue: kProfileImageBaseUrl
 #
 # Regression — STAGE-3.2 (2026-07-24): company identity routes through AppBrand (one file per company):
 lib/config/app_brand.dart:::: 'BuildSmart';
-lib/main.dart:::title: AppBrand.name
+lib/main.dart:::title: orgTerm(ref, 'brand.name', AppBrand.name),
 lib/data/related_info.dart:::AppBrand.shareDomain
 #
 # Regression — STAGE-3.3 St1+St2 (2026-07-24): org membership plumbing (inert until an admin assigns):
@@ -290,7 +290,7 @@ lib/screens/worker_report_drilldowns.dart:::orgTermNow(ref, 'brand.club', AppBra
 #
 # Regression — GIANT-SYSTEM V4 (2026-07-26): vertical packs — full-replace apply, identity preserved:
 lib/config/vertical_packs.dart:::class VerticalPack
-lib/config/vertical_packs.dart:::const List<VerticalPack> kVerticalPacks = [
+lib/config/vertical_packs.dart:::const List<VerticalPack> kVerticalPacks = \[
 lib/config/vertical_packs.dart:::id: 'building_supplier',
 lib/config/vertical_packs.dart:::modules: pack.modules,
 lib/config/vertical_packs.dart:::terms: pack.terms,
@@ -298,7 +298,7 @@ lib/config/vertical_packs.dart:::orgName: cfg.orgName,
 lib/config/vertical_packs.dart:::features: cfg.features,
 #
 # Regression — GIANT-SYSTEM V5 (2026-07-26): the setup wizard — composed save, locked manager, honest arming:
-lib/config/org_modules.dart:::const List<OrgModuleInfo> kOrgModules = [
+lib/config/org_modules.dart:::const List<OrgModuleInfo> kOrgModules = \[
 lib/config/org_modules.dart:::const Set<String> kWizardLockedModules = {'manager'};
 lib/screens/org_setup_wizard_screen.dart:::class OrgSetupWizardScreen
 lib/screens/org_setup_wizard_screen.dart:::ref.read(orgConfigProvider.notifier).state = _draft;
@@ -307,7 +307,7 @@ lib/screens/org_setup_wizard_screen.dart:::applyVerticalPack(_draft,
 lib/screens/org_setup_wizard_screen.dart:::מצב לא-חמוש
 lib/screens/org_setup_wizard_screen.dart:::קובץ לא-תקין — שום דבר לא יובא
 lib/screens/manager_dashboard_screen.dart:::if (kOrgConfigFlag)
-lib/screens/manager_dashboard_screen.dart:::OrgSetupWizardScreen.route()
+lib/screens/manager_dashboard_screen.dart:::Navigator.of(context).push(SystemSetupHostScreen.route()),
 #
 # Regression — GIANT-SYSTEM V6 (2026-07-26): the baked company lane + the plumbing channel:
 lib/config/org_config.dart:::const String kOrgCompanyJson = String.fromEnvironment('ORG_CONFIG_JSON');
@@ -315,31 +315,31 @@ lib/state/org_config_store.dart:::String? companyJson,
 lib/state/org_config_store.dart:::companyJson: companyJson,
 lib/state/org_config_store.dart:::ownerJson: rawValid ? raw : null,
 lib/main.dart:::companyJson: kOrgCompanyJson.isEmpty ? null : kOrgCompanyJson,
-.github/workflows/clean-two-links.yml:::channel: plumbing
-.github/workflows/clean-two-links.yml:::dart-define=ORG_CONFIG=true
+../.github/workflows/clean-two-links.yml:::channel: plumbing
+../.github/workflows/clean-two-links.yml:::dart-define=ORG_CONFIG=true
 test/app_profile_flags_test.dart:::'ORG_CONFIG_JSON',
 #
 # Regression — GIANT Phase-2 wave-1a (2026-07-26): attention engine — opt-in gate, ranked fan-in:
 lib/config/org_config.dart:::bool featureEnabled(OrgConfig c, String module, String feature) {
-lib/config/org_config.dart:::return c.features['$module.$feature'] == true;
+lib/config/org_config.dart:::return c.features\['$module.$feature'] == true;
 lib/state/org_gates.dart:::bool featEnabled(WidgetRef ref, String module, String feature) =>
 lib/logic/attention_engine.dart:::List<AttentionItem> attentionItems(AttentionInput inp, {required OrgConfig cfg}) {
 lib/logic/attention_engine.dart:::...out.where((a) => a.sev == AttentionSev.crit),
 lib/state/attention_source.dart:::final attentionItemsProvider = Provider<List<AttentionItem>>((ref) {
-lib/screens/manager_dashboard_screen.dart:::if (featEnabled(ref, 'manager', 'attention')) const _AttentionCard(),
+lib/screens/manager_dashboard_screen.dart:::if (featEnabled(ref, 'manager', 'attention'))
 #
 # Regression — GIANT Phase-2 wave-1b (2026-07-26): the workflow kernel (nameable 5-stage machine, pure):
 lib/logic/workflow_engine.dart:::enum WfStage { intake, prep, ready, dispatch, done }
 lib/logic/workflow_engine.dart:::WfAdvancePlan? planWfAdvance(OrgConfig cfg, String name, WfCase a) {
 lib/logic/workflow_engine.dart:::if (!a.dispatchPushed) {
-lib/logic/workflow_engine.dart:::String wfNormName(String s) => _normSearch(s).replaceAll(RegExp(r'\s'), '');
+lib/logic/workflow_engine.dart:::String wfNormName(String s) => normName(s);
 lib/logic/workflow_engine.dart:::String wfStageLabel(OrgConfig cfg, WfStage s) =>
 #
 # Regression — GIANT Phase-2 wave-2a (2026-07-26): CRM shared core — ח"פ check-digit fix, phone/text normalize, fuzzy:
 lib/logic/input_validators.dart:::return sum % 10 == 0;
 lib/logic/input_validators.dart:::String normalizePhone(String input) {
 lib/logic/text_normalize.dart:::String normSearch(String t) {
-lib/logic/text_normalize.dart:::String normName(String s) => normSearch(s).replaceAll(RegExp(r'\s'), '');
+lib/logic/text_normalize.dart:::String normName(String s) => normSearch(s).replaceAll(RegExp(r'\\s'), '');
 lib/logic/fuzzy_match.dart:::int damerauLevenshtein(String a, String b) {
 lib/logic/fuzzy_match.dart:::int fuzzyTolerance(int len) => (len ~/ 3) + 1;
 lib/logic/workflow_engine.dart:::import 'package:buildsmart/logic/text_normalize.dart' show normName;
@@ -356,14 +356,14 @@ lib/screens/manager_dashboard_screen.dart:::class _SavedCustomerSection extends 
 lib/logic/fuzzy_match.dart:::bool fuzzyNameMatch(String query, String candidate) {
 lib/screens/manager_dashboard_screen.dart:::final searchOn = featEnabled(ref, 'search', 'fuzzy');
 lib/screens/manager_dashboard_screen.dart:::if (q.isEmpty || fuzzyNameMatch(q, v.customer.name)) v,
-lib/screens/manager_dashboard_screen.dart:::if (searchOn) ...[
+lib/screens/manager_dashboard_screen.dart:::if (searchOn) ...\[
 #
 # Regression — GIANT Phase-2 wave-2d (2026-07-26): RFM customer scoring — pure kernel + gated tier badge:
 lib/logic/customer_score.dart:::CustomerScore scoreCustomer(RfmInput input) {
 lib/logic/customer_score.dart:::final atRisk = hasR && r == 0 && (f + m) >= 3;
 lib/logic/customer_score.dart:::final maxPoints = hasR ? 6 : 4;
 lib/state/customer_score_source.dart:::final customerScoreProvider = Provider.family<CustomerScore, String>((ref, name) {
-lib/screens/manager_dashboard_screen.dart:::if (featEnabled(ref, 'manager', 'scoring')) ...[
+lib/screens/manager_dashboard_screen.dart:::if (featEnabled(ref, 'manager', 'scoring')) ...\[
 lib/screens/manager_dashboard_screen.dart:::class _RfmPill extends ConsumerWidget {
 #
 # Regression — GIANT Phase-2 wave-3a (2026-07-26): data-quality warnings lane on the catalog import (gated):
@@ -371,7 +371,7 @@ lib/logic/data_quality.dart:::QualityReport auditRows(List<QualityRow> rows) {
 lib/logic/data_quality.dart:::kind: 'dup-name',
 lib/logic/data_quality.dart:::kind: 'near-key',
 lib/screens/company_catalog_import_sheet.dart:::if (featEnabled(ref, 'catalog', 'validation')) {
-lib/screens/company_catalog_import_sheet.dart:::if (_quality != null && _quality!.flagged > 0) ...[
+lib/screens/company_catalog_import_sheet.dart:::if (_quality != null && _quality!.flagged > 0) ...\[
 #
 # Regression — GIANT Phase-2 wave-3b (2026-07-26): shared CSV kernel extracted from the catalog parser (byte-identical, pinned suite proves it):
 lib/data/csv_kernel.dart:::List<CsvRecord> parseCsvRecords(String text, String sep) {
@@ -394,13 +394,13 @@ lib/screens/manager_dashboard_screen.dart:::⬆️ ייבוא לקוחות מ-CS
 lib/logic/invoice.dart:::int invoiceVatOf(int grossTotal) =>
 lib/logic/invoice.dart:::grossTotal - (grossTotal / (1 + kVatRate)).round();
 lib/logic/invoice.dart:::String invoiceTitle(Order order, {required bool receipt}) =>
-lib/screens/manager_dashboard_screen.dart:::if (featEnabled(ref, 'orders', 'invoicing')) ...[
+lib/screens/manager_dashboard_screen.dart:::if (featEnabled(ref, 'orders', 'invoicing')) ...\[
 lib/screens/manager_dashboard_screen.dart:::label: const Text('🧾 הפק חשבונית'),
 #
 # Regression — GIANT Phase-2 wave-4b (2026-07-27): delivery-note document on the printable-docs rail (goods, no money), gated:
 lib/logic/delivery_note.dart:::List<({String label, String value})> buildDeliveryNoteRows(Order order) {
 lib/logic/delivery_note.dart:::String deliveryNoteTitle(Order order) => 'תעודת משלוח — ${order.id}';
-lib/screens/manager_dashboard_screen.dart:::if (featEnabled(ref, 'orders', 'deliveryNote')) ...[
+lib/screens/manager_dashboard_screen.dart:::if (featEnabled(ref, 'orders', 'deliveryNote')) ...\[
 lib/screens/manager_dashboard_screen.dart:::label: const Text('📦 תעודת משלוח'),
 #
 # Regression — GIANT Phase-2 wave-4a (2026-07-27): optional ח״פ column on the customer importer (validBusinessId gets a real import row) + businessId on SavedCustomer:
@@ -413,7 +413,7 @@ lib/screens/manager_dashboard_screen.dart:::final title = invoiceTitle(invoiceOr
 lib/screens/manager_dashboard_screen.dart:::label: const Text('💵 הפק קבלה'),
 #
 # Regression — SWARM run-1 (2026-07-27): Studio registry → OrgConfig per-element show/hide toggles in the wizard (default-ON byte-identical, one central CfgText gate, kImmutable-locked):
-lib/config/org_config.dart:::bool elementShown(OrgConfig c, String id) => c.features['element.$id'] != false;
+lib/config/org_config.dart:::bool elementShown(OrgConfig c, String id) => c.features\['element.$id'] != false;
 lib/state/org_gates.dart:::bool elementVisible(WidgetRef ref, String id) {
 lib/widgets/studio/cfg_text.dart:::if (!elementVisible(ref, id)) return const SizedBox.shrink();
 lib/screens/org_setup_wizard_screen.dart:::key: Key('elem-toggle-${d.id}'),
