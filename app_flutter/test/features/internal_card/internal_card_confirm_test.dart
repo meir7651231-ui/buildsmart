@@ -70,4 +70,16 @@ void main() {
     expect(cart.single.productQty, 3, reason: 'confirm must not add 3 more');
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('an unpriced line says "מחיר לפי ספק", never "סה״כ ₪0"',
+      (tester) async {
+    // The SmartLock hero has no category price (priceFor == null).
+    final c = await pumpCard(tester);
+    await tester.tap(buy);
+    await tester.pump();
+    expect(c.read(smartCartProvider).single.brandPrice, 0);
+    expect(find.text('בסל · מחיר לפי ספק'), findsOneWidget);
+    expect(find.textContaining('₪0'), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+  });
 }
