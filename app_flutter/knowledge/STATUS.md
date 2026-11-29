@@ -5,6 +5,30 @@ Update **only here** on a deliberate release — build advances automatically (�
 
 _known-failing: 0 (2026-08-03, מאומת על Flutter 3.29.3 = toolchain של ה-CI: 5332 ✅ / 0 ✗ / 12 skip). **תיקון:** הרישום מ-2026-08-02 שסיווג 10× `product_journey` כ"סביבתי / ירוק ב-CI" היה שגוי — הם נכשלו גם על ה-runner (overflow אמיתי ~9-17px בעמודת-הצד 100px של גיליון-המוצר). **תוקנו, לא בוייסלנו:** (1) `product_journey_test` טוען Heebo האמיתי (משפחת-ברירת-המחדל) → מדידת-רוחב אמיתית במקום Ahem; (2) `lipskey_products_screen._side()` עוטף unit-toggle+stepper ב-FittedBox(scaleDown). P-15 היה flake-עומס — עבר בריצה-המלאה. גם org_setup (initialValue→value ל-3.29.3 + מעבר-מסך ללא-snapshot בטסט) תוקן. **אפס-סובלנות מוחזר** — כל כשל תוקן, הרשימה ריקה._
 
+## לילה 2026-11-29 — דוח-לילה (אוטומטי)
+
+_דוח אחרון: 2026-11-29 · בסיס: main `1d09aa8` · סוויטה מלאה ירוקה מההתחלה (6034 ✅ / 0 ✗ / 12 skip · Flutter 3.44.0) · analyze: 0 errors._
+
+**⛔ החלטות שמחכות למאיר (בראש):**
+1. **CI אדום בכל PR — Gate 8 (Android release build).** `protocol-enforce.yml` לא מצמיד Java; ה-runner עבר ל-JDK 25 ו-Gradle 8.11.1 נופל ("What went wrong: 25.0.5.1"). Gates 1–7 (analyze · טסטים · web build) ירוקים. תיקון מוצע (שורה אחת, כמו ב-`android-package.yml`): להוסיף לפני Gate 8 צעד `actions/setup-java@v4` עם `distribution: temurin` · `java-version: '17'`. לא נגעתי ב-CI בלי אישור.
+2. **33 PRs טיוטה פתוחים** (#83–#120) — מצטברים כי אף אחד לא ממוזג. צריך סבב review/merge (או לסמן אילו לסגור).
+3. **firestore.rules — חנות לא יכולה למסור לשליח** (`ready→pickup`): הכללים נותנים את המעבר רק ל-courier, אבל הקליינט וה-Function (`orderFlow.ts` `"ready>pickup": "store"`) מגדירים אותו כצעד של החנות → כל הזמנה נתקעת ב-`ready` במסלול direct-write (SERVER_CALLABLES כבוי). שינוי כללי-אבטחה — לא נגעתי. תיקון מוצע: `storeStageMove` += `stageMove('ready','pickup')`.
+4. **PR #118 — גוון כפתור הקנייה** בכרטיס הפנימי הוכהה ל-AA (ירוק `#15803D`, כתום `#C2410C`). אם לא רצוי — ה-commit נפרד.
+
+**✅ הושלם (3 PRs טיוטה, כל אחד עם טסטים שאדומים בלי התיקון):**
+- [#118](https://github.com/meir7651231-ui/buildsmart/pull/118) — «✓ אשר» בכרטיס הפנימי הוסיף שוב את המוצר והכפיל את הסה״כ בסל → אידמפוטנטי. + screen-reviewer: נגישות 5→8 (ניגודיות AA · Semantics), «סה״כ ₪0» → «מחיר לפי ספק». 6037 ✅.
+- [#119](https://github.com/meir7651231-ui/buildsmart/pull/119) — השמירה הראשונה בסשן מחקה את כל הפרויקטים השמורים (סטודיו-התקנה, גם בשרת) / רשימות-הסל השמורות → mutators ממתינים לטעינה. 6038 ✅.
+- [#120](https://github.com/meir7651231-ui/buildsmart/pull/120) — תחת TASKS_SERVER משימות (למנהל: כל הארגון) נכתבו למפתח מקומי לא-מוגדר-למשתמש ושוחזרו למשתמש הבא אחרי התנתקות → לא נכתבות כשמחובר לשרת + ניקוי עותק קיים. 6037 ✅.
+
+**🔄 ממצאים מאומתים-בקוד שלא טופלו (מבקרים 5 עדשות):**
+- async: `recently_viewed.dart` — פתיחת כרטיס ראשונה מוחקת היסטוריה (אותו latch כמו #119) · `studio/config_store.dart` — עריכה לפני טעינת Firestore מוחקת היסטוריית-rollback.
+- state-leakage: `projects_engine` (אתרים + סל לכל פרויקט) לא מתאפס בהתנתקות · `cart_lists`/`card_projects` לא per-uid · `sys_chat` במצב edge נשאר על השרשורים של A.
+- cross-role: Gantt של קבלן ריק תחת TASKS_SERVER (`tasks_gantt_sheet.dart:73` — `kDemoContractorId` במקום `authoringEmployerId`) · pool של חנות/שליח ריק תחת UID_SCOPED_QUERIES (`toDoc` לא כותב `storeUid:''`) · אדמין-בלבד לא רואה תיבת בקשות-תפקיד · בקשות-חומר: כללים חוסמים קבלן.
+- edge-crash: `qty_pack=0` מייבוא CSV → חלוקה-באפס באריזה (`lipskey_products_screen.dart:1031`) · בועת-עזרה קורסת במסך <294px.
+- money: מסגרת-אשראי מעל הגבול מוצגת 100%/₪0 (מסתיר חריגה) · מחיר 20 ספרות בעורך-אביזרים נבלע בשקט.
+
+**▶️ הצעד הבא:** לילה הבא — Gantt קבלן (תיקון שורה) + `recently_viewed` latch + `qty_pack=0`.
+
 ## v7.02 — הכרטיס הפנימי גלוי עכשיו גם באנדרואיד — 2026-08-12
 
 הכרטיס הפנימי המלא (שחי כבר ב-web) נדלק גם ב-builds הניידים: `INTERNAL_CARD=true`
