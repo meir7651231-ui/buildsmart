@@ -1274,7 +1274,12 @@ class _CardView extends ConsumerWidget {
               borderRadius: BorderRadius.circular(11),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => _addToCart(context, ref, p, selected, mult, qty),
+                // Screen #2 — once the product is in the line the green "אשר"
+                // CONFIRMS the shown unit × qty (idempotent); it must not
+                // append a second identical line and double the total.
+                onTap: () => inLine
+                    ? _confirmInCart(context, ref, p, selected, mult, qty)
+                    : _addToCart(context, ref, p, selected, mult, qty),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   child: Column(
@@ -1342,6 +1347,37 @@ class _CardView extends ConsumerWidget {
           ),
         );
     showToast(context, qty > 1 ? 'נוספו $qty × $unitKey לסל' : 'נוסף לסל');
+  }
+
+  /// Screen #2 "אשר" — the product is already in the line: collapse every
+  /// `lip:<sku>` line into ONE line carrying the card's current unit × qty
+  /// (so a qty/unit swipe after adding is applied), keeping the existing
+  /// line's accessories + config. Tapping it again changes nothing.
+  void _confirmInCart(
+    BuildContext context,
+    WidgetRef ref,
+    LipskeyCatalogProduct p,
+    String unitKey,
+    int mult,
+    int qty,
+  ) {
+    final key = 'lip:${p.sku}';
+    final notifier = ref.read(smartCartProvider.notifier);
+    final existing =
+        ref.read(smartCartProvider).firstWhere((l) => l.productKey == key);
+    notifier.setQtyForKey(
+      SmartCartLine(
+        productKey: key,
+        productName: existing.productName,
+        productEmoji: existing.productEmoji,
+        brandName: existing.brandName,
+        brandPrice: existing.brandPrice,
+        productQty: mult * qty,
+        accessories: existing.accessories,
+        selection: {...existing.selection, 'יחידה': unitKey},
+      ),
+    );
+    showToast(context, 'עודכן בסל ✓');
   }
 
   /// "+" in the line strip → the line-builder grid (D11/D13) SEEDED from this
