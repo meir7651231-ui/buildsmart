@@ -497,14 +497,21 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
       );
       // Wave A1 — persist RUNTIME tasks (non-seed ids) as FULL records so they
       // survive a restart; the overlay above only re-derives the const seeds.
-      final seedIds = {for (final t in kPersonaTasks) t.id};
-      await prefs.setString(
-        kTasksRuntimeKey,
-        jsonEncode([
-          for (final t in state)
-            if (!seedIds.contains(t.id)) t.toJson(),
-        ]),
-      );
+      // LOCAL PATH ONLY: while a server repo is bound, `state` IS the server
+      // snapshot (for a manager the whole org's tasks) — the server is the
+      // store, and this unscoped device key outlives the session: after
+      // sign-out (repo → null) the rebuilt local engine restored the previous
+      // person's tasks from it (nightly 2026-11-29). Never write it bound.
+      if (_remote == null) {
+        final seedIds = {for (final t in kPersonaTasks) t.id};
+        await prefs.setString(
+          kTasksRuntimeKey,
+          jsonEncode([
+            for (final t in state)
+              if (!seedIds.contains(t.id)) t.toJson(),
+          ]),
+        );
+      }
       // ⏱️ #85ו: mirror the clock stamps into the bs.task-clock.v1 side-map
       // for the read-only consumer (worker_reports_tab.dart). Tasks with no
       // stamp are omitted — an empty/missing entry IS the honest "no
@@ -1004,8 +1011,19 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     if (identical(_remote, repo)) return; // same repo — no-op
     _remote?.removeListener(_refreshFromRemote);
     _remote = repo;
+    // Server mode owns the tasks: drop any full-record runtime copy a bound
+    // session left on the device before the guard in [_persist] existed, so a
+    // later unbound engine (sign-out / store / courier) can't restore it.
+    if (persist) _dropRuntimeCopy();
     repo.addListener(_refreshFromRemote);
     _refreshFromRemote();
+  }
+
+  Future<void> _dropRuntimeCopy() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(kTasksRuntimeKey);
+    } on Object catch (_) {}
   }
 
   /// Wave T3 — rebuild engine state from the bound remote's SYNC snapshot
