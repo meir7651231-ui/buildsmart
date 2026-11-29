@@ -539,21 +539,27 @@ service cloud.firestore {
 
     // stock — the store persona's inventory (`move`) + manager oversight.
     match /stock/{stockId} {
-      allow read: if isSignedIn();
+      // anon-read-fix: a real (non-anonymous) account only — closes the
+      // anonymous-guest read; every signed-in real user reads as before.
+      allow read: if isRealUser();
       allow write: if hasRole('store') || isManager();
     }
 
     // siteNodes — the site workspace structure (S3.S schema row); written by
     // the contractor running the site, overseen by manager.
     match /siteNodes/{nodeId} {
-      allow read: if isSignedIn();
+      // anon-read-fix: a real (non-anonymous) account only — closes the
+      // anonymous-guest read; every signed-in real user reads as before.
+      allow read: if isRealUser();
       allow write: if hasRole('contractor') || isManager();
     }
 
     // projects — {name, address, status, contractorId, members[]}. A contractor
     // may create/maintain a project bound to themself; manager everything.
     match /projects/{projectId} {
-      allow read: if isSignedIn();
+      // anon-read-fix: a real (non-anonymous) account only — closes the
+      // anonymous-guest read; every signed-in real user reads as before.
+      allow read: if isRealUser();
       allow create, update: if isManager()
           || (hasRole('contractor')
               && request.resource.data.get('contractorId', '')
@@ -578,7 +584,9 @@ service cloud.firestore {
     // catch-all denied the repo's whole-collection listen and the client
     // silently served its seed cache forever.
     match /material_requests/{requestId} {
-      allow read: if isSignedIn();
+      // anon-read-fix: a real (non-anonymous) account only — closes the
+      // anonymous-guest read; every signed-in real user reads as before.
+      allow read: if isRealUser();
       allow write: if hasRole('worker') || isManager();
     }
 
@@ -586,7 +594,9 @@ service cloud.firestore {
     // == done), toggled from the contractor's site tools (and the worker's
     // install flow).
     match /siteStageProgress/{flagId} {
-      allow read: if isSignedIn();
+      // anon-read-fix: a real (non-anonymous) account only — closes the
+      // anonymous-guest read; every signed-in real user reads as before.
+      allow read: if isRealUser();
       allow write: if hasRole('contractor') || hasRole('worker') || isManager();
     }
 
