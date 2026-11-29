@@ -225,7 +225,30 @@ abstract class FirestoreCachedRepo<T> extends ChangeNotifier {
         debugPrint('FirestoreCachedRepo<$T>: snapshot stream error: $e');
       },
     );
+      // A listener that failed for the previous user (a guest refused by the
+    // rules) is dead: when the signed-in user changes, listen again — the
+    // same query, now under the new user's rights. The first event is the
+    // current user (already listened for), so only later changes restart.
+    final changes = userChanges;
+    if (changes != null && _userSub == null) {
+      var first = true;
+      _userSub = changes().listen((_) {
+        if (first) {
+          first = false;
+          return;
+        }
+        _sub?.cancel();
+        _sub = null;
+        attach();
+      });
+    }
   }
+
+  /// The signed-in user's changes (one event per sign-in / sign-out), set once
+  /// by `main` when Firebase is up. Null (tests, the local path) ⇒ a repo
+  /// listens once, exactly as before.
+  static Stream<Object?> Function()? userChanges;
+  StreamSubscription<Object?>? _userSub;
 
   void _onSnapshot(List<RemoteDoc> docs) {
     if (docs.isEmpty && !_firstSnapshotSeen) {
@@ -378,6 +401,8 @@ abstract class FirestoreCachedRepo<T> extends ChangeNotifier {
 
   @override
   void dispose() {
+    _userSub?.cancel();
+    _userSub = null;
     _sub?.cancel();
     _sub = null;
     super.dispose();

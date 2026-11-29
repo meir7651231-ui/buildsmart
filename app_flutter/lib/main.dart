@@ -11,6 +11,8 @@ import 'package:buildsmart/data/polyroll_specs.dart';
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/repositories/catalog_paged.dart'
     show useServerCatalog;
+import 'package:buildsmart/data/repositories/firestore_cached_repo.dart'
+    show FirestoreCachedRepo;
 import 'package:buildsmart/features/fittings/fitting_flags.dart';
 import 'package:buildsmart/firebase_options.dart';
 import 'package:buildsmart/screens/access_lock_gate.dart' show AccessLockGate;
@@ -198,6 +200,13 @@ Future<void> main() async {
             sslEnabled: true,
           )
         : const Settings(persistenceEnabled: true);
+    // A guest who signs in during the same visit: every cached Firestore
+    // listener starts again under the real account (the rules refuse some
+    // collections to an anonymous guest — see firestore_cached_repo.dart).
+    FirestoreCachedRepo.userChanges = () => fb.FirebaseAuth.instance
+        .authStateChanges()
+        .map((u) => u?.uid)
+        .distinct();
   } catch (_) {
     // non-fatal: app runs on the local repositories until Firebase is back
   }
