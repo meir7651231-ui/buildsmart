@@ -186,8 +186,8 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
 
   int get _unitMult => switch (_unit) {
         _Unit.single => 1,
-        _Unit.pack => _current.qtyPack ?? 1,
-        _Unit.pallet => _current.qtyPallet ?? 1,
+        _Unit.pack => _current.packQty ?? 1,
+        _Unit.pallet => _current.palletQty ?? 1,
       };
 
   /// Normalised DN-size set used for *matching* compatibility. Only sizes in
@@ -987,8 +987,8 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
 
                     // ── Spec data ───────────────────────────────────────
                     if (p.color != null ||
-                        p.qtyPack != null ||
-                        p.qtyPallet != null ||
+                        p.packQty != null ||
+                        p.palletQty != null ||
                         p.dims != null) ...[
                       _SectionTitle(emoji: '📐', title: 'פרטי מוצר'),
                       const SizedBox(height: 10),
@@ -999,12 +999,12 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                           children: [
                             if (p.color != null)
                               _SpecRow('🎨', 'צבע', p.color!),
-                            if (p.qtyPack != null)
+                            if (p.packQty != null)
                               _SpecRow('📦', 'כמות באריזה',
-                                  '${p.qtyPack}'),
-                            if (p.qtyPallet != null)
+                                  '${p.packQty}'),
+                            if (p.palletQty != null)
                               _SpecRow('🏗️', 'כמות במשטח',
-                                  '${p.qtyPallet}'),
+                                  '${p.palletQty}'),
                             if (p.dims != null)
                               for (final e in p.dims!.entries)
                                 if (e.value != null && e.key != 'שם מלא')
@@ -1200,8 +1200,8 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                         Expanded(
                           child: _UnitToggle(
                             unit: _unit,
-                            hasPack: p.qtyPack != null,
-                            hasPallet: p.qtyPallet != null,
+                            hasPack: p.packQty != null,
+                            hasPallet: p.palletQty != null,
                             onChanged: (u) => setState(() => _unit = u),
                           ),
                         ),
