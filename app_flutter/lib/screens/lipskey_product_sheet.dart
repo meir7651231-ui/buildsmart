@@ -1375,21 +1375,29 @@ class _UnitToggle extends StatelessWidget {
     Widget opt(String label, _Unit u, bool enabled) {
       final sel = unit == u;
       return Expanded(
-        child: InkWell(
-          onTap: enabled ? () => onChanged(u) : null,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 11),
-            color: sel ? BsTokens.brand : Colors.transparent,
-            alignment: Alignment.center,
-            child: Text(label,
-                style: TextStyle(
-                    fontSize: 12,
-                    color: sel
-                        ? const Color(0xFF1A1200)
-                        : (enabled
-                            ? const Color(0xFF9AA3B2)
-                            : const Color(0xFF44495A)),
-                    fontWeight: sel ? FontWeight.w800 : FontWeight.w500)),
+        // Screen-review (a11y): selected / disabled state for screen readers.
+        child: Semantics(
+          button: true,
+          selected: sel,
+          enabled: enabled,
+          label: 'יחידת מכירה: $label',
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: enabled ? () => onChanged(u) : null,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              color: sel ? BsTokens.brand : Colors.transparent,
+              alignment: Alignment.center,
+              child: Text(label,
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: sel
+                          ? const Color(0xFF1A1200)
+                          : (enabled
+                              ? const Color(0xFF9AA3B2)
+                              : const Color(0xFF44495A)),
+                      fontWeight: sel ? FontWeight.w800 : FontWeight.w500)),
+            ),
           ),
         ),
       );
