@@ -23,6 +23,8 @@
 
 import 'package:buildsmart/data/persona_data.dart' show kTaskStatusLabel;
 import 'package:buildsmart/logic/tasks_gantt.dart';
+import 'package:buildsmart/screens/tasks_screen.dart'
+    show authoringEmployerId;
 import 'package:buildsmart/screens/worker_profile_screen.dart'
     show workerIndexForSession;
 import 'package:buildsmart/state/board_auth.dart';
@@ -54,10 +56,11 @@ class _TasksGanttSheet extends ConsumerWidget {
     // timeline never renders every employer's/worker's tasks on one axis. A
     // WORKER board sees ONLY their own tasks (the same `t.worker == <self index>`
     // filter the worker board's `_bucket`/`mine` uses, via workerIndexForSession);
-    // the contractor / no-board-session sees THIS employer's tasks (the same
-    // `employerId == kDemoContractorId` scope the other contractor sheets use).
-    // SERVER-SWAP: kDemoContractorId is the single-device demo employer id; the
-    // real contractor uid when the backend lands (as the other contractor sheets).
+    // the contractor / no-board-session sees THIS employer's tasks — scoped by
+    // [authoringEmployerId], the SAME identity tasks_screen stamps new tasks with
+    // and scopes its own queues by: the demo constant kDemoContractorId when
+    // TASKS_SERVER is off (byte-identical), the REAL contractor uid when it is on
+    // (the old hard-coded kDemoContractorId hid every server-stamped task there).
     final session = ref.watch(boardAuthProvider);
     final all = ref.watch(tasksProvider);
     final tasks = (session != null && session.role == BoardRole.worker)
@@ -67,11 +70,7 @@ class _TasksGanttSheet extends ConsumerWidget {
                   t, workerIndexForSession(session), session.uid))
                 t
           ]
-        : [
-            for (final t in all)
-              // DEMO-SEED: unstamped seeds belong to the demo contractor too.
-              if (t.employerId == kDemoContractorId || t.employerId.isEmpty) t
-          ];
+        : contractorGanttTasks(all, authoringEmployerId(ref));
     final layout = buildTasksGantt(tasks);
 
     // The earliest scheduled DATE (time-of-day dropped) — day 0 of the timeline.
@@ -393,3 +392,12 @@ class _UnscheduledRow extends StatelessWidget {
 String _fmtDayMonth(DateTime d) =>
     '${d.day.toString().padLeft(2, '0')}.'
     '${d.month.toString().padLeft(2, '0')}';
+
+/// The contractor's Gantt scope: the tasks stamped with [employerId] (the
+/// contractor's [authoringEmployerId]) plus the unstamped verbatim seeds
+/// (`employerId == ''`, the DEMO-SEED tolerance tasks_screen's queues share).
+/// Pure, so the scope is testable without the compile-time TASKS_SERVER flag.
+List<TaskItem> contractorGanttTasks(List<TaskItem> all, String employerId) => [
+      for (final t in all)
+        if (t.employerId == employerId || t.employerId.isEmpty) t
+    ];
