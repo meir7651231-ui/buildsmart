@@ -5,6 +5,24 @@ Update **only here** on a deliberate release — build advances automatically (�
 
 _known-failing: 0 (2026-08-03, מאומת על Flutter 3.29.3 = toolchain של ה-CI: 5332 ✅ / 0 ✗ / 12 skip). **תיקון:** הרישום מ-2026-08-02 שסיווג 10× `product_journey` כ"סביבתי / ירוק ב-CI" היה שגוי — הם נכשלו גם על ה-runner (overflow אמיתי ~9-17px בעמודת-הצד 100px של גיליון-המוצר). **תוקנו, לא בוייסלנו:** (1) `product_journey_test` טוען Heebo האמיתי (משפחת-ברירת-המחדל) → מדידת-רוחב אמיתית במקום Ahem; (2) `lipskey_products_screen._side()` עוטף unit-toggle+stepper ב-FittedBox(scaleDown). P-15 היה flake-עומס — עבר בריצה-המלאה. גם org_setup (initialValue→value ל-3.29.3 + מעבר-מסך ללא-snapshot בטסט) תוקן. **אפס-סובלנות מוחזר** — כל כשל תוקן, הרשימה ריקה._
 
+## לילה 2026-11-30 — דוח-לילה (אוטומטי)
+
+_דוח אחרון: 2026-11-30 · בסיס: main `1d09aa8` (אין קומיטים חדשים ל-main ב-24 שעות) · סוויטה מלאה ירוקה מההתחלה (6034 ✅ / 0 ✗ / 12 skip · Flutter 3.44.0) · analyze: 0 errors (אחרי `scripts/gen_version.sh` — `version.g.dart` לא בריפו, כמו ב-CI)._
+
+**⛔ החלטות שמחכות למאיר (בראש):**
+1. **CI אדום בכל PR — Gate 8 (Android `bundleRelease`)** — אומת שוב הלילה על #122 (#76). תיקון מוצע: `actions/setup-java@v4` (temurin 17) לפני Gate 8 ב-`protocol-enforce.yml`. לא נגעתי ב-CI.
+2. **36 PRs טיוטה פתוחים** (#87–#124) — אף אחד לא ממוזג. צריך סבב review/merge או לסמן אילו לסגור.
+3. **issues שמחכים להכרעה עסקית/אבטחתית:** #121 (כללי Firestore — חנות לא יכולה ready→pickup) · #117 (מטבעות על אישור משימה נכנסים למאשר) · #110 + #96 (מוסכמת מע״מ: משלוח / מחיר בכרטיס מול סל) · #67 (central-verify אדום על main).
+
+**✅ הושלם (3 PRs טיוטה, כל אחד עם טסטים שאדומים בלי התיקון + סוקר עצמאי):**
+- [#122](https://github.com/meir7651231-ui/buildsmart/pull/122) — גאנט הקבלן ריק תחת TASKS_SERVER (סינון לפי `kDemoContractorId` במקום `authoringEmployerId`). 6037 ✅.
+- [#123](https://github.com/meir7651231-ui/buildsmart/pull/123) — הכרטיס הראשון שנפתח בסשן מחק את «נצפו לאחרונה» (latch לפני טעינה) → מיזוג מתחת לצפיות החדשות + הגנת dispose. 6038 ✅.
+- [#124](https://github.com/meir7651231-ui/buildsmart/pull/124) — `qty_pack=0` מייבוא CSV → חלוקה-באפס בשורת המוצר → הייבוא דוחה ≤0 + getters מוגנים. screen-reviewer: נגישות מתג-היחידה 5→8 (Semantics). 6039 ✅.
+
+**🔄 ממצאים פתוחים (מהלילה הקודם, לא טופלו):** `studio/config_store` (עריכה לפני טעינה מוחקת rollback) · דליפות-התנתקות: `projects_engine`, `cart_lists`/`card_projects`, `sys_chat` edge · pool חנות/שליח תחת UID_SCOPED_QUERIES · בועת-עזרה <294px · מסגרת-אשראי מעל הגבול מוצגת 100%. הערת סוקר: `defects_sheet.dart:92` — הערה מיושנת (`kDemoContractorId`).
+
+**▶️ הצעד הבא:** לילה הבא — `config_store` latch (אותו דפוס כמו #123) · בועת-עזרה <294px · pool חנות/שליח (`storeUid:''`).
+
 ## v7.02 — הכרטיס הפנימי גלוי עכשיו גם באנדרואיד — 2026-08-12
 
 הכרטיס הפנימי המלא (שחי כבר ב-web) נדלק גם ב-builds הניידים: `INTERNAL_CARD=true`
