@@ -236,6 +236,12 @@ CompanyImportReport parseCompanyCatalogCsv(String raw) {
         rowErrors.add(
           CompanyImportRowError(n, 'שורה $n — כמות באריזה חייב להיות מספר'),
         );
+      } else if (qtyPack <= 0) {
+        // 0 / negative is a number but not a usable unit size — it would
+        // divide-by-zero / zero the cart quantity downstream.
+        rowErrors.add(
+          CompanyImportRowError(n, 'שורה $n — כמות באריזה חייב להיות גדול מ-0'),
+        );
       }
     }
     int? qtyPallet;
@@ -245,6 +251,12 @@ CompanyImportReport parseCompanyCatalogCsv(String raw) {
       if (qtyPallet == null) {
         rowErrors.add(
           CompanyImportRowError(n, 'שורה $n — כמות במשטח חייב להיות מספר'),
+        );
+      } else if (qtyPallet <= 0) {
+        // 0 / negative is a number but not a usable unit size — it would
+        // divide-by-zero / zero the cart quantity downstream.
+        rowErrors.add(
+          CompanyImportRowError(n, 'שורה $n — כמות במשטח חייב להיות גדול מ-0'),
         );
       }
     }

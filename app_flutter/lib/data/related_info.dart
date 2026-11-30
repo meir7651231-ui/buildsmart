@@ -1422,7 +1422,7 @@ List<String> acceptanceChecklistFor(LipskeyCatalogProduct p) {
   s += dims >= 8 ? 40 : (dims >= 4 ? 30 : (dims >= 1 ? 18 : 0));
   if ((p.imageFile ?? p.specImageFile) != null) s += 15; // has a product image
   if (priceFor(p) != null) s += 12; // priced
-  if (p.qtyPack != null || p.qtyPallet != null) s += 12; // pack/pallet qty
+  if (p.packQty != null || p.palletQty != null) s += 12; // pack/pallet qty
   if (variantSiblingsCountFor(p) > 1) s += 11; // part of a choosable family
   if (finderGroupFor(p) != null) s += 10; // discoverable in the finder
   if (s > 100) s = 100;

@@ -904,8 +904,8 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
 
   int get _unitMult => switch (_unit) {
         _Unit.single => 1,
-        _Unit.pack => p.qtyPack ?? 1,
-        _Unit.pallet => p.qtyPallet ?? 1,
+        _Unit.pack => p.packQty ?? 1,
+        _Unit.pallet => p.palletQty ?? 1,
       };
 
   SmartCartLine _cartLine(int qty) => SmartCartLine(
@@ -1556,18 +1556,27 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
   Widget _unitToggle() {
     Widget opt(String label, _Unit u, {required bool enabled}) {
       final sel = _unit == u;
-      return GestureDetector(
-        onTap: enabled ? () => setState(() => _unit = u) : null,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-          color: sel ? _brand : Colors.transparent,
-          child: Text(label,
-              style: TextStyle(
-                  fontSize: 9,
-                  color: sel
-                      ? const Color(0xFF1A1200)
-                      : (enabled ? _muted : const Color(0xFF44495A)),
-                  fontWeight: sel ? FontWeight.w800 : FontWeight.w400)),
+      // Screen-review (a11y): announce the unit as a selectable button with its
+      // selected / disabled state (a pack-less product's 'ארגז' is disabled).
+      return Semantics(
+        button: true,
+        selected: sel,
+        enabled: enabled,
+        label: 'יחידת מכירה: $label',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: enabled ? () => setState(() => _unit = u) : null,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+            color: sel ? _brand : Colors.transparent,
+            child: Text(label,
+                style: TextStyle(
+                    fontSize: 9,
+                    color: sel
+                        ? const Color(0xFF1A1200)
+                        : (enabled ? _muted : const Color(0xFF44495A)),
+                    fontWeight: sel ? FontWeight.w800 : FontWeight.w400)),
+          ),
         ),
       );
     }
@@ -1582,8 +1591,8 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
         mainAxisSize: MainAxisSize.min,
         children: [
           opt('בודד', _Unit.single, enabled: true),
-          opt('ארגז', _Unit.pack, enabled: p.qtyPack != null),
-          opt('משטח', _Unit.pallet, enabled: p.qtyPallet != null),
+          opt('ארגז', _Unit.pack, enabled: p.packQty != null),
+          opt('משטח', _Unit.pallet, enabled: p.palletQty != null),
         ],
       ),
     );
