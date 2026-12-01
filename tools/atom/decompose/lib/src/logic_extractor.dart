@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -92,7 +94,27 @@ ModuleDecomposition decomposeModule(
     final isNotifier =
         RegExp(r'(StateNotifier|ChangeNotifier|Notifier|AsyncNotifier)').hasMatch(base);
     if (isNotifier) notifierClasses.add(owner);
-    for (final m in cls.members) {
+    // A class's own members, then the members it mixes in (`with M`). A mixin
+    // member is folded in under the CLASS as owner — that is how it executes —
+    // unless the class declares the same name itself (the class override wins).
+    // This keeps hard-case #6 visible after the `set state` invariant moved from
+    // each notifier into the shared `PersistOnWrite` mixin (prefs_persisted.dart).
+    final ownNames = {
+      for (final m in cls.members)
+        if (m is MethodDeclaration && m.body is! EmptyFunctionBody)
+          '${m.name.lexeme}${m.isSetter ? '=' : ''}',
+    };
+    final members = <ClassMember>[
+      ...cls.members,
+      for (final mx in _mixinsOf(cls, unit, sourcePath))
+        for (final m in mx.members)
+          // Mixin statics are not inherited by the class — skip them.
+          if (!_isStaticMember(m) &&
+              (m is! MethodDeclaration ||
+                  !ownNames.contains('${m.name.lexeme}${m.isSetter ? '=' : ''}')))
+            m,
+    ];
+    for (final m in members) {
       if (m is FieldDeclaration) {
         for (final v in m.fields.variables) {
           fields.add(v.name.lexeme);
@@ -162,6 +184,79 @@ ModuleDecomposition decomposeModule(
     atoms: atoms,
     caches: caches..sort(),
   );
+}
+
+bool _isStaticMember(ClassMember m) =>
+    (m is MethodDeclaration && m.isStatic) || (m is FieldDeclaration && m.isStatic);
+
+/// The mixin declarations named in [cls]'s `with` clause, looked up in [unit]
+/// first and then in the files it imports — relative imports, and `package:`
+/// imports of the SAME package (resolved to its `lib/`). AST-only; a mixin that
+/// cannot be found (SDK / third-party package) is skipped, as before.
+List<MixinDeclaration> _mixinsOf(
+    ClassDeclaration cls, CompilationUnit unit, String sourcePath) {
+  final names = [
+    for (final t in cls.withClause?.mixinTypes ?? const <NamedType>[])
+      t.name.lexeme,
+  ];
+  if (names.isEmpty) return const [];
+
+  final found = <String, MixinDeclaration>{};
+  void scan(CompilationUnit u) {
+    for (final d in u.declarations) {
+      if (d is MixinDeclaration && names.contains(d.name.lexeme)) {
+        found.putIfAbsent(d.name.lexeme, () => d);
+      }
+    }
+  }
+
+  scan(unit);
+  if (found.length < names.length) {
+    final pkg = _packageRoot(sourcePath);
+    for (final d in unit.directives) {
+      if (found.length == names.length) break;
+      if (d is! ImportDirective) continue;
+      final uri = d.uri.stringValue;
+      if (uri == null || uri.startsWith('dart:')) continue;
+      String? path;
+      if (uri.startsWith('package:')) {
+        if (pkg == null) continue;
+        final rest = uri.substring('package:'.length);
+        final slash = rest.indexOf('/');
+        if (slash < 0 || rest.substring(0, slash) != pkg.name) continue;
+        path = p.join(pkg.dir, 'lib', rest.substring(slash + 1));
+      } else {
+        path = p.normalize(p.join(p.dirname(sourcePath), uri));
+      }
+      if (!File(path).existsSync()) continue;
+      try {
+        scan(parseFile(
+          path: path,
+          featureSet: FeatureSet.latestLanguageVersion(),
+        ).unit);
+      } catch (_) {
+        // unparsable import — skip, the class keeps its own members only.
+      }
+    }
+  }
+  return [for (final n in names) if (found[n] != null) found[n]!];
+}
+
+/// The enclosing Dart package of [sourcePath]: the nearest ancestor holding a
+/// `pubspec.yaml`, with its `name:`. Null when there is none.
+({String dir, String name})? _packageRoot(String sourcePath) {
+  var dir = p.dirname(p.absolute(sourcePath));
+  while (true) {
+    final pubspec = File(p.join(dir, 'pubspec.yaml'));
+    if (pubspec.existsSync()) {
+      final m = RegExp(r'^name:\s*([A-Za-z0-9_]+)', multiLine: true)
+          .firstMatch(pubspec.readAsStringSync());
+      return m == null ? null : (dir: dir, name: m.group(1)!);
+    }
+    final parent = p.dirname(dir);
+    if (parent == dir) return null;
+    dir = parent;
+  }
 }
 
 /// Resolve a simple call name from a callable in [owner] to a callable qname:
