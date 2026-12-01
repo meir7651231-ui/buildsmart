@@ -194,7 +194,10 @@ void main() {
     test('hard-case #6 — the one-line add carries the SETTER\'s hidden invariant', () {
       // `add` is literally `state = [...state, line]`, but the real behaviour is
       // in the overridden `set state`: the `_loaded` race-guard + the async
-      // `_persist()` IO. The tool must surface BOTH, transitively.
+      // `persistState()` IO. The tool must surface BOTH, transitively. Since the
+      // invariant moved into the shared `PersistOnWrite` mixin
+      // (state/prefs_persisted.dart), the tool must also follow the `with` clause
+      // across the import to find the setter at all.
       final add = fn('SmartCartNotifier.add');
       final w = {for (final x in add.writes) x.name: x};
       expect(w['state']?.kind, 'state', reason: 'the direct state write');
@@ -202,7 +205,7 @@ void main() {
       expect(w['_loaded']?.transitive, isTrue,
           reason: 'the setter\'s race-guard reached THROUGH the state setter');
       expect(w.keys.where((k) => k.contains('prefs')), isNotEmpty,
-          reason: 'the async _persist IO, two hops through the setter');
+          reason: 'the async persistState IO, two hops through the setter');
       expect(add.writes.firstWhere((x) => x.name.contains('prefs')).transitive, isTrue);
       expect(add.contract.purity, 'side-effecting');
     });
@@ -213,7 +216,21 @@ void main() {
       final w = setter.writes.map((x) => '${x.kind}:${x.name}').toList();
       expect(w, contains('field:_loaded'), reason: 'the race-guard, set directly');
       expect(w, contains('state:state'), reason: 'super.state = value');
-      expect(setter.calls.map((c) => c.name), contains('_persist'));
+      expect(setter.calls.map((c) => c.name), contains('persistState'));
+    });
+
+    test('mixin members fold in under the class; the class override wins', () {
+      // PersistOnWrite declares `persistState()` abstract and `seedIfUnloaded` /
+      // `markLoaded` concretely; SmartCartNotifier overrides `persistState`.
+      expect(fn('SmartCartNotifier.seedIfUnloaded').kind, isNot('setter'));
+      expect(fn('SmartCartNotifier.markLoaded').writes.map((x) => x.name),
+          contains('_loaded'));
+      final persist = module.atoms
+          .where((a) => a.fn == 'SmartCartNotifier.persistState')
+          .toList();
+      expect(persist, hasLength(1), reason: 'one atom — the class override');
+      expect(persist.single.writes.any((x) => x.name.contains('carts.save') ||
+          x.name.contains('prefs')), isTrue);
     });
   });
 
