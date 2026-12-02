@@ -9,11 +9,25 @@
  *   cd app && npm run build && cd ..
  *   npx http-server app/dist -p 8123 -s &
  *   node app/smoke-settings.mjs
+ *   (override the browser with SMOKE_CHROMIUM=/path/to/chrome)
  */
 import { chromium } from './node_modules/playwright/index.mjs';
 
 const URL = 'http://localhost:8123/';
-const EXE = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+import { existsSync } from 'node:fs';
+
+// Browser resolution (first hit wins):
+//   1. $SMOKE_CHROMIUM — explicit override.
+//   2. /opt/pw-browsers/chromium — stable symlink in cloud sessions.
+//   3. legacy pinned path (chromium-1194) — older sessions.
+//   4. undefined → Playwright's own bundled browser (local dev / CI).
+// Previously only (3) was hardcoded, so the smoke crashed with
+// "executable doesn't exist" whenever the session's Playwright build changed.
+const EXE = [
+  process.env.SMOKE_CHROMIUM,
+  '/opt/pw-browsers/chromium',
+  '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+].find((p) => p && existsSync(p));
 
 let passed = 0, failed = 0;
 function ok(n)         { console.log(`  ✅ PASS  ${n}`); passed++; }
@@ -54,7 +68,7 @@ function stored(raw, ...keys) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: EXE });
+  const browser = await chromium.launch(EXE ? { executablePath: EXE } : {});
   const ctx = await browser.newContext({ viewport: { width: 414, height: 896 } });
   const page = await ctx.newPage();
   await page.goto(URL);
