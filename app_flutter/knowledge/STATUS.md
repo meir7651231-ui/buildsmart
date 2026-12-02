@@ -1555,3 +1555,25 @@ round-trip). Filterable by the `מנוע` / `סל` pills.
 ## Known placeholders (🚧)
 Chats conversation header (video/call/more) and input bar
 (camera/attach/emoji) still show "בבנייה" toasts.
+
+## לילה 2026-12-02
+
+_Last report: 2026-12-02 (ריצת-לילה אוטומטית)_
+
+**⛔ החלטות שמחכות למאיר (בראש):**
+1. **31 PRs טיוטה פתוחים** (#93–#127) — מצטברים בלי סקירה/מיזוג. צריך לעבור עליהם (רובם תיקוני באגים קטנים ובטוחים).
+2. **conformance manifest לא מסונכרן עם main** — `central-verify.sh` נכשל על main עצמו: 16 byte-assertions חסרים (manager_dashboard_screen · org_config · vertical_packs · org_modules · main.dart · text_normalize · workflow_engine · company_catalog_import_sheet + נתיב `app_flutter/.github/workflows/clean-two-links.yml` שגוי). להחליט: לעדכן את ה-manifest לקוד הנוכחי, או שהקוד נסוג ויש לשחזר.
+3. **Huliot P10** — `HULIOT_TODO.md` מסמן "חיתוכים לא ב-R2" כפתוח/דחוף, אך מתגי-הכיבוי בקוד על `false` (חיתוכים פעילים) מאז 2026-06-08. מה נכון — התיעוד או המתג?
+
+**✅ הושלם:**
+- [#127](https://github.com/meir7651231-ui/buildsmart/pull/127) — `flutter analyze`: 56 warnings → **0** (0 errors), ללא שינוי התנהגות; טסט קו-פיילוט התחזק (mutation-verified). full suite: 6034 ✅ / 12 skip / 0 ✗ · build web ✅. סיכון: נמוך.
+- [#126](https://github.com/meir7651231-ui/buildsmart/pull/126) — `app/smoke-settings.mjs` קרס בכל סשן עם Playwright שונה (נתיב chromium-1194 קשיח) → זיהוי אוטומטי + `SMOKE_CHROMIUM`. smoke 21/21 ✅. סיכון: נמוך.
+
+**מצב בתחילת הריצה:** ירוק — Flutter analyze 0 errors · 6034 טסטים עוברים · Preact typecheck+build ✅ · smoke 21/21 (אחרי עקיפת הנתיב).
+
+**🔄 / חסמים:**
+- CI אחרון על main (2026-08-23): Atom Tools ✗ (non-blocking; #125 מתקן) · Protocol Enforcement ✅ · Deploy ✅.
+- סביבת הסשן: Flutter לא מותקן מראש — הורד 3.44.0 (כמו ב-CI); `version.g.dart` נוצר ע"י `scripts/gen_version.sh`.
+- screen-reviewer לא הורץ ל-#127: אין שינוי פיקסלים (הסרת קוד-מת בלבד).
+
+**▶️ הצעד הבא:** לסנכרן את ה-conformance manifest (אחרי החלטה 2) כדי ש-`central-verify` יחזור להיות שער אמיתי; אח"כ — להוריד את ~3700 ה-infos בגלים (`avoid_redundant_argument_values` הוא הרוב).
