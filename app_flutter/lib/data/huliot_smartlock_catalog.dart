@@ -56,6 +56,8 @@ String? _huliotImageFor(int page, String nameHe, String categoryHe) {
   // line the moment the bucket has the crops. See HULIOT_TODO P10.
   const _routeCropDisabled = false;
   final pageFallback = 'page_${page.toString().padLeft(2, '0')}.jpg';
+  // R2 kill-switch kept deliberately, see HULIOT_TODO P10.
+  // ignore: dead_code
   if (_routeCropDisabled) return pageFallback;
   return _huliotImageForCrop(page, nameHe, categoryHe) ?? pageFallback;
 }
@@ -194,6 +196,8 @@ String? _huliotSpecFor(int page, String nameHe, String categoryHe) {
   // returns null so the spec pager falls back to the catalog page (which IS
   // on R2). Re-enable once HULIOT_TODO P10 (upload) is done.
   const _specCropDisabled = false;
+  // R2 kill-switch kept deliberately, see HULIOT_TODO P10.
+  // ignore: dead_code
   if (_specCropDisabled) return null;
   final img = _huliotImageForCrop(page, nameHe, categoryHe);
   // Routing fell through to the whole page (no per-family crop) → no spec.

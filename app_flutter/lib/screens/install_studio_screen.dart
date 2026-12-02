@@ -113,6 +113,8 @@ class _ActiveTradeConfig {
     required Map<String, ProductConnectorSpec> specBySku,
     required Map<String, String?> systemIdByTypeId,
     required Map<String, SystemDef> systemById,
+    // v1 has no physics authoring UI; seam kept.
+    // ignore: unused_element_parameter
     this.physics,
   })  : _specBySku = specBySku,
         _systemIdByTypeId = systemIdByTypeId,

@@ -556,13 +556,6 @@ class ChatEngineNotifier extends StateNotifier<List<ChatThread>> {
     _persist();
   }
 
-  String _nowTime() {
-    final now = DateTime.now();
-    final h = now.hour.toString().padLeft(2, '0');
-    final m = now.minute.toString().padLeft(2, '0');
-    return '$h:$m';
-  }
-
   ChatMessage _mk(String threadId, BsRole fromRole, String text, DateTime ts,
           {String fromUid = ''}) =>
       ChatMessage(
