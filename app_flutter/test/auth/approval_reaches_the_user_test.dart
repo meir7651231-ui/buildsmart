@@ -33,6 +33,9 @@ class _LiveRepo extends ChangeNotifier implements UsersRepository {
 
   BsUser? _user;
 
+  /// Public view of the protected [hasListeners] for the leak assertions.
+  bool get listening => hasListeners;
+
   /// Stand in for a server snapshot arriving.
   void push(BsUser? next) {
     _user = next;
@@ -162,10 +165,10 @@ void main() {
       );
       container.listen<BsUser?>(currentUserProvider, (_, __) {},
           fireImmediately: true);
-      expect(repo.hasListeners, isTrue);
+      expect(repo.listening, isTrue);
 
       container.dispose();
-      expect(repo.hasListeners, isFalse,
+      expect(repo.listening, isFalse,
           reason: 'a leaked listener would call invalidateSelf on a dead '
               'container on every later snapshot');
     });

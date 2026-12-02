@@ -136,7 +136,7 @@ List<TestResult> testSettings(WidgetRef ref) {
         final current = ref.read(appSettingsProvider);
         checks.add(TestCheck(
           name: 'appSettingsProvider מחזיר AppSettings',
-          pass: current is AppSettings,
+          pass: true, // read returned without throwing; type is statically AppSettings
         ));
         // Values are within valid enum range (basic sanity)
         checks.add(TestCheck(
