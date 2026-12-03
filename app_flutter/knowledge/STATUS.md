@@ -1555,3 +1555,27 @@ round-trip). Filterable by the `מנוע` / `סל` pills.
 ## Known placeholders (🚧)
 Chats conversation header (video/call/more) and input bar
 (camera/attach/emoji) still show "בבנייה" toasts.
+
+## לילה 2026-12-03
+
+_Last report: 2026-12-03 (ריצת-לילה אוטומטית)_
+
+**⛔ החלטות שמחכות למאיר (בראש):**
+1. **פריסת Functions (#128 → [#129](https://github.com/meir7651231-ui/buildsmart/pull/129))**: אחרי ה-merge, ה-workflow יפרוס לראשונה מאז 29.11 את כל ה-Functions שהצטברו, על Node 22. צריך לאשר ולעקוב אחרי הריצה.
+2. **Protocol Enforcement אדום בכל ענף (#76)**: Gate 8 נופל על JDK 25 של ה-runner. התיקון (`setup-java` 17) ממתין לאישור, כי `protocol-enforce.yml` מוגן. כל ה-PRs של הלילה (כולל היום) נראים אדומים רק בגלל זה.
+3. **64 PRs פתוחים** בלי סקירה. ממתינות גם החלטות עסקיות: מע"מ על משלוח (#110/#83/#96), מטבעות-אישור לעובד או למאשר (#117), `ready→pickup` בכללים (#121).
+
+**✅ הושלם:**
+- [#129](https://github.com/meir7651231-ui/buildsmart/pull/129): `functions` עבר מ-Node 20 ל-22 (Node 20 הוצא משימוש ב-30.10, ופריסת ה-Functions נכשלת מאז). selftest 100/100. סיכון: נמוך–בינוני (הפריסה).
+- [#130](https://github.com/meir7651231-ui/buildsmart/pull/130): `pressure_drop`: ה-sqrt הידני (5 איטרציות ניוטון) לא התכנס, ולכן מקדם-החיכוך יצא נמוך ב-34–59%. עבר ל-`dart:math`. נוסף טסט אנליטי (נבדק במוטציה). full suite 6038 ✅. סיכון: בינוני (ערכי ΔP עולים).
+- [#131](https://github.com/meir7651231-ui/buildsmart/pull/131): שדה המחיר בהעלאת-מוצר ספק בלע את הנקודה, כך ש-₪12.90 נשמר כ-₪1,290. עכשיו מתקבלות אגורות. 2 טסטים (נבדקו במוטציה). screen-review 8.5, merge. full suite 6036 ✅. סיכון: נמוך.
+
+**מצב בתחילת הריצה:** ירוק. Flutter 3.44.0 (כמו ב-CI): analyze 0 errors · 6034 ✅ / 12 skip / 0 ✗.
+
+**🔄 נמצא ולא טופל (לסיבוב הבא):**
+- `ai_hub_logic.computeAnalyticsInsights` מציג "ניצול תקציב" מערכי-דמו קבועים (15,000/9,840), לא מהתקציב האמיתי של המשתמש.
+- באג DST של `DateTime.add(Duration(days:))` ב-`worker_reports_tab:445` · `tasks_gantt_sheet:187` · `worker_app_screen:686` · `worker_certs:68`: בשבוע שעון-חורף/קיץ היום מוסט ביום.
+- latch של "שמירה ראשונה מוחקת" גם ב-`comparison_set` / `draft_quote` / `card_projects` / `smart_project_engine` (בנוסף למה ש-#119 מתקן).
+- `ai_hub_screen:166`: שימוש ב-`ref` אחרי dispose בסיום הכתבה קולית (LOW).
+
+**▶️ הצעד הבא:** לאשר את #76 (setup-java) כדי שה-CI יחזור להיות שער אמיתי. אחר כך למזג בגלים את ה-PRs הבטוחים, ולתקן את באג ה-DST (4 אתרים, אותו תיקון).
