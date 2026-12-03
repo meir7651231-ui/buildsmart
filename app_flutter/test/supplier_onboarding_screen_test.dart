@@ -120,6 +120,58 @@ void main() {
     },
   );
 
+  testWidgets('price keeps its decimal point — ₪12.90 is not saved as ₪1,290', (
+    tester,
+  ) async {
+    _tall(tester);
+    SupplierDraft? captured;
+    await tester.pumpWidget(_host(onSubmit: (d) async => captured = d));
+
+    await tester.enterText(find.byType(TextField).at(_kSku), '998');
+    await tester.enterText(find.byType(TextField).at(_kNameHe), 'ברז כיור');
+    await tester.enterText(find.byType(TextField).at(_kCategoryHe), 'ברזים');
+    await tester.enterText(find.byType(TextField).at(_kPrice), '12.90');
+    await tester.enterText(find.byType(TextField).at(_kStock), '3');
+    expect(
+      tester
+          .widget<TextField>(find.byType(TextField).at(_kPrice))
+          .controller!
+          .text,
+      '12.90',
+    );
+    await tester.tap(find.text('שלח מוצר'));
+    await tester.pumpAndSettle();
+
+    expect(captured, isNotNull);
+    expect(captured!.price, 12.9);
+    expect(draftToInventory(captured!)!.price, 12.9);
+  });
+
+  testWidgets('price field rejects a 2nd point, a 3rd decimal and letters; '
+      'stock stays whole-number only', (tester) async {
+    _tall(tester);
+    await tester.pumpWidget(_host());
+    String text(int i) =>
+        tester.widget<TextField>(find.byType(TextField).at(i)).controller!.text;
+
+    final price = find.byType(TextField).at(_kPrice);
+    await tester.enterText(price, '12.9');
+    await tester.enterText(price, '12.9.'); // 2nd point ⇒ edit refused
+    expect(text(_kPrice), '12.9');
+    await tester.enterText(price, '12.905'); // 3 decimals ⇒ edit refused
+    expect(text(_kPrice), '12.9');
+    await tester.enterText(price, '12.9x'); // letter ⇒ edit refused
+    expect(text(_kPrice), '12.9');
+
+    expect(
+      tester.widget<TextField>(price).keyboardType,
+      const TextInputType.numberWithOptions(decimal: true),
+    );
+
+    await tester.enterText(find.byType(TextField).at(_kStock), '4.5');
+    expect(text(_kStock), '45', reason: 'stock is a whole count');
+  });
+
   testWidgets('C4.1 — the supplier entry tile is ABSENT by default (flag off)', (
     tester,
   ) async {
