@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/repositories/worker_attendance_repository.dart';
 import 'package:buildsmart/state/board_auth.dart';
+import 'package:buildsmart/state/remote_ledger_gate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -181,7 +182,8 @@ List<AttendanceDay> clockedInNow(
         if (d.date == todayKey && d.inTs != null && d.outTs == null) d,
     ];
 
-class WorkerAttendanceNotifier extends StateNotifier<List<AttendanceDay>> {
+class WorkerAttendanceNotifier extends StateNotifier<List<AttendanceDay>>
+    with RemoteLedgerGate<AttendanceDay> {
   WorkerAttendanceNotifier({this.storageKey = kWorkerAttendanceKey, this.repo})
       : super(const []) {
     _load();
@@ -203,19 +205,23 @@ class WorkerAttendanceNotifier extends StateNotifier<List<AttendanceDay>> {
   /// state, a late `_load()` becomes non-destructive.
   bool _userTouched = false;
 
+  @override
+  bool get ledgerTouched => _userTouched;
+
+  @override
+  Object ledgerKeyOf(AttendanceDay row) => '${row.username}|${row.date}';
+
   Future<void> _load() async {
     final r = repo;
     if (r != null) {
       // Server path (USER_DATA_SERVER): this worker's ledger lives at
       // `workerAttendance/{uid}`. The _userTouched guard still blocks a load
       // from clobbering a clock-in that landed before the read resolved.
-      try {
-        final list = await r.loadMine();
-        if (!mounted || _userTouched) return;
-        state = list;
-      } on Object catch (_) {
-        // Absent/unreadable — keep the empty ledger.
-      }
+      // A read that lands AFTER an edit is merged UNDER it (never discarded —
+      // that left the edit's persist holding only the edit); a failed read
+      // keeps the in-memory ledger and blocks server writes until a retry reads
+      // (see [RemoteLedgerGate]).
+      await ensureRemoteLoaded(r.loadMine);
       return;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -244,7 +250,13 @@ class WorkerAttendanceNotifier extends StateNotifier<List<AttendanceDay>> {
     if (r != null) {
       // Server path: mirror this worker's WHOLE ledger to `workerAttendance/{uid}`
       // (a worker only ever clocks themself, so `state` is their rows).
+      // NEVER whole-list-write over a server ledger this device has not read:
+      // that replaced the worker's history with just this edit (fresh/offline
+      // device, or an edit racing the first load). Wait for the authoritative
+      // read (merged under the edits); a failed read skips this write — the
+      // next persist retries, and the edit stays live in memory.
       try {
+        if (!await ensureRemoteLoaded(r.loadMine) || !mounted) return;
         await r.saveMine(state);
       } on Object catch (_) {}
       return;
