@@ -338,6 +338,26 @@ const String kTaskRejectNoteSideMapKey = 'bs.task-reject-note.v1';
 /// task. A fixed demo tariff — the real per-task value comes with the server.
 const int kTaskApprovalCoins = 20;
 
+/// The id for a new task. LOCAL (no server repo): `max(ids)+1` (or 1), the
+/// verbatim device-only sequence. SHARED (TASKS_SERVER — the id IS the global
+/// Firestore doc-id `tasks/{id}`): the engine only holds the caller's
+/// uid-SCOPED slice, so a scoped `max+1` collided with another party's task —
+/// every contractor with no tasks yet minted `tasks/1`; the `set(merge:true)`
+/// then hit someone else's doc, the rules denied it as an update, the guarded
+/// write swallowed the error and the new task vanished on the next snapshot
+/// (same for a worker's proposal). So shared ids are the creation millisecond
+/// (globally unique in practice, still ascending/chronological, exact in a
+/// JS double) — never below `max+1`, so two creates in one ms stay distinct.
+int nextTaskId(Iterable<int> ids, {required bool shared, required int nowMs}) {
+  var maxId = 0;
+  for (final id in ids) {
+    if (id > maxId) maxId = id;
+  }
+  final next = maxId + 1;
+  if (!shared) return next;
+  return nowMs > next ? nowMs : next;
+}
+
 class TasksNotifier extends StateNotifier<List<TaskItem>> {
   TasksNotifier({this.persist = true, Ref? ref})
       : _ref = ref,
@@ -743,8 +763,18 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
   // public `state` setter (which persists) exactly like the existing mutators.
   // ───────────────────────────────────────────────────────────────────────
 
+  /// The id for a newly created/proposed task — [nextTaskId] over the live list,
+  /// in SHARED mode while a server repo is bound (doc-id = `tasks/{id}`).
+  int _nextId() => nextTaskId(
+        state.map((t) => t.id),
+        shared: _remote != null,
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      );
+
   /// CONTRACTOR "משימה חדשה" — mint a fresh task and append it to the live list.
-  /// The id is `max(existing ids)+1` (1 on an empty list); the initial status is
+  /// The id is `max(existing ids)+1` (1 on an empty list) on the local path, a
+  /// globally-unique creation-ms id while a server repo is bound
+  /// ([nextTaskId]); the initial status is
   /// the seed's not-yet-started bucket (`'pending'`, matching the [kPersonaTasks]
   /// queued seeds). [employerId]/[assignedWorkerUid] are stamped
   /// WRITE-WHEN-NON-EMPTY (the uid economy — empty leaves the field '' so the
@@ -763,8 +793,7 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     String location = '',
     String severity = '',
   }) {
-    final id =
-        state.isEmpty ? 1 : (state.map((t) => t.id).reduce((a, b) => a > b ? a : b) + 1);
+    final id = _nextId();
     final emp = employerId.trim();
     final uid = assignedWorkerUid.trim();
     _commit(
@@ -823,8 +852,7 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     String location = '',
     String severity = '',
   }) {
-    final id =
-        state.isEmpty ? 1 : (state.map((t) => t.id).reduce((a, b) => a > b ? a : b) + 1);
+    final id = _nextId();
     final emp = employerId.trim();
     final uid = assignedWorkerUid.trim();
     _commit(
