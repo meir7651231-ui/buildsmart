@@ -23,6 +23,7 @@
 // can be planted regardless of rules, then asserted through a rules-bound client.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -34,10 +35,16 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
+  and,
+  collection,
   doc,
   getDoc,
+  getDocs,
+  or,
+  query,
   setDoc,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -453,5 +460,88 @@ describe('orders · A4 claim-on-first-advance + shared pool (no-steal)', () => {
       sum: 100,
     });
     await assertFails(getDoc(doc(db('uid-courier-b', asCourier()), 'orders/CCLAIM-4')));
+  });
+});
+
+// ── orders — the POOL QUERY (not just a single-doc read) ─────────────────────
+//
+// The store/courier dashboards LISTEN with the pool query from
+// orders_local.dart `ordersScopeFor` — `storeUid == '' AND stage in pool` OR
+// `storeUid == me`. The rules read a missing field as '' (`.get(f, '')`), but a
+// Firestore `==` filter NEVER matches a MISSING field — so an order created
+// without the empty claim keys is invisible to every store/courier pool even
+// though a single-doc read of it is allowed. The client now writes
+// `storeUid:''`/`courierUid:''` at create (orders_firebase.dart toDoc); this
+// pins both halves: the create with the empty keys passes the rules, and the
+// pool query returns it (and still skips a legacy key-less doc).
+describe('orders · the store/courier POOL QUERY sees a freshly-placed order', () => {
+  beforeEach(async () => {
+    await seed('users/uid-alice', { displayName: 'יוסי קבלן', status: 'active' });
+  });
+
+  const storePool = (fs, uid) =>
+    query(
+      collection(fs, 'orders'),
+      or(
+        and(where('storeUid', '==', ''), where('stage', 'in', ['new', 'preparing', 'ready'])),
+        where('storeUid', '==', uid),
+      ),
+    );
+  const courierPool = (fs, uid) =>
+    query(
+      collection(fs, 'orders'),
+      or(
+        and(where('courierUid', '==', ''), where('stage', 'in', ['ready', 'pickup', 'transit'])),
+        where('courierUid', '==', uid),
+      ),
+    );
+
+  it("a contractor's create WITH storeUid:'' + courierUid:'' is allowed", async () => {
+    await assertSucceeds(
+      setDoc(doc(db('uid-alice', asContractor()), 'orders/BS-pool-1'), {
+        contractorId: 'יוסי קבלן',
+        contractorUid: 'uid-alice',
+        stage: 'new',
+        sum: 250,
+        storeUid: '',
+        courierUid: '',
+      }),
+    );
+  });
+
+  it('the store pool QUERY returns the new order; a key-less legacy doc is missed', async () => {
+    await seed('orders/BS-pool-2', {
+      contractorUid: 'uid-alice',
+      stage: 'new',
+      sum: 250,
+      storeUid: '',
+      courierUid: '',
+    });
+    await seed('orders/BS-legacy-2', {
+      contractorUid: 'uid-alice',
+      stage: 'new',
+      sum: 250,
+    });
+    const snap = await assertSucceeds(getDocs(storePool(db('uid-store-a', asStore()), 'uid-store-a')));
+    const ids = snap.docs.map((d) => d.id);
+    assert(ids.includes('BS-pool-2'), `store pool missed the new order: ${ids}`);
+    assert(!ids.includes('BS-legacy-2'), 'a key-less doc cannot match == "" (needs a backfill)');
+  });
+
+  it('the courier pool QUERY returns a ready order the store advanced (courierUid kept "")', async () => {
+    await seed('orders/BS-pool-3', {
+      contractorUid: 'uid-alice',
+      stage: 'new',
+      sum: 250,
+      storeUid: '',
+      courierUid: '',
+    });
+    const store = db('uid-store-a', asStore());
+    await assertSucceeds(
+      updateDoc(doc(store, 'orders/BS-pool-3'), { stage: 'preparing', storeUid: 'uid-store-a' }),
+    );
+    await assertSucceeds(updateDoc(doc(store, 'orders/BS-pool-3'), { stage: 'ready' }));
+    const snap = await assertSucceeds(getDocs(courierPool(db('uid-courier-a', asCourier()), 'uid-courier-a')));
+    assert(snap.docs.map((d) => d.id).includes('BS-pool-3'), 'courier pool missed the ready order');
   });
 });
