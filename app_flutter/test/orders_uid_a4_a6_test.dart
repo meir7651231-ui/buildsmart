@@ -94,20 +94,63 @@ void main() {
       expect(docBack.courierUid, 'u-k');
     });
 
-    test('EMPTY uids are OMITTED (seed/legacy parity) in BOTH shapes', () {
+    test('EMPTY uids are OMITTED past the flow head (local JSON: always)', () {
       const o = Order(
         id: 'BS-1041',
         who: 'משה',
         site: 'אתר',
         items: 3,
         sum: 900,
-        stage: 'new',
+        stage: 'preparing',
       );
       expect(o.toJson().containsKey('storeUid'), isFalse);
       expect(o.toJson().containsKey('courierUid'), isFalse);
       final repo = FirebaseOrdersRepository();
       expect(repo.toDoc(o).containsKey('storeUid'), isFalse);
       expect(repo.toDoc(o).containsKey('courierUid'), isFalse);
+      // The local (SharedPreferences) JSON never carries empty claims, even new.
+      expect(o.copyWith(stage: 'new').toJson().containsKey('storeUid'), isFalse);
+    });
+
+    test(
+        "a NEW order's Firestore doc carries storeUid:'' + courierUid:'' — "
+        "the pool listens (== '') can never match a missing field", () {
+      const placed = Order(
+        id: 'BS-1700000000000',
+        who: 'יוסי',
+        site: 'אתר',
+        items: 2,
+        sum: 500,
+        stage: 'new',
+        contractorUid: 'u-c',
+      );
+      final repo = FirebaseOrdersRepository();
+      final doc = repo.toDoc(placed);
+      expect(doc.containsKey('storeUid'), isTrue);
+      expect(doc['storeUid'], '');
+      expect(doc.containsKey('courierUid'), isTrue);
+      expect(doc['courierUid'], '');
+      // …and it still decodes as un-claimed.
+      final back = repo.fromDoc(RemoteDoc(placed.id, doc));
+      expect(back.storeUid, '');
+      expect(back.courierUid, '');
+    });
+
+    test("a store's claim+advance write (new→preparing) adds no courierUid key",
+        () {
+      const o = Order(
+        id: 'BS-77',
+        who: 'קבלן',
+        site: 'אתר',
+        items: 1,
+        sum: 100,
+        stage: 'preparing',
+        storeUid: 'store-a',
+      );
+      final doc = FirebaseOrdersRepository().toDoc(o);
+      expect(doc['storeUid'], 'store-a');
+      // rules storeStageOrClaimOnly: the diff may only touch stage + storeUid.
+      expect(doc.containsKey('courierUid'), isFalse);
     });
 
     test("absent fields DEFAULT to '' (legacy doc → zero regression)", () {
