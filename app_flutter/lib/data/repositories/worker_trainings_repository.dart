@@ -37,18 +37,18 @@ class WorkerTrainingsRepository {
   final String currentUid;
   final String employerId;
 
-  /// Read `workerTrainings/{uid}` and decode its `trainings`; empty when absent /
-  /// unreadable (never throws). Per-entry tolerant (a bad row is skipped).
+  /// Read `workerTrainings/{uid}` and decode its `trainings` — the empty list ONLY when the
+  /// server confirms there is no doc (a cache-only empty snapshot is withheld by
+  /// [readConfirmed]). THROWS when the read fails: "unknown" is not "empty", and
+  /// the notifier must never whole-list-write over a ledger it could not read
+  /// (that overwrote the worker's server history from a fresh/offline device).
+  /// Per-entry tolerant (a bad row is skipped).
   Future<List<WorkerTraining>> loadMine() async {
-    try {
-      final docs = await _source.snapshots().first;
-      for (final d in docs) {
-        if (d.id == currentUid) return _trainingsOf(d.data);
-      }
-      return const <WorkerTraining>[];
-    } on Object catch (_) {
-      return const <WorkerTraining>[];
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id == currentUid) return _trainingsOf(d.data);
     }
+    return const <WorkerTraining>[];
   }
 
   /// Merge-write the worker's WHOLE log to `workerTrainings/{uid}` as
