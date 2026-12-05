@@ -22,6 +22,7 @@
 // sub-fill from the start (right) edge.
 
 import 'package:buildsmart/data/persona_data.dart' show kTaskStatusLabel;
+import 'package:buildsmart/logic/calendar_days.dart';
 import 'package:buildsmart/logic/tasks_gantt.dart';
 import 'package:buildsmart/screens/worker_profile_screen.dart'
     show workerIndexForSession;
@@ -184,7 +185,7 @@ class _TasksGanttSheet extends ConsumerWidget {
                     bar: bar,
                     spanDays: layout.spanDays,
                     // earliest is non-null here (bars non-empty ⇒ ≥1 scheduled).
-                    start: earliest!.add(Duration(days: bar.startDay)),
+                    start: addCalendarDays(earliest!, bar.startDay),
                   ),
                   const SizedBox(height: BsTokens.space3),
                 ],

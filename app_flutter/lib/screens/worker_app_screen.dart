@@ -1,5 +1,6 @@
 import 'package:buildsmart/data/persona_data.dart';
 import 'package:buildsmart/data/task_skus_local.dart';
+import 'package:buildsmart/logic/calendar_days.dart';
 import 'package:buildsmart/screens/barcode_scanner.dart';
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/defects_sheet.dart';
@@ -683,7 +684,7 @@ class _WeekStripCard extends ConsumerWidget {
     // The seven days ending on today (today is the last/rightmost in RTL flow,
     // rendered start→end so the oldest is first).
     final days = [
-      for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i)),
+      for (var i = 6; i >= 0; i--) addCalendarDays(today, -i),
     ];
 
     // Day-keys with attendance for this worker (a dot source).

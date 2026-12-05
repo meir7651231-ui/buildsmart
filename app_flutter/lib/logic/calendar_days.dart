@@ -32,3 +32,11 @@ int daysBetweenDst(DateTime from, DateTime to) =>
 /// Sun→0..Sat→6, so subtracting it walks back to the week's Sunday.
 DateTime startOfWeekSunday(DateTime d) =>
     DateTime(d.year, d.month, d.day - (d.weekday % 7));
+
+/// Local midnight of the calendar date [days] after [d] (negative = before).
+/// Calendar arithmetic — `DateTime(y, m, d + k)` — never `add(Duration(days:
+/// k))`: a fixed 24h*k span across a DST night lands on 23:00 of the PREVIOUS
+/// date (fall-back) or skips into the next one's 01:00, so a day-strip, a
+/// gantt label or a drilldown target silently shows the wrong date.
+DateTime addCalendarDays(DateTime d, int days) =>
+    DateTime(d.year, d.month, d.day + days);

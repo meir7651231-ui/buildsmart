@@ -28,13 +28,17 @@ void main() {
       // date-reduction this is ~2 minutes → inDays 0 (caught in any timezone).
       expect(
         daysBetweenDst(
-            DateTime(2026, 3, 27, 23, 59), DateTime(2026, 3, 28, 0, 1)),
+          DateTime(2026, 3, 27, 23, 59),
+          DateTime(2026, 3, 28, 0, 1),
+        ),
         1,
       );
       // any two times on the SAME calendar date → 0
       expect(
         daysBetweenDst(
-            DateTime(2026, 3, 27, 0, 1), DateTime(2026, 3, 27, 23, 59)),
+          DateTime(2026, 3, 27, 0, 1),
+          DateTime(2026, 3, 27, 23, 59),
+        ),
         0,
       );
     });
@@ -65,6 +69,35 @@ void main() {
       expect([s.year, s.month, s.day], [2026, 3, 1]);
       // 2026-03-02 is a Monday → same Sunday (Mar 1).
       expect(startOfWeekSunday(DateTime(2026, 3, 2)).day, 1);
+    });
+  });
+
+  group('addCalendarDays — calendar-safe day offset (nightly 2026-12-05)', () {
+    // These assert DATE + local midnight. In a DST-observing TZ (run with
+    // TZ=Asia/Jerusalem) the old `add/subtract(Duration(days: k))` fails them:
+    // across fall-back Sun 2026-10-25 it lands on 23:00 of the previous date;
+    // across spring-forward Fri 2026-03-27 the 7-day strip loses a day.
+    test('fall-back week: Sunday + i is the i-th next date at midnight', () {
+      final sun = DateTime(2026, 10, 25);
+      for (var i = 0; i < 7; i++) {
+        final d = addCalendarDays(sun, i);
+        expect([d.year, d.month, d.day], [2026, 10, 25 + i]);
+        expect(d.hour, 0);
+      }
+    });
+
+    test('spring-forward: the 7-day strip ending Sun Mar 29 is 23..29', () {
+      final today = DateTime(2026, 3, 29);
+      final days = [for (var i = 6; i >= 0; i--) addCalendarDays(today, -i)];
+      expect(days.map((d) => d.day).toList(), [23, 24, 25, 26, 27, 28, 29]);
+      expect(days.every((d) => d.hour == 0), isTrue);
+    });
+
+    test('rolls across month and year boundaries', () {
+      final a = addCalendarDays(DateTime(2026, 12, 30), 3);
+      expect([a.year, a.month, a.day], [2027, 1, 2]);
+      final b = addCalendarDays(DateTime(2026, 3, 1), -1);
+      expect([b.year, b.month, b.day], [2026, 2, 28]);
     });
   });
 }
