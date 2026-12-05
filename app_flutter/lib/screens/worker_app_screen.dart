@@ -724,12 +724,12 @@ class _WeekStripCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: CfgText(
                   'worker.section.journal',
                   '📅 היומן שלי',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -817,7 +817,7 @@ class _DayChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fill = selected ? BsTokens.brand : Colors.transparent;
-    final numColor = selected ? bsOnAccent(context) : BsTokens.inkLight;
+    final numColor = selected ? bsOnAccent(context) : Theme.of(context).colorScheme.onSurface;
     return Semantics(
       button: true,
       selected: selected,
@@ -835,7 +835,7 @@ class _DayChip extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  color: selected ? BsTokens.brandDark : BsTokens.mutedLight,
+                  color: selected ? BsTokens.brandDark : Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
