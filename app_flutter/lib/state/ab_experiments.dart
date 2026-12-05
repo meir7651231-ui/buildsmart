@@ -1,4 +1,3 @@
-
 import 'package:buildsmart/state/prefs_persisted.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,7 +19,13 @@ class AbExperimentsNotifier extends StateNotifier<Map<String, String>>
 
   static const _key = 'bs.ab-experiments.v1';
 
-
+  // A bucket assigned in an earlier session is STICKY: if `ensure` picked a
+  // variant before the stored map loaded, the stored one wins (same user keeps
+  // the same variant). No @override — see note on [persistKey].
+  Map<String, String> mergeLoaded(
+    Map<String, String> stored,
+    Map<String, String> pending,
+  ) => {...pending, ...stored};
 
   /// If [experiment] already has a variant in [state], return it.
   /// Otherwise pick one deterministically from [variants] using
@@ -31,7 +36,10 @@ class AbExperimentsNotifier extends StateNotifier<Map<String, String>>
   String ensure(String experiment, List<String> variants) {
     if (variants.isEmpty) {
       throw ArgumentError.value(
-          variants, 'variants', 'must contain at least one variant');
+        variants,
+        'variants',
+        'must contain at least one variant',
+      );
     }
     final existing = state[experiment];
     if (existing != null) return existing;
@@ -62,5 +70,5 @@ class AbExperimentsNotifier extends StateNotifier<Map<String, String>>
 
 final abExperimentsProvider =
     StateNotifierProvider<AbExperimentsNotifier, Map<String, String>>(
-  (_) => AbExperimentsNotifier(),
-);
+      (_) => AbExperimentsNotifier(),
+    );
