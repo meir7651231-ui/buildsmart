@@ -68,6 +68,8 @@ import 'package:buildsmart/screens/lipskey_product_sheet.dart';
 import 'package:buildsmart/screens/lipskey_products_screen.dart' hide AttrKind;
 import 'package:buildsmart/screens/finder_screen.dart';
 import 'package:buildsmart/screens/install_studio_screen.dart';
+import 'package:buildsmart/screens/keyboard_destinations.dart'
+    show kbDestinationByLabel;
 import 'package:buildsmart/screens/legal_screen.dart';
 import 'package:buildsmart/state/app_profile.dart' show kProfileEmptyCatalog;
 import 'package:buildsmart/state/card_detail_mode.dart';
@@ -1668,6 +1670,38 @@ class _GlobalDiveTile extends ConsumerWidget {
 /// navigates to its screen; every other entry NARROWS the dive to its title (the
 /// dive's [keyboardDiveQueryProvider], the analogue of the old search bar setting
 /// [searchQueryProvider]).
+/// Tap handler for a non-product search hit ([_DiveEntryTile]). Legal titles
+/// open [LegalScreen]; a [SearchType.screen] hit with a same-label verified
+/// destination navigates there; anything else narrows the live dive to the hit.
+/// Top-level so the routing is testable without the [kGlobalSearch] panel.
+void openSearchEntry(WidgetRef ref, BuildContext context, SearchEntry entry) {
+  if (entry.title == 'תנאי שימוש' || entry.title == 'מדיניות פרטיות') {
+    Navigator.of(context).push(
+      LegalScreen.route(
+        initialTab: entry.title == 'תנאי שימוש'
+            ? LegalTab.terms
+            : LegalTab.privacy,
+      ),
+    );
+    return;
+  }
+  // A screen hit NAVIGATES when a verified destination of the same label
+  // exists (STATUS v6.88 deferred "SearchType.screen לא-מנווט"). Clear the
+  // dive query first, mirroring _GlobalDiveTile. Screens without a
+  // same-named destination keep the narrowing fallback below.
+  if (entry.type == SearchType.screen) {
+    final dest = kbDestinationByLabel(entry.title);
+    if (dest != null) {
+      ref.read(keyboardDiveQueryProvider.notifier).state = '';
+      dest.run(ref, context);
+      return;
+    }
+  }
+  // Narrow the LIVE dive to this hit (the dive-query analogue of the old
+  // search bar's searchQueryProvider = entry.title).
+  ref.read(keyboardDiveQueryProvider.notifier).state = entry.title;
+}
+
 class _DiveEntryTile extends ConsumerWidget {
   const _DiveEntryTile({required this.entry});
 
@@ -1705,21 +1739,7 @@ class _DiveEntryTile extends ConsumerWidget {
           ),
         ),
       ),
-      onTap: () {
-        if (entry.title == 'תנאי שימוש' || entry.title == 'מדיניות פרטיות') {
-          Navigator.of(context).push(
-            LegalScreen.route(
-              initialTab: entry.title == 'תנאי שימוש'
-                  ? LegalTab.terms
-                  : LegalTab.privacy,
-            ),
-          );
-          return;
-        }
-        // Narrow the LIVE dive to this hit (the dive-query analogue of the old
-        // search bar's searchQueryProvider = entry.title).
-        ref.read(keyboardDiveQueryProvider.notifier).state = entry.title;
-      },
+      onTap: () => openSearchEntry(ref, context, entry),
     );
   }
 }
