@@ -68,6 +68,8 @@ import 'package:buildsmart/screens/lipskey_product_sheet.dart';
 import 'package:buildsmart/screens/lipskey_products_screen.dart' hide AttrKind;
 import 'package:buildsmart/screens/finder_screen.dart';
 import 'package:buildsmart/screens/install_studio_screen.dart';
+import 'package:buildsmart/screens/keyboard_destinations.dart'
+    show kbDestinationByLabel;
 import 'package:buildsmart/screens/legal_screen.dart';
 import 'package:buildsmart/state/app_profile.dart' show kProfileEmptyCatalog;
 import 'package:buildsmart/state/card_detail_mode.dart';
@@ -1484,12 +1486,12 @@ class _DiveResultsView extends ConsumerWidget {
         : kVisibleSearchIndex.where((e) => e.matches(query)).take(4).toList();
 
     if (products.isEmpty && entries.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(BsTokens.space4),
+          padding: const EdgeInsets.all(BsTokens.space4),
           child: CfgText('catalog_screen.t14', 
             'אין תוצאות תואמות',
-            style: TextStyle(color: BsTokens.mutedLight),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
         ),
       );
@@ -1498,15 +1500,15 @@ class _DiveResultsView extends ConsumerWidget {
       children: <Widget>[
         for (final e in entries) _DiveEntryTile(entry: e),
         if (entries.isNotEmpty)
-          const Divider(height: 1, color: Color(0xFFF5F5F5)),
+          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
         Expanded(
           child: products.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(BsTokens.space4),
+                    padding: const EdgeInsets.all(BsTokens.space4),
                     child: CfgText('catalog_screen.t15', 
                       'אין מוצרים תואמים',
-                      style: TextStyle(color: BsTokens.mutedLight),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 )
@@ -1553,12 +1555,12 @@ class GlobalSearchResultsView extends ConsumerWidget {
         : const <SearchResult>[];
 
     if (products.isEmpty && entries.isEmpty && extras.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(BsTokens.space4),
+          padding: const EdgeInsets.all(BsTokens.space4),
           child: CfgText('catalog_screen.t16', 
             'אין תוצאות תואמות',
-            style: TextStyle(color: BsTokens.mutedLight),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
         ),
       );
@@ -1568,15 +1570,15 @@ class GlobalSearchResultsView extends ConsumerWidget {
         for (final e in entries) _DiveEntryTile(entry: e),
         for (final r in extras) _GlobalDiveTile(result: r),
         if (entries.isNotEmpty || extras.isNotEmpty)
-          const Divider(height: 1, color: Color(0xFFF5F5F5)),
+          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
         Expanded(
           child: products.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(BsTokens.space4),
+                    padding: const EdgeInsets.all(BsTokens.space4),
                     child: CfgText('catalog_screen.t17', 
                       'אין מוצרים תואמים',
-                      style: TextStyle(color: BsTokens.mutedLight),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 )
@@ -1668,6 +1670,38 @@ class _GlobalDiveTile extends ConsumerWidget {
 /// navigates to its screen; every other entry NARROWS the dive to its title (the
 /// dive's [keyboardDiveQueryProvider], the analogue of the old search bar setting
 /// [searchQueryProvider]).
+/// Tap handler for a non-product search hit ([_DiveEntryTile]). Legal titles
+/// open [LegalScreen]; a [SearchType.screen] hit with a same-label verified
+/// destination navigates there; anything else narrows the live dive to the hit.
+/// Top-level so the routing is testable without the [kGlobalSearch] panel.
+void openSearchEntry(WidgetRef ref, BuildContext context, SearchEntry entry) {
+  if (entry.title == 'תנאי שימוש' || entry.title == 'מדיניות פרטיות') {
+    Navigator.of(context).push(
+      LegalScreen.route(
+        initialTab: entry.title == 'תנאי שימוש'
+            ? LegalTab.terms
+            : LegalTab.privacy,
+      ),
+    );
+    return;
+  }
+  // A screen hit NAVIGATES when a verified destination of the same label
+  // exists (STATUS v6.88 deferred "SearchType.screen לא-מנווט"). Clear the
+  // dive query first, mirroring _GlobalDiveTile. Screens without a
+  // same-named destination keep the narrowing fallback below.
+  if (entry.type == SearchType.screen) {
+    final dest = kbDestinationByLabel(entry.title);
+    if (dest != null) {
+      ref.read(keyboardDiveQueryProvider.notifier).state = '';
+      dest.run(ref, context);
+      return;
+    }
+  }
+  // Narrow the LIVE dive to this hit (the dive-query analogue of the old
+  // search bar's searchQueryProvider = entry.title).
+  ref.read(keyboardDiveQueryProvider.notifier).state = entry.title;
+}
+
 class _DiveEntryTile extends ConsumerWidget {
   const _DiveEntryTile({required this.entry});
 
@@ -1675,17 +1709,21 @@ class _DiveEntryTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Theme-aware ink: the hard-coded light inks read near-invisible on the
+    // dark surface (same fix as the dark-mode waves).
+    final cs = Theme.of(context).colorScheme;
+    final muted = cs.onSurface.withValues(alpha: 0.6);
     return ListTile(
       dense: true,
       leading: Text(entry.emoji, style: const TextStyle(fontSize: 20)),
       title: Text(
         entry.title,
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+        style: TextStyle(color: cs.onSurface, fontSize: 14),
       ),
       subtitle: entry.breadcrumb.isNotEmpty
           ? Text(
               entry.breadcrumb,
-              style: const TextStyle(color: Color(0xFF666666), fontSize: 11),
+              style: TextStyle(color: muted, fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             )
@@ -1698,28 +1736,14 @@ class _DiveEntryTile extends ConsumerWidget {
         ),
         child: Text(
           entry.typeLabel,
-          style: const TextStyle(
-            color: Color(0xFF888888),
+          style: TextStyle(
+            color: muted,
             fontSize: 10,
             fontWeight: FontWeight.w500,
           ),
         ),
       ),
-      onTap: () {
-        if (entry.title == 'תנאי שימוש' || entry.title == 'מדיניות פרטיות') {
-          Navigator.of(context).push(
-            LegalScreen.route(
-              initialTab: entry.title == 'תנאי שימוש'
-                  ? LegalTab.terms
-                  : LegalTab.privacy,
-            ),
-          );
-          return;
-        }
-        // Narrow the LIVE dive to this hit (the dive-query analogue of the old
-        // search bar's searchQueryProvider = entry.title).
-        ref.read(keyboardDiveQueryProvider.notifier).state = entry.title;
-      },
+      onTap: () => openSearchEntry(ref, context, entry),
     );
   }
 }
