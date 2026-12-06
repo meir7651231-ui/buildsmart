@@ -1,5 +1,12 @@
 # WIRING CONTRACT — app_flutter
 
+## #pod-quota-rollback — 📸 תמונת-מסירה שנכשלה על מכסה כבר לא חוסמת את הבאות · rollback לרשומה בלבד — 2026-12-06
+הממצא הנדחה מ-v6.88 ("engine-concurrency: capturePod-rollback") אומת ותוקן.
+- **הרעלת-cache (MED · חי):** `SharedPreferences.setString` כותב ל-cache בזיכרון **לפני** הכתיבה לפלטפורמה ולא מבטל בכישלון. בווב, תמונה שנדחתה על מכסת-localStorage נשארה ב-`bs.pod-photos.v1` שבזיכרון ⇒ כל צילום-מסירה הבא (ו-`clear`) קידד מחדש את המפה הגדולה ונכשל — עד רענון. **תיקון:** `_mirrorPodPhoto` שומר את הערך האחרון-התקין ומשחזר אותו (`_restorePodPhotosCache`) בכל כישלון (false או חריגה).
+- **rollback רחב מדי (LOW):** `capturePod`/`captureSignature` שחזרו את **כל המפה** מלפני ה-await ⇒ מחקו מוטציות שנחתו בזמן הכתיבה (pickLine/stampCourier בהזמנה אחרת). **תיקון:** `_rollbackRecord(id, prev)` — מחזיר רק את הרשומה של אותה הזמנה.
+- **בדיקות:** 3 חדשות ב-`persona_fulfillment_test` מול חנות-prefs אמיתית שדוחה כתיבה (`_QuotaStore`): צילום-שני מצליח אחרי כישלון-מכסה · מוטציה מקבילה בהזמנה אחרת שורדת · חתימה שנכשלה לא מוחקת את התמונה. 2 מתוכן **אדומות על הקוד הישן** (אומת). 26/26.
+- **dev_dependency:** `shared_preferences_platform_interface` (כבר ב-lockfile כתלות-עקיפה, אותה גרסה 2.4.1 — אין הורדה חדשה) — דרוש כדי להזריק חנות שנכשלת ולבדוק את ה-cache האמיתי.
+
 ## #screen-sections-live-sync — 🖥️ ניהול-מסך מגיע לכל המשתמשים · סנכרון-שרת חי (בעלים-מפרסם · מגודר) — 2026-08-23
 "ניהול מסכים" (`screen_sections.dart`) שמר עד היום **מקומית בלבד** (SharedPreferences `bs.screen-sections.v1`) ⇒ סידור/הסתרה/שינוי-שם של סקציות מסך שהמנהל עשה **השפיע רק על המכשיר שלו**. הפרוסה מחווטת סנכרון-שרת חי במירור-מדויק של org-config-live המוכח: המנהל עורך → מפרסם ל**מסמך-שרת אחד ניתן-לכתיבה-ע"י-הבעלים** (`screenSectionsLive/current`), וכל קליינט קורא אותו **חי** ⇒ הפריסה שהמנהל בחר פעילה אצל כולם. **זה מה שסוגר את "ניהול מסך משפיע רק עליי".**
 - **`screen_sections_sink_firebase.dart` (חדש):** seam `ScreenSectionsDocPort` (read/write/remove/snapshots · Firebase-free-testable) + adapter Firestore lazy + `publishScreenSections` (ריק→remove · best-effort · **לעולם לא זורק**). דגלים+getters: `kScreenSectionsLive` (`SCREEN_SECTIONS_LIVE`) · `useScreenSectionsLive`/`canPublishScreenSections` = `kScreenSectionsLive && Firebase.apps.isNotEmpty`.
