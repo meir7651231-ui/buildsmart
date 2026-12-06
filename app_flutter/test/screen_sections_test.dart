@@ -4,6 +4,11 @@
 // per-screen, the reconcile survives changed defaults, persistence round-trips,
 // and reset leaves no trace.
 
+import 'package:buildsmart/data/board_accounts_local.dart' show kOwnerEmails;
+import 'package:buildsmart/state/screen_sections_live.dart'
+    show adoptScreenSectionsSnapshot;
+import 'package:buildsmart/state/screen_sections_sink_firebase.dart'
+    show ScreenSectionsDocPort, ownerGatedPublish, publishScreenSections;
 import 'package:buildsmart/state/screen_sections.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -125,7 +130,7 @@ void main() {
   //    received snapshot adopts without echoing back to the server. ────────────
   group('server-sync — publish on edit + adopt from remote', () {
     test('every edit pushes the canonical-minimal map to the publish hook; '
-        'reset pushes the empty string (⇒ shared-doc remove)', () {
+        'reset pushes the empty string (⇒ explicit reset marker)', () {
       final pushed = <String>[];
       final n = ScreenSectionsNotifier(
         publish: (encoded) {
@@ -139,7 +144,7 @@ void main() {
       expect(pushed.last, contains('hidden'));
       expect(pushed.last, contains(home));
       n.resetScreen(home);
-      expect(pushed.last, ''); // empty ⇒ remove the shared doc (back to defaults)
+      expect(pushed.last, ''); // empty ⇒ written as json:'' (back to defaults)
     });
 
     test('adoptRemote sets state from an encoded map WITHOUT re-publishing '
@@ -176,4 +181,70 @@ void main() {
       expect(n.visibleIds('home', defs), defs);
     });
   });
+
+  // ── hardening (nightly 2026-12-06 · audit of bc36aec) ──────────────────────
+  group('server-sync hardening', () {
+    test('an ABSENT shared doc (null snapshot) never wipes the saved layout',
+        () {
+      final n = ScreenSectionsNotifier();
+      addTearDown(n.dispose);
+      n.hide(home, 'b');
+      adoptScreenSectionsSnapshot(n, null);
+      expect(n.isHidden(home, 'b'), isTrue,
+          reason: 'never-published / offline-empty-cache is not a reset');
+      adoptScreenSectionsSnapshot(n, '');
+      expect(n.isHidden(home, 'b'), isFalse,
+          reason: 'only the explicit reset marker clears');
+    });
+
+    test('a malformed remote order (non-strings) never crashes a build', () {
+      final n = ScreenSectionsNotifier();
+      addTearDown(n.dispose);
+      n.adoptRemote('{"home":{"order":[1,"c",null],"hidden":[2,"a"],'
+          '"labels":{"b":3,"c":"סי"}}}');
+      expect(() => n.orderedIds(home, defs), returnsNormally);
+      expect(n.orderedIds(home, defs), ['c', 'a', 'b']);
+      expect(n.visibleIds(home, defs), ['c', 'b']);
+      expect(n.labelOf(home, 'b', 'B'), 'B');
+      expect(n.labelOf(home, 'c', 'C'), 'סי');
+    });
+
+    test('ownerGatedPublish fires only for the owner account', () async {
+      final pushed = <String>[];
+      Future<void> sink(String e) async => pushed.add(e);
+      String? who;
+      final gated = ownerGatedPublish(() => who, sink);
+
+      who = null;
+      await gated('x');
+      who = 'someone@example.com';
+      await gated('y');
+      expect(pushed, isEmpty, reason: 'signed-out / non-owner stays local');
+
+      who = kOwnerEmails.first;
+      await gated('z');
+      expect(pushed, ['z']);
+    });
+
+    test('publishScreenSections writes a reset as an explicit "" (never a '
+        'delete the live lane would ignore)', () async {
+      final port = _FakePort();
+      expect(await publishScreenSections(port, ''), isTrue);
+      expect(port.writes, ['']);
+      expect(port.removed, 0);
+    });
+  });
+}
+
+class _FakePort implements ScreenSectionsDocPort {
+  final writes = <String>[];
+  var removed = 0;
+  @override
+  Future<String?> read() async => writes.isEmpty ? null : writes.last;
+  @override
+  Future<void> write(String json) async => writes.add(json);
+  @override
+  Future<void> remove() async => removed++;
+  @override
+  Stream<String?> snapshots() => const Stream<String?>.empty();
 }

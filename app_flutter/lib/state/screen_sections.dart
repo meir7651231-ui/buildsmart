@@ -17,7 +17,9 @@ import 'package:buildsmart/state/screen_sections_sink_firebase.dart'
     show
         FirestoreScreenSectionsDocPort,
         canPublishScreenSections,
-        publishScreenSections;
+        ownerGatedPublish,
+        publishScreenSections,
+        screenSectionsAuthEmail;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,13 +31,21 @@ class ScreenLayout {
       {this.order = const [], this.hidden = const {}, this.labels = const {}});
 
   factory ScreenLayout.fromJson(Map<String, dynamic> j) => ScreenLayout(
+        // EAGER + type-filtered: a lazy `.cast<String>()` let a malformed
+        // remote doc (`{"order":[1]}`) pass adoptRemote's try and then throw a
+        // TypeError later inside a build (orderedIds) — crashing the screen.
+        // Non-string entries are dropped instead.
         order: (j['order'] as List<dynamic>? ?? const <dynamic>[])
-            .cast<String>(),
+            .whereType<String>()
+            .toList(),
         hidden: (j['hidden'] as List<dynamic>? ?? const <dynamic>[])
-            .cast<String>()
+            .whereType<String>()
             .toSet(),
-        labels: (j['labels'] as Map<String, dynamic>? ?? const {})
-            .map((k, v) => MapEntry(k, v as String)),
+        labels: <String, String>{
+          for (final e
+              in (j['labels'] as Map<String, dynamic>? ?? const {}).entries)
+            if (e.value is String) e.key: e.value as String,
+        },
       );
 
   final List<String> order;
@@ -254,9 +264,15 @@ final screenSectionsProvider =
   (_) => ScreenSectionsNotifier(
     // Inject the shared-doc publisher only in an armed+Firebase build; every
     // define-less / test / non-owner build gets a null hook ⇒ byte-identical.
+    // The hook is OWNER-GATED at call time: the reorder screen is open to every
+    // contractor, and a non-owner publish is denied by the rules — whose revert
+    // snapshot would then silently undo that user's own edit via adoptRemote.
     publish: canPublishScreenSections
-        ? (encoded) => publishScreenSections(
-            const FirestoreScreenSectionsDocPort(), encoded)
+        ? ownerGatedPublish(
+            screenSectionsAuthEmail,
+            (encoded) => publishScreenSections(
+                const FirestoreScreenSectionsDocPort(), encoded),
+          )
         : null,
   ),
 );

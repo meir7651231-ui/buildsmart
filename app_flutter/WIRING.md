@@ -1,5 +1,14 @@
 # WIRING CONTRACT — app_flutter
 
+## #screen-sections-sync-hardening — 🛡️ סנכרון ניהול-מסך: לא מוחק פריסות · לא קורס · לא מבטל עריכת לא-בעלים — 2026-12-06
+אודיט של bc36aec (#screen-sections-live-sync). הכל מאחורי `SCREEN_SECTIONS_LIVE` (כבוי ⇒ זהה-בייטים) — אבל כל אחד מהבאים היה יורה ברגע ההדלקה:
+- **(HIGH) מסמך חסר = מחיקה:** `snapshots()` ממפה מסמך/שדה חסר ל-null, והנתיב החי הפך אותו ל-`adoptRemote('')` ⇒ כשהמנהל עוד לא פרסם, או במכשיר offline עם cache ריק (exists=false), **כל הפריסות השמורות נמחקו** אצל כולם. **תיקון:** `adoptScreenSectionsSnapshot` (חדש · טהור · נבדק) מדלג על null. איפוס מכוון נכתב עכשיו כ-`json: ''` מפורש (`publishScreenSections` → `write('')` במקום `delete`), וזה הסימן היחיד שמנקה.
+- **(HIGH) לא-בעלים:** "סידור מסך הבית" פתוח לכל קבלן ⇒ עריכה ניסתה לפרסם, הכללים דחו, וה-snapshot המתקן ביטל בשקט את העריכה של המשתמש. **תיקון:** `ownerGatedPublish(screenSectionsAuthEmail, …)` — הפרסום יוצא רק כשהחשבון המחובר הוא בעלים (`isOwnerEmail`), נבדק בכל קריאה.
+- **(MED) מסמך פגום מפיל מסך:** `.cast<String>()` עצל עבר את ה-try ב-`adoptRemote` וזרק TypeError בתוך build (`orderedIds`). **תיקון:** `whereType<String>()` מיידי ל-order/hidden/labels — ערכים לא-מחרוזתיים נזרקים.
+- **לא תוקן · החלטה פתוחה:** פרסום של המנהל מחליף את **כל** המפה אצל כל לקוח ⇒ גם פריסות אישיות (`home`, `kbd:home`) של משתמשים נדרסות. צריך להחליט: לצמצם את המסמך המשותף למסכים שבשליטת-מנהל, או למזג מעל מפתחות אישיים.
+- **מרוץ `_load` מול snapshot ראשון — מטופל ב-#137 (לא כאן):** בלי prefs "חמים" זה לא משתחזר, אבל כשספק קודם כבר נגע ב-SharedPreferences (הסדר באפליקציה) — כן. PR #137 מוסיף latch `_touched`; שני ה-PRs נוגעים בשורות סמוכות ב-`screen_sections.dart` (מיזוג קל).
+- **בדיקות:** +4 ב-`screen_sections_test` (snapshot חסר לא מוחק · מסמך פגום לא קורס · שער-בעלים · איפוס = "" מפורש). 16/16 · 80 בכל הבדיקות הקשורות.
+
 ## #screen-sections-live-sync — 🖥️ ניהול-מסך מגיע לכל המשתמשים · סנכרון-שרת חי (בעלים-מפרסם · מגודר) — 2026-08-23
 "ניהול מסכים" (`screen_sections.dart`) שמר עד היום **מקומית בלבד** (SharedPreferences `bs.screen-sections.v1`) ⇒ סידור/הסתרה/שינוי-שם של סקציות מסך שהמנהל עשה **השפיע רק על המכשיר שלו**. הפרוסה מחווטת סנכרון-שרת חי במירור-מדויק של org-config-live המוכח: המנהל עורך → מפרסם ל**מסמך-שרת אחד ניתן-לכתיבה-ע"י-הבעלים** (`screenSectionsLive/current`), וכל קליינט קורא אותו **חי** ⇒ הפריסה שהמנהל בחר פעילה אצל כולם. **זה מה שסוגר את "ניהול מסך משפיע רק עליי".**
 - **`screen_sections_sink_firebase.dart` (חדש):** seam `ScreenSectionsDocPort` (read/write/remove/snapshots · Firebase-free-testable) + adapter Firestore lazy + `publishScreenSections` (ריק→remove · best-effort · **לעולם לא זורק**). דגלים+getters: `kScreenSectionsLive` (`SCREEN_SECTIONS_LIVE`) · `useScreenSectionsLive`/`canPublishScreenSections` = `kScreenSectionsLive && Firebase.apps.isNotEmpty`.
