@@ -1486,12 +1486,12 @@ class _DiveResultsView extends ConsumerWidget {
         : kVisibleSearchIndex.where((e) => e.matches(query)).take(4).toList();
 
     if (products.isEmpty && entries.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(BsTokens.space4),
+          padding: const EdgeInsets.all(BsTokens.space4),
           child: CfgText('catalog_screen.t14', 
             'אין תוצאות תואמות',
-            style: TextStyle(color: BsTokens.mutedLight),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
         ),
       );
@@ -1500,15 +1500,15 @@ class _DiveResultsView extends ConsumerWidget {
       children: <Widget>[
         for (final e in entries) _DiveEntryTile(entry: e),
         if (entries.isNotEmpty)
-          const Divider(height: 1, color: Color(0xFFF5F5F5)),
+          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
         Expanded(
           child: products.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(BsTokens.space4),
+                    padding: const EdgeInsets.all(BsTokens.space4),
                     child: CfgText('catalog_screen.t15', 
                       'אין מוצרים תואמים',
-                      style: TextStyle(color: BsTokens.mutedLight),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 )
@@ -1555,12 +1555,12 @@ class GlobalSearchResultsView extends ConsumerWidget {
         : const <SearchResult>[];
 
     if (products.isEmpty && entries.isEmpty && extras.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(BsTokens.space4),
+          padding: const EdgeInsets.all(BsTokens.space4),
           child: CfgText('catalog_screen.t16', 
             'אין תוצאות תואמות',
-            style: TextStyle(color: BsTokens.mutedLight),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
         ),
       );
@@ -1570,15 +1570,15 @@ class GlobalSearchResultsView extends ConsumerWidget {
         for (final e in entries) _DiveEntryTile(entry: e),
         for (final r in extras) _GlobalDiveTile(result: r),
         if (entries.isNotEmpty || extras.isNotEmpty)
-          const Divider(height: 1, color: Color(0xFFF5F5F5)),
+          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
         Expanded(
           child: products.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(BsTokens.space4),
+                    padding: const EdgeInsets.all(BsTokens.space4),
                     child: CfgText('catalog_screen.t17', 
                       'אין מוצרים תואמים',
-                      style: TextStyle(color: BsTokens.mutedLight),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 )
@@ -1709,17 +1709,21 @@ class _DiveEntryTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Theme-aware ink: the hard-coded light inks read near-invisible on the
+    // dark surface (same fix as the dark-mode waves).
+    final cs = Theme.of(context).colorScheme;
+    final muted = cs.onSurface.withValues(alpha: 0.6);
     return ListTile(
       dense: true,
       leading: Text(entry.emoji, style: const TextStyle(fontSize: 20)),
       title: Text(
         entry.title,
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+        style: TextStyle(color: cs.onSurface, fontSize: 14),
       ),
       subtitle: entry.breadcrumb.isNotEmpty
           ? Text(
               entry.breadcrumb,
-              style: const TextStyle(color: Color(0xFF666666), fontSize: 11),
+              style: TextStyle(color: muted, fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             )
@@ -1732,8 +1736,8 @@ class _DiveEntryTile extends ConsumerWidget {
         ),
         child: Text(
           entry.typeLabel,
-          style: const TextStyle(
-            color: Color(0xFF888888),
+          style: TextStyle(
+            color: muted,
             fontSize: 10,
             fontWeight: FontWeight.w500,
           ),

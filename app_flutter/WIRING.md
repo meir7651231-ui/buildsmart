@@ -5,6 +5,7 @@
 - **`catalog_screen.dart`:** הטיפול בלחיצה על `_DiveEntryTile` חולץ ל-`openSearchEntry(ref, context, entry)` (top-level · נבדק ללא דגל `kGlobalSearch`). תוצאה מסוג `SearchType.screen` שיש לה `KbDestination` באותה תווית → מנקה את שאילתת-הצלילה (כמו `_GlobalDiveTile`) ומנווטת. אין יעד תואם → נשאר הצמצום הקודם. משפטי (תנאי שימוש/פרטיות) — ללא שינוי.
 - **`keyboard_destinations.dart`:** יעד חדש `ספקים ומותגים` → `SuppliersScreen.route()` (מילות-מפתח: ספקים · מותגים · ליפסקי…). מגודר `!kProfileEmptyCatalog` — אותו שער של `kbSuppliersNodes` (קונכייה נקייה ⇒ אין קטלוג ⇒ אין מותג). כך `SuppliersScreen` ו-`LipskeyBrandScreen` נגישים שוב (קודם — אפס נקודות-כניסה).
 - **בדיקות:** `test/screens/search_screen_nav_test.dart` (4): מסך-ספקים מנווט + מנקה שאילתה + ליפסקי ברקן נפתח משם · מסך ללא יעד עדיין מצמצם · קטגוריה מצמצמת. `stage_clean_empty_test` — `keyboard_destinations.dart` נרשם במודע ב-`kCatalogGateConsumers`.
+- **dark-mode (screen-reviewer · חוסם < 7):** המסך שחזר להיות נגיש צבע טקסט קבוע-בהיר (`inkLight`/`black38`) ⇒ כותרת ושם-הספק כמעט בלתי-נראים בכהה (`textContrastGuideline` נכשל). `SuppliersScreen` + `_DiveEntryTile` + טקסט-ריק/מפריד של שתי תצוגות-הצלילה → `colorScheme.onSurface`/`outlineVariant`. אומת: ניגודיות + גודל-מטרה + תוויות עוברים בבהיר ובכהה.
 - **שינוי-התנהגות גלוי:** גם תוצאות-מסך אחרות שיש להן יעד בשם זהה (בית · חנות · התראות · שיחות · הסל שלי · ההזמנות שלי · שירותים · תכנון חיבור · עדכונים) מנווטות עכשיו במקום רק לצמצם.
 
 ## #screen-sections-live-sync — 🖥️ ניהול-מסך מגיע לכל המשתמשים · סנכרון-שרת חי (בעלים-מפרסם · מגודר) — 2026-08-23
