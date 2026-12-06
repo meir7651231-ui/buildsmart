@@ -133,6 +133,11 @@ dev_dependencies:
   # strictest analyzer preset
   very_good_analysis: ^7.0.0
 
+  # test-only: a SharedPreferencesStorePlatform that rejects writes, to pin the
+  # POD-photo quota-failure rollback against the REAL prefs cache. Already in
+  # the lockfile transitively (shared_preferences) — no new package downloaded.
+  shared_preferences_platform_interface: ^2.4.1
+
   # #4 — regenerates the Android (legacy + adaptive) + iOS launcher icons from
   # the brand source (web/icons), replacing the default Flutter logo. Generate
   # with `dart run flutter_launcher_icons`.
