@@ -17,6 +17,33 @@ import 'package:buildsmart/state/persona_fulfillment.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart'
+    show InMemorySharedPreferencesStore, SharedPreferencesStorePlatform;
+
+/// A prefs store that rejects (throws, like web localStorage over quota) any
+/// `bs.pod-photos.v1` write whose encoded value exceeds [limit] chars, and can
+/// optionally DELAY the main side-car write so a concurrent mutation lands
+/// while it is in flight.
+class _QuotaStore extends InMemorySharedPreferencesStore {
+  _QuotaStore({required this.limit, this.failSideCar = false})
+      : super.empty();
+  final int limit;
+  final bool failSideCar;
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    if (key.endsWith(_podPhotosKey) &&
+        value is String &&
+        value.length > limit) {
+      throw StateError('QuotaExceededError (simulated)');
+    }
+    if (failSideCar && key.endsWith(kFulfillmentKey)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      return false;
+    }
+    return super.setValue(valueType, key, value);
+  }
+}
 
 Future<void> _settle() =>
     Future<void>.delayed(const Duration(milliseconds: 60));
@@ -452,6 +479,75 @@ void main() {
       n.stampCourier('BS-1039', 'noam');
       expect(n.of('BS-1039').courierUser, 'noam',
           reason: 'the notifier stays usable after a corrupt load');
+    });
+  });
+
+  group('POD rollback — quota failure (prefs cache + per-record rollback)', () {
+    tearDown(() => SharedPreferences.setMockInitialValues({}));
+
+    test('a quota-rejected photo does NOT poison the prefs cache — the next '
+        'capture still lands', () async {
+      SharedPreferences.setMockInitialValues({});
+      SharedPreferencesStorePlatform.instance = _QuotaStore(limit: 200);
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final n = c.read(fulfillmentProvider.notifier);
+      await _settle();
+
+      final big = 'data:image/png;base64,${'A' * 500}';
+      const small = 'data:image/png;base64,BBBB';
+      expect(await n.capturePod('BS-A', big), isFalse,
+          reason: 'over quota ⇒ honest failure');
+      expect(n.of('BS-A').podCaptured, isFalse, reason: 'record rolled back');
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(_podPhotosKey) ?? '', isNot(contains('AAAA')),
+          reason: 'the rejected bytes must not linger in the prefs cache');
+
+      expect(await n.capturePod('BS-B', small), isTrue,
+          reason: 'one failed capture must not block every later capture');
+      final pods =
+          jsonDecode(prefs.getString(_podPhotosKey)!) as Map<String, dynamic>;
+      expect(pods.keys, ['BS-B']);
+    });
+
+    test('a failed capture rolls back ONLY its own record — a concurrent '
+        'mutation on another order survives', () async {
+      SharedPreferences.setMockInitialValues({});
+      SharedPreferencesStorePlatform.instance =
+          _QuotaStore(limit: 1 << 20, failSideCar: true);
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final n = c.read(fulfillmentProvider.notifier);
+      await _settle();
+
+      final pending = n.capturePod('BS-A', 'data:image/png;base64,AAAA');
+      n.pickLine('BS-B', 0); // lands while the side-car write is in flight
+      expect(await pending, isFalse);
+
+      expect(n.of('BS-A').podCaptured, isFalse);
+      expect(n.of('BS-B').lineStatus[0], LineStatus.picked,
+          reason: 'the rollback must not erase an unrelated order');
+    });
+
+    test('a failed signature rolls back only its record, keeping the photo '
+        'already captured on the same order', () async {
+      SharedPreferences.setMockInitialValues({});
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final n = c.read(fulfillmentProvider.notifier);
+      await _settle();
+      expect(await n.capturePod('BS-A', 'data:image/png;base64,AAAA'), isTrue);
+
+      SharedPreferencesStorePlatform.instance =
+          _QuotaStore(limit: 1 << 20, failSideCar: true);
+      // Reset the singleton so the failing store is picked up.
+      SharedPreferences.resetStatic();
+      expect(await n.captureSignature('BS-A', 'data:image/png;base64,SSSS'),
+          isFalse);
+      expect(n.of('BS-A').podCaptured, isTrue,
+          reason: 'the earlier photo on the same order is untouched');
+      expect(n.of('BS-A').podSigned, isFalse);
     });
   });
 }
