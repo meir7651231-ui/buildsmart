@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/repositories/worker_certs_repository.dart';
+import 'package:buildsmart/logic/calendar_days.dart';
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/remote_ledger_gate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,7 +67,7 @@ class WorkerCert {
     final today = DateTime(now.year, now.month, now.day);
     final exp = DateTime(expiry.year, expiry.month, expiry.day);
     if (exp.isBefore(today)) return CertExpiryStatus.expired;
-    if (exp.difference(today).inDays <= 31) {
+    if (daysBetweenDst(today, exp) <= 31) {
       return CertExpiryStatus.expiringSoon;
     }
     return CertExpiryStatus.valid;
