@@ -114,6 +114,19 @@ for (const s of ['light','dark']) {
 
 ---
 
+## 10. משטחים אחרים של Claude ששווים ל-BuildSmart
+
+| משטח | שימוש ב-BuildSmart |
+|---|---|
+| Claude for PowerPoint | ליטוש סופי של מצגת משקיעים אחרי ייצוא PPTX מ-Slides |
+| Claude for Google Slides/Sheets | אם עובדים עם שותפים ב-Google: גרפי פיננסים native |
+| Claude mobile + מצלמה | לצלם באתר בנייה (מדף, מוצר, תווית) ולקבל ניתוח, כהשראה לזרימות ברקוד/קטלוג |
+| Claude in Chrome / desktop | QA ויזואלי של ה-web app החי (GitHub Pages) מהמחשב של מאיר עם הלוגין שלו |
+| Motion (Team/Enterprise בלבד) | וידאו preview לחנויות. בחשבון הנוכחי אין גישה, אז החלופה היא הקלטת Playwright + ffmpeg |
+| API (vision) | בעתיד: זיהוי מוצר מתמונה בתוך האפליקציה עצמה |
+
+**תזכורת:** Claude לא מחולל תמונות raster. תמונות מוצר ושיווק צריכות צילום אמיתי או Adobe Firefly (connector).
+
 ### נספח: מה **לא** לעשות
 - לא לפרסם Artifact, לא להזמין דפוס, ולא לפרסם ברשתות בלי אישור מפורש.
 - לא להשתמש ב-"Copy Any Design" (העתקת עיצוב של אחרים).

@@ -18,7 +18,59 @@
 | E. Connectors (MCP) בקטלוג | 24 עיצוביים/סמוכים | 0 — אף אחד לא מחובר |
 | F. כלי סשן מיוחדים (DesignSync וכו׳) | 3 | 1 (DesignSync חסום — דורש login) |
 | G. כלים מקומיים ב-container | 13 | 12 (Flutter SDK הותקן בסשן; inkscape/rsvg/svgo/gs חסרים) |
-| **סה״כ** | **~104 פריטים** | |
+| **סה״כ** | **~104 פריטים** (+ ~20 משטחים/מוצרים בסעיף 0) | |
+
+---
+
+## 0. מפת שלוש עמודות — כל יכולות העיצוב של Claude, בכל המשטחים
+
+> לפי הבהרת היקף מהבעלים: כל היכולות של Claude, לא רק מה שמותקן בסשן.
+> **1** = זמין ונבדק בפועל בסשן הזה · **2** = זמין ל-Claude אבל דורש הפעלה/התקנה/התחברות של מאיר · **3** = קיים במוצר/משטח אחר של Claude (איפה ואיך).
+> פרטים, מגבלות וקישורים: בסעיפים A–I למטה ובסעיף I (מקורות).
+
+### עמודה 1 — זמין ונבדק בפועל בסשן הזה (Claude Code בענן)
+| יכולת | הוכחה |
+|---|---|
+| 7 Artifact types: Design (קנבס מוקאפים), Design System, Slides, Data, Whiteboard, Docs, Sheets + דף HTML חופשי | `list scope:"types"`, `quickstart` ×4, `read type_url` ×2. היצירה עצמה = publish, באישור מאיר |
+| 14 יכולות runtime ל-Artifact (db, assets, comments, room, sample, downloads, mcp, dictation, tts, user, files, desktop, artifact) | skill `artifact-capabilities` נטען, roster חי |
+| skills: `artifact-design`, `artifact-diagramming`, `artifact-capabilities`, `dataviz` (+ validator פלטה), `screen-reviewer` | נטענו. `validate_palette.js` הורץ על צבעי BuildSmart |
+| skills של קבצים: `pptx`, `pdf`, `docx`, `xlsx`, `docs`, `artifact-emulator`, `perfect-recipe` | ברשימת ה-skills (לא הופעלו) |
+| ראייה (vision): ניתוח צילומי מסך/תמונות | Claude קרא בסשן את צילום ה-Playwright ואת צילום המקלדת מ-Flutter ובדק אותם בעין |
+| Playwright + Chromium: צילומי מסך RTL, light/dark, viewport טלפון | הורץ, עברית תקינה |
+| Flutter 3.44 + golden tests | הותקן והורץ (`RUN_GOLDENS=1`: הרינדור תקין, baseline של Windows לא תואם) |
+| Pillow, ImageMagick, ffmpeg, LibreOffice, pdftoppm, npm/pip (lucide, cairosvg) | נבדקו ב-shell |
+| SVG/HTML/CSS ידני (דיאגרמות, אייקונים, מוקאפים) | מובנה, לפי `artifact-diagramming` |
+| מחקר רשת (WebSearch/WebFetch) | הורץ (סוכן web) |
+
+### עמודה 2 — זמין ל-Claude, דורש פעולה של מאיר
+| יכולת | מה מאיר צריך לעשות |
+|---|---|
+| **Figma connector** (design context, tokens/variables, Code Connect, FigJam) | claude.ai/customize/connectors → Figma → Connect (OAuth) → סשן חדש |
+| **Canva connector** (חיפוש, יצירה, autofill, export, resize) | כנ״ל → Canva |
+| **Adobe for creativity** (Photoshop, Lightroom, Illustrator, Firefly, Premiere, Express, InDesign, Stock: 50+ כלים) | כנ״ל → Adobe |
+| connectors יצירתיים נוספים: Blender, SketchUp, Autodesk Fusion, Affinity, Ableton, Splice, Resolume, Moda, Subframe, Wonder, Jitter, Beautiful.ai, Frontify, Miro, Webflow, Orshot, Picsart, Cardboard, Theysaid | כנ״ל. (3D/אודיו לא אומתו ברישום החשבון) |
+| plugins: Figma, Canva, Adobe, **Dart and Flutter**, **Design** (Anthropic), **frontend-design** (Anthropic), Flutter Skills, Very Good Flutter, UI Design Review, Mobile App Design iOS, appstore-screenshots, Pitch Deck Advisor, A11y Enforcer, Fairmind, ועוד ~15 | אישור כרטיס התקנה / קטלוג ה-plugins ב-claude.ai |
+| skills פתוחים של Anthropic: `canvas-design`, `theme-factory`, `brand-guidelines`, `algorithmic-art`, `slack-gif-creator`, `web-artifacts-builder` | להוסיף מ-github.com/anthropics/skills (העלאת skill לחשבון או plugin) |
+| `DesignSync` / `/design-sync` (סנכרון design system בין קוד ל-claude.ai) | להריץ `/design-login` בסשן Claude Code אינטראקטיבי (לא בענן). שים לב: Claude Design העצמאי נסגר 14.12.2026 |
+| Design System משלנו כברירת מחדל לכל עיצוב | אישור publish של Artifact |
+| Claude in Chrome / built-in browser / computer use **מהסשן הזה** (צילום מהמכשיר האמיתי) | לחבר מחשב דרך Remote Control (Claude desktop › Settings › Claude Code › Remote Control) |
+| Flutter SDK קבוע בסביבה | אישור setup script לסביבה |
+
+### עמודה 3 — קיים במוצר/משטח אחר של Claude
+| משטח | יכולת עיצובית | איך מגיעים | תוכנית |
+|---|---|---|---|
+| **claude.ai web/desktop: Artifacts** | אותם 7 סוגים + **Motion** (אנימציות הסבר, גרפים מונפשים, walkthrough → MP4) | צ׳אט › Output › Motion, או טאב Artifacts | Motion: Team (פעיל) / Enterprise (owner מפעיל), בטא. **לא זמין בחשבון של מאיר כרגע** |
+| **Claude Design** (claude.ai/design, לשעבר) | קנבס + design systems | עבר לתוך Artifacts ב-1.12.2026, נסגר 14.12.2026. "Move to Claude" או ZIP | כל התוכניות |
+| **Claude for PowerPoint / Excel / Word** | בניית שקפים ועיצוב מחדש בתוך PowerPoint, גרפים ומודלים ב-Excel | Microsoft AppSource → התקנה → התחברות ל-Claude | כל תוכנית בתשלום |
+| **Claude for Google Workspace** (בטא) | Slides: שקפים חדשים ועיצוב מחדש. Sheets: גרפים native ו-pivot. Docs | Google Workspace Marketplace → Extensions | Pro ומעלה |
+| **Claude in Chrome** (תוסף) | בדיקת UI מול מוקאפ, צילומים, GIF, console | Chrome Web Store, או `claude --chrome` ב-Claude Code מקומי | Pro ומעלה |
+| **Claude desktop app** | computer use, דפדפן מובנה, Cowork (קבצים מקומיים, PPTX/XLSX) | Settings › Capabilities / Cowork | בתשלום |
+| **Claude mobile (iOS/Android)** | voice mode + מצלמה/תמונות לניתוח (לצלם אתר בנייה או מסך) | אפליקציה › "+" | כל התוכניות (voice בטא) |
+| **Claude API** | vision (תמונה עד 10MB), PDF (עד 600 עמ׳), Files API, code execution (גרפים/קבצים), Skills pptx/xlsx/docx/pdf, computer use tool | platform.claude.com | מפתח API |
+| **Claude Tag (Slack)** | שיתוף תוצרים בערוצים | התקנה ב-Slack | Team/Enterprise |
+| **בתוך מוצרי שותפים** | Figma Make מופעל על ידי Claude (case study רשמי). Canva Design Engine בתוך Claude Design (newsroom של Canva) | בתוך Figma / Canva | לפי המוצר |
+
+**לא קיים בשום משטח (מאומת בתיעוד):** יצירת תמונות raster מקוריות (צילומים/איורים) כמו במחוללי תמונה. Claude מייצר HTML/SVG/קוד, דיאגרמות וגרפים, ומנתח תמונות. לתמונות מחוללות צריך connector חיצוני (Adobe Firefly דרך Adobe, AITOPIA וכו׳). מקור: https://support.claude.com/en/articles/9002504-can-claude-generate-images
 
 ---
 
@@ -224,6 +276,17 @@
 | Connectors יצירתיים [נקרא] | 28.4.2026: Adobe for creativity (Photoshop, Lightroom, Illustrator, Firefly, Premiere, Express, InDesign, Stock; 50+ כלים) + **Blender, Autodesk Fusion, Affinity by Canva, SketchUp, Ableton, Splice, Resolume** | https://claude.com/changelog/creative-tool-connectors · https://claude.com/marketplace/connectors-plugins?categories=creative |
 | חיבור connectors | Settings › Connectors / claude.ai/customize/connectors → Connect → OAuth. ב-Team/Enterprise admin מוסיף קודם | https://support.claude.com/en/articles/11176164-use-connectors · https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp |
 | Agent Skills רשמיים | `frontend-design`, `canvas-design` (פוסטרים PNG/PDF), `brand-guidelines` (מותג Anthropic), `theme-factory` (10 ערכות צבע/פונט), `algorithmic-art` (p5.js), `slack-gif-creator`, `web-artifacts-builder` (React+Tailwind+shadcn), docx/pptx/pdf/xlsx | https://github.com/anthropics/skills |
+
+| Motion artifact [נקרא] | אנימציות מבוססות-קוד, export MP4 בלבד, בלי מודל וידאו | https://support.claude.com/en/articles/17454997-get-started-with-claude-motion |
+| Office add-ins | PowerPoint/Excel/Word, GA, כל תוכנית בתשלום | https://claude.com/changelog/claude-for-excel-powerpoint-word-generally-available · https://claude.com/docs/office-agents/powerpoint · https://support.claude.com/en/articles/13521390 |
+| Google Workspace | Docs/Sheets/Slides add-on (בטא) | https://support.claude.com/en/articles/16951679-use-claude-in-google-docs-sheets-and-slides · https://workspace.google.com/marketplace/app/claude/12459801340 |
+| Desktop / Cowork / דפדפן מובנה | computer use, built-in browser, Cowork | https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork · https://support.claude.com/en/articles/16607400-use-the-built-in-browser-in-claude-cowork · https://claude.com/product/cowork |
+| Mobile voice + מצלמה | voice בטא, "+" למצלמה/תמונות | https://support.claude.com/en/articles/11101966-using-voice-mode-on-claude-mobile-apps |
+| יצירת תמונות | לא נתמך. HTML/SVG בלבד | https://support.claude.com/en/articles/9002504-can-claude-generate-images |
+| API | vision, PDF, Files, code execution, Skills | https://platform.claude.com/docs/en/build-with-claude/vision · https://platform.claude.com/docs/en/build-with-claude/pdf-support · https://platform.claude.com/docs/en/build-with-claude/files · https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool · https://platform.claude.com/docs/en/build-with-claude/skills-guide |
+| Claude in Chrome | GA, Pro ומעלה | https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome |
+| Claude Tag (Slack) | Team/Enterprise | https://support.claude.com/en/articles/11506255-get-started-with-claude-in-slack |
+| שותפים | Figma Make על Claude, Canva בתוך Claude Design | https://claude.com/customers/figma · https://canva.com/newsroom/news/canva-claude-design/ |
 
 **לא אומת ברשת:** פרטי `/design-login` (מופיע בהודעת השגיאה של `DesignSync` בסשן, לא בדף הרשמי שנקרא); דף רשמי של Anthropic על צילומי Playwright; זמינות connectors ב-Free plan.
 
