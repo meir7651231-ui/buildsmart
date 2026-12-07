@@ -66,7 +66,7 @@ void main() {
       expect(MonsterMath.formatPhone('0541'), '054-1');
     });
     test('landline', () => expect(MonsterMath.formatPhone('031234567'), '03-123-4567'));
-    test('strips junk, caps length', () => expect(MonsterMath.formatPhone('+972-54 123 45678999'), '9725412345'));
+    test('+972 is normalised to 0, junk stripped, length capped', () => expect(MonsterMath.formatPhone('+972-54 123 45678999'), '054-123-4567'));
     test('over-long mobile capped', () => expect(MonsterMath.formatPhone('05412345678'), '054-123-4567'));
   });
 

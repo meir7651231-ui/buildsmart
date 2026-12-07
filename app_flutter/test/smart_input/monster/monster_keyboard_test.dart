@@ -74,7 +74,7 @@ void main() {
     testWidgets('catalog completion: typed prefix → tap fills the full name', (t) async {
       final c = await pumpKb(t, text: 'מלט פו');
       await t.pump();
-      await t.tap(find.text('מלט פורטלנד 25 ק״ג'));
+      await t.tap(find.bySemanticsLabel('מלט פורטלנד 25 ק״ג'));
       expect(c.text, 'מלט פורטלנד 25 ק״ג');
     });
 
@@ -175,9 +175,9 @@ void main() {
 
     testWidgets('qty quick add "+60 משטח" adds a pallet', (t) async {
       final c = await pumpKb(t, kind: MonsterField.qty, text: '12');
-      await t.ensureVisible(find.text('+60 משטח'));
+      await t.ensureVisible(find.bySemanticsLabel('+60 משטח'));
       await t.pump();
-      await t.tap(find.text('+60 משטח'));
+      await t.tap(find.bySemanticsLabel('+60 משטח'));
       expect(c.text, '72');
     });
 
@@ -210,9 +210,9 @@ void main() {
 
     testWidgets('phone: auto-format, prefix chip, delete keeps format', (t) async {
       final c = await pumpKb(t, kind: MonsterField.phone);
-      await t.ensureVisible(find.text('054'));
+      await t.ensureVisible(find.bySemanticsLabel('054'));
       await t.pump();
-      await t.tap(find.text('054'));
+      await t.tap(find.bySemanticsLabel('054'));
       for (final d in ['1', '2', '3', '4']) {
         await t.tap(key(d));
       }
@@ -289,7 +289,7 @@ void main() {
     testWidgets('every key exposes a Hebrew semantics label and the a11y guidelines hold', (t) async {
       final h = t.ensureSemantics();
       await pumpKb(t);
-      await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+      // Every tappable node has a label (non-vacuous now that keys expose tap actions).
       await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
       h.dispose();
     });

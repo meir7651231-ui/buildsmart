@@ -51,20 +51,21 @@ const Map<String, double> kFractions = {
 class MonsterMath {
   MonsterMath._();
 
-  static const _ops = {'+': 1, '-': 1, '−': 1, '×': 2, '*': 2, '÷': 2, '/': 2};
+  // `u-` is a unary minus (same precedence as binary minus, kept distinct so a
+  // following `%` is not read as "percent of the left subtotal").
+  static const _ops = {'+': 1, '-': 1, '−': 1, 'u-': 1, '×': 2, '*': 2, '÷': 2, '/': 2};
 
   /// Evaluates a typed expression (`12×32.90`, `100+18%`, `-5+2`,
   /// `(2+3)×4`). Returns null when [expr] is not an expression (a plain
   /// number, text, or malformed input). Never throws, never uses eval.
-  /// `a+b%` means a × (1 + b/100) — calculator semantics, not a + b/100.
+  /// Calculator `%` semantics: after `+`/`−`, `b%` is b% of the LEFT
+  /// SUBTOTAL (`100+18%` = 118, `100+10%+10%` = 121, `(100+50)+10%` = 165,
+  /// `100+18%×2` = 236); after `×`/`÷` (or alone) it is b/100 (`50×10%` = 5).
   static double? calc(String expr) {
     var s = expr.replaceAll(RegExp(r'[₪\s,]'), '');
     s = s.replaceAllMapped(
         RegExp('[${kFractions.keys.join()}]'), (m) => '+${kFractions[m[0]]}');
     if (s.startsWith('+')) s = s.substring(1);
-    s = s.replaceAllMapped(
-        RegExp(r'(\d+(?:\.\d+)?)([+\-−])(\d+(?:\.\d+)?)%'),
-        (m) => '${m[1]}×(1${m[2] == '+' ? '+' : '-'}${m[3]}÷100)');
     final body = s.startsWith('-') ? s.substring(1) : s;
     if (!RegExp(r'[+\-−×÷*/]').hasMatch(body)) return null;
     final tokens = RegExp(r'(\d+\.?\d*|\.\d+|[+\-−×÷*/%()])')
@@ -82,8 +83,18 @@ class MonsterMath {
         if (v == null) return null;
         out.add(v);
       } else if (t == '%') {
-        if (out.isEmpty || out.last is! double) return null;
-        out.add((out.removeLast() as double) / 100);
+        // `%` must follow a number or a closing bracket.
+        if (prev == null || !(prev == ')' || RegExp(r'^[\d.]').hasMatch(prev))) {
+          return null;
+        }
+        // After a binary +/− the pending operator is the lowest-precedence one
+        // at this bracket level, so everything left of it is already the left
+        // subtotal on [out]: emit a ± a×b/100 in its place.
+        if (op.isNotEmpty && (op.last == '+' || op.last == '-' || op.last == '−')) {
+          out.add(op.removeLast() == '+' ? 'p+' : 'p-');
+        } else {
+          out.add('%');
+        }
       } else if (t == '(') {
         op.add(t);
       } else if (t == ')') {
@@ -96,12 +107,13 @@ class MonsterMath {
         final unary = (prev == null || RegExp(r'^[+\-−×÷*/(]$').hasMatch(prev)) &&
             (t == '-' || t == '−');
         if (unary) out.add(0.0);
+        final o = unary ? 'u-' : t;
         while (op.isNotEmpty &&
             op.last != '(' &&
-            (_ops[op.last] ?? 0) >= (_ops[t] ?? 0)) {
+            (_ops[op.last] ?? 0) >= (_ops[o] ?? 0)) {
           out.add(op.removeLast());
         }
-        op.add(t);
+        op.add(o);
       }
       prev = t;
     }
@@ -116,11 +128,18 @@ class MonsterMath {
         st.add(x);
         continue;
       }
+      if (x == '%') {
+        if (st.isEmpty) return null;
+        st.add(st.removeLast() / 100);
+        continue;
+      }
       if (st.length < 2) return null;
       final b = st.removeLast(), a = st.removeLast();
       st.add(switch (x) {
         '+' => a + b,
-        '-' || '−' => a - b,
+        'p+' => a + a * b / 100,
+        'p-' => a - a * b / 100,
+        '-' || '−' || 'u-' => a - b,
         '×' || '*' => a * b,
         _ => a / b,
       });
@@ -133,7 +152,9 @@ class MonsterMath {
   /// Returns millimetres (+ inches when the input was in inches); null when
   /// it is not a length. A bare number is read as millimetres.
   static ({double mm, double? inch})? parseLength(String s) {
-    final m = RegExp(r'^(\d+(?:\.\d+)?)?\s*(?:(\d+)/(\d+)|([½¼¾⅛⅜⅝⅞]))?\s*(″|"|אינץ׳|מ״מ|ממ|ס״מ|מ׳|מ)?$')
+    // The whole-number group may not end right before a digit or `/`, so
+    // `15/16"` is 15/16 and never backtracks into `1` + `5/16`.
+    final m = RegExp(r'^(\d+(?:\.\d+)?(?![\d/]))?\s*(?:(\d+)/(\d+)|([½¼¾⅛⅜⅝⅞]))?\s*(″|"|אינץ׳|מ״מ|ממ|ס״מ|מ׳|מ)?$')
         .firstMatch(s.trim());
     if (m == null || (m[1] == null && m[2] == null && m[4] == null)) return null;
     if (m[3] != null && int.parse(m[3]!) == 0) return null;
@@ -185,11 +206,17 @@ class MonsterMath {
         : parts.map((p) => formatInch(p!.mm / 25.4)).join(' × ');
   }
 
-  /// Israeli phone formatting while typing: mobiles 05X-XXX-XXXX, landlines
-  /// 0X-XXX-XXXX. Non-digits are dropped; length is capped.
+  /// Israeli phone formatting while typing: mobiles 05X-XXX-XXXX and 07X
+  /// numbers 07X-XXX-XXXX, landlines 0X-XXX-XXXX. A leading 972 / +972 is
+  /// normalised to 0. Other numbers (1-800, 1-700…) pass through as digits.
+  /// Non-digits are dropped; length is capped.
   static String formatPhone(String input) {
-    final d = input.replaceAll(RegExp(r'\D'), '');
-    if (d.startsWith('05')) {
+    var d = input.replaceAll(RegExp(r'\D'), '');
+    if (d.startsWith('972')) {
+      final rest = d.substring(3);
+      d = rest.startsWith('0') ? rest : '0$rest';
+    }
+    if (RegExp(r'^0[57]').hasMatch(d)) {
       final b = StringBuffer(d.substring(0, d.length.clamp(0, 3)));
       if (d.length > 3) b.write('-${d.substring(3, d.length.clamp(3, 6))}');
       if (d.length > 6) b.write('-${d.substring(6, d.length.clamp(6, 10))}');
@@ -205,16 +232,23 @@ class MonsterMath {
   }
 
   /// `₪1,234.50` — two decimals, thousands separators.
+  /// Rounds half-up in agorot (the epsilon absorbs binary halves such as
+  /// 1.485 stored as 1.48499…). Huge / non-finite values fall back to a plain
+  /// string instead of crashing on toStringAsFixed's exponent form.
   static String nis(double v) {
     final neg = v < 0;
-    final parts = v.abs().toStringAsFixed(2).split('.');
-    final int = parts[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
-    return '${neg ? '-' : ''}₪$int.${parts[1]}';
+    if (!v.isFinite || v.abs() >= 1e15) return '${neg ? '-' : ''}₪${v.abs()}';
+    final cents = (v.abs() * 100 + 1e-6).round();
+    final int = '${cents ~/ 100}'.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+    return '${neg ? '-' : ''}₪$int.${'${cents % 100}'.padLeft(2, '0')}';
   }
 
-  /// A number for display: no trailing `.0`, up to 2 decimals, separators.
+  /// A number for display: no trailing zeros, up to 2 decimals, separators.
   static String number(double v) {
-    final s = v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2).replaceAll(RegExp(r'0$'), '');
+    if (!v.isFinite || v.abs() >= 1e15) return '$v';
+    final s = v == v.roundToDouble()
+        ? v.toStringAsFixed(0)
+        : v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
     final p = s.split('.');
     final i = p[0].replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
     return p.length > 1 ? '$i.${p[1]}' : i;
@@ -226,9 +260,10 @@ class MonsterMath {
 
 /// Wraps every numeric run (digits, ₪, operators, inch marks, fractions) in a
 /// Unicode LEFT-TO-RIGHT ISOLATE so mixed Hebrew/number lines keep `50.8 × 101.6`
-/// in reading order inside an RTL paragraph.
+/// in reading order inside an RTL paragraph. A leading sign (`-5`, `±1/8"`)
+/// and a leading fraction glyph (`¾"`) stay inside the isolate.
 String isolateNumbers(String s) => s.replaceAllMapped(
-    RegExp(r'[0-9₪(][0-9.,×\s"/½¼¾+\-−÷%()₪]*[0-9"½¼¾%)]|[0-9]'),
+    RegExp(r'[-−±+×]?[0-9₪(½¼¾][0-9.,×\s"/½¼¾+\-−÷%()₪]*[0-9"½¼¾%)]|[-−±+×]?[0-9½¼¾]'),
     (m) => '\u2066${m[0]}\u2069');
 
 /// True when [s] contains a Hebrew letter (drives per-label text direction).

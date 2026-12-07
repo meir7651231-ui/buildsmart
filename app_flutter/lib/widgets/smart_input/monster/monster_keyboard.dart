@@ -15,6 +15,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'monster_engine.dart';
@@ -99,14 +100,28 @@ class MonsterKeyboard extends StatefulWidget {
 
 /// Public so tests can read/drive the mode without hunting widgets.
 class MonsterKeyboardState extends State<MonsterKeyboard> {
-  late MonsterField mode = widget.kind;
+  late MonsterField _mode = widget.kind;
+
+  /// The current layout. Switching it stops a running delete-repeat.
+  MonsterField get mode => _mode;
+  set mode(MonsterField k) {
+    if (k != _mode) _stopRepeat();
+    _mode = k;
+  }
+
   String layer = 'he'; // he · en · sym
   bool shift = false;
   late bool glove = widget.initialGlove;
   late bool oneHand = widget.initialOneHand;
   late bool sun = widget.initialSun;
   bool railLeft = true;
+
+  /// VAT preview toggle (price layout). Preview only — `=`/submit applies it.
   bool vat = false;
+
+  /// True right after `=`/submit wrote a VAT-inclusive price into the field
+  /// (the bar then reads "… כולל מע״מ"). Any edit clears it.
+  bool vatApplied = false;
 
   /// Test/golden hook: mutate public state and rebuild.
   @visibleForTesting
@@ -115,6 +130,15 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
   /// Alternates offered after a long-press (shown in the result bar).
   List<String>? alts;
   Timer? _repeat;
+  late String _lastText = widget.controller.text;
+
+  void _stopRepeat() {
+    _repeat?.cancel();
+    _repeat = null;
+  }
+
+  /// Minimum hit-area side for chips / toggles / tabs (≥ 48dp, 56 with gloves).
+  double get _hit => glove ? 56.0 : 48.0;
 
   @override
   void initState() {
@@ -125,25 +149,64 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
   @override
   void didUpdateWidget(MonsterKeyboard old) {
     super.didUpdateWidget(old);
-    if (old.controller != widget.controller) {
+    final controllerChanged = old.controller != widget.controller;
+    if (controllerChanged) {
       old.controller.removeListener(_onText);
       widget.controller.addListener(_onText);
+      _lastText = widget.controller.text;
     }
-    if (old.kind != widget.kind) mode = widget.kind; // focus moved to another kind of field
+    if (controllerChanged || old.kind != widget.kind) {
+      // Focus moved to another field: open on its kind and drop every
+      // per-field leftover (picker, shift, layer, VAT, a running repeat).
+      _stopRepeat();
+      mode = widget.kind;
+      alts = null;
+      shift = false;
+      layer = 'he';
+      vat = false;
+      vatApplied = false;
+    }
   }
 
   @override
   void dispose() {
-    _repeat?.cancel();
+    _stopRepeat();
     widget.controller.removeListener(_onText);
     super.dispose();
   }
 
   void _onText() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final t = widget.controller.text;
+    if (t != _lastText) {
+      _lastText = t;
+      vatApplied = false; // any edit clears the "כולל מע״מ" state
+    }
+    // The controller may be changed while another widget is building (e.g. a
+    // parent setting `controller.text` in didUpdateWidget) — defer then.
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      setState(() {});
+    }
   }
 
   String get text => widget.controller.text;
+
+  /// The caret/selection clamped into the current text (a stale selection
+  /// past the end must never throw).
+  static TextSelection _sel(TextEditingValue v) {
+    final len = v.text.length;
+    if (!v.selection.isValid) return TextSelection.collapsed(offset: len);
+    final a = v.selection.start.clamp(0, len), b = v.selection.end.clamp(0, len);
+    return a == b ? TextSelection.collapsed(offset: a) : TextSelection(baseOffset: a, extentOffset: b);
+  }
+
+  /// Phone formatting only applies while the field holds a phone-like value;
+  /// any other text is edited at the caret like a normal field.
+  bool get _phoneLike => RegExp(r'^[\d\- +]*$').hasMatch(text);
 
   // ───────────────────────── editing ─────────────────────────
   void _feedback({bool strong = false}) {
@@ -155,7 +218,7 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
 
   /// Inserts [s] at the caret (replacing a selection).
   void insert(String s) {
-    if (mode == MonsterField.phone) {
+    if (mode == MonsterField.phone && _phoneLike) {
       setText(MonsterMath.formatPhone(text + s));
       return;
     }
@@ -164,7 +227,7 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
       return;
     }
     final v = widget.controller.value;
-    final sel = v.selection.isValid ? v.selection : TextSelection.collapsed(offset: v.text.length);
+    final sel = _sel(v);
     final t = v.text.replaceRange(sel.start, sel.end, s);
     widget.controller.value = TextEditingValue(
       text: t,
@@ -175,13 +238,13 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
 
   /// Deletes one grapheme before the caret (or the selection).
   void backspace() {
-    if (mode == MonsterField.phone) {
+    if (mode == MonsterField.phone && _phoneLike) {
       final d = text.replaceAll(RegExp(r'\D'), '');
       setText(MonsterMath.formatPhone(d.isEmpty ? '' : d.substring(0, d.length - 1)));
       return;
     }
     final v = widget.controller.value;
-    final sel = v.selection.isValid ? v.selection : TextSelection.collapsed(offset: v.text.length);
+    final sel = _sel(v);
     if (!sel.isCollapsed) {
       widget.controller.value = TextEditingValue(
           text: v.text.replaceRange(sel.start, sel.end, ''),
@@ -200,12 +263,35 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
   void setText(String s) => widget.controller.value =
       TextEditingValue(text: s, selection: TextSelection.collapsed(offset: s.length));
 
-  /// `=`: commit the calculation in place.
+  /// The value a price/qty field stands for: the calculation, else the plain
+  /// number; null when neither (or not finite).
+  double? get _base {
+    final t = text.trim();
+    final b = MonsterMath.calc(t) ?? double.tryParse(t);
+    return b != null && b.isFinite ? b : null;
+  }
+
+  /// `=`: commit the calculation in place. In price mode with the VAT toggle
+  /// on, commits base × (1 + VAT) once and turns the toggle off.
   void equals() {
+    if (mode == MonsterField.price) {
+      final b = _base;
+      if (b == null) return;
+      if (vat) {
+        setText((b * (1 + MonsterMath.vat)).toStringAsFixed(2));
+        setState(() {
+          vat = false;
+          vatApplied = true;
+        });
+        return;
+      }
+      if (MonsterMath.calc(text.trim()) == null) return; // plain number: keep it as typed
+      setText(b.toStringAsFixed(2));
+      return;
+    }
     final c = MonsterMath.calc(text);
-    if (c == null) return;
-    final withVat = mode == MonsterField.price && vat ? c * (1 + MonsterMath.vat) : c;
-    setText(mode == MonsterField.price ? withVat.toStringAsFixed(2) : _plain(withVat));
+    if (c == null || !c.isFinite) return;
+    setText(_plain(c));
   }
 
   static String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v';
@@ -213,11 +299,14 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
   void step(double by) {
     final cur = MonsterMath.calc(text) ?? double.tryParse(text) ?? 0;
     final n = cur + by;
+    if (!n.isFinite) return; // e.g. a 400-digit number — never write "Infinity"
     setText(_plain(n < 0 ? 0 : (n * 100).roundToDouble() / 100));
   }
 
   void submit() {
-    if (mode != MonsterField.text && mode != MonsterField.phone) equals();
+    // Only qty and price commit their maths — a measure like `20×110` is two
+    // sides, not a product.
+    if (mode == MonsterField.qty || mode == MonsterField.price) equals();
     _feedback(strong: true);
     widget.onSubmit();
   }
@@ -227,22 +316,22 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
   String? get result {
     final t = text.trim();
     if (t.isEmpty) return null;
-    if (mode == MonsterField.qty || mode == MonsterField.price || mode == MonsterField.measure) {
-      final c = MonsterMath.calc(t);
-      if (c != null && mode != MonsterField.measure) {
-        return mode == MonsterField.price ? '= ${MonsterMath.nis(c)}' : '= ${MonsterMath.number(c)}';
+    if (mode == MonsterField.price) {
+      final b = _base;
+      if (b == null) return null;
+      if (vat) {
+        return '${MonsterMath.nis(b)} + מע״מ ${MonsterMath.nis(b * MonsterMath.vat)} = ${MonsterMath.nis(b * (1 + MonsterMath.vat))}';
       }
+      if (vatApplied) return '${MonsterMath.nis(b)} כולל מע״מ';
+      return MonsterMath.calc(t) != null ? '= ${MonsterMath.nis(b)}' : '${MonsterMath.nis(b)} לפני מע״מ';
+    }
+    if (mode == MonsterField.qty) {
+      final c = MonsterMath.calc(t);
+      if (c != null) return '= ${MonsterMath.number(c)}';
     }
     if (mode == MonsterField.measure) {
       final m = MonsterMath.measureInfo(t);
       return m == null ? null : '~ $m';
-    }
-    if (mode == MonsterField.price) {
-      final n = double.tryParse(t);
-      if (n == null) return null;
-      return vat
-          ? '${MonsterMath.nis(n)} + מע״מ ${MonsterMath.nis(n * MonsterMath.vat)} = ${MonsterMath.nis(n * (1 + MonsterMath.vat))}'
-          : '${MonsterMath.nis(n)} לפני מע״מ';
     }
     return null;
   }
@@ -250,7 +339,8 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
   /// Whether the result line repeats the typed input (maths / conversions),
   /// vs. a price breakdown that already contains it.
   bool get _showsInput =>
-      mode == MonsterField.measure || MonsterMath.calc(text.trim()) != null;
+      mode == MonsterField.measure ||
+      (MonsterMath.calc(text.trim()) != null && !(mode == MonsterField.price && vat));
 
   String get hint => switch (mode) {
         MonsterField.text => 'הקלד או בחר מהקטלוג',
@@ -302,6 +392,7 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
       case MonsterField.qty:
         final base = MonsterMath.calc(text) ?? double.tryParse(text) ?? 0;
         final n = v.startsWith('×') ? base * double.parse(v.substring(1)) : base + double.parse(v.substring(1));
+        if (!n.isFinite) return; // never write "Infinity" into the field
         setText(_plain(n));
       case MonsterField.phone:
         setText(MonsterMath.formatPhone(v));
@@ -366,22 +457,48 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
     final a = alts;
     if (a != null) {
       return SizedBox(
-        height: 40,
+        height: _hit,
         child: Row(
           textDirection: TextDirection.rtl,
           children: [
-            Text('בחר:', style: TextStyle(color: p.sub, fontSize: 15, fontWeight: FontWeight.w600)),
-            const SizedBox(width: 8),
-            for (final x in a)
-              Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: _Chip(key: ValueKey('alt-$x'), label: x, p: p, on: true, height: 36, fontSize: 22, onTap: () {
-                  insert(x);
-                  setState(() => alts = null);
-                }),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 64),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('בחר:',
+                    maxLines: 1,
+                    style: TextStyle(color: p.sub, fontSize: 15, fontWeight: FontWeight.w600)),
               ),
-            const Spacer(),
-            _Chip(label: 'ביטול', p: p, height: 36, onTap: () => setState(() => alts = null)),
+            ),
+            const SizedBox(width: 8),
+            // Scrolls instead of overflowing at large text scales.
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                reverse: true, // RTL: the first alternate sits next to "בחר:"
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  textDirection: TextDirection.rtl,
+                  children: [
+                    for (final x in a)
+                      _Chip(
+                          key: ValueKey('alt-$x'),
+                          label: x,
+                          p: p,
+                          on: true,
+                          height: 36,
+                          fontSize: 22,
+                          hit: _hit,
+                          margin: const EdgeInsets.only(left: 6),
+                          onTap: () {
+                            insert(x);
+                            setState(() => alts = null);
+                          }),
+                  ],
+                ),
+              ),
+            ),
+            _Chip(label: 'ביטול', p: p, height: 36, hit: _hit, onTap: () => setState(() => alts = null)),
           ],
         ),
       );
@@ -395,7 +512,7 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerRight,
           child: Text(
-            r == null ? hint : isolateNumbers(_showsInput ? '${text.trim()}  $r' : r),
+            r == null ? isolateNumbers(hint) : isolateNumbers(_showsInput ? '${text.trim()}  $r' : r),
             key: const ValueKey('monster-result'),
             textDirection: TextDirection.rtl,
             maxLines: 1,
@@ -412,14 +529,16 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
   }
 
   Widget _strip(MonsterPalette p, MonsterMetrics m) => SizedBox(
-        height: 44,
+        height: _hit,
         child: Row(children: [_toggles(p), const SizedBox(width: 2), Expanded(child: _completionsRow(p))]),
       );
 
   Widget _completionsRow(MonsterPalette p) {
     final c = completions;
+    // Gaps between chips are margins INSIDE each chip's hit area (no dead zones).
+    const gap = EdgeInsets.symmetric(horizontal: 3);
     return SizedBox(
-      height: 44,
+      height: _hit,
       child: c.isEmpty && mode == MonsterField.price
           ? Row(textDirection: TextDirection.rtl, children: [
               Flexible(
@@ -427,27 +546,30 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
                     label: '+ מע״מ 18%',
                     p: p,
                     on: vat,
+                    toggled: vat,
                     height: 38,
+                    hit: _hit,
+                    margin: gap,
                     semantics: 'הצג מחיר כולל מע״מ',
                     onTap: () => setState(() => vat = !vat)),
               ),
-              const SizedBox(width: 6),
-              Flexible(child: _Chip(label: 'הנחה %', p: p, height: 38, onTap: () => insert('−'))),
-              const SizedBox(width: 6),
-              Flexible(child: _Chip(label: '× כמות', p: p, height: 38, onTap: () => insert('×'))),
+              Flexible(child: _Chip(label: 'הנחה %', p: p, height: 38, hit: _hit, margin: gap, onTap: () => insert('−'))),
+              Flexible(child: _Chip(label: '× כמות', p: p, height: 38, hit: _hit, margin: gap, onTap: () => insert('×'))),
             ])
-          : ListView.separated(
+          : ListView.builder(
               key: const ValueKey('monster-strip'),
               scrollDirection: Axis.horizontal,
               reverse: true, // RTL: first completion at the right edge
               itemCount: c.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 6),
               itemBuilder: (_, i) => Center(
                 child: _Chip(
                   label: c[i].$1,
                   p: p,
                   height: 38,
-                  ltr: mode != MonsterField.text,
+                  hit: _hit,
+                  margin: gap,
+                  // Hebrew chips ("16 מ״מ", "+60 משטח") stay RTL with isolated numbers.
+                  ltr: mode != MonsterField.text && !hasHebrew(c[i].$1),
                   strong: i == 0 && text.isNotEmpty && mode == MonsterField.text,
                   onTap: () => _pickCompletion(c[i].$2),
                 ),
@@ -462,19 +584,19 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
       children: [
         for (final k in MonsterField.values)
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: _Chip(
-                label: k.label,
-                p: p,
-                on: mode == k,
-                height: m.chipH,
-                semantics: 'מקלדת ${k.label}',
-                onTap: () => setState(() {
-                  mode = k;
-                  alts = null;
-                }),
-              ),
+            child: _Chip(
+              label: k.label,
+              p: p,
+              on: mode == k,
+              selected: mode == k,
+              height: m.chipH,
+              hit: _hit,
+              margin: const EdgeInsets.only(left: 4),
+              semantics: 'מקלדת ${k.label}',
+              onTap: () => setState(() {
+                mode = k;
+                alts = null;
+              }),
             ),
           ),
       ],
@@ -484,10 +606,17 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
   /// The three site toggles, pinned at the LEFT end of the strip row (the
   /// completions scroll beside them) so the mode bar keeps full-size labels.
   Widget _toggles(MonsterPalette p) {
-    Widget tog(IconData ic, String label, bool on, VoidCallback f) => Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: _Chip(icon: ic, p: p, on: on, height: 40, width: 44, semantics: label, onTap: f),
-        );
+    Widget tog(IconData ic, String label, bool on, VoidCallback f) => _Chip(
+        icon: ic,
+        p: p,
+        on: on,
+        toggled: on,
+        height: 40,
+        width: 44,
+        hit: _hit,
+        margin: const EdgeInsets.only(right: 4),
+        semantics: label,
+        onTap: f);
     return Row(mainAxisSize: MainAxisSize.min, children: [
       tog(Icons.back_hand_outlined, 'מצב כפפות', glove, () => setState(() => glove = !glove)),
       tog(Icons.smartphone_outlined, 'מצב יד אחת', oneHand, () => setState(() => oneHand = !oneHand)),
@@ -509,6 +638,7 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
       String? hint,
       VoidCallback? onTap,
       Widget? icon,
+      bool? toggled,
       VoidCallback? onLongPress,
       VoidCallback? onLongEnd}) {
     final alt = kMonsterAlts[label];
@@ -522,6 +652,7 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
         fn: fn,
         act: act,
         big: big,
+        toggled: toggled,
         hint: hint ?? (alt != null && mode == MonsterField.text ? alt.first : null),
         semantics: semantics ?? label,
         onTap: () {
@@ -549,10 +680,16 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
       icon: Transform.flip(flipX: true, child: Icon(Icons.backspace_outlined, size: m.font, color: p.ink)),
       onTap: backspace,
       onLongPress: () {
-        _repeat?.cancel();
-        _repeat = Timer.periodic(const Duration(milliseconds: 70), (_) => backspace());
+        _stopRepeat();
+        _repeat = Timer.periodic(const Duration(milliseconds: 70), (_) {
+          if (!mounted || text.isEmpty) {
+            _stopRepeat(); // nothing left to delete
+            return;
+          }
+          backspace();
+        });
       },
-      onLongEnd: () => _repeat?.cancel());
+      onLongEnd: _stopRepeat);
 
   Widget _act(MonsterPalette p, MonsterMetrics m, {double flex = 1.5, String semantics = 'שלח'}) => _k(p, m, '',
       flex: flex,
@@ -579,6 +716,7 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
               flex: 1.5,
               fn: true,
               semantics: 'Shift',
+              toggled: shift,
               icon: Icon(shift ? Icons.keyboard_capslock_rounded : Icons.arrow_upward_rounded, size: m.font, color: p.ink),
               onTap: () => setState(() => shift = !shift)),
         for (final c in rows[2]) _k(p, m, cap(c)),
@@ -719,7 +857,10 @@ class MonsterKeyboardState extends State<MonsterKeyboard> {
       _row(m, [d('7'), d('8'), d('9')]),
       _row(m, [
         _k(p, m, 'הדבק', fn: true, semantics: 'הדבק מספר', onTap: () async {
+          final ctl = widget.controller;
           final c = await Clipboard.getData(Clipboard.kTextPlain);
+          // The field / layout may have changed while the clipboard was read.
+          if (!mounted || mode != MonsterField.phone || widget.controller != ctl) return;
           if (c?.text != null) setText(MonsterMath.formatPhone(c!.text!));
         }),
         d('0'),
@@ -771,6 +912,7 @@ class _Key extends StatefulWidget {
     this.act = false,
     this.big = false,
     this.hint,
+    this.toggled,
     this.onLongPress,
     this.onLongEnd,
   });
@@ -780,6 +922,9 @@ class _Key extends StatefulWidget {
   final String? hint;
   final Widget? icon;
   final bool fn, act, big;
+
+  /// Semantics toggle state (Shift); null = not a toggle.
+  final bool? toggled;
   final VoidCallback onTap;
   final VoidCallback? onLongPress, onLongEnd;
 
@@ -790,87 +935,120 @@ class _Key extends StatefulWidget {
 class _KeyState extends State<_Key> {
   bool _down = false;
 
+  /// A long-press is in progress (its end must always reach [_Key.onLongEnd]).
+  bool _long = false;
+
+  void _endLong() {
+    if (!_long) return;
+    _long = false;
+    widget.onLongEnd?.call();
+  }
+
+  @override
+  void dispose() {
+    _endLong(); // key rebuilt away mid-press → stop any repeat it started
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = widget.p, m = widget.m;
     final fill = widget.act ? p.act : (widget.fn ? p.keyFn : p.key);
     final ink = widget.act ? p.actInk : p.ink;
     final multi = widget.label.characters.length > 1;
+    // Screen readers get the same actions as touch. A hold-to-repeat
+    // long-press (it has an end callback) has no one-shot equivalent, so it
+    // is not exposed; the alternates picker is.
+    final semLong = widget.onLongEnd == null ? widget.onLongPress : null;
     return Semantics(
       button: true,
+      toggled: widget.toggled,
       label: widget.semantics,
+      onTap: widget.onTap,
+      onLongPress: semLong,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => setState(() => _down = true),
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: (_) => setState(() => _down = false),
-        onTap: widget.onTap,
-        onLongPressStart: widget.onLongPress == null ? null : (_) => widget.onLongPress!(),
-        onLongPressEnd: (_) {
-          widget.onLongEnd?.call();
-          if (_down) setState(() => _down = false);
-        },
-        child: Padding(
-          padding: EdgeInsets.all(m.gap / 2),
-          child: AnimatedScale(
-            scale: _down ? 0.93 : 1,
-            duration: const Duration(milliseconds: 60),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: _down ? Color.lerp(fill, p.ink, .12) : fill,
-                borderRadius: BorderRadius.circular(10),
-                border: p.borderWidth > 0 ? Border.all(color: p.line, width: p.borderWidth) : null,
-                boxShadow: p.borderWidth > 0 ? null : [BoxShadow(color: p.line, offset: const Offset(0, 1))],
-              ),
-              child: Stack(children: [
-                if (widget.hint != null && !widget.big)
-                  Positioned(
-                    top: 2,
-                    left: 4,
-                    right: 4,
-                    child: Text(widget.hint!,
-                        maxLines: 1,
-                        textAlign: TextAlign.left,
-                        textDirection: TextDirection.rtl,
-                        overflow: TextOverflow.clip,
-                        style: TextStyle(color: widget.act ? ink : p.sub, fontSize: 12, fontWeight: FontWeight.w700, height: 1)),
-                  ),
-                if (widget.hint != null && widget.big)
-                  Positioned(
-                    bottom: 3,
-                    left: 2,
-                    right: 2,
-                    child: Text(widget.hint!,
-                        maxLines: 1,
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: TextStyle(color: p.sub, fontSize: 12, fontWeight: FontWeight.w700, height: 1)),
-                  ),
-                Center(
-                  child: widget.icon ??
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(3, 0, 3, widget.big && widget.hint != null ? 14 : 0),
-                        child: FittedBox(
-                          // Never wrap, never clip: shrink a long label to fit.
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            widget.label,
-                            maxLines: 1,
-                            softWrap: false,
-                            // "−1", ".00", "?#+", "(" must not be bidi-mirrored.
-                            textDirection: hasHebrew(widget.label) ? TextDirection.rtl : TextDirection.ltr,
-                            style: TextStyle(
-                              color: ink,
-                              fontSize: widget.big ? m.font + 5 : (multi && widget.fn ? m.font - 5 : m.font),
-                              fontWeight: widget.act || widget.fn ? FontWeight.w700 : FontWeight.w500,
-                              height: 1.1,
+      // A pointer that lifts or is cancelled (e.g. the gesture arena drops it)
+      // always ends the long-press, even if onLongPressEnd never fires.
+      child: Listener(
+        onPointerUp: (_) => _endLong(),
+        onPointerCancel: (_) => _endLong(),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _down = true),
+          onTapCancel: () => setState(() => _down = false),
+          onTapUp: (_) => setState(() => _down = false),
+          onTap: widget.onTap,
+          onLongPressStart: widget.onLongPress == null
+              ? null
+              : (_) {
+                  _long = true;
+                  widget.onLongPress!();
+                },
+          onLongPressEnd: (_) {
+            _endLong();
+            if (_down) setState(() => _down = false);
+          },
+          child: Padding(
+            padding: EdgeInsets.all(m.gap / 2),
+            child: AnimatedScale(
+              scale: _down ? 0.93 : 1,
+              duration: const Duration(milliseconds: 60),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _down ? Color.lerp(fill, p.ink, .12) : fill,
+                  borderRadius: BorderRadius.circular(10),
+                  border: p.borderWidth > 0 ? Border.all(color: p.line, width: p.borderWidth) : null,
+                  boxShadow: p.borderWidth > 0 ? null : [BoxShadow(color: p.line, offset: const Offset(0, 1))],
+                ),
+                child: Stack(children: [
+                  if (widget.hint != null && !widget.big)
+                    Positioned(
+                      top: 2,
+                      left: 4,
+                      right: 4,
+                      child: Text(widget.hint!,
+                          maxLines: 1,
+                          textAlign: TextAlign.left,
+                          textDirection: TextDirection.rtl,
+                          overflow: TextOverflow.clip,
+                          style: TextStyle(color: widget.act ? ink : p.sub, fontSize: 12, fontWeight: FontWeight.w700, height: 1)),
+                    ),
+                  if (widget.hint != null && widget.big)
+                    Positioned(
+                      bottom: 3,
+                      left: 2,
+                      right: 2,
+                      child: Text(widget.hint!,
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(color: p.sub, fontSize: 12, fontWeight: FontWeight.w700, height: 1)),
+                    ),
+                  Center(
+                    child: widget.icon ??
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(3, 0, 3, widget.big && widget.hint != null ? 14 : 0),
+                          child: FittedBox(
+                            // Never wrap, never clip: shrink a long label to fit.
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              widget.label,
+                              maxLines: 1,
+                              softWrap: false,
+                              // "−1", ".00", "?#+", "(" must not be bidi-mirrored.
+                              textDirection: hasHebrew(widget.label) ? TextDirection.rtl : TextDirection.ltr,
+                              style: TextStyle(
+                                color: ink,
+                                fontSize: widget.big ? m.font + 5 : (multi && widget.fn ? m.font - 5 : m.font),
+                                fontWeight: widget.act || widget.fn ? FontWeight.w700 : FontWeight.w500,
+                                height: 1.1,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                ),
-              ]),
+                  ),
+                ]),
+              ),
             ),
           ),
         ),
@@ -894,6 +1072,10 @@ class _Chip extends StatelessWidget {
     this.width,
     this.fontSize = 14,
     this.semantics,
+    this.hit = 48,
+    this.margin = EdgeInsets.zero,
+    this.selected,
+    this.toggled,
   });
   final MonsterPalette p;
   final VoidCallback onTap;
@@ -903,42 +1085,70 @@ class _Chip extends StatelessWidget {
   final double height, fontSize;
   final double? width;
 
+  /// Minimum side of the tappable area (≥ 48dp; 56 in glove mode). The pill
+  /// ([height]/[width]) is centred inside it, and [margin] (the visual gap to
+  /// the neighbour) sits INSIDE the gesture area — no dead zones.
+  final double hit;
+  final EdgeInsets margin;
+
+  /// Semantics state: mode tabs are `selected`, site toggles / VAT are
+  /// `toggled`; plain chips expose neither (null).
+  final bool? selected, toggled;
+
   @override
   Widget build(BuildContext context) {
     final fg = on ? p.chipOnInk : p.ink;
+    void tap() {
+      HapticFeedback.selectionClick();
+      onTap();
+    }
+
+    final l = label;
+    final he = l != null && hasHebrew(l);
     return Semantics(
       button: true,
-      selected: on,
+      selected: selected,
+      toggled: toggled,
       label: semantics ?? label,
+      onTap: tap,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: Container(
-          height: height,
-          width: width,
-          constraints: const BoxConstraints(minWidth: 44),
-          padding: EdgeInsets.symmetric(horizontal: icon == null ? 10 : 0),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: on ? p.chipOn : p.strip,
-            borderRadius: BorderRadius.circular(10),
-            border: strong
-                ? Border.all(color: p.accent, width: 2)
-                : (p.borderWidth > 0 ? Border.all(color: p.line, width: p.borderWidth) : null),
-          ),
-          child: icon != null
-              ? Icon(icon, size: 20, color: fg)
-              : FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(label!,
-                      maxLines: 1,
-                      textDirection: ltr || !hasHebrew(label!) ? TextDirection.ltr : TextDirection.rtl,
-                      style: TextStyle(color: fg, fontSize: fontSize, fontWeight: FontWeight.w700)),
+        onTap: tap,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: hit, minHeight: hit),
+          child: Padding(
+            padding: margin,
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Container(
+                height: height,
+                width: width,
+                constraints: const BoxConstraints(minWidth: 44),
+                padding: EdgeInsets.symmetric(horizontal: icon == null ? 10 : 0),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: on ? p.chipOn : p.strip,
+                  borderRadius: BorderRadius.circular(10),
+                  border: strong
+                      ? Border.all(color: p.accent, width: 2)
+                      : (p.borderWidth > 0 ? Border.all(color: p.line, width: p.borderWidth) : null),
                 ),
+                child: icon != null
+                    ? Icon(icon, size: 20, color: fg)
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        // Hebrew labels stay RTL with their numbers bidi-isolated
+                        // ("16 מ״מ", "+60 משטח").
+                        child: Text(he ? isolateNumbers(label ?? '') : (label ?? ''),
+                            maxLines: 1,
+                            textDirection: ltr || !he ? TextDirection.ltr : TextDirection.rtl,
+                            style: TextStyle(color: fg, fontSize: fontSize, fontWeight: FontWeight.w700)),
+                      ),
+              ),
+            ),
+          ),
         ),
       ),
     );
