@@ -1,295 +1,297 @@
-# קטלוג יכולות העיצוב של Claude — עבור BuildSmart
+# יכולות העיצוב הנטיביות של Claude — עבור BuildSmart
 
-> נכתב: 2026-12-07 · ענף `claude/design-capabilities` · סשן Claude Code בענן (container).
-> **שיטה:** כל שורה סומנה לפי מה שנבדק **בפועל בסשן הזה** (קריאה לכלי / טעינת skill / הרצה).
-> מקרא עמודת "נבדק": ✅ נבדק בפועל · 🔎 נמצא בקטלוג/רישום (קריאת-מטא בלבד, לא הופעל) · ❌ נוסה ונחסם · ⚪ לא אומת (והסיבה).
-> **לא בוצע שום publish / התקנה / חיבור / שליחה.** כל הבדיקות היו קריאה-בלבד או הרצה מקומית ב-scratchpad.
+> גרסה 2 · 2026-12-07 · ענף `claude/design-capabilities`
+> **ההיקף:** מה ש-Claude (המודל) יודע לעצב, לייצר, לנתח ולשפר **בעצמו**, דרך קוד, טקסט וראייה, **בלי שום connector**. העיקרון: כל פורמט שאפשר לכתוב בקוד או בטקסט הוא יכולת עיצוב.
+> **הוכחה, לא רשימה:** לכל יכולת יש דוגמה אמיתית שקשורה ל-BuildSmart. היא נוצרה בסשן, רונדרה (Playwright / PIL / ffmpeg / LibreOffice / Flutter golden) ונבדקה ויזואלית.
+> **גלריה:** [`samples/INDEX.html`](samples/INDEX.html) (פותחים בדפדפן, אחרי clone).
+> כלים חיצוניים (connectors, plugins, סוגי Artifact, משטחים אחרים): בנספח [`CLAUDE_DESIGN_TOOLS_APPENDIX.md`](CLAUDE_DESIGN_TOOLS_APPENDIX.md).
 
----
+## במספרים
 
-## סיכום מהיר
-
-| קטגוריה | נמצאו | זמין עכשיו בלי פעולה של מאיר |
-|---|---|---|
-| A. Artifact types (תוצרים מוכנים ב-claude.ai) | 7 | כולם (יצירה = publish → דורש אישור) |
-| B. יכולות runtime של Artifact | 14 + `permissions` מובנה | כולן (בתוך Artifact שמפורסם) |
-| C. Skills מותקנים רלוונטיים לעיצוב | 13 | כולם |
-| D. Plugins בקטלוג (לא מותקנים) | 30 | 0 — כולם דורשים התקנה |
-| E. Connectors (MCP) בקטלוג | 24 עיצוביים/סמוכים | 0 — אף אחד לא מחובר |
-| F. כלי סשן מיוחדים (DesignSync וכו׳) | 3 | 1 (DesignSync חסום — דורש login) |
-| G. כלים מקומיים ב-container | 13 | 12 (Flutter SDK הותקן בסשן; inkscape/rsvg/svgo/gs חסרים) |
-| **סה״כ** | **~104 פריטים** (+ ~20 משטחים/מוצרים בסעיף 0) | |
-
----
-
-## 0. מפת שלוש עמודות — כל יכולות העיצוב של Claude, בכל המשטחים
-
-> לפי הבהרת היקף מהבעלים: כל היכולות של Claude, לא רק מה שמותקן בסשן.
-> **1** = זמין ונבדק בפועל בסשן הזה · **2** = זמין ל-Claude אבל דורש הפעלה/התקנה/התחברות של מאיר · **3** = קיים במוצר/משטח אחר של Claude (איפה ואיך).
-> פרטים, מגבלות וקישורים: בסעיפים A–I למטה ובסעיף I (מקורות).
-
-### עמודה 1 — זמין ונבדק בפועל בסשן הזה (Claude Code בענן)
-| יכולת | הוכחה |
+| | |
 |---|---|
-| 7 Artifact types: Design (קנבס מוקאפים), Design System, Slides, Data, Whiteboard, Docs, Sheets + דף HTML חופשי | `list scope:"types"`, `quickstart` ×4, `read type_url` ×2. היצירה עצמה = publish, באישור מאיר |
-| 14 יכולות runtime ל-Artifact (db, assets, comments, room, sample, downloads, mcp, dictation, tts, user, files, desktop, artifact) | skill `artifact-capabilities` נטען, roster חי |
-| skills: `artifact-design`, `artifact-diagramming`, `artifact-capabilities`, `dataviz` (+ validator פלטה), `screen-reviewer` | נטענו. `validate_palette.js` הורץ על צבעי BuildSmart |
-| skills של קבצים: `pptx`, `pdf`, `docx`, `xlsx`, `docs`, `artifact-emulator`, `perfect-recipe` | ברשימת ה-skills (לא הופעלו) |
-| ראייה (vision): ניתוח צילומי מסך/תמונות | Claude קרא בסשן את צילום ה-Playwright ואת צילום המקלדת מ-Flutter ובדק אותם בעין |
-| Playwright + Chromium: צילומי מסך RTL, light/dark, viewport טלפון | הורץ, עברית תקינה |
-| Flutter 3.44 + golden tests | הותקן והורץ (`RUN_GOLDENS=1`: הרינדור תקין, baseline של Windows לא תואם) |
-| Pillow, ImageMagick, ffmpeg, LibreOffice, pdftoppm, npm/pip (lucide, cairosvg) | נבדקו ב-shell |
-| SVG/HTML/CSS ידני (דיאגרמות, אייקונים, מוקאפים) | מובנה, לפי `artifact-diagramming` |
-| מחקר רשת (WebSearch/WebFetch) | הורץ (סוכן web) |
+| קטגוריות | **30** |
+| יכולות מודגמות | **69** |
+| הופקו, רונדרו ונבדקו בעין (✅) | **65** |
+| קוד שנכתב אבל אין סביבת הרצה ב-container (📝) | **4** (Blender, SwiftUI, Compose, Figma plugin) |
+| קבצי דוגמה | **170** (≈7MB) |
+| סבבי הרחבה | **3** הופקו + סבב 4 ממופה (סעיף "ידוע, לא הודגם") |
 
-### עמודה 2 — זמין ל-Claude, דורש פעולה של מאיר
-| יכולת | מה מאיר צריך לעשות |
+## מה הרינדור תפס (ערך הבדיקה הוויזואלית)
+
+הבדיקה הוויזואלית לא הייתה טקס. היא תפסה באגים אמיתיים, גם בדוגמאות שלי וגם באפליקציה עצמה:
+
+1. **באפליקציה (Flutter, רינדור golden אמיתי של המקלדת):** החץ של "שלח" לא משוקף ל-RTL · התווית "?123" נשברת לשתי שורות ונחתכת · רמזי הספרות בשורה העליונה קטנים ובניגודיות נמוכה. ראה [`samples/21-vision-critique/keyboard-annotated.png`](samples/21-vision-critique/keyboard-annotated.png).
+2. **ניגודיות המותג (חושבה בקוד):** `#F26B1D` כטקסט על לבן = **3.0:1**, כלומר AA-large בלבד. לטקסט קטן צריך `#D65A0E` או לבן על כתום כהה. צבעי chain (cyan/brass) נכשלים כטקסט וכצבעי גרף.
+3. **Design→Code ב-Flutter:** ה-golden תפס overflow אנכי של 16px, וגם שכל כפתורי "הוסף" יצאו מושבתים כי לא הועבר `onAdd`. שני הבאגים תוקנו לפני שה-golden עבר.
+4. **SVG עברי:** `direction="rtl"` עם `text-anchor="end"` גולש לצד הלא נכון, כי ב-RTL הערך `start` הוא הקצה הימני. תוקן במשאית ובדייליין.
+5. **SVG שנטען דרך `<img>` לא טוען משאבים חיצוניים**, ולכן הברקוד הוטמע inline בדייליין.
+
+## טקסונומיה מלאה, עם דוגמה לכל יכולת
+
+### איור וקטורי ואייקונים · [`samples/01-vector/`](samples/01-vector/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| אייקון אפליקציה (SVG, גרדיאנט, גריד 1024) | [app-icon.svg](samples/01-vector/app-icon.svg) · [app-icon.png](samples/01-vector/app-icon.png) | ✅ |  |
+| לוגו: טקסט שהומר ל-paths מתוך קובץ הפונט (fontTools), בלי תלות בפונט, עברית+לטינית | [logo-outlined.svg](samples/01-vector/logo-outlined.svg) · [logo-outlined.png](samples/01-vector/logo-outlined.png) | ✅ | הגליפים נשלפו מ-Heebo במשקל 800 (instancer של פונט משתנה) |
+| סט אייקונים קווי, 12 אייקונים בגריד 24, currentColor (light/dark) | [icon-set.svg](samples/01-vector/icon-set.svg) · [icon-set.png](samples/01-vector/icon-set.png) · [icons](samples/01-vector/icons/) | ✅ |  |
+| פטרן seamless (לבנים) | [pattern-brick.svg](samples/01-vector/pattern-brick.svg) · [pattern-brick.png](samples/01-vector/pattern-brick.png) | ✅ |  |
+| איור איזומטרי מחושב (הטלה מתמטית): משטח בלוקים + שקי מלט | [iso-site.svg](samples/01-vector/iso-site.svg) · [iso-site.png](samples/01-vector/iso-site.png) | ✅ |  |
+
+### UI/UX: מסכים, זרימות, מצבים · [`samples/02-ui/`](samples/02-ui/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| מסך אפליקציה מלא RTL 390×844 (קטלוג), light | [catalog-light.html](samples/02-ui/catalog-light.html) · [catalog-light.png](samples/02-ui/catalog-light.png) | ✅ | נתונים, מחירים ו-₪ אמיתיים, יעדי מגע 44px |
+| אותו מסך ב-dark mode | [catalog-dark.html](samples/02-ui/catalog-dark.html) · [catalog-dark.png](samples/02-ui/catalog-dark.png) | ✅ |  |
+| מסך מוצר עם איור מוצר ב-SVG | [product-detail.html](samples/02-ui/product-detail.html) · [product-detail.png](samples/02-ui/product-detail.png) | ✅ |  |
+| מצבים: ריק / שגיאה / טעינה (skeleton) / אופליין | [states.html](samples/02-ui/states.html) · [states.png](samples/02-ui/states.png) | ✅ |  |
+| Wireframe low-fi לזרימת checkout | [wireframe-checkout.html](samples/02-ui/wireframe-checkout.html) · [wireframe-checkout.png](samples/02-ui/wireframe-checkout.png) | ✅ |  |
+| דיאגרמת user-flow עם נתיב כשל | [user-flow.html](samples/02-ui/user-flow.html) · [user-flow.png](samples/02-ui/user-flow.png) | ✅ |  |
+
+### מערכת עיצוב ו-tokens · [`samples/03-design-system/`](samples/03-design-system/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| tokens.json כמקור אמת אחד (light/dark, spacing, radius, type) | [tokens.json](samples/03-design-system/tokens.json) | ✅ |  |
+| יצירת קוד אוטומטית מה-tokens: CSS custom properties + קובץ Dart ל-Flutter | [tokens.css](samples/03-design-system/tokens.css) · [bs_tokens.g.dart](samples/03-design-system/bs_tokens.g.dart) | ✅ |  |
+| דף רכיבים: כפתורים בכל המצבים (רגיל/לחוץ/פוקוס/מושבת), chips, שדות קלט כולל שגיאה, בהיר וכהה | [components.html](samples/03-design-system/components.html) · [components.png](samples/03-design-system/components.png) | ✅ |  |
+
+### טיפוגרפיה · [`samples/04-typography/`](samples/04-typography/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| סולם טיפוגרפי, משקלים, BiDi עברית+לטינית+מספרים, ספרות tabular | [type-scale.html](samples/04-typography/type-scale.html) · [type-scale.png](samples/04-typography/type-scale.png) | ✅ |  |
+| Subsetting לפונט web (fontTools → WOFF2): חיסכון של 80.3% | [Heebo-Regular-subset.woff2](samples/04-typography/Heebo-Regular-subset.woff2) · [font-subset-report.json](samples/04-typography/font-subset-report.json) | ✅ | 43,956 → 8,644 bytes |
+| המרת אותיות ל-outlines (paths) | [logo-outlined.svg](samples/04-typography/../01-vector/logo-outlined.svg) | ✅ | ראה 01 |
+
+### צבע · [`samples/05-color/`](samples/05-color/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| מטריצת ניגודיות WCAG שחושבה בקוד: 10 צבעי טקסט × 5 רקעים | [contrast-matrix.html](samples/05-color/contrast-matrix.html) · [contrast-matrix.png](samples/05-color/contrast-matrix.png) · [contrast-matrix.json](samples/05-color/contrast-matrix.json) | ✅ | ממצא: brand כטקסט על לבן = 3.0, כלומר AA-large בלבד |
+| סולם brand 50–900 נגזר מצבע אחד + ניגודיות לכל דרגה | [brand-ramp.html](samples/05-color/brand-ramp.html) · [brand-ramp.png](samples/05-color/brand-ramp.png) | ✅ |  |
+| ולידציית פלטת גרפים לעיוורון צבעים (skill dataviz) | — | ✅ | הורץ: צבעי chain נכשלו (ראה נספח) |
+
+### Layout וגריד · [`samples/06-layout/`](samples/06-layout/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| גריד 8pt + 4 עמודות מעל מסך אמיתי | [grid-overlay.html](samples/06-layout/grid-overlay.html) · [grid-overlay.png](samples/06-layout/grid-overlay.png) | ✅ |  |
+
+### מושן ואנימציה · [`samples/07-motion/`](samples/07-motion/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| Speed-dial של FAB (הדפוס של האפליקציה): CSS keyframes עם stagger, ‏reduced-motion | [fab-dial.html](samples/07-motion/fab-dial.html) · [fab-dial.png](samples/07-motion/fab-dial.png) · [fab-dial-strip.png](samples/07-motion/fab-dial-strip.png) | ✅ | 36 פריימים נלכדו ב-Web Animations API → ffmpeg |
+| מיקרו-אינטראקציה: הוספה לסל → צ׳קמרק מצויר | [add-to-cart.html](samples/07-motion/add-to-cart.html) · [add-to-cart-strip.png](samples/07-motion/add-to-cart-strip.png) · [add-to-cart.mp4](samples/07-motion/add-to-cart.mp4) | ✅ |  |
+| Lottie JSON שנכתב ידנית (2 שכבות, keyframes) + רינדור ב-lottie-web | [loader.lottie.json](samples/07-motion/loader.lottie.json) · [lottie-preview.html](samples/07-motion/lottie-preview.html) · [lottie-preview-strip.png](samples/07-motion/lottie-preview-strip.png) | ✅ |  |
+
+### תלת-ממד · [`samples/08-3d/`](samples/08-3d/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| סצנת three.js פרוצדורלית (צללים, PBR): משטח בלוקים + שקים | [pallet-scene.html](samples/08-3d/pallet-scene.html) · [pallet-scene.png](samples/08-3d/pallet-scene.png) | ✅ | WebGL ב-Chromium headless (SwiftShader) |
+| ייצוא glTF בינארי (GLB) מהסצנה | [pallet.glb](samples/08-3d/pallet.glb) | ✅ | מתאים ל-AR Quick Look / model-viewer |
+| מודל OBJ מחושב: בלוק בטון חלול 40×20×20 | [concrete-block.obj](samples/08-3d/concrete-block.obj) | ✅ | 72 קודקודים |
+| סקריפט Blender (bpy) לאותה סצנה | [blender_pallet.py](samples/08-3d/blender_pallet.py) | 📝 | Blender לא מותקן ב-container |
+
+### Shaders ואמנות גנרטיבית · [`samples/09-generative/`](samples/09-generative/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| GLSL fragment shader: מרקם בטון (fbm noise) + סוויפ כתום | [concrete-shader.html](samples/09-generative/concrete-shader.html) · [concrete-shader.png](samples/09-generative/concrete-shader.png) | ✅ |  |
+| אמנות גנרטיבית עם seed: קיר לבנים | [brick-wall-seed7.svg](samples/09-generative/brick-wall-seed7.svg) · [brick-wall-seed7.png](samples/09-generative/brick-wall-seed7.png) | ✅ |  |
+
+### ויזואליזציית נתונים · [`samples/10-dataviz/`](samples/10-dataviz/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| גרף עמודות + קו, כותרת = ממצא, צבע מוביל אחד, RTL | [spend-by-category.html](samples/10-dataviz/spend-by-category.html) · [spend-by-category.png](samples/10-dataviz/spend-by-category.png) | ✅ |  |
+
+### אינפוגרפיקה · [`samples/11-infographic/`](samples/11-infographic/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| "כמה אריחים צריך": 3 צעדים + תוכנית ריצוף, 1080×1350 | [tiles-calc.html](samples/11-infographic/tiles-calc.html) · [tiles-calc.png](samples/11-infographic/tiles-calc.png) | ✅ |  |
+
+### מיתוג · [`samples/12-branding/`](samples/12-branding/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| ספר מותג: מהות, 3 חלופות סלוגן, לוגו + מרווח, קול וטון (כן/לא), צבע | [brand-book.html](samples/12-branding/brand-book.html) · [brand-book.png](samples/12-branding/brand-book.png) | ✅ |  |
+
+### UX writing ומיקרו-קופי · [`samples/13-ux-writing/`](samples/13-ux-writing/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| 7 מצבים × כותרת/גוף/CTA + כללי כתיבה, גם כ-JSON לקוד | [microcopy.html](samples/13-ux-writing/microcopy.html) · [microcopy.png](samples/13-ux-writing/microcopy.png) · [microcopy.json](samples/13-ux-writing/microcopy.json) | ✅ |  |
+
+### מחקר משתמשים · [`samples/14-research/`](samples/14-research/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| 2 פרסונות (קבלן, ספקית) עם משמעות עיצובית | [personas.html](samples/14-research/personas.html) · [personas.png](samples/14-research/personas.png) | ✅ | נתונים מומצאים לדוגמה, צריך אימות בראיונות |
+| מפת מסע לקוח: 6 שלבים, עקומת רגש, הזדמנויות | [journey-map.html](samples/14-research/journey-map.html) · [journey-map.png](samples/14-research/journey-map.png) | ✅ |  |
+
+### דפוס ו-PDF · [`samples/15-print/`](samples/15-print/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| כרטיס ביקור 90×50 מ״מ + bleed של 3 מ״מ, עם QR | [business-card.html](samples/15-print/business-card.html) · [business-card.pdf](samples/15-print/business-card.pdf) · [business-card.png](samples/15-print/business-card.png) | ✅ | RGB. ל-CMYK אמיתי צריך ghostscript או בית דפוס |
+| פלייר A4 | [flyer-a4.html](samples/15-print/flyer-a4.html) · [flyer-a4.pdf](samples/15-print/flyer-a4.pdf) · [flyer-a4.png](samples/15-print/flyer-a4.png) | ✅ |  |
+| שלט בטיחות לאתר A3 לרוחב | [site-sign-a3.html](samples/15-print/site-sign-a3.html) · [site-sign-a3.pdf](samples/15-print/site-sign-a3.pdf) · [site-sign-a3.png](samples/15-print/site-sign-a3.png) | ✅ |  |
+| תווית מדף 70×40 מ״מ עם מחיר, QR ו-EAN-13 | [shelf-label.html](samples/15-print/shelf-label.html) · [shelf-label.pdf](samples/15-print/shelf-label.pdf) · [shelf-label.png](samples/15-print/shelf-label.png) | ✅ |  |
+
+### עיבוד תמונה בקוד · [`samples/16-image/`](samples/16-image/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| מוקאפ טלפון: צילום מסך אמיתי בתוך מסגרת מכשיר עם צל | [phone-mockup.png](samples/16-image/phone-mockup.png) · [phone-frame-transparent.png](samples/16-image/phone-frame-transparent.png) | ✅ | PIL |
+| צנרת תמונת מוצר: חיתוך חכם, תיקון צבע וחדות, דואוטון מותג, טשטוש + תווית RTL | [photo-pipeline.png](samples/16-image/photo-pipeline.png) | ✅ | על תמונה אמיתית מהריפו |
+| אופטימיזציה: WebP/AVIF/JPEG ב-3 גדלים + דוח | [optimized](samples/16-image/optimized/) | ✅ | PNG 252KB → AVIF 1600px 32KB |
+
+### ברקודים ו-QR · [`samples/17-codes/`](samples/17-codes/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| EAN-13 שקודד מהתקן (parity, ספרת ביקורת), SVG | [ean13-729000123456.svg](samples/17-codes/ean13-729000123456.svg) · [ean13-729000123456.png](samples/17-codes/ean13-729000123456.png) · [ean13.json](samples/17-codes/ean13.json) | ✅ |  |
+| QR למוצר (SVG וקטורי) | [qr-product.svg](samples/17-codes/qr-product.svg) · [qr-product.png](samples/17-codes/qr-product.png) | ✅ |  |
+
+### חומרי חנויות אפליקציות · [`samples/18-app-store/`](samples/18-app-store/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| צילום מסך לחנות 6.7" ‏(1290×2796) עם כותרת RTL | [screenshot-6.7in-1290x2796.png](samples/18-app-store/screenshot-6.7in-1290x2796.png) | ✅ |  |
+| Feature graphic ל-Google Play ‏1024×500 | [feature-graphic.html](samples/18-app-store/feature-graphic.html) · [feature-graphic.png](samples/18-app-store/feature-graphic.png) | ✅ |  |
+| ייצוא אייקון ב-8 גדלים (1024…48) | [icons](samples/18-app-store/icons/) | ✅ | cairosvg |
+
+### שיווק ורשתות · [`samples/19-marketing/`](samples/19-marketing/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| פוסט אינסטגרם 1080×1080 | [instagram-post.html](samples/19-marketing/instagram-post.html) · [instagram-post.png](samples/19-marketing/instagram-post.png) | ✅ |  |
+| מייל טרנזקציוני (table-layout תואם לקוחות מייל) | [email.html](samples/19-marketing/email.html) · [email.png](samples/19-marketing/email.png) | ✅ |  |
+
+### נגישות · [`samples/20-accessibility/`](samples/20-accessibility/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| סימולציית עיוורון צבעים (Machado 2009) על מסך אמיתי: פרוטנופיה/דאוטרנופיה/טריטנופיה | [colorblind-sim.png](samples/20-accessibility/colorblind-sim.png) | ✅ | numpy, מטריצות במרחב לינארי |
+| ביקורת יעדי מגע וניגודיות | [a11y-audit.json](samples/20-accessibility/a11y-audit.json) | ✅ |  |
+
+### ביקורת עיצוב מתמונה (vision) · [`samples/21-vision-critique/`](samples/21-vision-critique/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| ביקורת על רינדור אמיתי של האפליקציה (מקלדת Flutter מ-golden) עם סימון 3 בעיות | [keyboard-annotated.png](samples/21-vision-critique/keyboard-annotated.png) | ✅ | 1) חץ "שלח" לא משוקף ל-RTL · 2) "?123" נשבר ל-2 שורות ונחתך · 3) רמזי ספרות קטנים בניגודיות נמוכה |
+| השוואה ויזואלית (pixel diff) בין light ל-dark | [diff-light-vs-dark.png](samples/21-vision-critique/diff-light-vs-dark.png) · [diff-report.json](samples/21-vision-critique/diff-report.json) | ✅ |  |
+
+### מצגות · [`samples/22-presentation/`](samples/22-presentation/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| דק PPTX ‏(python-pptx, פסקאות RTL) → PDF (LibreOffice) → PNG | [pitch-sample.pptx](samples/22-presentation/pitch-sample.pptx) · [pitch-sample.pdf](samples/22-presentation/pitch-sample.pdf) · [pitch-sample-slide-1.png](samples/22-presentation/pitch-sample-slide-1.png) | ✅ |  |
+
+### שרטוט טכני / אדריכלות · [`samples/23-technical-drawing/`](samples/23-technical-drawing/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| תוכנית חדר רחצה ב-DXF (שכבות: קירות/כלים/אינסטלציה/מידות/טקסט) + רינדור | [bathroom-plan.dxf](samples/23-technical-drawing/bathroom-plan.dxf) · [bathroom-plan.png](samples/23-technical-drawing/bathroom-plan.png) | ✅ | נפתח ב-AutoCAD. תוויות באנגלית כי פונטי CAD לא תומכים בעברית |
+| כתב כמויות שחושב מאותה גיאומטריה | [takeoff.json](samples/23-technical-drawing/takeoff.json) | ✅ |  |
+
+### וידאו · [`samples/24-video/`](samples/24-video/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| סרטון preview אנכי 9:16 עם מעברי fade מרינדורים אמיתיים | [app-preview-9x16.mp4](samples/24-video/app-preview-9x16.mp4) · [app-preview-frame.png](samples/24-video/app-preview-frame.png) | ✅ | ffmpeg, ‏8 שניות |
+
+### Design → Code ו-Code → Design · [`samples/25-design-to-code/`](samples/25-design-to-code/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| כרטיס מוצר ב-Flutter מה-tokens + golden test (light/dark, RTL, Semantics) | [product_card.dart](samples/25-design-to-code/flutter/product_card.dart) · [product_card_golden_test.dart](samples/25-design-to-code/flutter/product_card_golden_test.dart) · [product_card_light.png](samples/25-design-to-code/flutter/product_card_light.png) | ✅ | flutter analyze נקי, 2/2 עוברים. הרינדור תפס 2 באגים: overflow אנכי, וכפתורים מושבתים כי לא הועבר onAdd |
+| אותו כרטיס ב-SwiftUI | [ProductCard.swift](samples/25-design-to-code/other/ProductCard.swift) | 📝 | אין Xcode |
+| אותו כרטיס ב-Jetpack Compose | [ProductCard.kt](samples/25-design-to-code/other/ProductCard.kt) | 📝 | אין Android SDK |
+| Code → Design: סקריפט plugin ל-Figma שמצייר את הכרטיס על הקנבס | [figma-plugin-code.js](samples/25-design-to-code/other/figma-plugin-code.js) | 📝 | דורש Figma desktop |
+
+### מסמכים מעוצבים · [`samples/26-documents/`](samples/26-documents/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| כתב כמויות xlsx: RTL, נוסחאות, סגנונות, גרף native | [boq-ramat-gan.xlsx](samples/26-documents/boq-ramat-gan.xlsx) · [boq-ramat-gan.png](samples/26-documents/boq-ramat-gan.png) · [boq-ramat-gan-chart.png](samples/26-documents/boq-ramat-gan-chart.png) | ✅ |  |
+| מפרט מוצר docx: ‏RTL (bidi), טבלה, ברקוד | [product-spec.docx](samples/26-documents/product-spec.docx) · [product-spec.png](samples/26-documents/product-spec.png) | ✅ |  |
+
+### גרפיקה סביבתית ורכבים · [`samples/27-environmental/`](samples/27-environmental/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| חיפוי (livery) למשאית אספקה, הטלת צד | [truck-livery.svg](samples/27-environmental/truck-livery.svg) · [truck-livery.png](samples/27-environmental/truck-livery.png) | ✅ |  |
+
+### אריזה · [`samples/28-packaging/`](samples/28-packaging/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| דייליין לשק מלט 25 ק״ג: חיתוך/קיפול/הדבקה/bleed, טקסט אזהרה, ברקוד מוטמע | [cement-bag-dieline.svg](samples/28-packaging/cement-bag-dieline.svg) · [cement-bag-dieline.png](samples/28-packaging/cement-bag-dieline.png) | ✅ | סכמטי, לא מידות יצרן |
+
+### ארכיטקטורת מידע · [`samples/29-information-architecture/`](samples/29-information-architecture/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| עץ ה-Menu FAB האמיתי (מ-CLAUDE.md) ב-Mermaid → SVG | [menu-ia.mmd](samples/29-information-architecture/menu-ia.mmd) · [menu-ia.html](samples/29-information-architecture/menu-ia.html) · [menu-ia.png](samples/29-information-architecture/menu-ia.png) | ✅ |  |
+
+### Web, SEO ושיתוף · [`samples/30-web-seo/`](samples/30-web-seo/)
+
+| יכולת | דוגמה | מצב | הערה |
+|---|---|---|---|
+| תמונת Open Graph ‏1200×630 לעמוד מוצר | [og-image.html](samples/30-web-seo/og-image.html) · [og-image.png](samples/30-web-seo/og-image.png) | ✅ |  |
+| תגיות meta: OG, Twitter, theme-color light/dark, אייקונים | [meta-tags.head.txt](samples/30-web-seo/meta-tags.head.txt) | ✅ |  |
+
+## סבבי הרחבה ("מה עוד אני יודע לעשות שלא כתבתי?")
+
+| סבב | מה נוסף |
 |---|---|
-| **Figma connector** (design context, tokens/variables, Code Connect, FigJam) | claude.ai/customize/connectors → Figma → Connect (OAuth) → סשן חדש |
-| **Canva connector** (חיפוש, יצירה, autofill, export, resize) | כנ״ל → Canva |
-| **Adobe for creativity** (Photoshop, Lightroom, Illustrator, Firefly, Premiere, Express, InDesign, Stock: 50+ כלים) | כנ״ל → Adobe |
-| connectors יצירתיים נוספים: Blender, SketchUp, Autodesk Fusion, Affinity, Ableton, Splice, Resolume, Moda, Subframe, Wonder, Jitter, Beautiful.ai, Frontify, Miro, Webflow, Orshot, Picsart, Cardboard, Theysaid | כנ״ל. (3D/אודיו לא אומתו ברישום החשבון) |
-| plugins: Figma, Canva, Adobe, **Dart and Flutter**, **Design** (Anthropic), **frontend-design** (Anthropic), Flutter Skills, Very Good Flutter, UI Design Review, Mobile App Design iOS, appstore-screenshots, Pitch Deck Advisor, A11y Enforcer, Fairmind, ועוד ~15 | אישור כרטיס התקנה / קטלוג ה-plugins ב-claude.ai |
-| skills פתוחים של Anthropic: `canvas-design`, `theme-factory`, `brand-guidelines`, `algorithmic-art`, `slack-gif-creator`, `web-artifacts-builder` | להוסיף מ-github.com/anthropics/skills (העלאת skill לחשבון או plugin) |
-| `DesignSync` / `/design-sync` (סנכרון design system בין קוד ל-claude.ai) | להריץ `/design-login` בסשן Claude Code אינטראקטיבי (לא בענן). שים לב: Claude Design העצמאי נסגר 14.12.2026 |
-| Design System משלנו כברירת מחדל לכל עיצוב | אישור publish של Artifact |
-| Claude in Chrome / built-in browser / computer use **מהסשן הזה** (צילום מהמכשיר האמיתי) | לחבר מחשב דרך Remote Control (Claude desktop › Settings › Claude Code › Remote Control) |
-| Flutter SDK קבוע בסביבה | אישור setup script לסביבה |
+| 1 | 01–14: וקטור, UI/UX, design system, טיפוגרפיה, צבע, layout, מושן, 3D, shaders/גנרטיבי, dataviz, אינפוגרפיקה, מיתוג, UX writing, מחקר |
+| 2 | 15–26: דפוס/PDF, עיבוד תמונה, ברקוד/QR, חנויות אפליקציות, שיווק, נגישות (סימולציית עיוורון צבעים), ביקורת מתמונה, מצגות PPTX, שרטוט DXF, וידאו, Design↔Code ב-4 שפות, מסמכים xlsx/docx. גם: subsetting לפונט, אופטימיזציית תמונות, pixel diff |
+| 3 | 27–30: livery לרכב, דייליין אריזה, ארכיטקטורת מידע (Mermaid), OG/SEO |
+| 4 | ממופה בטבלה הבאה: יכולות שאני יודע לבצע ולא הופקה להן דוגמה בסבב הזה |
 
-### עמודה 3 — קיים במוצר/משטח אחר של Claude
-| משטח | יכולת עיצובית | איך מגיעים | תוכנית |
+## ידוע, לא הודגם (סבב 4): עם השיטה
+
+| תחום | יכולת | איך (בקוד) | למה לא הודגם עכשיו |
 |---|---|---|---|
-| **claude.ai web/desktop: Artifacts** | אותם 7 סוגים + **Motion** (אנימציות הסבר, גרפים מונפשים, walkthrough → MP4) | צ׳אט › Output › Motion, או טאב Artifacts | Motion: Team (פעיל) / Enterprise (owner מפעיל), בטא. **לא זמין בחשבון של מאיר כרגע** |
-| **Claude Design** (claude.ai/design, לשעבר) | קנבס + design systems | עבר לתוך Artifacts ב-1.12.2026, נסגר 14.12.2026. "Move to Claude" או ZIP | כל התוכניות |
-| **Claude for PowerPoint / Excel / Word** | בניית שקפים ועיצוב מחדש בתוך PowerPoint, גרפים ומודלים ב-Excel | Microsoft AppSource → התקנה → התחברות ל-Claude | כל תוכנית בתשלום |
-| **Claude for Google Workspace** (בטא) | Slides: שקפים חדשים ועיצוב מחדש. Sheets: גרפים native ו-pivot. Docs | Google Workspace Marketplace → Extensions | Pro ומעלה |
-| **Claude in Chrome** (תוסף) | בדיקת UI מול מוקאפ, צילומים, GIF, console | Chrome Web Store, או `claude --chrome` ב-Claude Code מקומי | Pro ומעלה |
-| **Claude desktop app** | computer use, דפדפן מובנה, Cowork (קבצים מקומיים, PPTX/XLSX) | Settings › Capabilities / Cowork | בתשלום |
-| **Claude mobile (iOS/Android)** | voice mode + מצלמה/תמונות לניתוח (לצלם אתר בנייה או מסך) | אפליקציה › "+" | כל התוכניות (voice בטא) |
-| **Claude API** | vision (תמונה עד 10MB), PDF (עד 600 עמ׳), Files API, code execution (גרפים/קבצים), Skills pptx/xlsx/docx/pdf, computer use tool | platform.claude.com | מפתח API |
-| **Claude Tag (Slack)** | שיתוף תוצרים בערוצים | התקנה ב-Slack | Team/Enterprise |
-| **בתוך מוצרי שותפים** | Figma Make מופעל על ידי Claude (case study רשמי). Canva Design Engine בתוך Claude Design (newsroom של Canva) | בתוך Figma / Canva | לפי המוצר |
+| AR | צפייה במוצר בחלל אמיתי | `<model-viewer>` + ה-`pallet.glb` שכבר הופק · USDZ ל-iOS | צריך מכשיר אמיתי לבדיקה |
+| BIM/CAD | מודל IFC של קיר/חדר, STL להדפסת תלת-ממד | IfcOpenShell · numpy-stl | לא נדרש כרגע ל-BuildSmart |
+| חיתוך לייזר/CNC | שלטים ותבניות ב-SVG עם קווי חיתוך | SVG עם stroke 0.01mm, שכבות cut/engrave | — |
+| טפסים | תעודת משלוח PDF למילוי (AcroForm) | pypdf/reportlab. עברית דורשת shaping (python-bidi) | ספריית shaping לא מותקנת |
+| ספריית רכיבים חיה | Widgetbook (Flutter) / Storybook | קוד קטלוג רכיבים + golden לכל מצב | שינוי קוד אפליקציה, צריך נחיל 9×9 |
+| Tokens בתקן DTCG + Style Dictionary | pipeline אחד → CSS/Dart/Swift/Kotlin | Style Dictionary (npm) | ה-generator הפשוט כבר מודגם ב-03 |
+| וידאו מתוכנת | Remotion (React→MP4), אנימציית canvas | npm remotion + ffmpeg | ffmpeg כבר מודגם ב-24 |
+| Rive | state machines אינטראקטיביים | פורמט בינארי שנוצר בעורך Rive. Lottie הוא החלופה הפתוחה (מודגמת) | **מגבלה:** לא ניתן לכתוב `.riv` ישירות |
+| ספרות/פונט | עיצוב גליפים חדשים ובניית פונט (TTF) | fontTools pens / FontForge script | ייעודי. ההמרה לגליפים מודגמת ב-01 |
+| אייקון-פונט / SVG sprite | `<symbol>` sprite או TTF של אייקונים | fontTools / svg sprite | — |
+| מפות | מפת אזורי אספקה סכמטית, D3 geo | D3 + GeoJSON | דורש נתוני גבולות |
+| PWA | splash screens, manifest, maskable icons | cairosvg + JSON | ייצוא האייקונים מודגם ב-18 |
+| בדיקת UX אוטומטית | axe-core על דפים, ‏pseudo-localization (מחרוזות ארוכות ×1.4) | Playwright + axe | — |
+| מחקר | ניתוח card-sorting, תסריט ראיון, SUS, heuristic evaluation | Python/מסמכים | אין נתוני משתמשים |
+| A/B | יצירת וריאנטים (צבע/קופי/layout) לכל מסך, אוטומטית | תבנית + נתונים → N רינדורים | — |
+| מרצ׳נדייז | חולצות/קסדות/אפוד ממותג, מדבקות | SVG על תבנית מוצר | — |
+| סאונד | sonic logo / צליל אישור | WebAudio / sox → WAV | לא עיצוב חזותי. Claude לא שומע את התוצאה |
 
-**לא קיים בשום משטח (מאומת בתיעוד):** יצירת תמונות raster מקוריות (צילומים/איורים) כמו במחוללי תמונה. Claude מייצר HTML/SVG/קוד, דיאגרמות וגרפים, ומנתח תמונות. לתמונות מחוללות צריך connector חיצוני (Adobe Firefly דרך Adobe, AITOPIA וכו׳). מקור: https://support.claude.com/en/articles/9002504-can-claude-generate-images
+## מגבלות אמיתיות (מאומתות)
 
----
+- **אין יצירת תמונות raster "מצולמות" או איורים מציוריים** (diffusion). כל הוויזואל כאן בנוי מקוד: SVG, HTML/CSS, WebGL, PIL. לצילומי מוצר אמיתיים צריך צילום, או מחולל תמונות חיצוני (נספח).
+- **ראייה = פריימים, לא זמן:** אנימציה נבדקת בפריימים ובפס-פריימים, לא בצפייה רציפה.
+- **אין סביבות native:** Blender, Xcode, Android SDK ו-Figma desktop לא זמינים ב-container. הקוד שלהם נכתב (📝) ולא הורץ.
+- **CMYK אמיתי לדפוס** דורש ghostscript או בית דפוס. ה-PDF כאן הוא RGB עם bleed.
+- **CAD:** פונטי ה-SHX של DXF לא תומכים בעברית, ולכן התוויות בשרטוט באנגלית.
+- הנתונים בדוגמאות (מחירים, פרסונות, "6 שעות בשבוע") הם **לדוגמה** ודורשים אימות לפני שימוש חיצוני.
 
-## A. Artifact types — `Artifact action:"list" scope:"types"` + `quickstart` לכל intent
+## איך לשחזר
 
-נבדק: ✅ `list scope:"types"` החזיר 7 סוגים (כולם `[core]` של Anthropic). ✅ `quickstart` הורץ ל-`design`, `slides`, `document`, `other`. ✅ `read type_url` להוראות המלאות של Design ו-Design System.
-ממצא חשוב: **אין לחשבון אף Design System** ("the account lists no design systems") — כל דיזיין יוצא כרגע "בלי מערכת עיצוב".
+הסקריפטים שייצרו את הכל שמורים ב-[`samples/_generators/`](samples/_generators/). הם רצו מ-scratchpad, ולכן יש בהם נתיבים מוחלטים: `g1`–`g8` מייצרים, `render.js` מרנדר, ו-`g7_index.py` בונה את הגלריה והטבלאות מתוך manifest אחד. כל דוגמה שמורה עם קובץ המקור שלה (HTML/SVG/JSON/py/dart) לצד הרינדור, כך שאפשר לערוך את המקור ולרנדר מחדש. הכלים שנדרשו: Playwright+Chromium, Pillow, numpy, ffmpeg, ImageMagick, LibreOffice, pdftoppm, fontTools, ezdxf, qrcode, cairosvg, python-pptx, python-docx, openpyxl, three.js, lottie-web, mermaid (CDN), Flutter 3.44.
 
-| יכולת | איך מפעילים | תוצר | זמין? | נבדק | דורש |
-|---|---|---|---|---|---|
-| **Design** (קנבס) | `Artifact` publish עם `type_url` …/QKN21svewxgyPb6SYRqWnd + `title`, ואז קבצי `project/canvas.json` + `project/*.dc.html` | קנבס של artboards חיים: מסכי אפליקציה (390×844), דפי נחיתה, פוסטרים, פוסטים לרשתות, מודעות. Export ל-PDF/תמונה, "Send to" ל-Canva. תומך prototype flows, `data-props` (tweaks), תגובות, db, assets | כן | ✅ quickstart + read type | publish (אישור מאיר), Artifact פרטי כברירת מחדל |
-| **Design System** | `type_url` …/5M7UeXXcx16TP3vzVFNDzd | ספר-מותג חי: `README.md`, `tokens.json` (צבעים לפי theme light/dark, טיפוגרפיה, spacing, radius), רכיבים עם preview חי, נכסים (לוגו/אייקונים/פונטים). קנבסי Design "מתקינים" אותו | כן | ✅ read type | publish. יש מסלול `from-code.md` — בנייה מתוך קוד הריפו |
-| **Slides** | `type_url` …/8jTsAFQMFDb2oA8MsPJ2eL | מצגת 16:9 / 4:3, הורדה כ-PPTX או PDF | כן | ✅ quickstart | publish |
-| **Data** (דשבורד) | `type_url` …/GZLZthZ2sQjn7T16skfdeF | דשבורד / KPI / דוח עם מקור לכל מספר | כן | ✅ list | publish |
-| **Whiteboard** | `type_url` …/PLsEyfjXbDUM1iasW7rjLR | לוח אינסופי שיתופי (בלוקים, חצים, sticky) — flowcharts, ארכיטקטורה, retro | כן | ✅ list + quickstart | publish |
-| **Docs** | `type_url` …/Rp9naXUCj2xozpUkyQy19W + connector "Claude Docs" | מסמך עריך, export ל-DOCX/PDF/MD | כן (connector ה-Docs טעון בסשן) | ✅ quickstart document | publish |
-| **Sheets** | `type_url` …/RoVz4QPcPto4DDQBtvX1Jf | גיליון עם נוסחאות, הורדה כ-xlsx | כן | ✅ list | publish |
-| **דף HTML חופשי** (ללא type) | `Artifact` publish על קובץ `.html` | כל דף/כלי/הסבר/מוקאפ. CDNs מותרים: cdnjs, jsdelivr, unpkg, tailwind, jquery; פונטים: Google Fonts | כן | ✅ quickstart other (החזיר את הנחיות artifact-design) | publish |
+## נספח
 
-**Artifacts קיימים של מאיר** (✅ `list scope:"all"`): 25+ דפים, ביניהם `סיפור · BuildSmart`, `פנקס→שער · BuildSmart`, `3 עולמות · BuildSmart`, `עולם · BuildSmart`, `Pipe Photo Transfer`, `Gabi Logo Tuner`. כלומר כבר יש היסטוריה של דפי-מצגת ל-BuildSmart (כולם דפי web, אף אחד לא מסוג Design/Slides).
-
-**הערה — Claude Design העצמאי נסגר:** תיאור הכלי `DesignSync` בסשן קובע: "Standalone Claude Design (claude.ai/design) closes by December 14, 2026. Claude Design now lives in Claude." כלומר הקנבס/ה-Design System עברו לתוך ה-Artifact types שלמעלה.
-
----
-
-## B. יכולות runtime של Artifact — skill `artifact-capabilities`
-
-נבדק: ✅ ה-skill נטען, ה-roster החי של המשתמש: `artifact, assets, comments, db, desktop, dictation, downloads, files, mcp, room, sample, self, tts, user` + `permissions` מובנה. contract 0.2.103. קבצי `.d.ts` קיימים ב-bundle.
-
-| יכולת | מה זה נותן לדף | רלוונטיות ל-BuildSmart |
-|---|---|---|
-| `artifact` | הדף מפרסם את עצמו מחדש (polls, checklists) | צ׳קליסט החלטות עיצוב שמאיר מסמן |
-| `db` | DB משותף עם הרשאות לפי path | אוסף פידבק על מוקאפים מבעלי-מקצוע |
-| `assets` | העלאת תמונות/SVG/פונטים/וידאו (≤20MB) | ספריית אייקונים ותמונות מוצר |
-| `comments` | תגובות מעוגנות לאלמנטים | ביקורת מסך-מסך |
-| `room` | נוכחות חיה/cursors | סשן עיצוב משותף |
-| `sample` | הדף שואל את Claude (כולל תמונות) | מחולל וריאציות טקסט/UX copy בתוך הדף |
-| `downloads` | הדף מוריד קובץ שנוצר | ייצוא tokens / PNG |
-| `mcp` | הדף קורא ל-connectors של הצופה | (אחרי חיבור Figma/Canva) |
-| `dictation` / `tts` | דיבור→טקסט / הקראה | בדיקת UX קולי (BuildSmart יש חיפוש קולי) |
-| `user` | מי צופה | ייחוס פידבק |
-| `files` | קריאת קבצי פרויקט Claude Code | הצגת קבצי עיצוב מהריפו |
-| `desktop` | התקנה כאפליקציית דסקטופ | פחות רלוונטי |
-| `self` | שם ישן של `artifact` | — |
-
----
-
-## C. Skills מותקנים (רלוונטיים לעיצוב) — `ListSkills` + טעינה
-
-נבדק: ✅ `ListSkills` (17 skills בחשבון). ✅ `SearchSkills` ב-~30 מילות מפתח (כולל עברית: עיצוב/מצגת/לוגו) — כל חיפוש עיצובי החזיר רק את `screen-reviewer` (ו-`perfect-recipe`). כלומר **אין בחשבון skills של figma:* / canva:* / adobe-for-creativity:* מותקנים** — הם קיימים רק בתוך plugins לא מותקנים (סעיף D).
-
-| Skill | איך מפעילים | תוצר | נבדק |
-|---|---|---|---|
-| `artifact-design` | נטען אוטומטית לפני כל Artifact / דרך `quickstart intent:"other"` | חוזה דף + עקרונות עיצוב (VOICE/IDEA/PICTURE/COLOUR/TYPE/LAYOUT), דרישות 400px/dark/RTL-safe | ✅ (תוכנו התקבל דרך quickstart) |
-| `artifact-diagramming` | `Skill` | הנחיות דיאגרמות SVG inline (viewBox, currentColor, חיצים מתויגים) | ✅ נטען |
-| `artifact-capabilities` | `Skill` | ראה B | ✅ נטען |
-| `dataviz` | `Skill` | שיטת גרפים + **סקריפט ולידציה לפלטה** (`scripts/validate_palette.js`) | ✅ נטען + **הורץ** על צבעי BuildSmart (ראה ממצא למטה) |
-| `anthropic-skills:screen-reviewer` | `Skill` | ציון 1–10 למסכים: עקביות, RTL/עברית, נגישות, רספונסיביות, מצבי ריק/שגיאה, ביצועים; טבלה + merge/fix | ✅ נטען (לא הורצה סקירה) |
-| `anthropic-skills:artifact-emulator` | `Skill` | פתיחת Artifact ב-viewer אמיתי + צילום מסך Playwright + שגיאות console | 🔎 ברשימה (לא הורץ — אין Artifact לבדוק) |
-| `anthropic-skills:perfect-recipe` | `Skill` | מתכון "התוצאה הטובה ביותר" לעיצוב/מצגת/אפליקציה (skill של מאיר) | 🔎 ברשימה |
-| `anthropic-skills:pptx` | `Skill` | יצירה/עריכת PowerPoint | 🔎 ברשימה |
-| `anthropic-skills:pdf` | `Skill` | יצירה/מיזוג/watermark/OCR ל-PDF | 🔎 ברשימה |
-| `anthropic-skills:docx` / `xlsx` | `Skill` | Word / Excel | 🔎 ברשימה |
-| `anthropic-skills:docs` | `Skill` + connector Claude Docs | מסמך עריך | 🔎 ברשימה |
-| `anthropic-skills:chrome-browser` / `built-in-browser` / `computer-use` | `Skill` | שליטה בדפדפן/מחשב של מאיר (צילומי מסך מהמכשיר האמיתי) | ⚪ לא אומת — דורש מחשב מחובר (Remote Control); אין מכונה מחוברת |
-
-**ממצא אמיתי מ-`dataviz` (הורץ):** הפלטה `#F26B1D, #1F9D57, #22D3EE, #EAB308` (brand + success + chainCyan + chainBrass מ-`app_flutter/lib/theme/tokens.dart`) **נכשלה** כפלטת גרפים על רקע לבן: Lightness band FAIL ל-cyan ול-brass, ניגודיות 1.81 ו-1.92 (מתחת ל-3:1), והפרדת עיוורון-צבעים בין brand לירוק ΔE 6.3 (protan, מותר רק עם קידוד משני). כלומר צבעי ה-chain לא מתאימים לגרפים כמו שהם.
-
----
-
-## D. Plugins בקטלוג (לא מותקנים) — `SearchPlugins`
-
-נבדק: 🔎 `SearchPlugins` ב-5 סבבי מילות מפתח. `ListPlugins` = **ריק** (אין plugin מותקן בחשבון). התקנה = כרטיס `SuggestPluginInstall` → אישור מאיר. **לא הותקן כלום.**
-
-### D1. רשמיים / שותפים (מומלצים ראשונים)
-| Plugin | מפרסם | מה בפנים | רלוונטיות |
-|---|---|---|---|
-| **Figma** | Figma (קטלוג Knowledge Work) | 17 skills: `figma-use`, `figma-generate-design`, `figma-generate-library`, `figma-design-to-code`, `figma-code-connect`, `figma-spec`, `figma-use-figjam`, `figma-use-slides`, `figma-use-motion`, `figma-implement-motion`, `figma-3d-transforms`, `figma-shaders`, `figma-generate-diagram`, `figma-swiftui`… + MCP | גבוהה מאוד |
-| **Canva** | Canva | `canva-brand-check`, `canva-bulk-create`, `canva-design-feedback`, `canva-edit-design`, `canva-implement-feedback`, `canva-resize-for-social-media` + MCP | גבוהה (שיווק/חנויות) |
-| **Adobe for Creativity** | Adobe | 15 skills: `adobe-batch-edit-photos`, `adobe-create-social-variations`, `adobe-design-from-template`, `adobe-design-to-pdf`, `adobe-edit-quick-cut` (וידאו), `adobe-fonts`, `adobe-resize-photos-and-videos`, `adobe-retouch-portraits`, `adobe-anypdf/anypptx/anydocx/anyexcel`… + MCP | בינונית-גבוהה (תמונות מוצר, וידאו) |
-| **Design** | Anthropic | `design-critique`, `design-system`, `design-handoff`, `accessibility-review`, `ux-copy`, `user-research`, `research-synthesis` | גבוהה |
-| **frontend-design** | Anthropic | skill `frontend-design` (UI ברמה גבוהה, נגד "AI look") | בינונית (Preact/web) |
-| **Dart and Flutter** | Flutter (partner) | 25 skills כולל `flutter-add-widget-preview`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `flutter-setup-localization` + Dart MCP | גבוהה מאוד (הסטאק שלנו) |
-
-### D2. קהילה (Anthropic Directory, `tier: community`)
-| Plugin | עיקר | רלוונטיות |
-|---|---|---|
-| Flutter Skills (Zakaria Fatahi) | `i18n-rtl-l10n`, `widget-golden-and-a11y-testing`, `run-goldens-rebaseline`, `design-system-structure`, `design-review-workflow`, `motion-and-haptics`, Riverpod 3 | גבוהה מאוד |
-| Very Good AI Flutter Plugin | `accessibility`, `animations`, `material-theming`, `internationalization`, `green-gate` | גבוהה |
-| flutter-skills (Andrea D.) | `flutter-screen`, Riverpod 3, go_router | בינונית |
-| Mobile Design System | design system לאפליקציה חדשה ב-HTML+CSS + inspector | בינונית (greenfield בלבד) |
-| Mobile App Design (iOS) — UXKIN | מסכי iOS native, onboarding/paywall, review | בינונית |
-| UI Design Review — UXKIN | ביקורת מסך בטלפון+דסקטופ, ui-polish, ui-compare | גבוהה |
-| design-superpowers | direction, ds-make/manage, design-review, Figma אופציונלי | בינונית |
-| design-dev-bridge | `code-to-figma`, `figma-to-code`, `write-design-system-doc` | בינונית |
-| Figma to Code (React/Vue/HTML) | frame→רכיבים | נמוכה (לא Flutter) |
-| Fairmind Design | אימות Figma↔קוד, tokens, WCAG 2.1 AA, 10 subagents | בינונית |
-| A11y Enforcer | WCAG 2.2 ל-HTML/React (contrast, labels) | בינונית (ל-`app/`) |
-| audit-suite | 10 עדשות כולל Design/UX/A11y, `web-animation-design` | בינונית |
-| Intent | 17 skills UX (wireframe, journey, localize, evaluate) | בינונית |
-| Codesign (IMG.LY) | מנוע עיצוב מקומי, PDF הדפסה CMYK, וידאו, `localize`, `resize` | בינונית |
-| appstore-screenshots | צילומי חנות (Expo/RN: Maestro + fastlane + Pillow) | בינונית — הרעיון רלוונטי, הצנרת לא Flutter |
-| AnimatedWebs | אתרים מונפשים, WebGL gradients | נמוכה |
-| AI Logo Maker (ManyMotions) | 4 קונספטים ללוגו PNG | נמוכה-בינונית |
-| AITOPIA | תמונות/וידאו/מוזיקה, brand kit, מודעות מוצר | בינונית (שיווק) |
-| Social Media Skills (106) | `thumbnail-design`, `carousel-writer`, `infographic`, `ai-video`, `suno`, `runway`… | נמוכה-בינונית |
-| ScreenshotOne | צילומי מסך אתרים (שירות חיצוני) | נמוכה — יש Playwright מקומי |
-| Pitch Deck Advisor | מבנה מצגת משקיעים (YC/Sequoia/a16z) | בינונית |
-| Social/others: Deck, cartographer, Voice Messages, Agent Design, Backend Design, Factory, guide, story | לא עיצוביים — הופיעו בחיפוש, הוצאו | — |
-
----
-
-## E. Connectors (MCP) — `ListConnectors` + `SearchMcpRegistry`
-
-נבדק: ✅ `ListConnectors` — מותקן רק **Gmail** (`needs_reconnect`, לא עיצובי). 🔎 `SearchMcpRegistry` ב-6 סבבים. ✅ `ToolSearch "figma canva adobe design image"` — **אין שום כלי Figma/Canva/Adobe טעון בסשן**. ❌ ניסיון חיבור: אין דרך להתחבר מתוך הסשן — חיבור נעשה רק ב-`https://claude.ai/customize/connectors` ואז **סשן חדש** (מתועד ב-`read_documentation connectors.add`).
-
-| Connector | מה נפתח אחרי חיבור (כלים לדוגמה מהרישום) | מצב |
-|---|---|---|
-| **Figma** | `get_design_context`, `get_screenshot`, `get_variable_defs` (tokens), `get_code_connect_map`, `create_design_system_rules`, `generate_diagram`, `get_figjam` | לא מותקן — דורש OAuth של מאיר |
-| **Canva** | `search-designs`, `get-design-content`, `import-design-from-url`, autofill, export (+9) | לא מותקן |
-| **Adobe** | 109 כלים: `animate_design`, assets, Acrobat proxy, Photoshop/Express | לא מותקן |
-| Moda — Slides and Designs | PowerPoint עריך, מודעות, motion, brand | לא מותקן |
-| Subframe | עיצוב UI על קנבס בצ׳אט, רכיבים, אייקונים, פונטים | לא מותקן |
-| Wonder | קנבס שבו כל עיצוב הוא קוד | לא מותקן |
-| Jitter | וידאו motion on-brand | לא מותקן |
-| Beautiful.ai | מצגות | לא מותקן |
-| Frontify | brand guidelines + נכסים | לא מותקן |
-| Miro | לוחות, `diagram_create` | לא מותקן |
-| Webflow | בניית אתרים | לא מותקן |
-| Orshot | תמונות/PDF/וידאו מתבניות | לא מותקן |
-| Picsart Media Studio | עריכת וידאו/תמונות | לא מותקן |
-| Cardboard | עריכת וידאו בצ׳אט | לא מותקן |
-| Theysaid | בדיקות שמישות AI על אפליקציה/פרוטוטייפ | לא מותקן |
-| VistaPrint (authless) / Print.com | מוצרי דפוס (כרטיסי ביקור, שלטים) | לא מותקן — **כרוך בתשלום, אסור בלי אישור** |
-| Copy Any Design (WeInc) | העתקת עיצוב אתר | לא מומלץ — חשש העתקה/פרסום |
-| Zoom Canvas, Pega Blueprint, Adobe AEM/Workfront/Journey/CX | לא עיצוביים ישירות | — |
-
----
-
-## F. כלי סשן מיוחדים
-
-| כלי | מה | נבדק | תוצאה |
-|---|---|---|---|
-| `DesignSync` (+ `/design-sync`) | סנכרון ספריית רכיבים מקומית ↔ פרויקט design-system ב-claude.ai/design | ❌ `list_projects` | "needs design-system authorization… /design-login cannot run in this non-interactive session". דורש `/design-login` מסשן אינטראקטיבי, או "Send to Claude Code Web" מ-Claude Design. **ושים לב: Claude Design העצמאי נסגר ב-14.12.2026** |
-| Claude Docs connector (`mcp__1a59…`) | מסמכים עריכים | ✅ טעון בסשן (לא נוצר מסמך) | זמין |
-| `ArtifactData` / `ArtifactComments` | DB ותגובות של Artifact | 🔎 deferred | זמין אחרי publish |
-
----
-
-## G. כלים מקומיים ב-container — הורצו בפועל
-
-| כלי | נבדק | תוצאה |
-|---|---|---|
-| **Playwright 1.63 + Chromium** | ✅ הורץ: דף RTL עברי 390px, צילום light+dark | עובד. עברית RTL, ₪ וגרשיים מוצגים נכון (צילום ב-scratchpad) |
-| ffmpeg (גם בגרסת Playwright) | ✅ `command -v` | קיים — הקלטות/GIF/וידאו קצר |
-| ImageMagick (`convert`) | ✅ | קיים (ללא `magick` v7) |
-| Pillow 13.0 | ✅ import | קיים — compositing (מסגרות מכשיר, טקסט על צילומים) |
-| LibreOffice (`soffice`) | ✅ | קיים — המרת PPTX/DOCX→PDF |
-| `pdftoppm` | ✅ | קיים — PDF→PNG לבדיקה ויזואלית |
-| פונטים מערכת | ✅ `fc-list :lang=he` | DejaVu, Free*, Liberation (עברית בסיסית). Heebo קיים בריפו: `app_flutter/assets/fonts/Heebo-*.ttf` |
-| npm registry | ✅ `npm view lucide-static` → 1.88.0 | ניתן להתקין ספריות אייקונים/SVG |
-| pip registry | ✅ `pip download cairosvg` | ניתן להתקין (cairosvg, svg→png) |
-| inkscape / rsvg-convert / svgo / ghostscript | ✅ בדיקה | **חסרים** (ניתנים להתקנה דרך apt/npm/pip) |
-| **Flutter SDK** | ✅ הותקן בסשן | בהתחלה **לא היה קיים ב-container** (`/home/user/flutter` חסר) למרות ש-CLAUDE.md מציין אותו. הותקן 3.44.0 (כמו ב-CI) ל-`/home/user/flutter` → `Flutter 3.44.0 · Dart 3.12.0`. **ייעלם בסשן הבא** אם לא יתווסף ל-setup script |
-| Flutter golden tests | ✅ **הורץ** | `kb_golden_test.dart` (`matchesGoldenFile`): בריצה רגילה 4/4 **skipped** (מכוון, דורש `RUN_GOLDENS=1`). עם `RUN_GOLDENS=1` על Linux: 4/4 **נכשלו בהשוואה**. הסיבה: ה-PNG-ים הוקלטו על host ה-reference (Windows), וזה מתועד בקוד עצמו. הרינדור עצמו עובד: המקלדת העברית ב-Heebo נבדקה בעין, תקינה. מסקנה: goldens ב-BuildSmart תלויי-host. צריך baseline ל-Linux/CI או סף tolerance |
-
----
-
-## H. סבב שני — מה נוסף
-
-חיפשתי שוב בכוונה במילים שלא השתמשתי בהן: עברית (עיצוב/מצגת/לוגו), RTL/i18n, app store screenshots, design tokens, storybook, lottie, flutter, mobile app design, pitch deck, music/audio, AR, print, branding, whiteboard, photo editing, vector/SVG, font, color palette, prototype, device frame, video generation, ושמות skills רשמיים (frontend-design, canvas-design, theme-factory, brand-guidelines, algorithmic-art).
-
-**מה נוסף בסבב השני (לא הופיע בסבב 1):**
-1. **Dart and Flutter** (plugin רשמי של Flutter) — הכי רלוונטי לסטאק.
-2. **Flutter Skills** (`i18n-rtl-l10n`, `widget-golden-and-a11y-testing`, `run-goldens-rebaseline`).
-3. **Very Good AI Flutter Plugin**.
-4. **Design** של Anthropic (critique / design-system / handoff / a11y / ux-copy).
-5. **frontend-design** של Anthropic.
-6. **appstore-screenshots**, **Mobile App Design (iOS)**, **Pitch Deck Advisor**, **Fairmind Design**.
-7. Connectors: **Subframe, Wonder, Jitter, Beautiful.ai, Frontify, Miro, Webflow, Orshot, Picsart, Cardboard, Theysaid, VistaPrint, Print.com**.
-8. ממצא מקומי: Flutter SDK **חסר** (סתירה ל-CLAUDE.md).
-10. ממחקר הרשת: artifact type **Motion** (וידאו MP4, לא זמין בחשבון), connectors ל-**3D/CAD** (Blender, SketchUp, Fusion) ולאודיו (Ableton, Splice), וה-skills הפתוחים `canvas-design` / `theme-factory` / `algorithmic-art` / `web-artifacts-builder`.
-9. ממצא פלטה: צבעי chain נכשלים כפלטת גרפים.
-
-**חיפשתי ולא נמצא:** skills רשמיים בשם `canvas-design`, `theme-factory`, `brand-guidelines`, `algorithmic-art` — לא בקטלוג ה-plugins ולא בחשבון (ראה סעיף מקורות — קיימים כ-skills פתוחים ב-GitHub של Anthropic, לפי מחקר הרשת). אין connectors ל-AR/3D ייעודיים, ולא ליצירת מוזיקה (רק דרך AITOPIA/Social Media Skills).
-
----
-
-## I. מקורות רשמיים
-
-מחקר רשת (סוכן web, 2026-12-07). [נקרא] = הדף נקרא במלואו; השאר מתקצירי חיפוש.
-
-| נושא | מה התיעוד אומר | קישור |
-|---|---|---|
-| Artifacts — סוגים [נקרא] | 8 סוגים: Docs, Slides, Design (כל התוכניות), Data (Pro+), Sheets ו-Whiteboards (Pro+, בטא), **Motion** (הסברים מונפשים → MP4, Team/Enterprise, בטא), Chat artifacts. Design מייצא ל-zip/PDF/PowerPoint/HTML עצמאי. DB עד 100MB/25K מסמכים; assets עד 20MB לקובץ, 1GB סה״כ | https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them · https://claude.com/features/artifacts |
-| Claude Design עבר ל-Claude [נקרא] | 1.12.2026: Design הוא artifact type בכל התוכניות; האתר העצמאי נסגר ב-14.12.2026. "Move to Claude" (בלתי הפיך) או הורדת ZIP; צ׳אטים ותגובות לא עוברים | https://claude.com/changelog/claude-design-has-moved-into-claude |
-| Design systems + `/design-sync` [נקרא] | 17.6.2026: Design שומר על מערכת העיצוב בין פרויקטים, תפקיד admin שנועל מערכת; `/design-sync` מושך מערכת עיצוב מ-Claude Code, `/design` מתחיל עיצוב מ-Claude Code | https://claude.com/changelog/claude-design-design-systems |
-| Plugins ב-Claude Code | marketplace רשמי מתווסף אוטומטית; `/plugin marketplace add` | https://code.claude.com/docs/en/plugins/overview · https://code.claude.com/docs/en/plugins/anthropic-marketplaces · https://support.claude.com/en/articles/13837440-use-plugins-in-claude |
-| Claude in Chrome [נקרא] | `claude --chrome` / `/chrome`; "design verification" — בונים UI ממוקאפ Figma ובודקים בדפדפן; צילומים, GIF, console | https://code.claude.com/docs/en/chrome |
-| Computer use | toggle באפליקציית הדסקטופ | https://code.claude.com/docs/en/computer-use · https://code.claude.com/docs/en/desktop |
-| Connector Figma [נקרא] | של Figma, "Anthropic verified": frames→קוד, variables/components, Code Connect, FigJam. `get_screenshot` מחזיר בתוך Claude רק תיאור | https://claude.com/marketplace/connectors/figma · https://help.figma.com/hc/en-us/articles/35281350665623 · https://developers.figma.com/docs/figma-mcp-server/remote-server-installation |
-| Connector Canva | חיפוש, יצירה, autofill, export | https://claude.com/marketplace/connectors/canva |
-| Connectors יצירתיים [נקרא] | 28.4.2026: Adobe for creativity (Photoshop, Lightroom, Illustrator, Firefly, Premiere, Express, InDesign, Stock; 50+ כלים) + **Blender, Autodesk Fusion, Affinity by Canva, SketchUp, Ableton, Splice, Resolume** | https://claude.com/changelog/creative-tool-connectors · https://claude.com/marketplace/connectors-plugins?categories=creative |
-| חיבור connectors | Settings › Connectors / claude.ai/customize/connectors → Connect → OAuth. ב-Team/Enterprise admin מוסיף קודם | https://support.claude.com/en/articles/11176164-use-connectors · https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp |
-| Agent Skills רשמיים | `frontend-design`, `canvas-design` (פוסטרים PNG/PDF), `brand-guidelines` (מותג Anthropic), `theme-factory` (10 ערכות צבע/פונט), `algorithmic-art` (p5.js), `slack-gif-creator`, `web-artifacts-builder` (React+Tailwind+shadcn), docx/pptx/pdf/xlsx | https://github.com/anthropics/skills |
-
-| Motion artifact [נקרא] | אנימציות מבוססות-קוד, export MP4 בלבד, בלי מודל וידאו | https://support.claude.com/en/articles/17454997-get-started-with-claude-motion |
-| Office add-ins | PowerPoint/Excel/Word, GA, כל תוכנית בתשלום | https://claude.com/changelog/claude-for-excel-powerpoint-word-generally-available · https://claude.com/docs/office-agents/powerpoint · https://support.claude.com/en/articles/13521390 |
-| Google Workspace | Docs/Sheets/Slides add-on (בטא) | https://support.claude.com/en/articles/16951679-use-claude-in-google-docs-sheets-and-slides · https://workspace.google.com/marketplace/app/claude/12459801340 |
-| Desktop / Cowork / דפדפן מובנה | computer use, built-in browser, Cowork | https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork · https://support.claude.com/en/articles/16607400-use-the-built-in-browser-in-claude-cowork · https://claude.com/product/cowork |
-| Mobile voice + מצלמה | voice בטא, "+" למצלמה/תמונות | https://support.claude.com/en/articles/11101966-using-voice-mode-on-claude-mobile-apps |
-| יצירת תמונות | לא נתמך. HTML/SVG בלבד | https://support.claude.com/en/articles/9002504-can-claude-generate-images |
-| API | vision, PDF, Files, code execution, Skills | https://platform.claude.com/docs/en/build-with-claude/vision · https://platform.claude.com/docs/en/build-with-claude/pdf-support · https://platform.claude.com/docs/en/build-with-claude/files · https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool · https://platform.claude.com/docs/en/build-with-claude/skills-guide |
-| Claude in Chrome | GA, Pro ומעלה | https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome |
-| Claude Tag (Slack) | Team/Enterprise | https://support.claude.com/en/articles/11506255-get-started-with-claude-in-slack |
-| שותפים | Figma Make על Claude, Canva בתוך Claude Design | https://claude.com/customers/figma · https://canva.com/newsroom/news/canva-claude-design/ |
-
-**לא אומת ברשת:** פרטי `/design-login` (מופיע בהודעת השגיאה של `DesignSync` בסשן, לא בדף הרשמי שנקרא); דף רשמי של Anthropic על צילומי Playwright; זמינות connectors ב-Free plan.
-
-### פערים בין התיעוד לחשבון
-- **Motion** מופיע בתיעוד אבל **לא** ב-`list scope:"types"` של החשבון (מוגבל ל-Team/Enterprise בטא) → לא זמין למאיר כרגע.
-- Blender / SketchUp / Fusion / Affinity / Ableton (מה-changelog) **לא עלו** ב-`SearchMcpRegistry` שהרצתי (החיפוש מכסה רק חלק מהרישום) → ⚪ לא אומתו בחשבון; לבדוק בעמוד ה-connectors.
+כל הכלים החיצוניים (7 סוגי Artifact, 14 יכולות runtime, ‏skills, ‏30 plugins, ‏24 connectors, מפת 3 עמודות לכל משטחי Claude, ומקורות רשמיים): [`CLAUDE_DESIGN_TOOLS_APPENDIX.md`](CLAUDE_DESIGN_TOOLS_APPENDIX.md).

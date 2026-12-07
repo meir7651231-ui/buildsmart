@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#FFF6EE}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three'; import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
+const W=900,H=600,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.shadowMap.enabled=true;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color('#FFF6EE');const c=new THREE.PerspectiveCamera(35,W/H,.1,100);c.position.set(7,6,8);c.lookAt(0,1,0);
+s.add(new THREE.HemisphereLight(0xffffff,0xd9c7b0,1.1));const d=new THREE.DirectionalLight(0xffffff,2.2);d.position.set(5,9,4);d.castShadow=true;d.shadow.mapSize.set(2048,2048);s.add(d);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:'#EDE3D6'}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+const root=new THREE.Group();root.name='buildsmart-pallet';s.add(root);
+const pal=new THREE.Mesh(new THREE.BoxGeometry(3.2,.18,2.2),new THREE.MeshStandardMaterial({color:'#B98E62',roughness:.9}));pal.position.y=.09;pal.castShadow=true;root.add(pal);
+const bm=new THREE.MeshStandardMaterial({color:'#F26B1D',roughness:.75}),bg=new THREE.BoxGeometry(.74,.38,1.02);
+for(let l=0;l<4;l++)for(let i=0;i<4;i++)for(let j=0;j<2;j++){const b=new THREE.Mesh(bg,bm);b.position.set(-1.17+i*.78,.39+l*.4,-.53+j*1.06);b.castShadow=true;b.receiveShadow=true;root.add(b);}
+const sm=new THREE.MeshStandardMaterial({color:'#F4EEE4',roughness:1});for(let k=0;k<5;k++){const sg=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.7,6,12),sm);sg.rotation.z=Math.PI/2;sg.scale.set(1,1,.55);sg.position.set(2.6,.2+(k>2?.36:0),-.9+(k%3)*.62);sg.castShadow=true;root.add(sg);}
+r.render(s,c);window.done=1;
+new GLTFExporter().parse(root,b=>{const u=new Uint8Array(b);let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);window.glb=btoa(t);},e=>{window.glbErr=String(e)},{binary:true});
+</script></body></html>

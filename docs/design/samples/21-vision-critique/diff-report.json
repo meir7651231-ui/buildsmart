@@ -1,0 +1,4 @@
+{
+ "changed_pixels": "292619",
+ "note": "compare -metric AE -fuzz 4% \u2014 highlights every pixel that differs between themes"
+}

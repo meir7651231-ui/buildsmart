@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300">
+<defs><pattern id="b" width="80" height="40" patternUnits="userSpaceOnUse">
+<rect width="80" height="40" fill="#E9E2D9"/>
+<rect x="2" y="2" width="76" height="16" rx="2" fill="#F26B1D" opacity=".85"/>
+<rect x="-38" y="22" width="76" height="16" rx="2" fill="#D65A0E" opacity=".85"/><rect x="42" y="22" width="76" height="16" rx="2" fill="#D65A0E" opacity=".85"/>
+</pattern></defs><rect width="600" height="300" fill="url(#b)"/></svg>

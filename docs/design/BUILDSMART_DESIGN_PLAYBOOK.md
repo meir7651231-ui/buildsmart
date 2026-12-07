@@ -1,10 +1,13 @@
 # BuildSmart — פלייבוק עיצוב עם Claude
 
-> מבוסס על `CLAUDE_DESIGN_CAPABILITIES.md` (אותה תיקייה). כל המלצה כאן משתמשת רק ביכולת שנבדקה או שסומנה במפורש כדורשת פעולה.
+> מבוסס על `CLAUDE_DESIGN_CAPABILITIES.md` (יכולות נטיביות + 69 דוגמאות ב-`samples/`, גלריה: `samples/INDEX.html`) ועל `CLAUDE_DESIGN_TOOLS_APPENDIX.md` (כלים חיצוניים). כל המלצה כאן משתמשת רק ביכולת שנבדקה או שסומנה במפורש כדורשת פעולה.
 > הקשר: אפליקציית רכש וקטלוג לאתרי בנייה · Flutter (`app_flutter/`, פעיל) + Preact (`app/`, חי) · עברית RTL · light/dark.
 > צבעי המותג מהקוד (`app_flutter/lib/theme/tokens.dart`): brand `#F26B1D`, brandDark `#D65A0E`, success `#1F9D57`, danger `#CE3A32`, רקע כהה `#141009`, ink כהה `#F4EEE4`. פונט: Heebo (בריפו).
 
 ---
+
+## ★ נקודת פתיחה: כבר קיים בריפו, אפשר להשתמש מיד
+ב-`docs/design/samples/`: tokens.json עם יצירה אוטומטית ל-CSS ול-Dart (03), כרטיס מוצר ב-Flutter עם golden (25), אייקון בכל גדלי החנות (18), צילום מסך לחנות ו-feature graphic (18), מטריצת ניגודיות (05), ביקורת על המקלדת עם 3 באגים לתיקון (21), כתב כמויות xlsx (26), שלט אתר ותווית מדף (15).
 
 ## 0. מה דורש פעולה של מאיר (לפי עדיפות)
 
