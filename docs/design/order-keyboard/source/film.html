@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>Order Keyboard Film</title>
+<link rel="stylesheet" href="v5.css">
+<style>
+.fx{position:absolute;pointer-events:none}
+.pop{position:absolute;width:56px;height:66px;border-radius:16px;background:var(--commit);color:var(--commitInk);display:grid;place-items:center;font:800 32px Heebo;box-shadow:0 10px 24px rgba(0,0,0,.25);z-index:20}
+.touch{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(21,18,14,.16);border:2px solid rgba(21,18,14,.35);z-index:30;transform:translate(-50%,-50%)}
+.ring{position:absolute;border-radius:50%;border:3px solid var(--commit);z-index:29;transform:translate(-50%,-50%)}
+.k.down{transform:translateY(2px);box-shadow:none!important;background:var(--commit)!important;color:var(--commitInk)!important}
+.title{position:absolute;inset:0;background:#141009;color:#F4EEE4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:50}
+.title small{font:700 13px Heebo;letter-spacing:4px;opacity:.7}
+.title b{font:900 40px/1.15 Heebo;margin-top:12px}
+.title span{font:500 16px/1.5 Heebo;opacity:.85;margin-top:12px}
+.title .tp{margin-top:26px;width:250px;height:40px;border-radius:6px;background:#FFD21F;position:relative;overflow:hidden}
+.hap{position:absolute;left:50%;transform:translateX(-50%);font:800 12px Heebo;color:#fff;background:#15120E;border-radius:999px;padding:3px 10px;z-index:31;white-space:nowrap}
+.layer{position:absolute;inset:0}
+.done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:40;background:var(--page)}
+.done .ck{width:96px;height:96px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+.done b{font:900 28px Heebo;margin-top:18px}
+.done span{font:600 15px/1.6 Heebo;color:var(--mut);margin-top:6px;text-align:center}
+</style>
+</head><body>
+<div id="app" class="layer"></div>
+<script src="v5lib.js"></script>
+<script>
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,eout=t=>1-Math.pow(1-t,3);
+const spring=t=>t<=0?0:t>=1?1:1-Math.exp(-6*t)*Math.cos(9*t);
+// ---- timeline ----
+const T={title:[0,1.6],ב:2.0,ל:2.55,arm:3.2,enter:3.65,toQty:[3.75,4.35],drag:[4.7,7.2],add:7.7,toRev:[8.7,9.3],hold:[10.2,10.9],done:11.0,end:[13.4,15.2]};
+// value along drag: ease with detents at 30 and 60
+function dragVal(t){const p=seg(t,...T.drag);if(p<=0)return 0;
+ // 0->30 (0..0.38) pause (0.38..0.5) 30->60 (0.5..0.85) settle
+ if(p<.38)return 30*eio(p/.38);if(p<.5)return 30;if(p<.85)return 30+30*eio((p-.5)/.35);return 60}
+// key centres (screen coords) for the hebrew layout rows: computed from layout maths
+function keyPos(ch){const rows=[[...R1,'⌫'],R2,[...R3,'.']];const y0=844-30-4*57+7;
+ for(let r=0;r<3;r++){const arr=rows[r];const idx=arr.indexOf(ch);if(idx<0)continue;const ws=arr.map(c=>c==='⌫'?1.2:1);const sum=ws.reduce((a,b)=>a+b,0);const unit=(378-5*(arr.length-1))/sum;let x=6;for(let i=0;i<idx;i++)x+=unit*ws[i]+5;return [x+unit*ws[idx]/2,y0+r*57+25]}return [0,0]}
+const ENTER=[343,844-30-25];
+function textScreen(t){
+ const typed=(t>=T['ל']?'בל':t>=T['ב']?'ב':'');
+ const sug=typed==='בל'?['ט','ו','ם']:typed==='ב'?['ל','ט','ר','ר']:null;
+ const showRes=typed.length>0;const ra=eout(seg(t,T['ב']+.05,T['ב']+.4));
+ const items=typed==='בל'?[{i:'valve',n:'<b>בל</b>ם מים פליז '+L('½'+IN),s:'הברגה פנימית',st:'17',p:'38.00',u:'ליחידה'},{i:'tile',n:'<b>בל</b>טות גרניט פורצלן',s:L('60×60')+' ס״מ',st:'52',p:'89.00',u:'למ״ר'},{i:'block',n:'<b>בל</b>וק בטון 20 ס״מ',s:L('20×20×40'),st:'340',p:'4.20',u:'ליחידה',sel:1}]
+  :[{i:'block',n:'<b>ב</b>רזל מצולע 12 מ״מ',s:'מוט '+L('12')+' מ׳',st:'800',p:'31.00',u:'למוט'},{i:'bag',n:'<b>ב</b>טון מוכן ב-30',s:'קוב',st:'∞',p:'420.00',u:'לקוב'},{i:'block',n:'<b>ב</b>לוק בטון 20 ס״מ',s:L('20×20×40'),st:'340',p:'4.20',u:'ליחידה',sel:1}];
+ const lift=t>=T.arm&&t<T.enter?eout(seg(t,T.arm,T.arm+.2)):0;
+ let h=head(CRUMB,'מה צריך לאתר?')+SOFAR(162)+`<div class="card ticket" style="top:224px"><div class="lab"><span>שורה 3 · מוצר</span><span>${showRes?'3 התאמות · לפי הקטלוג שלכם':'הקלידו, סרקו או אמרו'}</span></div><div class="field">${typed}<span class="caret" style="opacity:${Math.floor(t*2.4)%2?1:.15}"></span></div></div>`;
+ if(showRes)h+=`<div class="results" style="bottom:272px;opacity:${ra};transform:translateY(${(1-ra)*24}px)">${items.map((o,i)=>{let r=res(o);if(o.sel)r=r.replace('class="res sel"',`class="res sel" style="transform:translateY(${-2-lift*8}px) scale(${1+lift*.02});${t>=T.enter?'opacity:0':''}"`);return r}).join('')}</div>`;
+ // keyboard with pressed keys
+ let kb=hebrew(sug);
+ for(const ch of ['ב','ל']){const d=t-T[ch];if(d>=0&&d<.18)kb=kb.replace(`<div class="k ${sug&&sug.includes(ch)?'sug':''}" >${ch}</div>`,`<div class="k down">${ch}</div>`)}
+ if(t>=T.enter&&t<T.enter+.18)kb=kb.replace('class="k commit"','class="k commit down"');
+ h+=`<div class="sheet">${kb}<div class="home"></div></div>`;
+ // popups + touches
+ for(const ch of ['ב','ל']){const d=t-T[ch];if(d>=-.12&&d<.32){const [x,y]=keyPos(ch);if(d>=0&&d<.28)h+=`<div class="pop" style="left:${x-28}px;top:${y-92}px;opacity:${1-seg(d,.18,.28)};transform:scale(${lerp(.7,1,eout(seg(d,0,.06)))})">${ch}</div>`;
+   h+=`<div class="touch" style="left:${x}px;top:${y+6}px;opacity:${d<0?1+d/.12:1-seg(d,.1,.3)}"></div>`}}
+ const de=t-T.enter;if(de>=-.4&&de<.3){h+=`<div class="touch" style="left:${ENTER[0]}px;top:${ENTER[1]+6}px;opacity:${de<0?clamp(1+de/.2):1-seg(de,.1,.3)}"></div>`}
+ return h}
+function qtyScreen(t,val,armAdd){
+ const v=Math.round(val);const full=v>=60;const fitW=clamp(v/60);
+ let h=head(CRUMB,'כמה?')+`<div class="card ticket" style="top:112px"><div class="lab"><span>שורה 3 · כמות</span><span>${NIS((v*4.2).toFixed(2))} · כולל מע״מ</span></div>
+ <div class="tokens"><span class="tok" id="prodTok">${IC.block}בלוק בטון 20</span><span class="tok on">${L(String(v))} יח׳</span>${full?'<span class="tok calc">= '+L('1')+' משטח מלא</span>':v>=30?'<span class="tok calc" style="color:var(--mut)">= חצי משטח</span>':''}</div>
+ <div class="fit"><div class="top"><span>איך זה מגיע מהספק</span><span>${full?'אין שאריות':v?L(String(60-v))+' חסרים למשטח':''}</span></div><div class="bar" style="background:var(--card)"><div class="seg" style="flex:none;width:${fitW*100}%">${v?'משטח '+L('1')+' · '+L(v+'/60'):''}</div><div class="waste" style="flex:1;${v===0?'opacity:.6':''}"></div></div><div class="note">${full?L('1.1')+' טון · פריקה במנוף · משאית אחת':'משטח מלא = '+L('60')+' יח׳'}</div></div></div>
+ <div class="card upline" style="top:330px;opacity:${full?1:.0}">${IC.bag.replace('<svg','<svg style="width:24px;height:18px"')}<span>לבלוקים צריך גם <b>מלט 25 ק״ג</b></span><i>+ ${L('6')} שקים</i></div>
+ <div class="sheet">${tape({from:-60,to:400,step:1,major:10,mid:5,ppu:6.2,val:val,read:full?'משטח מלא':v===30?'חצי משטח':`${L(String(60-v))} חסרים למשטח`,unit:'יח׳',unitAlt:'משטח',marks:[{v:30,label:'חצי'},{v:60,label:'משטח'},{v:90,label:'1½'}].filter(m=>Math.abs(m.v-val)>1.5)})}
+ <div class="tapehint"><span>גררו לצדדים · נצמד לכל משטח</span><span>החלקה מהירה = ×15</span></div><div class="dead"></div>
+ ${numpad('יח׳','משטח',false).replace('class="k commit"',armAdd?'class="k commit down"':'class="k commit"')}<div class="home"></div></div>`;
+ return h}
+function render(t){
+ let h='';document.body.className='';
+ if(t<T.toQty[1]){h=textScreen(t)}
+ if(t>=T.toQty[0]&&t<T.toRev[1]){
+  const val=dragVal(t);const armAdd=t>=T.add&&t<T.add+.18;
+  const q=qtyScreen(t,val,armAdd);
+  const p=eio(seg(t,...T.toQty));
+  if(t<T.toQty[1])h=`<div class="layer" style="opacity:${1-p}">${h}</div><div class="layer" style="opacity:${p}">${q}</div>`;else h=q;
+  // flying card -> token
+  const fp=seg(t,T.enter,T.enter+.55);if(fp>0&&fp<1){const e=eio(fp);const x=lerp(16,206,e),y=lerp(498,154,e),w=lerp(358,150,e),hh=lerp(74,38,e);
+   h+=`<div class="fx" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${lerp(20,14,e)}px;background:var(--card);box-shadow:inset 0 0 0 3px var(--commit),0 ${lerp(16,2,e)}px 30px rgba(0,0,0,.18);display:flex;align-items:center;gap:8px;padding:0 12px;font:800 ${lerp(17,15,e)}px Heebo;z-index:25;white-space:nowrap;overflow:hidden">${IC.block.replace('<svg','<svg style="width:24px;height:18px;flex:none"')}בלוק בטון 20</div>`}
+  // drag finger + detent ripples
+  if(t>=T.drag[0]-.3&&t<T.drag[1]+.3){const p=seg(t,...T.drag);const fx=lerp(300,90,clamp(dragVal(t)/60));const fy=844-30-4*57-100;
+   h+=`<div class="touch" style="left:${fx}px;top:${fy}px;opacity:${t<T.drag[0]?1-(T.drag[0]-t)/.3:t>T.drag[1]?1-(t-T.drag[1])/.3:1}"></div>`;
+   for(const [dv,lab] of [[30,'נקישה · חצי משטח'],[60,'נקישה · משטח מלא']]){ // time when value hits detent
+    const tt=T.drag[0]+(dv===30?.38:.85)*(T.drag[1]-T.drag[0]);const d=t-tt;if(d>=0&&d<.6){h+=`<div class="ring" style="left:${163}px;top:${fy}px;width:${30+d*140}px;height:${30+d*140}px;opacity:${1-d/.6}"></div><div class="hap" style="top:${fy-92}px;opacity:${1-seg(d,.4,.6)}">${lab}</div>`}}}
+  const da=t-T.add;if(da>=-.35&&da<.3)h+=`<div class="touch" style="left:46px;top:${844-30-25+6}px;opacity:${da<0?clamp(1+da/.25):1-seg(da,.1,.3)}"></div>`;
+  // line flies up to "so far"
+  const lp=seg(t,T.add+.05,T.add+.6);if(lp>0&&lp<1){const e=eio(lp);h+=`<div class="fx" style="left:${lerp(30,16,e)}px;top:${lerp(150,60,e)}px;width:${lerp(330,358,e)}px;height:44px;border-radius:14px;background:var(--commit);color:var(--commitInk);display:flex;align-items:center;justify-content:center;font:800 15px Heebo;opacity:${1-seg(lp,.7,1)};z-index:26">שורה 3 נוספה · ${L('60')} בלוקים · ${NIS('252.00')}</div>`}
+ }
+ if(t>=T.toRev[0]){
+  const p=eio(seg(t,...T.toRev));const hp=seg(t,...T.hold);
+  let r=reviewScreen(hp,t);
+  if(t<T.toRev[1])h=`<div class="layer" style="opacity:${1-p}">${h}</div><div class="layer" style="opacity:${p}">${r}</div>`;else h=r;
+  if(t>=T.hold[0]-.3&&t<T.done+.1)h+=`<div class="touch" style="left:195px;top:${844-30-42-30}px;opacity:${t<T.hold[0]?1-(T.hold[0]-t)/.3:1};width:${t>=T.hold[0]?62:54}px;height:${t>=T.hold[0]?62:54}px"></div>`;
+  if(t>=T.done){const d=eout(seg(t,T.done,T.done+.4));h+=`<div class="done" style="opacity:${d}"><div class="ck" style="transform:scale(${spring(seg(t,T.done,T.done+.9))})"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b>ההזמנה נשלחה</b><span>#2741 · ${NIS('1,449.40')}<br>אספקה מחר ${L('07:00–09:00')} · מנוף · רמת גן 12</span><div style="margin-top:22px;height:48px;border-radius:14px;padding:0 18px;display:flex;align-items:center;font:800 15px Heebo;box-shadow:inset 0 0 0 2px var(--sug)">ביטול שליחה · ${L(String(Math.max(1,10-Math.floor(Math.max(0,t-T.done)))))} שניות</div></div>`}
+ }
+ // title / end cards
+ const ta=1-seg(t,T.title[1]-.4,T.title[1]);
+ if(ta>0)h+=`<div class="title" style="opacity:${ta}"><small>BUILDSMART</small><b>מקלדת הזמנה</b><span>לא מקלידים מה שהקטלוג כבר יודע</span></div>`;
+ const ea=seg(t,...T.end);if(ea>0)h+=`<div class="title" style="opacity:${eout(ea)}"><small>BUILDSMART · מקלדת הזמנה</small><b>שש שניות<br>משורה ריקה<br>לשורת הזמנה</b><span>קטלוג שמנחש · סרט מדידה שנצמד למלאי<br>כפפות · שמש · יד אחת · עברית</span></div>`;
+ document.getElementById('app').innerHTML=h;return true}
+function reviewScreen(hp,t){
+ const lines=[['bag','מלט פורטלנד','שק 25&nbsp;ק״ג · '+L('6')+' שקים',NIS('32.90')+' לשק','197.40'],['rebar','ברזל מצולע 12&nbsp;מ״מ',L('32')+' × '+L('12')+' מ׳ · '+L('0.34')+' טון',NIS('31.25')+' למוט','1,000.00'],['block','בלוק בטון','20&nbsp;ס״מ · '+L('60')+' יח׳',NIS('4.20')+' ליח׳','252.00']];
+ IC.rebar='<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 22L37 8M3 26L37 12"/><path d="M8 20l2 4M14 17.5l2 4M20 15l2 4M26 12.5l2 4M32 10l2 4" opacity=".6"/></svg>';
+ const tl=seg(t,T.toRev[0]+.3,T.toRev[0]+1.0);
+ return head(CRUMB,'סיכום הזמנה')+`<div class="card" style="top:112px;padding:4px 0">
+ ${lines.map((r,i)=>`<div class="ln" style="min-height:72px;${i===2?`background:rgba(242,107,29,${.12*(1-tl)})`:''}"><div class="ic" style="width:44px;height:44px;border-radius:12px;background:var(--page);display:grid;place-items:center">${IC[r[0]].replace('<svg','<svg style="width:28px;height:21px"')}</div><div class="t"><b>${r[1]}</b><span>${r[2]}</span></div><div class="q">${NIS(r[4])}<small>${r[3]}</small></div><div class="ed" style="width:60px;height:60px">${I.edit}</div></div>`).join('')}
+ <div class="ln" style="min-height:64px"><div class="t"><b>אספקה מחר, ${L('07:00–09:00')}</b><span>מנוף · רמת גן 12 · שער צפוני</span></div><div class="ed" style="width:auto;height:52px;padding:0 14px;font:800 14px Heebo">שינוי</div></div>
+ <div style="display:flex;align-items:center;gap:6px;padding:10px 14px 8px;font:700 12.5px Heebo;color:var(--ok)">נשמר בטלפון · יישלח גם בלי קליטה</div></div>
+ <div class="sheet" style="padding-top:12px"><div class="toast">${I.undo.replace('<svg','<svg style="width:22px;height:22px"')}<span>נוספה: בלוק × ${L('60')}</span><b>בטל הוספה</b><small>${L(String(Math.max(1,6-Math.floor(Math.max(0,t-T.toRev[0])))))} שניות</small><div class="bar" style="left:${Math.min(100,(t-T.toRev[0])/6*100)}%"></div></div>
+ <div class="row" style="margin-top:10px">${key(I.plus.replace('<svg','<svg style="width:22px;height:22px"')+'<span style="margin-right:6px">שורה חדשה</span>','fn','height:64px;font-size:18px;display:flex;align-items:center;justify-content:center')}</div>
+ <div style="height:24px"></div>
+ <div class="row"><div class="k commit hold" style="height:84px;font-size:20px;position:relative"><span style="position:relative;z-index:2">${hp>0?(hp>=1?'שולח…':'ממשיכים להחזיק…'):'החזיקו לשליחה'} · ${NIS('1,449.40')}</span><div class="fill" style="width:${hp*100}%"></div></div></div>
+ <div style="text-align:center;font:700 12.5px Heebo;color:var(--mut);padding-top:10px">החזקה של חצי שנייה · אפשר לבטל ${L('10')} שניות אחרי</div><div class="home"></div></div>`}
+window.render=render;window.ready=true;render(+(new URLSearchParams(location.search).get('t')||2.6));
+</script></body></html>
