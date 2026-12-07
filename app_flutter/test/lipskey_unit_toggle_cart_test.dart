@@ -119,6 +119,7 @@ void main() {
       matchesSemantics(
         label: 'ארגז',
         isButton: true,
+        hasSelectedState: true,
         isSelected: true,
         isEnabled: true,
         hasEnabledState: true,
