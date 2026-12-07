@@ -20,6 +20,9 @@ import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/smart_input/caret.dart';
 import 'package:buildsmart/widgets/smart_input/keyboard/bs_keyboard.dart';
 import 'package:buildsmart/widgets/smart_input/keyboard/kb_field_mode.dart';
+import 'package:buildsmart/widgets/smart_input/monster/monster_engine.dart';
+import 'package:buildsmart/widgets/smart_input/monster/monster_flag.dart';
+import 'package:buildsmart/widgets/smart_input/monster/monster_keyboard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -228,7 +231,17 @@ class BsKeyboardHost extends ConsumerStatefulWidget {
     this.onToolGrid,
     this.onToolGear,
     this.activeLayer,
+    this.monsterKind,
+    this.forceMonster = false,
   });
+
+  /// MONSTER_KB: the kind of the focused field (text / measure / qty / price /
+  /// phone). Null → derived from [startOnSymbols]. Ignored while the flag is off.
+  final MonsterField? monsterKind;
+
+  /// Test/demo escape hatch: render the monster keyboard even when the
+  /// `MONSTER_KB` dart-define is off (flutter test doesn't forward defines).
+  final bool forceMonster;
 
   @override
   ConsumerState<BsKeyboardHost> createState() => _BsKeyboardHostState();
@@ -279,6 +292,27 @@ class _BsKeyboardHostState extends ConsumerState<BsKeyboardHost> {
     // keyboard surface (the card-keyboard sheet) the user opened on purpose.
     final use = widget.forceShow || useCustomKeyboard(ref, context);
     if (!use) return const SizedBox.shrink();
+
+    // MONSTER_KB (default OFF → this branch is dead code and the legacy
+    // keyboard below renders byte-identically). Tool/morph mounts keep the
+    // legacy keyboard: the monster replaces only plain typing surfaces.
+    if ((kMonsterKb || widget.forceMonster) &&
+        widget.tiles == null &&
+        !widget.showToolStrip) {
+      return SafeArea(
+        top: false,
+        child: Material(
+          type: MaterialType.transparency,
+          child: MonsterKeyboard(
+            controller: widget.controller,
+            onSubmit: widget.onSend,
+            kind: widget.monsterKind ??
+                (widget.startOnSymbols ? MonsterField.qty : MonsterField.text),
+            suggestions: widget.predictions,
+          ),
+        ),
+      );
+    }
 
     // Bottom-docked panel. SafeArea(top:false) keeps the home-indicator inset
     // clear without padding the top. The neutral surface matches the keyboard.

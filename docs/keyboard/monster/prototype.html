@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BuildSmart · מקלדת שטח</title>
+<style>
+@font-face{font-family:Heebo;src:url(Heebo.ttf) format("truetype");font-weight:100 900}
+/* VOICE work · IDEA a site tool: rugged, numeric-first, catalog-aware · TYPE Heebo */
+:root{
+ --bg:#E7DFD3;--key:#FFFFFF;--key2:#D8CFC3;--ink:#1A1A1A;--sub:#4A433B;--act:#C2410C;--actInk:#FFFFFF;--line:rgba(0,0,0,.10);
+ --strip:#F4EEE4;--chip:#FFFFFF;--chipOn:#1A1A1A;--chipOnInk:#FFFFFF;--accent:#C2410C;--ok:#15803D;--focus:#1D4ED8;
+ --kh:50px;--gap:6px;--rad:10px;--fs:22px;--bw:0px;
+}
+.dark{--bg:#141009;--key:#3A3127;--key2:#262019;--ink:#F4EEE4;--sub:#C8BDAE;--act:#F26B1D;--actInk:#141009;--line:rgba(255,255,255,.08);--strip:#1F1A13;--chip:#2E271D;--chipOn:#F4EEE4;--chipOnInk:#141009;--accent:#F7843D;--ok:#4ADE80;--focus:#93C5FD}
+.sun{--bg:#FFFFFF;--key:#FFFFFF;--key2:#FFFFFF;--ink:#000000;--sub:#000000;--act:#000000;--actInk:#FFFFFF;--line:#000;--strip:#FFFFFF;--chip:#FFFFFF;--chipOn:#000;--chipOnInk:#FFF;--accent:#000;--bw:2px}
+.dark.sun{--bg:#000;--key:#000;--key2:#000;--ink:#FFF;--sub:#FFF;--act:#FFF;--actInk:#000;--line:#FFF;--strip:#000;--chip:#000;--chipOn:#FFF;--chipOnInk:#000}
+.glove{--kh:66px;--gap:7px;--fs:26px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:Heebo,system-ui,sans-serif;background:#2b2b2b}
+.phone{width:390px;height:844px;margin:0 auto;background:#FAFAFA;display:flex;flex-direction:column;position:relative;overflow:hidden;color:#1A1A1A}
+.dark .phone,.phone.dark{background:#0D0A06;color:#F4EEE4}
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:14px;font-weight:600}
+.form{flex:1;padding:4px 16px 8px;display:grid;gap:8px;align-content:start;overflow:hidden}
+.form h1{margin:0 0 2px;font-size:22px}
+.fld{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;padding:8px 12px;border-radius:12px;border:2px solid transparent;background:#fff;box-shadow:0 0 0 1px #E9E2D9 inset;cursor:text}
+.dark .fld{background:#1F1A13;box-shadow:0 0 0 1px #2E271D inset}
+.fld.on{border-color:var(--focus)}
+.fld .l{font-size:12px;color:#6E655B;grid-column:2}.dark .fld .l{color:#A89E90}
+.fld .ic{grid-row:1/3;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#FFF1E6;color:#C2410C}
+.dark .fld .ic{background:#2E271D;color:#F7843D}
+.fld .v{font-size:19px;font-weight:600;min-height:26px;grid-column:2;white-space:nowrap;overflow:hidden;unicode-bidi:plaintext;text-align:right}
+.caret{display:inline-block;width:2px;height:22px;background:var(--focus);vertical-align:-4px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+/* keyboard */
+.kb{background:var(--bg);padding:6px 4px calc(8px + env(safe-area-inset-bottom,0px));user-select:none;touch-action:manipulation;transition:background .2s}
+.kb.one{padding-inline:4px}
+.strip{display:flex;gap:6px;align-items:center;min-height:44px;padding:0 2px 6px;overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.sug{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:40px;padding:2px 12px;border-radius:10px;background:var(--strip);color:var(--ink);border:var(--bw) solid var(--line);font:600 15px Heebo;cursor:pointer;max-width:220px;text-align:right}
+.sug small{font-weight:400;font-size:12px;color:var(--sub);white-space:nowrap}
+.sug.top{background:var(--chip);box-shadow:0 0 0 2px var(--accent) inset}
+.res{height:30px;display:flex;align-items:center;gap:6px;padding:0 6px 4px;font:700 17px Heebo;color:var(--ink);white-space:nowrap;overflow:hidden}.res .eq{color:var(--accent)}.res .hint{font-weight:500;font-size:14px;color:var(--sub)}
+.preview{flex:1;min-width:0;font:700 16px Heebo;color:var(--ink);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:right}
+.preview .eq{color:var(--accent)}
+.modes{display:flex;gap:4px;padding:0 2px 6px;align-items:center}
+.mode{flex:1;min-height:36px;border:var(--bw) solid var(--line);border-radius:9px;background:var(--chip);color:var(--ink);font:600 13px Heebo;display:flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0 2px}
+.mode.on{background:var(--chipOn);color:var(--chipOnInk)}
+.tog{flex:none;width:40px;min-height:36px;border:var(--bw) solid var(--line);border-radius:9px;background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.tog.on{background:var(--chipOn);color:var(--chipOnInk)}
+.wrap{display:flex;gap:var(--gap)}
+.one-left .wrap{flex-direction:row}.one-right .wrap{flex-direction:row-reverse}
+.keys{flex:1;display:flex;flex-direction:column;gap:var(--gap);min-width:0;height:calc(5*var(--kh) + 4*var(--gap))}
+.keys>.row{flex:1}.keys>.row>.k{height:auto;align-self:stretch}.keys>.chips{flex:none;margin:0}.keys>.qty{flex:1}
+.side{display:none;width:46px;flex-direction:column;gap:var(--gap);height:calc(5*var(--kh) + 4*var(--gap))}.side .k{flex:1;height:auto}
+.one .side{display:flex}
+.row{display:flex;gap:var(--gap);direction:ltr}
+.k{position:relative;flex:1 1 0;min-width:0;height:var(--kh);border-radius:var(--rad);background:var(--key);color:var(--ink);border:var(--bw) solid var(--line);
+ box-shadow:0 1px 0 var(--line);font:500 var(--fs) Heebo;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s,background .1s;line-height:1;padding:0}
+.k.fn{background:var(--key2);font-size:15px;font-weight:700}
+.k.big{font-size:calc(var(--fs) + 6px);font-weight:600}
+.k.act{background:var(--act);color:var(--actInk);font-weight:800;font-size:16px}
+.k.down{transform:scale(.94);filter:brightness(.92)}
+.k .alt{position:absolute;top:3px;left:5px;font-size:11px;font-weight:700;color:var(--sub)}
+.k .lab{font-size:11px;font-weight:600;color:var(--sub);position:absolute;bottom:3px;inset-inline:0;text-align:center}
+.k:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.w15{flex-grow:1.5}.w2{flex-grow:2}.w3{flex-grow:3}.w5{flex-grow:5}
+.pop{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:54px;height:62px;padding:0 10px;border-radius:12px;background:var(--key);color:var(--ink);border:var(--bw) solid var(--line);
+ box-shadow:0 8px 24px rgba(0,0,0,.25);font:700 32px Heebo;display:flex;align-items:center;justify-content:center;gap:4px;z-index:5;pointer-events:none}
+.pop.alts{pointer-events:auto;font-size:26px}
+.pop.alts span{padding:6px 8px;border-radius:8px}.pop.alts span.sel{background:var(--act);color:var(--actInk)}
+.qty{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+.val{flex:2 1 0;display:flex;align-items:baseline;justify-content:center;gap:6px;font:800 30px Heebo;color:var(--ink);background:var(--strip);border-radius:var(--rad);border:var(--bw) solid var(--line);font-variant-numeric:tabular-nums;align-self:stretch;padding-top:6px}.val small{font-size:15px;font-weight:600;color:var(--sub)}
+.qty .val{grid-column:2/4;height:var(--kh);display:grid;place-items:center;font:800 30px Heebo;color:var(--ink);background:var(--strip);border-radius:var(--rad);border:var(--bw) solid var(--line);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:var(--bw) solid var(--line);background:var(--chip);color:var(--ink);font:600 14px Heebo;display:inline-flex;align-items:center;cursor:pointer}
+.chip.on{background:var(--chipOn);color:var(--chipOnInk)}
+.toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:8px 14px;border-radius:10px;font:600 14px Heebo;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+svg{display:block}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+ <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+ <div class="form" id="form">
+  <h1>הזמנה לאתר · רמת גן 12</h1>
+ </div>
+ <div class="kb" id="kb" role="group" aria-label="מקלדת BuildSmart"></div>
+ <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+{
+// ---------------- data ----------------
+const CATALOG=[
+ ['מלט פורטלנד 25 ק״ג','7290001234563','שק',32.9,'שק'],['מלט לבן 25 ק״ג','7290001234570','שק',44.9,'שק'],['בלוק בטון 20 ס״מ','7290002000011','יח׳',4.2,'משטח=60'],
+ ['בלוק בטון 10 ס״מ','7290002000028','יח׳',3.1,'משטח=120'],['בלוק איטונג 10 ס״מ','7290002000035','יח׳',9.8,'משטח=80'],['צינור PEX 16 מ״מ 100 מ׳','7290003000016','גליל',289,'גליל'],
+ ['צינור PEX 20 מ״מ 100 מ׳','7290003000023','גליל',379,'גליל'],['צינור PVC 110 מ״מ 4 מ׳','7290003000030','יח׳',64,'יח׳'],['ברז כדורי ½″','7290004000012','יח׳',24.9,'יח׳'],
+ ['ברז כדורי ¾″','7290004000029','יח׳',31.9,'יח׳'],['ניפל פליז ½″','7290004000036','יח׳',6.5,'יח׳'],['דבק קרמיקה C2TE 25 ק״ג','7290005000013','שק',54.9,'שק'],
+ ['רובה אפורה 5 ק״ג','7290005000020','שק',29.9,'שק'],['ברזל זיון 12 מ״מ 12 מ׳','7290006000014','מוט',48,'מוט'],['ברזל זיון 8 מ״מ 12 מ׳','7290006000021','מוט',22,'מוט'],
+ ['קורת עץ 2″×4″ 4 מ׳','7290007000015','יח׳',38,'יח׳'],['לוח OSB 18 מ״מ','7290007000022','לוח',119,'לוח'],['בורג עץ 4×40','7290008000016','קופסה',18,'קופסה=500'],
+ ['כבל חשמל 2.5 ממ״ר','7290009000017','גליל',245,'גליל=100 מ׳'],['שקע כפול','7290009000024','יח׳',14.9,'יח׳'],['אריח 60×60 גרניט פורצלן','7290010000018','מ״ר',79,'ארגז=1.44 מ״ר'],
+ ['חול מחצבה (בלה)','7290011000019','בלה',260,'בלה=1 מ״ק'],['חצץ 1/2 (בלה)','7290011000026','בלה',290,'בלה=1 מ״ק'],['Sika 107 איטום 25 ק״ג','7290012000010','דלי',189,'דלי'],
+ ['קסדת מגן','7290013000011','יח׳',39,'יח׳'],['כפפות עבודה','7290013000028','זוג',12,'זוג']];
+const HE=[['׳','ק','ר','א','ט','ו','ן','ם','פ'],['ש','ד','ג','כ','ע','י','ח','ל','ך','ף'],['ז','ס','ב','ה','נ','מ','צ','ת','ץ']];
+const EN=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m']];
+const ALTS={'כ':['ך'],'מ':['ם'],'נ':['ן'],'פ':['ף'],'צ':['ץ'],'׳':['״','"',"'"],'-':['–','—','־'],'.':['…','·'],'0':['°'],'ש':['שׂ','שׁ'],'"':['″','״']};
+const FIELDS=[
+ {id:'search',lab:'חיפוש מוצר / מק״ט',icon:'search',mode:'text',v:''},
+ {id:'qty',lab:'כמות',icon:'qty',mode:'qty',v:'0',unit:'שק'},
+ {id:'size',lab:'מידה',icon:'ruler',mode:'measure',v:''},
+ {id:'price',lab:'מחיר ליחידה (₪)',icon:'price',mode:'price',v:''},
+ {id:'phone',lab:'טלפון מנהל עבודה',icon:'phone',mode:'phone',v:''},
+ {id:'note',lab:'הערה לספק',icon:'note',mode:'text',v:''}];
+const ICON={search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',qty:'<path d="M5 12h14M12 5v14"/>',ruler:'<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+ price:'<path d="M7 4v10a4 4 0 0 0 8 0V8M11 20V10a4 4 0 0 1 8 0"/>',phone:'<path d="M5 3h4l2 5-3 2a11 11 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',note:'<path d="M4 4h16v12H8l-4 4z"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',scan:'<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10"/>',
+ glove:'<path d="M7 11V5a1.5 1.5 0 0 1 3 0v5M10 10V4a1.5 1.5 0 0 1 3 0v6M13 10V5a1.5 1.5 0 0 1 3 0v6M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-3-5a1.5 1.5 0 0 1 2.5-1.6L7 14"/>',
+ hand:'<rect x="9" y="4" width="11" height="16" rx="2"/><path d="M3 12h4M5 10l-2 2 2 2"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+ moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',
+ // RTL-correct glyphs: in Hebrew the "forward"/send direction is LEFT, delete erases toward the RIGHT edge
+ send:'<path d="M20 12H5M11 6l-6 6 6 6"/>',bksp:'<path d="M8 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-6-7z" transform="matrix(-1 0 0 1 24 0)"/><path d="M15 10l-4 4M11 10l4 4" transform="matrix(-1 0 0 1 24 0)"/>',
+ enter:'<path d="M4 7v4a3 3 0 0 0 3 3h13M16 10l4 4-4 4"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ shift:'<path d="M12 4l8 8h-4v7H8v-7H4z"/>',calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',
+ left:'<path d="M15 6l-6 6 6 6"/>',right:'<path d="M9 6l6 6-6 6"/>',swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>'};
+const svg=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const ltr=s=>`<bdi dir="ltr">${esc(s)}</bdi>`;const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------------- state ----------------
+const S=window.KB={f:0,mode:'text',layer:'he',shift:false,glove:false,one:false,hand:'right',sun:false,dark:false,haptic:true,sound:true,vat:false,unitIn:'mm',log:[]};
+const phone=document.getElementById('phone'),kb=document.getElementById('kb'),form=document.getElementById('form'),toast=document.getElementById('toast');
+const cur=()=>FIELDS[S.f];
+
+// ---------------- feedback ----------------
+let ac;function click(kind){if(S.sound){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=kind==='act'?520:kind==='del'?300:880;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.05);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.06);}catch(e){}}
+ if(S.haptic&&navigator.vibrate){try{navigator.vibrate(kind==='act'?[12,40,12]:8)}catch(e){}}}
+function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),1400)}
+
+// ---------------- maths: calculator + measures ----------------
+const FR={'½':.5,'¼':.25,'¾':.75,'⅛':.125,'⅜':.375,'⅝':.625,'⅞':.875};
+function calc(expr){ // safe shunting-yard for + − × ÷ % and decimals; returns null when not an expression
+ let s=expr.replace(/[₪\s,]/g,'').replace(/[½¼¾⅛⅜⅝⅞]/g,m=>'+'+FR[m]);s=s.replace(/^\+/,'');s=s.replace(/(\d+(?:\.\d+)?)([+\-−])(\d+(?:\.\d+)?)%/g,(m,a,o,b)=>a+'×(1'+(o==='+'?'+':'-')+b+'÷100)');
+ if(!/[+\-−×÷*\/]/.test(s.replace(/^-/,'')))return null;
+ const t=s.match(/(\d+\.?\d*|\.\d+|[+\-−×÷*\/%()])/g);if(!t||t.join('')!==s)return null;
+ const P={'+':1,'-':1,'−':1,'×':2,'*':2,'÷':2,'/':2},out=[],op=[];let prev=null;
+ for(const x of t){if(/\d|\./.test(x[0])){out.push(+x)}else if(x==='%'){out.push(out.pop()/100)}else if(x==='(')op.push(x);else if(x===')'){while(op.length&&op.at(-1)!=='(')out.push(op.pop());op.pop()}
+  else{if((prev===null||/[+\-−×÷*\/(]/.test(prev))&&(x==='-'||x==='−')){out.push(0)}while(op.length&&P[op.at(-1)]>=P[x])out.push(op.pop());op.push(x)}prev=x}
+ while(op.length)out.push(op.pop());const st=[];
+ for(const x of out){if(typeof x==='number')st.push(x);else{const b=st.pop(),a=st.pop();if(a===undefined||b===undefined)return null;st.push(x==='+'?a+b:(x==='-'||x==='−')?a-b:(x==='×'||x==='*')?a*b:a/b)}}
+ return st.length===1&&isFinite(st[0])?Math.round(st[0]*1e6)/1e6:null}
+function parseLen(s){ // "2″" "3/4″" "1 1/2″" "12 מ״מ" "1.2 מ׳" → mm
+ const m=s.trim().match(/^(\d+(?:\.\d+)?)?\s*(?:(\d+)\/(\d+)|([½¼¾⅛⅜⅝⅞]))?\s*(″|"|אינץ׳|מ״מ|ממ|ס״מ|מ׳|מ)?$/);if(!m||(!m[1]&&!m[2]&&!m[4]))return null;
+ let v=(+m[1]||0)+(m[2]?m[2]/m[3]:0)+(m[4]?FR[m[4]]:0);const u=m[5]||'';
+ return u==='″'||u==='"'||u==='אינץ׳'?{mm:v*25.4,inch:v}:u==='ס״מ'?{mm:v*10}:u==='מ׳'||u==='מ'?{mm:v*1000}:{mm:v,raw:!u}}
+function fmtIn(inch){const w=Math.floor(inch+1e-9),f=inch-w,e=Math.round(f*16);if(e===0)return w+'″';if(e===16)return (w+1)+'″';let n=e,d=16;while(n%2===0){n/=2;d/=2}const g={'1/2':'½','1/4':'¼','3/4':'¾','1/8':'⅛','3/8':'⅜','5/8':'⅝','7/8':'⅞'}[n+'/'+d]||n+'/'+d;return (w?w+' ':'')+g+'″'}
+function measureInfo(v){const parts=v.split('×');const ls=parts.map(parseLen);if(!v||ls.some(x=>!x))return null;
+ const mm=ls.map(x=>x.mm),inch=ls.map(x=>x.inch??x.mm/25.4),anyIn=ls.some(x=>x.inch!=null);
+ const r=n=>Math.round(n*10)/10;
+ return anyIn?mm.map(r).join(' × ')+' מ״מ':inch.map(fmtIn).join(' × ')}
+const fmtNIS=n=>'₪'+n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+// ---------------- suggestions ----------------
+function suggestions(){const f=cur(),v=f.v.trim();
+ if(f.mode==='text'){if(!v)return CATALOG.slice(0,4).map(c=>({t:c[0],s:'מהזמנות קודמות',ins:c[0]}));
+  const w=v.toLowerCase(),words=w.split(/\s+/);
+  return CATALOG.map(c=>{const n=c[0].toLowerCase();let sc=0;if(c[1].startsWith(w.replace(/\D/g,''))&&/\d{3,}/.test(w))sc=5;words.forEach(q=>{if(n.split(/\s+/).some(x=>x.startsWith(q)))sc+=2;else if(n.includes(q))sc+=1});return [sc,c]})
+   .filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6).map(([,c])=>({t:c[0],s:`${c[1].slice(-6)} · ${fmtNIS(c[3])}/${c[2]}`,ins:c[0]}))}
+ if(f.mode==='qty'){const p=CATALOG[0];return [{t:'משטח',s:'= 60 שקים',ins:'60'},{t:'חצי משטח',s:'= 30',ins:'30'},{t:'לפי חישוב',s:'14.7 מ״ר → 12',ins:'12'},{t:'כמו בפעם הקודמת',s:'40',ins:'40'}]}
+ if(f.mode==='measure')return ['½″','¾″','1″','2″×4″','16 מ״מ','20 מ״מ','110 מ״מ'].map(x=>({t:x,s:measureInfo(x)||'',ins:x}));
+ if(f.mode==='phone')return ['050-','052-','053-','054-','055-','058-','03-','02-'].map(x=>({t:x,s:'',ins:x.replace('-','')}));
+ if(f.mode==='price')return [{t:'מחיר מחירון',s:'₪32.90',ins:'32.90'},{t:'מחיר קודם',s:'₪31.50',ins:'31.50'}];
+ return []}
+
+// ---------------- render ----------------
+function renderForm(){form.querySelectorAll('.fld').forEach(e=>e.remove());
+ FIELDS.forEach((f,i)=>{const d=document.createElement('div');d.className='fld'+(i===S.f?' on':'');d.setAttribute('role','textbox');d.setAttribute('aria-label',f.lab);d.tabIndex=0;
+  const shown=f.mode==='qty'?(f.v+' '+f.unit):f.mode==='price'&&f.v?'₪'+f.v:f.v;
+  d.innerHTML=`<span class="ic">${svg(f.icon,18)}</span><span class="l">${esc(f.lab)}</span><span class="v">${f.mode==='text'?esc(shown):(f.mode==='qty'?`<bdi dir="ltr">${esc(f.v)}</bdi> ${esc(f.unit)}`:`<bdi dir="ltr">${esc(shown)}</bdi>`)}${i===S.f?'<span class="caret"></span>':''}</span>`;
+  d.onclick=()=>{S.f=i;S.mode=f.mode;S.layer=f.mode==='text'?S.layer:'he';render()};form.appendChild(d)})}
+function key(lbl,{cls='',val=lbl,aria,alt,sub,kind='char'}={}){return `<button class="k ${cls}" data-v="${esc(val)}" data-kind="${kind}" aria-label="${esc(aria||lbl.replace(/<[^>]+>/g,''))}">${alt?`<span class="alt">${esc(alt)}</span>`:''}${lbl}${sub?`<span class="lab">${esc(sub)}</span>`:''}</button>`}
+const modeBar=()=>{const m=[['text','אותיות'],['measure','מידה'],['qty','כמות'],['price','מחיר'],['phone','טלפון']];
+ return `<div class="modes" role="tablist" aria-label="סוג הקלט">${m.map(([k,t])=>`<button class="mode ${S.mode===k?'on':''}" role="tab" aria-selected="${S.mode===k}" data-mode="${k}">${t}</button>`).join('')}
+  <button class="tog ${S.glove?'on':''}" data-tog="glove" aria-pressed="${S.glove}" aria-label="מצב כפפות">${svg('glove',20)}</button>
+  <button class="tog ${S.one?'on':''}" data-tog="one" aria-pressed="${S.one}" aria-label="יד אחת">${svg('hand',20)}</button>
+  <button class="tog ${S.sun?'on':''}" data-tog="sun" aria-pressed="${S.sun}" aria-label="מצב שמש">${svg('sun',20)}</button></div>`};
+function topStrip(){const f=cur();let prev='';
+ const c=f.mode!=='text'&&f.mode!=='phone'?calc(f.v):null;if(c!==null)prev=`${ltr(f.v)} <span class="eq">= ${ltr(f.mode==='price'?fmtNIS(c):c.toLocaleString('he-IL'))}</span>`;
+ else if(f.mode==='measure'){const m=measureInfo(f.v);if(m)prev=`${ltr(f.v)} <span class="eq">≈ ${ltr(m)}</span>`}
+ else if(f.mode==='price'&&f.v){const n=+f.v||0;prev=S.vat?`${ltr(fmtNIS(n))} + מע״מ ${ltr(fmtNIS(n*.18))} = <span class="eq">${ltr(fmtNIS(n*1.18))}</span>`:`<span class="eq">${ltr(fmtNIS(n))}</span> לפני מע״מ`}
+ const sg=suggestions();
+ return `<div class="res" aria-live="polite">${prev||`<span class="hint">${{text:'הקלד או בחר מהקטלוג',measure:'מידה: 2″×4″ · ¾″ · 16 מ״מ',qty:'כמות: אפשר חישוב 12×5',price:'מחיר: אפשר 32.90×12',phone:'טלפון: 05X-XXX-XXXX'}[f.mode]}</span>`}</div><div class="strip" aria-label="השלמות">${sg.map((s,i)=>`<button class="sug ${i===0&&f.v?'top':''}" data-ins="${esc(s.ins)}">${f.mode==='text'||f.mode==='qty'?esc(s.t):ltr(s.t)}${s.s?`<small>${f.mode==='measure'||f.mode==='phone'?ltr(s.s):esc(s.s)}</small>`:''}</button>`).join('')}</div>`}
+const B=(n,a,cls='fn',kind='fn',val)=>key(svg(n),{cls,aria:a,kind,val:val||n});
+function letters(){const L=S.layer==='he'?HE:EN,sh=S.shift&&S.layer==='en';
+ const dig=`<div class="row">${'1234567890'.split('').map(d=>key(d,{cls:'',kind:'char'})).join('')}</div>`;
+ const rows=L.map((r,i)=>`<div class="row">${i===2&&S.layer==='en'?key(svg('shift'),{cls:'fn w15'+(S.shift?' act':''),aria:'Shift',kind:'shift',val:'shift'}):''}${r.map(c=>{const ch=sh?c.toUpperCase():c;return key(ch,{alt:ALTS[c]?ALTS[c][0]:'',val:ch})}).join('')}${i===2?key(svg('bksp'),{cls:'fn w15',aria:'מחק',kind:'del',val:'del'}):''}</div>`).join('');
+ const bottom=`<div class="row">${key('?#+',{cls:'fn w15',aria:'סימנים',kind:'layer',val:'sym'})}${B('globe',S.layer==='he'?'החלף לאנגלית':'החלף לעברית','fn','lang')}${B('mic','הקלדה קולית','fn','mic')}
+  ${key(S.layer==='he'?'עברית':'English',{cls:'w5',aria:'רווח',kind:'char',val:' '})}${key('.',{cls:'',alt:'…',val:'.'})}${key(svg('send'),{cls:'act w15',aria:'שלח',kind:'act',val:'act'})}</div>`;
+ return dig+rows+bottom}
+function symbols(){const r1='-/:;()₪&@"'.split(''),r2='.,?!׳״%×+='.split('');
+ return `<div class="row">${'1234567890'.split('').map(d=>key(d)).join('')}</div><div class="row">${r1.map(c=>key(c,{alt:ALTS[c]?ALTS[c][0]:''})).join('')}</div><div class="row">${r2.map(c=>key(c)).join('')}${key(svg('bksp'),{cls:'fn w15',aria:'מחק',kind:'del',val:'del'})}</div>
+ <div class="row">${key('אבג',{cls:'fn w15',aria:'אותיות',kind:'layer',val:'he'})}${key('½',{alt:'¼'})}${key('″',{alt:'′'})}${key('°')}${key('רווח',{cls:'w3',aria:'רווח',val:' '})}${key(svg('send'),{cls:'act w15',aria:'שלח',kind:'act',val:'act'})}</div>`}
+function pad(extra){ // shared numeric 4×4 pad: digits LTR, operators on the right column
+ const ops=extra.ops||['÷','×','−','+'];const r=(a,o)=>`<div class="row">${a.map(x=>typeof x==='string'?key(x,{cls:'big'}):x).join('')}${o}</div>`;
+ return r(['7','8','9'],key(ops[0],{cls:'fn big',aria:ops[0]}))+r(['4','5','6'],key(ops[1],{cls:'fn big',aria:ops[1]}))+r(['1','2','3'],key(ops[2],{cls:'fn big',aria:ops[2]}))+
+   r([extra.bl||key('.',{cls:'big',aria:'נקודה עשרונית'}),'0',key(svg('bksp',26),{cls:'fn',aria:'מחק',kind:'del',val:'del'})],key(ops[3],{cls:'fn big',aria:ops[3]}))}
+function measure(){const u=[['″','אינץ׳'],['מ״מ','מ״מ'],['ס״מ','ס״מ'],['מ׳','מטר']];
+ return `<div class="row">${['½','¼','¾','⅛','⅝','/','±'].map(x=>key(x,{cls:'fn',aria:x==='/'?'שבר':x})).join('')}${key('×',{cls:'fn big',aria:'כפול (מידות)'})}</div>
+  <div class="row">${u.map(([v,a])=>key(v,{cls:'fn',aria:a,val:' '+v})).join('')}${key(svg('swap',22),{cls:'fn',aria:'המר יחידות',kind:'conv',val:'conv'})}</div>`+
+  `<div class="row">${['7','8','9'].map(d=>key(d,{cls:'big'})).join('')}${key(svg('bksp',24),{cls:'fn',aria:'מחק',kind:'del',val:'del'})}</div><div class="row">${['4','5','6'].map(d=>key(d,{cls:'big'})).join('')}${key('.',{cls:'fn big',aria:'נקודה'})}</div><div class="row">${['1','2','3','0'].map(d=>key(d,{cls:'big'})).join('')}${key(svg('send'),{cls:'act',aria:'אישור מידה',kind:'act',val:'act'})}</div>`}
+function qty(){const f=cur(),units=['שק','יח׳','משטח','מ״ר','מ״ק','מ׳'];
+ return `<div class="chips" role="radiogroup" aria-label="יחידה">${units.map(u=>`<button class="chip ${f.unit===u?'on':''}" role="radio" aria-checked="${f.unit===u}" data-unit="${u}">${u}</button>`).join('')}</div>
+ <div class="row">${key('−10',{cls:'fn',kind:'step',val:'-10',aria:'הפחת 10'})}${key('−1',{cls:'fn big',kind:'step',val:'-1',aria:'הפחת 1'})}<div class="val w2" aria-live="polite"><bdi dir="ltr">${esc(f.v)}</bdi><small>${esc(f.unit)}</small></div>${key('+1',{cls:'act big',kind:'step',val:'1',aria:'הוסף 1'})}${key('+10',{cls:'fn',kind:'step',val:'10',aria:'הוסף 10'})}</div>
+ <div class="row">${['7','8','9'].map(d=>key(d,{cls:'big'})).join('')}${key('×',{cls:'fn big'})}${key(svg('bksp',24),{cls:'fn',aria:'מחק',kind:'del',val:'del'})}</div>
+ <div class="row">${['4','5','6'].map(d=>key(d,{cls:'big'})).join('')}${key('+',{cls:'fn big'})}${key('C',{cls:'fn',kind:'clear',val:'clear',aria:'נקה'})}</div>
+ <div class="row">${['1','2','3','0'].map(d=>key(d,{cls:'big'})).join('')}${key(svg('send'),{cls:'act',aria:'אישור כמות',kind:'act',val:'act'})}</div>`}
+function price(){return `<div class="chips">${`<button class="chip ${S.vat?'on':''}" data-tog="vat" aria-pressed="${S.vat}">+ מע״מ 18%</button><button class="chip" data-ins2="%">הנחה %</button><button class="chip" data-ins2="×">× כמות</button>`}</div>`+
+ `<div class="row">${['7','8','9'].map(d=>key(d,{cls:'big'})).join('')}${key('÷',{cls:'fn big'})}${key(svg('bksp',24),{cls:'fn',aria:'מחק',kind:'del',val:'del'})}</div><div class="row">${['4','5','6'].map(d=>key(d,{cls:'big'})).join('')}${key('×',{cls:'fn big'})}${key('%',{cls:'fn big'})}</div><div class="row">${['1','2','3'].map(d=>key(d,{cls:'big'})).join('')}${key('−',{cls:'fn big'})}${key('+',{cls:'fn big'})}</div><div class="row">${key('.',{cls:'big',aria:'נקודה'})}${key('0',{cls:'big'})}${key('.00',{cls:'big',aria:'אגורות'})}${key('=',{cls:'fn big',kind:'eq',val:'='})}${key(svg('send'),{cls:'act',aria:'אישור מחיר',kind:'act',val:'act'})}</div>`}
+function phonePad(){const L={2:'אבג',3:'דהו',4:'זחט',5:'יכל',6:'מנס',7:'עפצ',8:'קרש',9:'ת'};const r=a=>`<div class="row">${a.map(d=>key(d,{cls:'big',sub:L[d]||''})).join('')}</div>`;
+ return r(['1','2','3'])+r(['4','5','6'])+r(['7','8','9'])+`<div class="row">${key('הדבק',{cls:'fn',kind:'paste',val:'paste'})}${key('0',{cls:'big'})}${key(svg('bksp',26),{cls:'fn',aria:'מחק',kind:'del',val:'del'})}${key(svg('send'),{cls:'act',aria:'אישור טלפון',kind:'act',val:'act'})}</div>`}
+function render(){phone.classList.toggle('dark',S.dark);kb.className='kb'+(S.dark?' dark':'')+(S.sun?' sun':'')+(S.glove?' glove':'')+(S.one?' one one-'+S.hand:'');
+ renderForm();const m=S.mode;
+ const body=m==='text'?(S.layer==='sym'?symbols():letters()):m==='measure'?measure():m==='qty'?qty():m==='price'?price():phonePad();
+ const side=`<div class="side">${B(S.hand==='right'?'left':'right','העבר צד','fn','hand')}${B('scan','סריקת ברקוד','fn','scan')}${B('calc','מחשבון','fn','calcm')}${key(svg('bksp'),{cls:'fn',aria:'מחק',kind:'del',val:'del'})}</div>`;
+ kb.innerHTML=topStrip()+modeBar()+`<div class="wrap"><div class="keys">${body}</div>${side}</div>`;
+ document.querySelectorAll('.fld .v').forEach(v=>v.scrollLeft=1e6);const on=form.querySelector('.fld.on');if(on){const fr=form.getBoundingClientRect(),r=on.getBoundingClientRect();if(r.bottom>fr.bottom-4)form.scrollTop+=r.bottom-fr.bottom+12;if(r.top<fr.top)form.scrollTop-=fr.top-r.top+8}}
+
+// ---------------- input ----------------
+function fmtPhone(d){d=d.replace(/\D/g,'');if(d.startsWith('05'))return d.slice(0,3)+(d.length>3?'-'+d.slice(3,6):'')+(d.length>6?'-'+d.slice(6,10):'');if(/^0[2-9]/.test(d))return d.slice(0,2)+(d.length>2?'-'+d.slice(2,5):'')+(d.length>5?'-'+d.slice(5,9):'');return d}
+function insert(t){const f=cur();
+ if(f.mode==='phone'){f.v=fmtPhone(f.v+t);return}
+ if(f.mode==='qty'){if(f.v==='0'&&/\d/.test(t))f.v=t;else f.v+=t;return}
+ if(f.mode==='measure'&&t==='×'){f.v=f.v.trim()+'×';return}
+ f.v+=t;if(S.shift&&S.layer==='en'){S.shift=false}}
+function del(){const f=cur();if(f.mode==='qty'){f.v=f.v.slice(0,-1)||'0';return}f.v=f.mode==='phone'?fmtPhone(f.v.replace(/\D/g,'').slice(0,-1)):[...f.v].slice(0,-1).join('')}
+function act(kind,v){const f=cur();S.log.push(kind+':'+v);
+ switch(kind){
+  case 'char':insert(v);click();break;
+  case 'del':del();click('del');break;
+  case 'shift':S.shift=!S.shift;break;
+  case 'layer':S.layer=v;break;
+  case 'lang':S.layer=S.layer==='he'?'en':'he';say(S.layer==='he'?'עברית':'English');break;
+  case 'mic':say('האזנה… (דמו)');break;
+  case 'scan':say('סורק ברקוד… (דמו)');insertSKU();break;
+  case 'calcm':S.mode='price';break;
+  case 'hand':S.hand=S.hand==='right'?'left':'right';break;
+  case 'step':{const n=(+calc(f.v)||+f.v||0)+(+v);f.v=String(Math.max(0,Math.round(n*100)/100));click();break}
+  case 'clear':f.v=f.mode==='qty'?'0':'';break;
+  case 'eq':{const c=calc(f.v);if(c!==null){f.v=String(c);say('= '+c)}click();break}
+  case 'conv':{const m=measureInfo(f.v);if(m){f.v=m.replace(/ מ״מ$/,' מ״מ').replace(/ /g,'');say('הומר')}break}
+  case 'paste':f.v=fmtPhone('0541234567');say('הודבק מהלוח (דמו)');break;
+  case 'act':{const c=f.mode!=='text'&&f.mode!=='phone'?calc(f.v):null;if(c!==null)f.v=String(c);click('act');S.f=(S.f+1)%FIELDS.length;S.mode=cur().mode;break}
+ }render()}
+function insertSKU(){const f=FIELDS[0];f.v=CATALOG[0][0];S.f=0;S.mode='text'}
+// pointer handling with nearest-key resolution (glove: taps in gaps go to the closest key), key popup, long-press alternates, backspace repeat
+let pressed=null,lpT=null,rpT=null,altSel=null;
+function nearestKey(x,y){let best=null,bd=1e9;kb.querySelectorAll('.k').forEach(k=>{const r=k.getBoundingClientRect();const dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom);const d=dx*dx+dy*dy;if(d<bd){bd=d;best=k}});return bd<(S.glove?900:144)?best:null}
+kb.addEventListener('pointerdown',e=>{const t=e.target.closest('.mode,.tog,.chip,.sug');if(t)return;let k=e.target.closest('.k')||nearestKey(e.clientX,e.clientY);if(!k)return;e.preventDefault();pressed=k;k.classList.add('down');
+ const v=k.dataset.v,kind=k.dataset.kind;
+ if(kind==='char'&&v.length===1&&v!==' '&&cur().mode==='text'){const p=document.createElement('div');p.className='pop';p.textContent=v;k.appendChild(p)}
+ if(ALTS[v]){lpT=setTimeout(()=>{k.querySelector('.pop')?.remove();const p=document.createElement('div');p.className='pop alts';p.innerHTML=[v,...ALTS[v]].map((a,i)=>`<span data-a="${esc(a)}" class="${i===1?'sel':''}">${esc(a)}</span>`).join('');k.appendChild(p);altSel=ALTS[v][0];navigator.vibrate&&navigator.vibrate(15)},380)}
+ if(kind==='del'){rpT=setTimeout(function r(){del();render();pressed=null;rpT=setTimeout(r,70)},420)}});
+kb.addEventListener('pointermove',e=>{if(!altSel||!pressed)return;const sp=[...pressed.querySelectorAll('.pop.alts span')];sp.forEach(s=>{const r=s.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right){sp.forEach(z=>z.classList.remove('sel'));s.classList.add('sel');altSel=s.dataset.a}})});
+function release(){clearTimeout(lpT);clearTimeout(rpT);if(!pressed){rpT=null;return}const k=pressed;pressed=null;k.classList.remove('down');
+ if(altSel){const a=altSel;altSel=null;act('char',a);return}act(k.dataset.kind,k.dataset.v)}
+kb.addEventListener('pointerup',release);kb.addEventListener('pointercancel',()=>{if(pressed)pressed.classList.remove('down');pressed=null;altSel=null;clearTimeout(lpT);clearTimeout(rpT)});
+kb.addEventListener('click',e=>{const m=e.target.closest('[data-mode]'),t=e.target.closest('[data-tog]'),u=e.target.closest('[data-unit]'),s=e.target.closest('[data-ins]'),i2=e.target.closest('[data-ins2]');
+ if(m){S.mode=m.dataset.mode;const idx=FIELDS.findIndex(f=>f.mode===S.mode);if(idx>=0)S.f=idx;render()}
+ if(t){S[t.dataset.tog]=!S[t.dataset.tog];render();say({glove:'מצב כפפות',one:'יד אחת',sun:'מצב שמש',vat:'מע״מ'}[t.dataset.tog]+(S[t.dataset.tog]?' פעיל':' כבוי'))}
+ if(u){cur().unit=u.dataset.unit;render()}
+ if(s){const f=cur();if(f.mode==='text'||f.mode==='measure')f.v=s.dataset.ins;else if(f.mode==='phone')f.v=fmtPhone(s.dataset.ins);else f.v=s.dataset.ins;click();render()}
+ if(i2){insert(i2.dataset.ins2);render()}});
+// physical keyboard (desktop/testing) maps to the same actions
+document.addEventListener('keydown',e=>{if(e.key==='Backspace')act('del','del');else if(e.key==='Enter')act('act','act');else if(e.key.length===1)act('char',e.key)});
+// public test hooks
+window.KB.render=render;window.KB.FIELDS=FIELDS;window.KB.calc=calc;window.KB.measureInfo=measureInfo;window.KB.set=o=>{Object.assign(S,o);render()};
+render();
+}
+</script>
+</body>
+</html>

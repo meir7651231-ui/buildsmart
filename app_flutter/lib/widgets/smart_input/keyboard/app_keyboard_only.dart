@@ -51,6 +51,7 @@
 // behaves exactly as it does today.
 
 import 'package:buildsmart/state/feature_flags.dart';
+import 'package:buildsmart/widgets/smart_input/monster/monster_engine.dart';
 import 'package:buildsmart/widgets/smart_input/keyboard/bs_keyboard_host.dart';
 import 'package:buildsmart/widgets/smart_input/keyboard/kb_field_mode.dart';
 import 'package:flutter/material.dart';
@@ -365,6 +366,8 @@ class _AppKeyboardOnlyLayerState extends ConsumerState<AppKeyboardOnlyLayer>
                 // A phone or SMS-code field opens straight on the digits, the
                 // way the device keyboard used to.
                 startOnSymbols: _numeric,
+                // MONSTER_KB only (ignored while the flag is off).
+                monsterKind: MonsterField.fromInputType(_config?.inputType),
               ),
             ),
           ),
