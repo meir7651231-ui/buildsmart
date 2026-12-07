@@ -60,7 +60,12 @@ const Color _cSecBorder = Color(0xFFE3E7EC);
 const Color _cBody = Color(0xFF48505A);
 const Color _cHotBg = Color(0xFFFFF2EA);
 const Color _cHotBorder = Color(0xFFFFD6BD);
-const Color _cGreen = Color(0xFF1F9D57); // D9 "אשר · סה״כ" confirm button
+// D9 "אשר · סה״כ" confirm button — was 0xFF1F9D57 (white on it: 3.5:1, below
+// AA); this deeper shade of the same green gives 5.0:1.
+const Color _cGreen = Color(0xFF15803D);
+/// The buy button's orange fill — deep enough for white text at AA (5.2:1;
+/// white on _cAccent is 3.1:1).
+const Color _cBuyAccent = Color(0xFFC2410C);
 const Color _cHintBg = Color(0xFFE7F6EC); // green coaching-hint pill bg (e_2/e_3)
 const Color _cHintInk = Color(0xFF1E874B); // green coaching-hint text
 
@@ -1223,8 +1228,11 @@ class _CardView extends ConsumerWidget {
     final line = ref.watch(smartCartProvider);
     final inLine = line.any((l) => l.productKey == 'lip:${p.sku}');
     final lineTotal = line.fold<int>(0, (sum, l) => sum + l.total);
+    // An all-unpriced line has no honest total — "סה״כ ₪0" read as free.
     final line2 = inLine
-        ? 'סה״כ ${formatCatalogPrice(lineTotal, s)}'
+        ? (lineTotal > 0
+            ? 'סה״כ ${formatCatalogPrice(lineTotal, s)}'
+            : 'בסל · מחיר לפי ספק')
         : '$qty × $selected$priceStr';
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -1268,13 +1276,24 @@ class _CardView extends ConsumerWidget {
                 },
           child: Container(
             margin: const EdgeInsets.fromLTRB(13, 6, 13, 13),
-            child: Material(
+            // Screen readers announce it as a button (InkWell alone exposes
+            // only the tap action).
+            child: Semantics(
+              button: true,
+              child: Material(
               key: const Key('internalCardBuy'),
-              color: inLine ? _cGreen : _cAccent,
+              // AA contrast (≥4.5:1 for the 15px label + 11.5px sub-line):
+              // deeper shades of the same green/orange (see _cGreen/_cBuyAccent).
+              color: inLine ? _cGreen : _cBuyAccent,
               borderRadius: BorderRadius.circular(11),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => _addToCart(context, ref, p, selected, mult, qty),
+                // Screen #2 — once the product is in the line the green "אשר"
+                // CONFIRMS the shown unit × qty (idempotent); it must not
+                // append a second identical line and double the total.
+                onTap: () => inLine
+                    ? _confirmInCart(context, ref, p, selected, mult, qty)
+                    : _addToCart(context, ref, p, selected, mult, qty),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 9),
                   child: Column(
@@ -1298,10 +1317,8 @@ class _CardView extends ConsumerWidget {
                       ),
                       Text(
                         line2,
-                        style: TextStyle(
-                          color: inLine
-                              ? const Color(0xFFDDF3E2)
-                              : const Color(0xFFFFE3D2),
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1310,6 +1327,7 @@ class _CardView extends ConsumerWidget {
                   ),
                 ),
               ),
+            ),
             ),
           ),
         ),
@@ -1342,6 +1360,37 @@ class _CardView extends ConsumerWidget {
           ),
         );
     showToast(context, qty > 1 ? 'נוספו $qty × $unitKey לסל' : 'נוסף לסל');
+  }
+
+  /// Screen #2 "אשר" — the product is already in the line: collapse every
+  /// `lip:<sku>` line into ONE line carrying the card's current unit × qty
+  /// (so a qty/unit swipe after adding is applied), keeping the existing
+  /// line's accessories + config. Tapping it again changes nothing.
+  void _confirmInCart(
+    BuildContext context,
+    WidgetRef ref,
+    LipskeyCatalogProduct p,
+    String unitKey,
+    int mult,
+    int qty,
+  ) {
+    final key = 'lip:${p.sku}';
+    final notifier = ref.read(smartCartProvider.notifier);
+    final existing =
+        ref.read(smartCartProvider).firstWhere((l) => l.productKey == key);
+    notifier.setQtyForKey(
+      SmartCartLine(
+        productKey: key,
+        productName: existing.productName,
+        productEmoji: existing.productEmoji,
+        brandName: existing.brandName,
+        brandPrice: existing.brandPrice,
+        productQty: mult * qty,
+        accessories: existing.accessories,
+        selection: {...existing.selection, 'יחידה': unitKey},
+      ),
+    );
+    showToast(context, 'עודכן בסל ✓');
   }
 
   /// "+" in the line strip → the line-builder grid (D11/D13) SEEDED from this
