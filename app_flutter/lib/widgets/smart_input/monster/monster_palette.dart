@@ -2,6 +2,7 @@
 // WCAG contrast maths the tests use to prove every text/background pair passes.
 import 'dart:math' as math;
 
+import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
 
 /// One complete keyboard palette. Text pairs are chosen to clear WCAG AA
@@ -65,12 +66,12 @@ class MonsterPalette {
     bg: Color(0xFFE7DFD3),
     key: Color(0xFFFFFFFF),
     keyFn: Color(0xFFD8CFC3),
-    ink: Color(0xFF1A1A1A),
+    ink: BsTokens.inkLight,
     sub: Color(0xFF4A433B),
     act: Color(0xFFC2410C), // white on it = 5.18:1 (brand #F26B1D would be 3.05)
     actInk: Color(0xFFFFFFFF),
-    strip: Color(0xFFF4EEE4),
-    chipOn: Color(0xFF1A1A1A),
+    strip: BsTokens.inkDark,
+    chipOn: BsTokens.inkLight,
     chipOnInk: Color(0xFFFFFFFF),
     accent: Color(0xFF9A3412),
     line: Color(0x1A000000),
@@ -79,16 +80,16 @@ class MonsterPalette {
 
   static const dark = MonsterPalette(
     name: 'dark',
-    bg: Color(0xFF141009),
+    bg: BsTokens.bgDark,
     key: Color(0xFF3A3127),
     keyFn: Color(0xFF262019),
-    ink: Color(0xFFF4EEE4),
+    ink: BsTokens.inkDark,
     sub: Color(0xFFC8BDAE),
-    act: Color(0xFFF26B1D), // dark ink on brand orange = 6.23:1
-    actInk: Color(0xFF141009),
-    strip: Color(0xFF1F1A13),
-    chipOn: Color(0xFFF4EEE4),
-    chipOnInk: Color(0xFF141009),
+    act: BsTokens.brand, // dark ink on brand orange = 6.23:1
+    actInk: BsTokens.bgDark,
+    strip: BsTokens.cardDark,
+    chipOn: BsTokens.inkDark,
+    chipOnInk: BsTokens.bgDark,
     accent: Color(0xFFF7843D),
     line: Color(0x14FFFFFF),
     borderWidth: 0,

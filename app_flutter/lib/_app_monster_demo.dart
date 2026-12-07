@@ -8,6 +8,7 @@
 // Build: flutter build web --release -t lib/_app_monster_demo.dart --no-web-resources-cdn
 import 'package:buildsmart/widgets/smart_input/monster/monster_engine.dart';
 import 'package:buildsmart/widgets/smart_input/monster/monster_keyboard.dart';
+import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
 
 void main() => runApp(const MonsterDemoApp());
@@ -52,8 +53,8 @@ class _DemoFormState extends State<_DemoForm> {
   @override
   Widget build(BuildContext context) {
     final dark = widget.dark;
-    final ink = dark ? const Color(0xFFF4EEE4) : const Color(0xFF1A1A1A);
-    final card = dark ? const Color(0xFF1F1A13) : Colors.white;
+    final ink = dark ? BsTokens.inkDark : BsTokens.inkLight;
+    final card = dark ? BsTokens.cardDark : Colors.white;
     return Scaffold(
       backgroundColor: dark ? const Color(0xFF0D0A06) : const Color(0xFFFAFAFA),
       body: SafeArea(
