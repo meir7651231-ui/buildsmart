@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>אישור מחיר</title>
+<style>
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-hebrew-900-normal.woff2);font-weight:900;unicode-range:U+0590-05FF}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-hebrew-500-normal.woff2);font-weight:500;unicode-range:U+0590-05FF}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-400-normal.woff2);font-weight:400;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-500-normal.woff2);font-weight:500;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:PM;src:url(ibm-plex-mono-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-00FF,U+00D7}
+@font-face{font-family:PM;src:url(ibm-plex-mono-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF,U+00D7}
+@font-face{font-family:Hand;src:url(gveret-levin-hebrew-400-normal.woff2);unicode-range:U+0590-05FF}
+:root{--ink:#1c1813;--muted:#5c5246;--faint:#8c7d68;--rule:#cfc2ab;--brand:#e2621a;--brandInk:#b8480b;--sup:#1d4aa0;--paper:#f7f2e7}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#1e1a16;display:flex;align-items:center;justify-content:center;overflow:hidden;font-family:Plex}
+#stage{width:390px;height:844px;flex:none;transform-origin:center}
+#phone{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;background:#2a231c;box-shadow:0 30px 60px -18px rgba(0,0,0,.7),0 0 0 9px #0e0c09,0 0 0 10px #3a332a;user-select:none;touch-action:none}
+.sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font:700 15px Plex;color:#efe6d8}
+.ltr{direction:ltr;unicode-bidi:isolate}
+#sheet{position:absolute;top:54px;left:12px;right:12px;bottom:0;border-radius:4px 4px 0 0;background:linear-gradient(rgba(247,242,231,.93),rgba(247,242,231,.93)),url(grain.png);color:var(--ink);display:flex;flex-direction:column;-webkit-mask:radial-gradient(circle at 7px 0,transparent 3.2px,#000 3.7px) 0 0/14px 100% repeat-x;mask:radial-gradient(circle at 7px 0,transparent 3.2px,#000 3.7px) 0 0/14px 100% repeat-x}
+.hd{padding:16px 22px 10px;position:relative;min-height:104px;border-bottom:2.5px solid var(--ink)}
+.no{font:500 12.5px PM,Plex;color:var(--muted)}
+.ti{font:900 40px Frank;letter-spacing:-.5px;line-height:1;margin-top:3px}
+.st{font:500 14px Plex;color:var(--brandInk);margin-top:6px}
+.hi{font:500 12.5px Plex;color:var(--muted);margin-top:2px}
+.mk{position:absolute;left:10px;top:10px;width:86px;height:86px;mix-blend-mode:multiply}
+.body{flex:1;padding:10px 42px 0 24px;overflow:hidden}
+/* receipt rows, elevated */
+.grp{display:flex;align-items:baseline;gap:8px;font:700 13px Frank;color:var(--faint);margin:10px 0 2px}
+.grp:after{content:"";flex:1;border-bottom:1px solid var(--rule);transform:translateY(-3px)}
+.it{position:relative;padding:7px 0 5px}
+.it .n{position:absolute;right:-28px;top:9px;font:400 11px PM;color:var(--faint);direction:ltr}
+.line{display:flex;align-items:baseline;gap:6px}
+.line .nm{font:700 17.5px Frank;white-space:nowrap}
+.line .qt{font:400 13px PM,Plex;color:var(--muted);white-space:nowrap}
+.dots{flex:1;min-width:16px;height:2px;align-self:baseline;transform:translateY(-4px);background:radial-gradient(circle,#a5957c 1.05px,transparent 1.35px) 0 0/6px 2px repeat-x;transform-origin:right}
+.pr{font:500 17px PM,Plex;white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px}
+.pr.sup{color:var(--sup)}
+.calc{display:flex;justify-content:flex-end;font:400 12px PM,Plex;color:var(--sup);margin-top:1px;min-height:15px;opacity:.9}
+.tbd{font:500 12px Plex;color:#8a5a00;border:1.5px dashed #8a5a00;background:#fff1c9;border-radius:6px;padding:2px 7px}
+.subt{display:flex;align-items:baseline;gap:6px;margin-top:2px;font:500 13px Plex;color:var(--muted)}
+.subt .dots{background:none;border-bottom:1px solid var(--rule);height:0;transform:translateY(-3px)}
+.subt .pr{font:500 14px PM,Plex;color:var(--muted)}
+.byline{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:8px 10px;border-radius:8px;background:rgba(29,74,160,.06)}
+.byline span{font:500 13px Plex;color:#3d352c}
+.byline .hand{font:400 28px Hand;color:var(--sup);transform:rotate(-4deg);display:inline-block;line-height:1}
+.dock{padding:10px 22px 24px;border-top:1px solid var(--ink);box-shadow:0 -1px 0 var(--ink) inset;position:relative}
+.dock:before{content:"";position:absolute;left:0;right:0;top:3px;border-top:1px solid var(--ink)}
+.tl{display:flex;justify-content:space-between;font:500 12.5px Plex;color:var(--muted);margin-top:6px}
+.tot{font:400 58px PM,Plex;letter-spacing:-2.5px;line-height:1;text-align:right;margin-top:2px}
+/* slide to sign */
+.sign{margin-top:12px;height:74px;position:relative;border-radius:14px;background:#efe6d6;box-shadow:inset 0 1px 3px rgba(60,40,20,.25)}
+.sign .base{position:absolute;left:20px;right:84px;bottom:20px;border-bottom:1.5px dashed #a5957c}
+.sign .x{position:absolute;right:76px;bottom:16px;font:500 18px PM;color:#a5957c}
+.sign .lab{position:absolute;left:22px;top:12px;font:700 15px Plex;color:#5c5246;transition:none}
+.sign svg.sg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.knob{position:absolute;top:7px;right:8px;width:60px;height:60px;border-radius:50%;background:var(--brand);box-shadow:0 5px 0 #a8440c,0 8px 14px rgba(120,50,10,.35);display:grid;place-items:center;cursor:grab;touch-action:none}
+.knob.go{box-shadow:0 2px 0 #a8440c,0 3px 6px rgba(120,50,10,.3);transform:translateY(3px)}
+.chg{text-align:center;font:500 15px Plex;text-decoration:underline;text-underline-offset:4px;color:var(--ink);margin-top:8px;min-height:30px}
+.stampx{position:absolute;width:200px;height:200px;left:50%;top:41%;margin:-100px 0 0 -100px;mix-blend-mode:multiply;opacity:0;pointer-events:none;z-index:5}
+#fing{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.35);transform:translate(-50%,-50%);z-index:9;display:none;pointer-events:none}
+#re{position:fixed;top:14px;left:14px;color:#cbbfae;font:700 14px Plex;border:1.5px solid #4a4136;border-radius:10px;padding:8px 12px;background:none;cursor:pointer}
+.rec #re{display:none}
+</style></head><body>
+<button id="re">↺ מההתחלה</button>
+<div id="stage"><div id="phone"><div class="sb"><span class="ltr" id="clk">07:21</span><span>5G</span></div>
+<div id="sheet">
+ <div class="hd"><div class="no ltr" style="text-align:right">№ 24-0871 · 08.12.26</div><div class="ti">תעודת משלוח</div>
+  <div class="st" id="st">● הספק ממלא מחירים…</div><div class="hi" id="hi">06:43 נשלחה</div><div class="mk" id="mk"></div></div>
+ <div class="body" id="body"></div>
+ <div class="dock"><div class="tl"><span>סה״כ לאישור</span><span>כולל מע״מ 18% · שוטף +30</span></div>
+  <div class="tot ltr" id="tot">₪334</div>
+  <div class="sign" id="sign"><div class="base"></div><span class="x">×</span><div class="lab" id="lab">← החלק לחתימה · <span class="ltr" style="font:500 15px PM,Plex" id="labv">₪1,690</span></div>
+   <svg class="sg" viewBox="0 0 342 74"><path id="sig" fill="none" stroke="#1b2340" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d=""/></svg>
+   <div class="knob" id="knob"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 22 L7 15 L18 4 L22 8 L11 19 Z" fill="#fff"/><path d="M4 22 L7 15 L11 19 Z" fill="#1c1813"/></svg></div></div>
+  <div class="chg">בקש שינוי מהספק</div></div>
+</div>
+<div class="stampx" id="sx"></div><div id="fing"></div>
+</div></div>
+<script>
+const REC=new URLSearchParams(location.search).has('rec');if(REC)document.body.classList.add('rec');
+const $=s=>document.querySelector(s),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),E=t=>1-Math.pow(1-cl(t),3),EIO=t=>{t=cl(t);return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
+const fmt=n=>{const v=Math.round(n*100)/100;return '₪'+v.toLocaleString('en-US',Number.isInteger(v)?{}:{minimumFractionDigits:2})};
+const TICK='<svg width="20" height="16" viewBox="0 0 24 20" style="overflow:visible;transform:translateY(2px)"><path d="M2.5 10.5 C4.5 12 6 14.2 7.6 17 C10.5 9.5 15.5 4.2 22 1.2" fill="none" stroke="#1d4aa0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const G=[['חומרים',[{n:'סיפון לכיור רחצה',q:3,u:32,s:1},{n:'בלוק 20 ס״מ',q:120,u:9.5,s:1},{n:'ברז לכיור',q:1,u:289,s:0}]],['שירותים',[{n:'מנוף לקומה 4',q:0,u:120,s:1},{n:'משלוח · יום-יומיים',q:0,u:45,s:0}]]];
+const SUPT=[1.0,2.1,3.2];// supplier writes rows in this order
+let S={t:0,done:false,signed:false,drag:0,stampT:-1};
+const supRows=[];G.forEach(([_,it])=>it.forEach(x=>{if(x.s)supRows.push(x)}));
+function render(){const t=S.t;let total=0,idx=0,num=0;
+ const html=G.map(([g,items])=>{let sub=0;const rows=items.map(x=>{num++;const tot=x.q?x.q*x.u:x.u;let pr,calc='',known=!x.s;
+  if(x.s){const t0=SUPT[supRows.indexOf(x)],k=cl((t-t0)/.6);if(t<t0)pr=`<span class="tbd">הספק ימלא</span>`;else{known=true;
+    pr=`<span class="pr sup ltr"><span style="display:inline-block;overflow:hidden;white-space:nowrap;max-width:${(k*100).toFixed(1)}px">${fmt(tot)}</span>${k>=1?TICK:''}</span>`;
+    if(x.q)calc=`<span class="ltr" style="opacity:${cl((t-t0-.35)/.4)}">${fmt(x.u)} × ${x.q}</span>`;total+=tot*cl((t-t0-.1)/.5);sub+=tot}}
+  else{pr=`<span class="pr ltr">${fmt(tot)}</span>`;total+=tot;sub+=tot}
+  const dk=x.s?cl((t-SUPT[supRows.indexOf(x)]+.15)/.5):1;
+  return `<div class="it"><span class="n">${String(num).padStart(2,'0')}</span><div class="line"><span class="nm">${x.n}</span>${x.q?`<span class="qt ltr">×${x.q}</span>`:''}<span class="dots" style="transform:translateY(-4px) scaleX(${x.s&&t<SUPT[supRows.indexOf(x)]?1:dk})"></span>${pr}</div><div class="calc">${calc}</div></div>`}).join('');
+  const pending=items.some(x=>x.s&&t<SUPT[supRows.indexOf(x)]+.6);return `<div class="grp">${g}</div>${rows}<div class="subt"><span>סכום ${g}</span><span class="dots"></span>${pending?'<span style="font:500 12.5px Plex;color:#8a5a00">ממתין לספק</span>':`<span class="pr ltr">${fmt(sub)}</span>`}</div>`}).join('');
+ const by=t>=3.9?`<div class="byline" style="opacity:${cl((t-3.9)/.4)}"><span>הספק תמחר 3 שורות · לא נוסף דבר</span><span class="hand">ח.ש.</span></div>`:'';
+ $('#body').innerHTML=html+by;$('#tot').textContent=fmt(Math.round(total));
+ const ready=t>=3.9;S.done=ready;$('#sign').style.opacity=ready?1:.45;$('#lab').style.opacity=ready?1-S.drag*1.6:1;
+ $('#st').textContent=S.signed?'● חתמת · המשאית יוצאת':ready?'● הספק מילא · מחכה לחתימה שלך':'● הספק ממלא מחירים…';
+ $('#hi').textContent=S.signed?'06:43 נשלחה · 07:22 הצעה · 07:25 אושרה':ready?'06:43 נשלחה · 07:22 הצעה':'06:43 נשלחה';
+ $('#clk').textContent=S.signed?'07:25':ready?'07:22':'07:21';
+ // signature follows the pen
+ const W=342,x0=W-38,xe=34,px=x0-(x0-xe)*S.drag;let d='';const N=Math.floor(80*S.drag);
+ for(let i=0;i<=N;i++){const u=i/80,x=x0-(x0-xe)*u,y=40-Math.sin(u*Math.PI*7.3)*12*(.6+.4*Math.sin(u*9+1))-Math.sin(u*Math.PI*2.1)*4;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+ $('#sig').setAttribute('d',d);$('#knob').style.right=(8+(W-84)*S.drag)+'px';
+ // stamp
+ const sx=$('#sx'),ph=$('#sheet');if(S.stampT>=0){const k=cl((t-S.stampT)/.24);sx.style.opacity=k;sx.style.transform=`scale(${1.9-.9*EIO(k)}) rotate(${-14+6*(1-k)}deg)`;
+  const a=t-S.stampT-.24;const sh=a>0&&a<.22?Math.sin(a*95)*2.2*(1-a/.22):0;ph.style.transform=`translate(${sh}px,${-Math.abs(sh)*.4}px)`;
+  if(t-S.stampT>1.1){const m=cl((t-S.stampT-1.1)/.45);const r=$('#mk').getBoundingClientRect(),s0=sx.getBoundingClientRect(),z=$('#phone').getBoundingClientRect().width/390;
+   if(m<1){sx.style.transform=`translate(${m*((r.left+r.width/2)-(s0.left+s0.width/2)+0)/z*0+m*(-108)}px,${m*(-238)}px) scale(${1-m*.57}) rotate(-8deg)`}else{sx.style.opacity=0;$('#mk').innerHTML=STAMP;$('#mk').style.transform='rotate(-8deg)'}}}
+ else{sx.style.opacity=0;ph.style.transform='none'}}
+let STAMP='',STAMPQ='';
+// live: real clock + real drag
+let start=performance.now(),dragging=false,dx0=0,d0=0;
+function frame(){if(!REC){S.t=(performance.now()-start)/1000;render();requestAnimationFrame(frame)}}
+const knob=$('#knob');
+knob.addEventListener('pointerdown',e=>{if(!S.done||S.signed)return;dragging=true;dx0=e.clientX;d0=S.drag;knob.classList.add('go');knob.setPointerCapture(e.pointerId)});
+knob.addEventListener('pointermove',e=>{if(!dragging)return;const z=$('#phone').getBoundingClientRect().width/390;S.drag=cl(d0+(dx0-e.clientX)/z/258)});
+knob.addEventListener('pointerup',()=>{dragging=false;knob.classList.remove('go');if(S.drag>.92)sign();else S.drag=0});
+function sign(){S.drag=1;S.signed=true;S.stampT=S.t;try{navigator.vibrate&&navigator.vibrate([18,40,24])}catch(e){}}
+$('#re').onclick=()=>{S={t:0,done:false,signed:false,drag:0,stampT:-1};$('#mk').innerHTML=STAMPQ;start=performance.now()};
+// deterministic driver for recording
+window.renderAt=(t,drag,fx,fy)=>{S.t=t;S.drag=drag;if(drag>=1&&!S.signed){S.signed=true;S.stampT=t}const f=$('#fing');if(fx!=null){f.style.display='block';f.style.left=fx+'px';f.style.top=fy+'px'}else f.style.display='none';render()};
+function fit(){const k=Math.min(1,(innerHeight-24)/844,(innerWidth-24)/390);$('#stage').style.transform=`scale(${k})`}addEventListener('resize',fit);fit();
+fetch('app.html').then(r=>r.text()).then(t=>{const d=t.match(/<svg width="0" height="0"[\s\S]*?<\/defs><\/svg>/);document.body.insertAdjacentHTML('afterbegin',d[0]);
+ const fn=t.match(/let SID=0;[\s\S]*?const MROT=/)[0].replace('const MROT=','');
+ eval(fn.replace('let SID=0;','window.SID=0;').replace('const RINGS=','window.RINGS=').replace('function visualRing','window.visualRing=function').replace('function stampSVG','window.stampSVG=function'));
+ STAMP=stampSVG('אושרה','07:25','#b23a12',RINGS.ok,2);STAMPQ=stampSVG('הצעה','07:22','#1d4aa0',RINGS.quote,1);$('#sx').innerHTML=STAMP;$('#mk').innerHTML=STAMPQ;
+ Promise.all(['26px Hand','700 17px Frank','500 17px PM','900 40px Frank'].map(f=>document.fonts.load(f,'ח.ש. ₪1')).concat([document.fonts.ready])).then(()=>{if(!REC){start=performance.now();frame()}else render();window.done=true})});
+</script></body></html>
