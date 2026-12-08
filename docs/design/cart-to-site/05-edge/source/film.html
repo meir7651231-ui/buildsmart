@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>תעודת משלוח · סרט</title>
+<style>
+@font-face{font-family:Heebo;src:url(Heebo.ttf);font-weight:100 900}
+@font-face{font-family:Mono;src:url(Mono.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#120e0b}
+#world{position:absolute;inset:0;overflow:hidden}
+.L{position:absolute;left:-140px;top:-140px;width:2200px;height:1360px}
+.L svg{width:100%;height:100%;display:block}
+#grain{position:absolute;inset:0;opacity:.06;background:url(grain.png);mix-blend-mode:overlay;pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(115% 95% at 50% 50%,transparent 55%,rgba(8,6,4,.7))}
+#cam{position:absolute;inset:0;perspective:2400px}
+#rig{position:absolute;width:430px;height:904px;left:0;top:0;transform-style:preserve-3d;transform-origin:215px 452px}
+#body{position:absolute;inset:0;border-radius:62px;background:linear-gradient(140deg,#4a4238,#191512 40%,#2a241e 70%,#6a5440);box-shadow:inset 0 0 0 2px #6b6157,inset 0 0 0 7px #0b0907,inset -5px 0 12px rgba(255,170,100,.6),inset 2px 0 6px rgba(120,150,200,.18)}
+#scr{position:absolute;left:20px;top:30px;width:390px;height:844px;border-radius:46px;overflow:hidden;background:#000}
+#scr iframe{width:390px;height:844px;border:0;display:block}
+#glass{position:absolute;left:20px;top:30px;width:390px;height:844px;border-radius:46px;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,0) 36%,rgba(255,236,210,.06) 44%,rgba(255,255,255,0) 52%) no-repeat;background-size:200% 100%}
+#contact{position:absolute;left:50px;right:50px;bottom:-30px;height:44px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0));filter:blur(12px)}
+#scrim{position:absolute;top:0;bottom:0;width:62%;pointer-events:none}
+#cap{position:absolute;top:50%;width:640px;color:#f4ede1;text-align:right}
+#cap .k{font-size:26px;font-weight:500;color:#f0915a;font-family:Heebo}
+#cap h2{font-family:Heebo;font-size:80px;font-weight:900;line-height:1.02;letter-spacing:-1.6px;margin-top:10px;text-wrap:balance}
+#cap p{font-family:Heebo;font-size:31px;font-weight:500;line-height:1.38;color:#dacfbf;margin-top:18px;text-wrap:balance}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4ede1;font-family:Heebo;text-align:center;background:#120e0b}
+#title .t1{font-family:Heebo;font-weight:500;font-size:34px;color:#f0915a}
+#title .t2{font-size:88px;font-weight:900;margin-top:22px;letter-spacing:-1.6px}
+#title .t3{font-size:34px;font-weight:500;color:#cbbfae;margin-top:18px}
+#end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;opacity:0;color:#f4ede1;font-family:Heebo;text-align:center}
+#end h1{font-size:156px;font-weight:900;letter-spacing:-3px;line-height:1}
+#end p{font-size:40px;font-weight:500;color:#dacfbf;margin-top:26px}
+#end .marks{display:flex;gap:36px;margin-top:56px}
+#end .marks div{width:132px;height:132px;border-radius:50%;background:#f6f0e3;padding:4px;box-shadow:0 12px 26px rgba(0,0,0,.5)}
+#end small{display:block;margin-top:48px;font-size:28px;font-weight:700;color:#f0915a}
+</style></head><body>
+<div id="world">
+ <img class="L" id="L0" src="L0.png" width="2200" height="1360">
+ <img class="L" id="L1" src="L1.png" width="2200" height="1360">
+ <img class="L" id="L2" src="L2.png" width="2200" height="1360">
+ <img class="L" id="L3" src="L3.png" style="mix-blend-mode:screen" width="2200" height="1360">
+ <img class="L" id="L4" src="L4.png" width="2200" height="1360">
+ <img class="L" id="L5" src="L5.png" width="2200" height="1360">
+ <div id="scrim"></div>
+ <div id="cam"><div id="rig"><div id="contact"></div><div id="body"></div><div id="scr"><iframe id="app" src="app.html?rec" scrolling="no"></iframe></div><div id="glass"></div></div></div>
+ <div id="cap"><div class="k" id="capK"></div><h2 id="capH"></h2><p id="capP"></p></div>
+ <div id="end"><h1>תעודת משלוח</h1><p>מסמך אחד. מהסל ועד החתימה באתר.</p><div class="marks" id="endMarks"></div><small>BuildSmart</small></div>
+ <div id="grain"></div>
+ <div id="vig"></div>
+ <div id="title"><div class="t1">06:41 · מגדל הרצליה · קומה 4</div><div class="t2" id="t2">חסרים 3 סיפונים ומשטח בלוקים.</div><div class="t3" id="t3">הטלפון ביד אחת. כפפה על השנייה.</div></div>
+</div>
+<script>
+let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+
+const $=s=>document.querySelector(s);let T=0;window.FILM_DONE=false;
+const lerp=(a,b,k)=>a+(b-a)*k,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const BEATS={
+ draft:{c:['טיוטה','תעודה אחת. מהסל ועד החתימה.','מה שלא ידוע, כתוב שלא ידוע. אף פעם לא ₪0.'],side:'L',focus:'[data-tbd="block"]',s:1.9},
+ dest:{c:['יעד','אתר, קומה, שער, מקבל.','שדות של התעודה, לא חלון קופץ.'],side:'L',focus:'.opts',s:1.7},
+ send:{c:['שליחה','החזקה אחת. חותמת.','אפשר גם בהקשה, עם מסך אישור.'],side:'R',focus:'#marks',s:1.9},
+ quote:{c:['הצעת מחיר','הספק כותב בכחול.','בלי האישור שלך המשאית לא יוצאת.'],side:'R',focus:'[data-ink="block"]',s:2.1},
+ route:{c:['בדרך','שעת הגעה, תמיד עם מקור.','הלינק כבר אצל יוסי, באתר.'],side:'L',focus:'.eta',s:1.85},
+ recv:{c:['קבלה','יוסי סופר, בלי אפליקציה.','גם בלי קליטה: נשמר במכשיר ונשלח לבד.'],side:'L',focus:'[data-dec="block"]',s:1.9},
+ sign:{c:['חתימה','מקבל ונהג. שתי חתימות.','החוסר נרשם, והנהג מאשר אותו.'],side:'R',focus:'#pad',s:1.6},
+ rsigned:{c:['נחתם','אצל יוסי אין כסף.','רק כמויות, תמונות וחתימות.'],side:'R',focus:'#marks',s:1.8},
+ climax:{c:['שלושה העתקים','כל אחד למקומו.','המקור לאבי. העתק לספק. העתק לנהג.'],side:'C',focus:null,s:1.0},
+ signed:{c:['ההחלטה אצל אבי','חוסר לא סוגר הזמנה.','השלמה או זיכוי. הסכום מתעדכן מיד.'],side:'L',focus:'.choice',s:1.75}};
+let cur={x:690,y:600,s:.72,ry:22,rx:5},capKey='',capT=0,beatT=0,appStarted=false,endT=-1,APPW=null,introLen=4600,lastBeat='',fx=215,fy=452;
+function beat(){const S=APPW&&APPW.APP&&APPW.APP.S;if(!S||!appStarted)return 'intro';if(endT>=0)return 'out';const D=APPW.document;
+ if(S.screen==='signed')return 'signed';if(S.screen==='rsigned')return D.getElementById('copyY').innerHTML?'climax':'rsigned';
+ if(D.getElementById('scrim').style.display==='block'&&D.getElementById('pad'))return 'sign';
+ if(S.screen==='recv')return 'recv';if(S.screen==='route')return 'route';
+ if(S.screen==='quote')return S.filling?'send':'quote';if(S.no)return 'send';if(S.screen==='dest')return 'dest';return 'draft'}
+function focusPt(sel){const el=sel&&APPW.document.querySelector(sel);if(!el)return null;const r=el.getBoundingClientRect();if(!r.width)return null;return {x:20+r.left+r.width/2,y:30+r.top+r.height/2}}
+function setCap(k){const b=BEATS[k];if(!b||k===capKey)return;capKey=k;capT=T;$('#capK').textContent=b.c[0];$('#capH').textContent=b.c[1];$('#capP').textContent=b.c[2]}
+function target(k){const W=1920,H=1080;
+ if(k==='intro')return {x:W*.36,y:H*.56,s:.72,ry:22,rx:5,fx:215,fy:452};
+ if(k==='out')return {x:W*.5,y:H*.52,s:.62,ry:24,rx:6,fx:215,fy:452};
+ const b=BEATS[k],side=b.side,ax=side==='L'?W*.3:side==='R'?W*.7:W*.5;
+ const wide={x:ax,y:H*.5,s:side==='C'?1.2:.86,ry:side==='L'?14:side==='R'?-14:0,rx:2,fx:215,fy:452};
+ if(T-beatT<1200||!b.focus)return wide;const f=focusPt(b.focus);if(!f)return wide;
+ return {x:ax,y:H*.5,s:b.s,ry:side==='L'?6:-6,rx:1,fx:f.x,fy:f.y}}
+function frame(dt){T+=dt;
+ const ti=$('#title');ti.style.opacity=T<introLen-700?1:cl(1-(T-(introLen-700))/700);
+ $('#t2').style.opacity=cl((T-700)/500);$('#t3').style.opacity=cl((T-1900)/500);
+ if(T>=introLen&&!appStarted){appStarted=true;APPW.eval('window.DONE=false;director()')}
+ if(appStarted&&endT<0){APPW.__advance(dt);if(APPW.DONE){endT=T;$('#endMarks').innerHTML=APPW.APP.S.marks.map(m=>`<div>${m.html}</div>`).join('')}}
+ const k=beat();if(k!==lastBeat){lastBeat=k;beatT=T}setCap(k);const g=target(k);
+ const a=1-Math.pow(.02,dt/1000);for(const p of ['x','y','s','ry','rx'])cur[p]=lerp(cur[p],g[p],a);fx=lerp(fx,g.fx,a);fy=lerp(fy,g.fy,a);
+ const tx=cur.x-215-(fx-215)*cur.s,ty=cur.y-452-(fy-452)*cur.s;
+ $('#rig').style.transform=`translate(${tx}px,${ty}px) scale(${cur.s}) rotateY(${cur.ry}deg) rotateX(${cur.rx}deg)`;
+ $('#glass').style.backgroundPosition=`${50+cur.ry*3}% 0`;
+ const par=(cur.x-960)/960;[['L1',.02],['L2',.05],['L3',.09],['L5',.16]].forEach(([id,m])=>{$('#'+id).style.transform=`translateX(${-par*m*700}px) scale(${1+(cur.s-.8)*m*.6})`});
+ {const q=Math.floor(T/42);$('#grain').style.backgroundPosition=`${(q*137)%1024}px ${(q*251)%1024}px`}
+ const b=BEATS[capKey],side=b?b.side:'L',C=$('#cap'),SC=$('#scrim');
+ if(side==='L'){C.style.right='100px';C.style.left='auto';SC.style.right='0';SC.style.left='auto';SC.style.background='linear-gradient(270deg,rgba(14,10,8,.82),rgba(14,10,8,.42) 58%,rgba(14,10,8,0))'}
+ else{C.style.left='100px';C.style.right='auto';SC.style.left='0';SC.style.right='auto';SC.style.background='linear-gradient(90deg,rgba(14,10,8,.82),rgba(14,10,8,.42) 58%,rgba(14,10,8,0))'}
+ const ce=cl((T-capT-350)/520),vis=appStarted&&endT<0&&side!=='C';
+ C.style.opacity=vis?ce:(endT>=0?cl(1-(T-endT)/500)*(side!=='C'?1:0):0);C.style.transform=`translateY(calc(-50% + ${(1-ease(ce))*22}px))`;SC.style.opacity=vis?1:0;
+ if(endT>=0){const e=cl((T-endT-700)/900);$('#end').style.opacity=e;$('#cam').style.opacity=1-e;if(T-endT>5800)window.FILM_DONE=true}}
+window.filmAdvance=ms=>frame(ms);
+window.addEventListener('load',()=>{APPW=$('#app').contentWindow;const w=()=>{if(!APPW.ready)return setTimeout(w,50);const d=APPW.document.querySelector('body>svg');if(d)document.body.insertAdjacentHTML('afterbegin',d.outerHTML);window.filmReady=true};w()});
+</script></body></html>
