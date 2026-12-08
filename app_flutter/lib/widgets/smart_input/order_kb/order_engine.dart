@@ -160,6 +160,9 @@ QtyWarning? qtyWarning(OrderItem it, int qty) {
   return null;
 }
 
+/// Largest quantity the keyboard accepts (keypad, tape and presets alike).
+const int kOrderMaxQty = 99999;
+
 /// Keypad / tape / preset entry for a whole-unit quantity, with the rule users
 /// expect: the first digit after the field opens, after a drag or after a
 /// preset REPLACES the value; ⌫ on a fresh value clears it.
@@ -177,10 +180,11 @@ class QtyEntry {
   int get value => _value;
 
   void digit(int d) {
+    if (!fresh && (_typed.length >= 5 || _value >= kOrderMaxQty)) return;
     _typed = (fresh ? '' : _typed) + '$d';
     fresh = false;
     final n = int.tryParse(_typed) ?? 0;
-    _value = (palletMode && (pallet ?? 0) > 0 ? n * pallet! : n).clamp(0, 99999);
+    _value = (palletMode && (pallet ?? 0) > 0 ? n * pallet! : n).clamp(0, kOrderMaxQty);
   }
 
   void backspace() {
@@ -192,12 +196,12 @@ class QtyEntry {
     }
     if (_typed.isNotEmpty) _typed = _typed.substring(0, _typed.length - 1);
     final n = int.tryParse(_typed) ?? 0;
-    _value = palletMode && (pallet ?? 0) > 0 ? n * pallet! : n;
+    _value = (palletMode && (pallet ?? 0) > 0 ? n * pallet! : n).clamp(0, kOrderMaxQty);
   }
 
   /// A value set by the tape or a preset: the next digit starts over.
   void set(int v) {
-    _value = v.clamp(0, 99999);
+    _value = v.clamp(0, kOrderMaxQty);
     _typed = '';
     fresh = true;
   }

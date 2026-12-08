@@ -92,7 +92,8 @@ void main() {
     await _tap(t, 'order-add');
     expect(s.mode, OrderKbMode.confirm);
     expect(qty, 0);
-    expect(find.byKey(const ValueKey('order-opt-round')), findsOneWidget);
+    // rounding up (420) would exceed the stock again, so it is not offered here
+    expect(find.byKey(const ValueKey('order-opt-round')), findsNothing);
     await _tap(t, 'order-opt-stock');
     expect(qty, 340);
     await t.pump(const Duration(seconds: 4));
@@ -163,7 +164,7 @@ void main() {
     s.pick(first);
     s.add(override: 2);
     await t.pump();
-    final lines = container.read(smartCartProvider).where((l) => l.productKey == first.sku).toList();
+    final lines = container.read(smartCartProvider).where((l) => l.productKey == 'lip:${first.sku}').toList();
     expect(lines, hasLength(1));
     expect(lines.single.productQty, 5);
     await t.pump(const Duration(seconds: 4));

@@ -111,6 +111,22 @@ void main() {
         ..digit(7);
       expect(e.value, 420);
     });
+    test('backspace stays within the limit', () {
+      final e = QtyEntry(0, pallet: 500)..togglePallets(true);
+      for (var i = 0; i < 4; i++) {
+        e.digit(9);
+      }
+      expect(e.value, kOrderMaxQty);
+      e.backspace();
+      expect(e.value, lessThanOrEqualTo(kOrderMaxQty));
+    });
+    test('endless digits never overflow to 0', () {
+      final e = QtyEntry(0);
+      for (var i = 0; i < 25; i++) {
+        e.digit(9);
+      }
+      expect(e.value, 99999);
+    });
     test('pallet mode is ignored without a pallet size', () {
       final e = QtyEntry(1)
         ..togglePallets(true)

@@ -322,13 +322,15 @@ class _BsKeyboardHostState extends ConsumerState<BsKeyboardHost> {
             dark: Theme.of(context).brightness == Brightness.dark,
             onAdd: (item, qty) {
               final cart = ref.read(smartCartProvider.notifier);
+              // same key every other catalog add path uses ('lip:<sku>')
+              final key = 'lip:${item.sku}';
               cart.setQtyForKey(SmartCartLine(
-                productKey: item.sku,
+                productKey: key,
                 productName: item.name,
                 productEmoji: item.emoji,
                 brandName: item.brand,
                 brandPrice: item.price ?? 0,
-                productQty: cart.qtyForKey(item.sku) + qty,
+                productQty: cart.qtyForKey(key) + qty,
                 accessories: const [],
               ));
             },

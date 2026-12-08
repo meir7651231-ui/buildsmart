@@ -410,6 +410,7 @@ class OrderKeyboardState extends State<OrderKeyboard> {
           key: ValueKey('order-tape-${it.sku}-${e.palletMode}'),
           value: e.value.toDouble(),
           onChanged: (v) => setState(() => e.set(v.round())),
+          max: kOrderMaxQty.toDouble(),
           pixelsPerUnit: p != null ? (300 / p).clamp(2.4, 12).toDouble() : 8,
           major: p != null && p >= 40 ? 10 : 5,
           detents: p == null
@@ -472,11 +473,11 @@ class OrderKeyboardState extends State<OrderKeyboard> {
                 ? '${it.name} · $q יח׳ · במלאי ${it.stock}'
                 : 'פי ${(q / it.usual!).toStringAsFixed(1)} מההזמנה הרגילה שלכם',
             style: TextStyle(color: c.warn, fontSize: 13.5, fontWeight: FontWeight.w700)),
-        if (w == QtyWarning.overStock)
+        if (w == QtyWarning.overStock && (it.stock ?? 0) > 0)
           opt('רק מה שיש: ${it.stock}', 'חסרים ${q - it.stock!}', () => add(override: it.stock), rec: true, key: const ValueKey('order-opt-stock'))
-        else
+        else if (w == QtyWarning.unusual)
           opt('כן, $q זה נכון', 'מוסיפים כמו שהקלדתם', () => add(override: q), rec: true, key: const ValueKey('order-opt-ok')),
-        if (p != null && up != q) opt('עגלו ל־${up ~/ p} ${it.lotPlural} ($up)', 'בלי שאריות', () => add(override: up), key: const ValueKey('order-opt-round')),
+        if (p != null && up != q && (w == QtyWarning.unusual || (it.stock != null && up <= it.stock!))) opt('עגלו ל־${up ~/ p} ${it.lotPlural} ($up)', 'בלי שאריות', () => add(override: up), key: const ValueKey('order-opt-round')),
         _row([_key('תיקון הכמות', key: const ValueKey('order-opt-fix'), onTap: () => setState(() {
               mode = OrderKbMode.qty;
               entry!.fresh = true;

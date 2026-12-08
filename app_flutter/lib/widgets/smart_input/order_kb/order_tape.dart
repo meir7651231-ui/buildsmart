@@ -125,9 +125,17 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
   @visibleForTesting
   double snapTarget(double v) {
     var target = (v / widget.minor).roundToDouble() * widget.minor;
+    // nearest detent within reach wins (not the last one scanned)
+    var best = widget.major * 0.55;
     for (final d in widget.detents) {
-      if ((d.value - v).abs() < widget.major * 0.55) target = d.value;
+      final dist = (d.value - v).abs();
+      if (dist < best) {
+        best = dist;
+        target = d.value;
+      }
     }
+    // a value already on a detent-free grid point stays where it is
+    if (best >= widget.major * 0.55 && (v - target).abs() < 1e-9) target = v;
     return target.clamp(widget.min, widget.max).toDouble();
   }
 
