@@ -64,12 +64,31 @@ class FirebaseTasksRepository extends FirestoreCachedRepo<TaskItem> {
   @override
   String idOf(TaskItem value) => value.id.toString();
 
+  /// The fields a task can CLEAR during its lifecycle, with their cleared value
+  /// (as `TaskItem.tryFromJson` decodes it). The source writes with MERGE
+  /// (`SetOptions(merge: true)` / REST updateMask), where an OMITTED key means
+  /// "keep the server's old value" — so the model's write-when-non-empty
+  /// `toJson` could never clear one of these on the server: unticking the last
+  /// step, or a reject (photo + completedAt → null), was silently undone by the
+  /// next snapshot. They are therefore ALWAYS written.
+  static const Map<String, Object?> _clearedFields = <String, Object?>{
+    'photo': null,
+    'note': '',
+    'startedAt': null,
+    'completedAt': null,
+    'doneSteps': <int>[],
+    'scheduledStart': null,
+    'location': '',
+    'severity': '',
+  };
+
   /// `TaskItem` → Firestore doc: the model's own `toJson` MINUS `id` (the id is
-  /// the doc-id, not a field). Field-economy (write-when-non-empty/non-default)
-  /// is inherited from `toJson`, so a seed/demo task's doc is byte-identical to
-  /// its SharedPreferences overlay entry.
+  /// the doc-id, not a field), over the explicit [_clearedFields] defaults so a
+  /// cleared field reaches the server through the merge write. Every other
+  /// field keeps `toJson`'s write-when-non-empty economy.
   @override
-  Map<String, dynamic> toDoc(TaskItem t) => t.toJson()..remove('id');
+  Map<String, dynamic> toDoc(TaskItem t) =>
+      <String, dynamic>{..._clearedFields, ...t.toJson()}..remove('id');
 
   /// Firestore doc → `TaskItem`: inject the parsed doc-id as `id` and defer to the
   /// model's defensive `tryFromJson`. A non-numeric doc-id or a structurally-bad
