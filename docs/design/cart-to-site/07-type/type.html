@@ -30,7 +30,7 @@
 @font-face{font-family:Suez;src:url(suez-one-latin-400-normal.woff2);unicode-range:U+0000-00FF}
 :root{--ink:#1c1813;--muted:#5c5246;--rule:#cfc2ab;--brand:#e2621a;--brandInk:#b8480b;--sup:#1d4aa0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#1e1a16;color:#f4ede1;font-family:Plex;padding:60px 70px;width:2380px}
+body{background:#1e1a16;color:#f4ede1;font-family:Plex;padding:60px 70px;width:2840px}
 .top .k{font-size:22px;color:#f0915a;font-weight:700}
 .top h1{font-family:Frank;font-size:84px;font-weight:900;letter-spacing:-1px;line-height:1;margin-top:8px}
 .top p{font-size:26px;color:#d6cab8;margin-top:12px;max-width:1500px;line-height:1.4}
@@ -68,11 +68,13 @@ const D=[
  {id:'C',name:'עריכה הנדסית',fonts:'IBM Plex Sans Hebrew (משקלים) · Plex Mono',why:'גופן אחד, אבל עם היררכיה של מגזין: כותרת קטנה ומדויקת וסכום ענק. המספר הוא הגיבור, כי בסוף הקבלן מאשר סכום.',
   title:'700 20px Plex',ls:'0',lab:'500 12px Plex',name_:'500 16px Plex',sub:'400 13px Plex',num:'400 15px PlexMono',qty:'400 18px PlexMono',supF:'500 15px PlexMono',tot:'400 52px PlexMono',totL:'500 14px Plex',cta:'700 18px Plex',state:'500 13px Plex',huge:true},
  {id:'D',name:'כתב יד של הספק',fonts:'Frank Ruhl Libre · Plex · Gveret Levin',why:'הסיפור עד הסוף: מה שהספק כתב נראה כמו כתב יד בכחול על העתק, ליד המספר המודפס. המספר המודפס הוא הכסף, וכתב היד הוא האמון. כך אין עמימות בכסף.',
-  title:'900 40px Frank',ls:'-.5px',lab:'500 12.5px Plex',name_:'700 18px Frank',sub:'400 13px Plex',num:'500 16px PlexMono',qty:'400 20px PlexMono',supF:'500 16px PlexMono',tot:'500 30px PlexMono',totL:'700 17px Frank',cta:'700 19px Plex',state:'500 14px Plex',rules:true,hand:true}];
+  title:'900 40px Frank',ls:'-.5px',lab:'500 12.5px Plex',name_:'700 18px Frank',sub:'400 13px Plex',num:'500 16px PlexMono',qty:'400 20px PlexMono',supF:'500 16px PlexMono',tot:'500 30px PlexMono',totL:'700 17px Frank',cta:'700 19px Plex',state:'500 14px Plex',rules:true,hand:true},
+ {id:'E',name:'השילוב',fonts:'Frank Ruhl Libre · IBM Plex Sans Hebrew · Plex Mono · Gveret Levin',why:'כותרת של מסמך (A), סכום ענק ברגע האישור (C), וכתב יד רק לסימון ולחתימה של הספק (D). הכסף נשאר מודפס.',
+  title:'900 40px Frank',ls:'-.5px',lab:'500 12.5px Plex',name_:'700 18px Frank',sub:'500 13px PlexMono',num:'500 16px PlexMono',qty:'400 20px PlexMono',supF:'500 16px PlexMono',tot:'400 56px PlexMono',totL:'500 13.5px Plex',cta:'700 19px Plex',state:'500 14px Plex',rules:true,huge:true,handLite:true}];
 const L=[['🌀','סיפון לכיור רחצה','₪32 × 3','3','₪96',1],['🧱','בלוק 20 ס״מ','₪9.50 × 120','120','₪1,140',1],['🚰','ברז לכיור','','1','₪289',0],['🏗️','מנוף לקומה 4','','','₪120',1],['📦','משלוח · יום-יומיים','','','₪45',0]];
 function screen(t){
- const sup=s=>t.hand?`<span style="font:400 22px Hand;color:#1d4aa0;transform:rotate(-3deg);display:inline-block;margin-left:6px">✓</span><span class="ltr" style="font:${t.supF};color:#1d4aa0">${s}</span>`:`<span class="ltr" style="font:${t.supF};color:#1d4aa0">${s}</span>`;
- const rows=L.map(([em,n,s,q,p,isSup])=>`<div class="ln"><span style="font-size:22px">${em}</span><div class="nm"><div style="font:${t.name_}">${n}</div>${s?(t.hand?`<div style="font:400 21px Hand;color:#1d4aa0;line-height:1;margin-top:2px;transform:rotate(-1.5deg);transform-origin:right"><span class="ltr">${s}</span></div>`:`<div class="ltr" style="font:${t.sub};color:#1d4aa0;text-align:right">${s}</div>`):''}</div>
+ const sup=s=>(t.hand||t.handLite)?`<svg width="24" height="20" viewBox="0 0 24 20" style="display:inline-block;vertical-align:middle;margin-left:6px;overflow:visible"><path d="M2.5 10.5 C4.5 12 6 14.2 7.6 17 C10.5 9.5 15.5 4.2 22 1.2" fill="none" stroke="#1d4aa0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ltr" style="font:${t.supF};color:#1d4aa0">${s}</span>`:`<span class="ltr" style="font:${t.supF};color:#1d4aa0">${s}</span>`;
+ const rows=L.map(([em,n,s,q,p,isSup])=>`<div class="ln"><span style="font-size:22px">${em}</span><div class="nm"><div style="font:${t.name_}">${n}</div>${s?(t.hand&&!t.handLite?`<div style="font:400 21px Hand;color:#1d4aa0;line-height:1;margin-top:2px;transform:rotate(-1.5deg);transform-origin:right"><span class="ltr">${s}</span></div>`:`<div class="ltr" style="font:${t.sub};color:#1d4aa0;text-align:right">${s}</div>`):''}</div>
   <span class="ltr" style="font:${t.qty};min-width:40px;text-align:center">${q}</span><span style="min-width:${t.big?100:88}px;text-align:left">${isSup?sup(p):`<span class="ltr" style="font:${t.num}">${p}</span>`}</span></div>`).join('');
  const head=t.rules?`<div style="display:flex;justify-content:space-between;font:${t.lab};color:#5c5246;padding:8px 0 2px;border-bottom:1px solid #1c1813;letter-spacing:.02em"><span style="flex:1;padding-right:32px">פריט</span><span style="min-width:40px;text-align:center">כמות</span><span style="min-width:88px;text-align:left">סכום</span></div>`:'';
  return `<div class="ph"><div class="sb"><span class="ltr">07:22</span><span>5G</span></div><div class="sh">
@@ -82,7 +84,7 @@ function screen(t){
   <div style="font:${t.lab};color:#5c5246;margin-top:3px">06:43 נשלחה · 07:22 הצעה</div>
   <div class="mk" data-stamp="הצעה|07:22|#1d4aa0|quote"></div></div>
  <div class="body">${head}${rows}
-  <div style="background:#efe8dc;border-radius:10px;padding:9px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span style="font:${t.state};color:#3d352c">הספק תמחר 3 שורות</span>${t.hand?`<span style="font:400 24px Hand;color:#1d4aa0;transform:rotate(-2deg)">ח.ש. ✍</span>`:`<span class="ltr" style="font:${t.supF};color:#1d4aa0">+₪1,356</span>`}</div></div>
+  <div style="background:#efe8dc;border-radius:10px;padding:9px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span style="font:${t.state};color:#3d352c">הספק תמחר 3 שורות</span>${t.handLite?`<span style="display:flex;align-items:center;gap:10px"><span style="font:400 26px Hand;color:#1d4aa0;transform:rotate(-4deg);display:inline-block">ח.ש.</span><span class="ltr" style="font:${t.supF};color:#1d4aa0">+₪1,356</span></span>`:t.hand?`<span style="font:400 24px Hand;color:#1d4aa0;transform:rotate(-2deg)">ח.ש. ✍</span>`:`<span class="ltr" style="font:${t.supF};color:#1d4aa0">+₪1,356</span>`}</div></div>
  <div class="dock">
   ${t.huge?`<div style="font:${t.totL};color:#5c5246">סה״כ לאישור · כולל מע״מ 18% · שוטף +30</div><div class="ltr" style="font:${t.tot};letter-spacing:-2px;line-height:1;text-align:right;margin-top:2px">₪1,690</div>`
    :`<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:${t.totL}">סה״כ לאישור</span><span class="ltr" style="font:${t.tot};${t.big?'letter-spacing:1px':''}">₪1,690</span></div><div style="display:flex;justify-content:space-between;font:${t.lab};color:#5c5246"><span>אשראי ספק · שוטף +30</span><span>כולל מע״מ 18%</span></div>`}
