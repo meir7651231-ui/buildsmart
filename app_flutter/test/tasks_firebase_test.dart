@@ -100,6 +100,85 @@ void main() {
     });
   });
 
+  group('merge-write: a CLEARED field reaches the server', () {
+    // The source writes with merge (the fake mirrors it: `{...old, ...data}`),
+    // so a key omitted from toDoc keeps the server's old value forever.
+    TaskItem full() => TaskItem(
+          id: 42,
+          name: 'התקנת דוד',
+          detail: 'פרטים',
+          worker: 1,
+          status: 'review',
+          days: 3,
+          steps: const ['שלב א', 'שלב ב'],
+          photo: 'data:image/png;base64,AAAA',
+          note: 'הערת עובד',
+          startedAt: DateTime.parse('2026-08-01T08:00:00.000Z'),
+          completedAt: DateTime.parse('2026-08-01T12:30:00.000Z'),
+          doneSteps: const {0},
+          employerId: 'emp-uid-1',
+          assignedWorkerUid: 'wrk-uid-9',
+          scheduledStart: DateTime.parse('2026-08-02T06:00:00.000Z'),
+          location: 'אמבטיה ראשית',
+          severity: 'חמור',
+        );
+
+    test('unticking the LAST step is not undone by the server echo', () async {
+      final src = _FakeSource();
+      final repo = FirebaseTasksRepository(source: src);
+      final t = full();
+      repo.upsert(t);
+      repo.upsert(t.copyWith(doneSteps: <int>{}));
+      await Future<void>.delayed(Duration.zero);
+
+      final back = repo.fromDoc(RemoteDoc('42', src.docs['42']!));
+      expect(back.doneSteps, isEmpty);
+      expect(back.photo, t.photo, reason: 'untouched fields survive');
+    });
+
+    test('reject clears the proof photo + completion stamp on the server',
+        () async {
+      final src = _FakeSource();
+      final repo = FirebaseTasksRepository(source: src);
+      final t = full();
+      repo.upsert(t);
+      repo.upsert(
+        t.copyWith(status: 'rejected', photo: null, completedAt: null),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      final back = repo.fromDoc(RemoteDoc('42', src.docs['42']!));
+      expect(back.status, 'rejected');
+      expect(back.photo, isNull);
+      expect(back.completedAt, isNull);
+      expect(back.startedAt, t.startedAt);
+    });
+
+    test('every clearable field is always present in the doc', () {
+      final repo = FirebaseTasksRepository(source: _FakeSource());
+      final bare = repo.toDoc(const TaskItem(
+        id: 7, name: 'x', detail: '', worker: 0, status: 'pending', days: 1,
+        steps: [],
+      ),);
+      for (final k in const [
+        'photo', 'note', 'startedAt', 'completedAt', 'doneSteps',
+        'scheduledStart', 'location', 'severity',
+      ]) {
+        expect(bare.containsKey(k), isTrue, reason: k);
+      }
+      // …and a bare doc still decodes to the same bare task.
+      final back = repo.fromDoc(RemoteDoc('7', bare));
+      expect(back.photo, isNull);
+      expect(back.note, '');
+      expect(back.startedAt, isNull);
+      expect(back.completedAt, isNull);
+      expect(back.doneSteps, isEmpty);
+      expect(back.scheduledStart, isNull);
+      expect(back.location, '');
+      expect(back.severity, '');
+    });
+  });
+
   group('#taskT3 cache born seeded + optimistic writes', () {
     test('all() serves the born-seeded cache in ascending id order', () {
       final repo = FirebaseTasksRepository(source: _FakeSource());

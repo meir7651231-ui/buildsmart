@@ -1,5 +1,12 @@
 # WIRING CONTRACT — app_flutter
 
+## #server-clear-fields — 🧹 שדה שנוקה מגיע לשרת (משימות · לוגו-חנות) — 2026-12-08
+המקור כותב ב-**merge** (`SetOptions(merge: true)` / REST updateMask): מפתח ש**הושמט** מהכתיבה = "השאר את הערך הישן בשרת". `toJson` של `TaskItem`/`StoreProfile` כותב רק-כשלא-ריק ⇒ ניקוי שדה לא הגיע לשרת לעולם, וה-snapshot הבא החזיר אותו.
+- **`tasks_firebase.dart` · `toDoc`:** השדות הניתנים-לניקוי (`photo` · `note` · `startedAt` · `completedAt` · `doneSteps` · `scheduledStart` · `location` · `severity`) נכתבים **תמיד** (ערך-מנוקה מפורש מתחת ל-`toJson`). קודם: ביטול-סימון של השלב האחרון חזר להיות מסומן; דחיית-משימה השאירה את צילום-ההוכחה ואת חותמת-הסיום (והשעון קפא). `toJson` המקומי (SharedPreferences) **לא השתנה**.
+- **`store_profile_repository.dart` · `save`:** `logo` נכתב תמיד (null כשהוסר) ⇒ "הסר לוגו" נשמר אחרי טעינה-מחדש.
+- **Rules:** אין בדיקת-טיפוס על השדות האלה ב-`tasks`/`storeProfiles` ⇒ אין שינוי-כללים. מסלול מקומי/דמו: זהה-בייטים.
+- **🔑 בדיקות:** `tasks_firebase_test` (+3) · `store_profile_repository_test` (+1) — מול fake שממזג כמו השרת; 4 אדומות על הקוד הישן.
+
 ## #screen-sections-live-sync — 🖥️ ניהול-מסך מגיע לכל המשתמשים · סנכרון-שרת חי (בעלים-מפרסם · מגודר) — 2026-08-23
 "ניהול מסכים" (`screen_sections.dart`) שמר עד היום **מקומית בלבד** (SharedPreferences `bs.screen-sections.v1`) ⇒ סידור/הסתרה/שינוי-שם של סקציות מסך שהמנהל עשה **השפיע רק על המכשיר שלו**. הפרוסה מחווטת סנכרון-שרת חי במירור-מדויק של org-config-live המוכח: המנהל עורך → מפרסם ל**מסמך-שרת אחד ניתן-לכתיבה-ע"י-הבעלים** (`screenSectionsLive/current`), וכל קליינט קורא אותו **חי** ⇒ הפריסה שהמנהל בחר פעילה אצל כולם. **זה מה שסוגר את "ניהול מסך משפיע רק עליי".**
 - **`screen_sections_sink_firebase.dart` (חדש):** seam `ScreenSectionsDocPort` (read/write/remove/snapshots · Firebase-free-testable) + adapter Firestore lazy + `publishScreenSections` (ריק→remove · best-effort · **לעולם לא זורק**). דגלים+getters: `kScreenSectionsLive` (`SCREEN_SECTIONS_LIVE`) · `useScreenSectionsLive`/`canPublishScreenSections` = `kScreenSectionsLive && Firebase.apps.isNotEmpty`.
