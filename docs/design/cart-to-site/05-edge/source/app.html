@@ -29,9 +29,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .copy .tag small{display:block;font-size:20px;font-weight:800}
 #clip{position:absolute;top:-24px;left:50%;width:176px;height:54px;margin-left:-88px;z-index:6;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
 
-.marks{position:absolute;left:10px;top:12px;width:74px;height:74px;pointer-events:none}
+.marks{position:absolute;left:8px;top:10px;width:84px;height:84px;pointer-events:none}
 .nol{font-family:Mono;font-size:13px;color:var(--muted);margin-bottom:6px}
-.hist{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.hist{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px;max-width:236px;line-height:1.35}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .mk{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.92}
 .syncrow{display:flex;justify-content:flex-start;margin-top:10px}
@@ -151,9 +151,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--sup);outline-offset:2px}
 </style></head>
 <body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<filter id="rub0" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.2 2.25" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="w"/><feDisplacementMap in="c" in2="w" scale="3"/></filter>
-<filter id="rub1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3.4 2.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="c" in2="w" scale="2.6"/></filter>
-<filter id="rub2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="21" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.2" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="17" result="w"/><feDisplacementMap in="c" in2="w" scale="3.2"/></filter>
+<filter id="rub0" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.3 2.05" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9" result="w"/><feDisplacementMap in="c" in2="w" scale="3"/></filter>
+<filter id="rub1" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="c" in2="w" scale="2.6"/></filter>
+<filter id="rub2" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="21" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2.05" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="17" result="w"/><feDisplacementMap in="c" in2="w" scale="3.2"/></filter>
 <filter id="carbon" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".9" result="d"/><feGaussianBlur in="d" stdDeviation=".22"/></filter>
 <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter>
 <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#cdbfa6" stroke-width="1.6"/></pattern>
@@ -182,7 +182,8 @@ const tween=(ms,fn,ez)=>new Promise(r=>__tw(ms,fn,r,ez));
 function tick(){const t=now();const cur=TW;TW=[];for(const w of cur){const e=Math.min(1,(t-w.t0)/Math.max(1,w.ms));w.fn(w.ez(e));if(e>=1){w.done&&w.done()}else TW.push(w)}onTick&&onTick(t)}
 let onTick=null;let PEN=0;let SID=0;
 const RINGS={sent:'אבי לוי · קבלן · מגדל הרצליה · תעודה 24-0871 ·',quote:'ח.ש. חומרי בניין · הצעת מחיר · ח.פ. 51-4471239 ·',ok:'אבי לוי · אישור תשלום · שוטף +30 · 24-0871 ·',signed:'יוסי כהן · קבלה באתר · קומה 4 · 24-0871 ·'};
-function stampSVG(word,sub,color,ring,seed){const id='rp'+(++SID);return `<svg viewBox="0 0 200 200" width="100%" height="100%"><defs><path id="${id}" d="M100,100 m0,-74 a74,74 0 1,1 -0.1,0"/></defs><g filter="url(#rub${seed%3})" style="color:${color}"><circle cx="100" cy="100" r="93" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" stroke-width="3"/><text font-family="Heebo" font-weight="800" font-size="14.5" fill="currentColor" letter-spacing=".6"><textPath href="#${id}" startOffset="0">${ring}</textPath></text><text x="100" y="102" text-anchor="middle" font-family="Heebo" font-weight="900" font-size="${word.length>4?31:36}" fill="currentColor">${word}</text><text x="100" y="128" text-anchor="middle" font-family="Mono" font-size="15" fill="currentColor" style="direction:ltr;unicode-bidi:isolate">${sub}</text><path d="M58 112 H142" stroke="currentColor" stroke-width="2"/></g></svg>`}
+function visualRing(t){const runs=t.match(/[0-9A-Za-z.\-+]+|[^0-9A-Za-z.\-+]+/g)||[];return runs.reverse().map(r=>/^[0-9A-Za-z.\-+]+$/.test(r)?r:[...r].reverse().join('')).join('')}
+function stampSVG(word,sub,color,ring,seed){const id='rp'+(++SID);return `<svg viewBox="0 0 200 200" width="100%" height="100%"><defs><path id="${id}" d="M100,100 m0,-74 a74,74 0 1,1 -0.1,0"/></defs><g filter="url(#rub${seed%3})" style="color:${color}"><circle cx="100" cy="100" r="93" fill="none" stroke="currentColor" stroke-width="7"/><circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" stroke-width="3"/><text font-family="Heebo" font-weight="800" font-size="14.5" fill="currentColor" letter-spacing=".6" direction="ltr" unicode-bidi="bidi-override" style="direction:ltr;unicode-bidi:bidi-override"><textPath href="#${id}" startOffset="0">${visualRing(ring)}</textPath></text><text x="100" y="102" text-anchor="middle" font-family="Heebo" font-weight="900" font-size="${word.length>4?31:36}" fill="currentColor">${word}</text><text x="100" y="128" text-anchor="middle" font-family="Mono" font-size="15" fill="currentColor" style="direction:ltr;unicode-bidi:isolate">${sub}</text><path d="M58 112 H142" stroke="currentColor" stroke-width="2"/></g></svg>`}
 const MROT=[-12,9,-5,12];
 function loop(){tick();if(!REC)requestAnimationFrame(loop)}
 window.__advance=ms=>{const step=1000/60;let left=ms;while(left>0){clockT+=Math.min(step,left);left-=step;tick()}};
@@ -316,13 +317,13 @@ async function stampMoment(word,sub,color,ringKey,time){const st=$('#stamp'),art
  const html=stampSVG(word,sub,color,RINGS[ringKey]||'',seed);
  const done=()=>{S.marks.push({w:word,t:time||sub,html,r:rot});const m=$('#marks');if(m){m.innerHTML=`<div class="mk" style="transform:rotate(${rot}deg)">${html}</div>`;m.setAttribute('aria-label','חותמת: '+word)}const h=$('#histT');if(h)h.textContent=hist();announce('חותמת: '+word);st.style.display='none';st.style.transform='';STAMPING=null};
  if(RM){done();return}
- art.innerHTML=html;st.style.top='128px';st.style.display='block';STAMPING={skip:false};
+ art.innerHTML=html;st.style.top='128px';st.style.display='block';STAMPING={skip:false};{const old=$('#marks .mk');if(old)tween(200,e=>old.style.opacity=.92*(1-e))}
  await tween(220,e=>{const s=1.25-.55*e;st.style.transform=`scale(${s}) rotate(${rot-10*(1-e)}deg)`;st.style.opacity=Math.min(1,e*2);sh.style.opacity=.9*(1-e)},'io');
  snd('stamp');await tween(90,e=>{st.style.transform=`scale(${.7-.04*Math.sin(e*Math.PI)},${.7-.025*Math.sin(e*Math.PI)}) rotate(${rot}deg)`},'l');
  if(!STAMPING.skip)await W(260);
  const mk=$('#marks');const ph=$('#phone').getBoundingClientRect(),k=ph.width/390;const mr=mk.getBoundingClientRect(),sr=st.getBoundingClientRect();
  const dx=((mr.left+mr.width/2)-(sr.left+sr.width/2))/k,dy=((mr.top+mr.height/2)-(sr.top+sr.height/2))/k;
- await tween(240,e=>{st.style.transform=`translate(${dx*e}px,${dy*e}px) scale(${.7-(.7-74/200)*e}) rotate(${rot}deg)`},'io');
+ await tween(240,e=>{st.style.transform=`translate(${dx*e}px,${dy*e}px) scale(${.7-(.7-84/200)*e}) rotate(${rot}deg)`},'io');
  done()}
 // ---------- hold to send ----------
 let holding=null;

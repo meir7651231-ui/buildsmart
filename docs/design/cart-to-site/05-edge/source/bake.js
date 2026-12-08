@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:2200,height:1360},deviceScaleFactor:1});
-await p.goto('http://127.0.0.1:8833/film.html');await p.waitForTimeout(1500);
+await p.goto('http://127.0.0.1:8833/film_live.html');await p.waitForTimeout(1500);
 await p.addStyleTag({content:'html,body{width:2200px!important;height:1360px!important;background:transparent!important}#world>*:not(.L){display:none!important}.L{inset:0!important}'});
 for(const id of ['L0','L1','L2','L3','L4','L5']){await p.evaluate(id=>{document.querySelectorAll('.L').forEach(l=>l.style.display=l.id===id?'block':'none')},id);await p.waitForTimeout(300);await p.screenshot({path:__dirname+'/'+id+'.png',omitBackground:true})}
 // grain tile
