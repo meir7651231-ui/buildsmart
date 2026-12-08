@@ -12,6 +12,15 @@ String normHe(String s) {
   for (final r in s.runes) {
     final c = String.fromCharCode(r);
     if (c == '\u2066' || c == '\u2069') continue;
+    // geresh / gershayim and their look-alikes fold to ASCII ' and "
+    if (c == '\u05F3' || c == '\u2019' || c == '\u2032') {
+      b.write("'");
+      continue;
+    }
+    if (c == '\u05F4' || c == '\u2033' || c == '\u201D') {
+      b.write('"');
+      continue;
+    }
     b.write(kHeFinals[c] ?? c);
   }
   return b.toString().trim();
@@ -70,58 +79,76 @@ class OrderItem {
   int get defaultQty => usual ?? lot ?? 1;
 }
 
+/// One query's answer: top matches, total count, letters that can come next.
+@immutable
+class OrderLookup {
+  const OrderLookup(this.top, this.count, this.next);
+  final List<OrderItem> top;
+  final int count;
+  final Set<String> next;
+  static const empty = OrderLookup([], 0, {});
+}
+
 class OrderCatalog {
-  OrderCatalog(this.items);
+  OrderCatalog(this.items)
+      : _norm = [for (final it in items) normHe(it.name)],
+        _words = [for (final it in items) normHe(it.name).split(RegExp(r'\s+'))];
 
   final List<OrderItem> items;
+  final List<String> _norm;
+  final List<List<String>> _words;
+  String? _lastQ;
+  int _lastMax = 0;
+  OrderLookup _last = OrderLookup.empty;
+
+  /// Everything the keyboard needs for [query], in ONE pass over the catalog
+  /// (names are normalised once, up front); the last answer is cached.
+  OrderLookup lookup(String query, {int max = 3}) {
+    final q = normHe(query);
+    if (q.isEmpty) return OrderLookup.empty;
+    if (q == _lastQ && max == _lastMax) return _last;
+    final a = <OrderItem>[], b = <OrderItem>[];
+    final next = <String>{};
+    var count = 0;
+    for (var i = 0; i < items.length; i++) {
+      final n = _norm[i];
+      final whole = n.startsWith(q);
+      var word = false;
+      if (whole && n.length > q.length) next.add(n[q.length]);
+      for (final w in _words[i]) {
+        if (w.startsWith(q)) {
+          word = true;
+          if (w.length > q.length) next.add(w[q.length]);
+        }
+      }
+      if (whole) {
+        count++;
+        if (a.length < max) a.add(items[i]);
+      } else if (word) {
+        count++;
+        if (b.length < max) b.add(items[i]);
+      }
+    }
+    final withFinals = {...next};
+    kHeFinals.forEach((fin, base) {
+      if (next.contains(base)) withFinals.add(fin);
+    });
+    if (next.contains("'")) withFinals.add('׳');
+    if (next.contains('"')) withFinals.add('״');
+    _lastQ = q;
+    _lastMax = max;
+    return _last = OrderLookup([...a, ...b].take(max).toList(), count, withFinals);
+  }
 
   /// Ranked matches: name-prefix first, then word-prefix; ties keep catalog order.
-  List<OrderItem> search(String query, {int max = 3}) {
-    final q = normHe(query);
-    if (q.isEmpty) return const [];
-    final a = <OrderItem>[], b = <OrderItem>[];
-    for (final it in items) {
-      final n = normHe(it.name);
-      if (n.startsWith(q)) {
-        a.add(it);
-      } else if (n.split(RegExp(r'\s+')).any((w) => w.startsWith(q))) {
-        b.add(it);
-      }
-      if (a.length >= max) break;
-    }
-    return [...a, ...b].take(max).toList();
-  }
+  List<OrderItem> search(String query, {int max = 3}) => lookup(query, max: max).top;
 
   /// Total matches (for "3 התאמות").
-  int count(String query) {
-    final q = normHe(query);
-    if (q.isEmpty) return 0;
-    var n = 0;
-    for (final it in items) {
-      final nn = normHe(it.name);
-      if (nn.startsWith(q) || nn.split(RegExp(r'\s+')).any((w) => w.startsWith(q))) n++;
-    }
-    return n;
-  }
+  int count(String query) => lookup(query).count;
 
-  /// Letters that continue at least one catalog name (finals included, so the
-  /// key a user actually sees lights up).
-  Set<String> nextLetters(String query) {
-    final q = normHe(query);
-    final out = <String>{};
-    if (q.isEmpty) return out;
-    for (final it in items) {
-      final n = normHe(it.name);
-      for (final w in [n, ...n.split(RegExp(r'\s+'))]) {
-        if (w.length > q.length && w.startsWith(q)) out.add(w[q.length]);
-      }
-    }
-    final withFinals = {...out};
-    kHeFinals.forEach((fin, base) {
-      if (out.contains(base)) withFinals.add(fin);
-    });
-    return withFinals;
-  }
+  /// Letters that continue at least one catalog name (finals and ׳ ״ included,
+  /// so the key a user actually sees lights up).
+  Set<String> nextLetters(String query) => lookup(query).next;
 }
 
 /// The lot phrase for [it]: pallets ("= משטח מלא") or packages ("= 3 אריזות").

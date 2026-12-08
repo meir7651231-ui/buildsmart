@@ -34,6 +34,11 @@ void main() {
       expect(_cat.search('בלם').single.sku, 'blm');
     });
     test('empty query → nothing', () => expect(_cat.search(''), isEmpty));
+    test('geresh typed as ׳ finds names written with ASCII apostrophe', () {
+      final c = OrderCatalog(const [OrderItem(sku: 'g', name: "ברז ג'נבה")]);
+      expect(c.search('ג\u05F3').single.sku, 'g');
+      expect(c.nextLetters('ג'), contains('\u05F3'));
+    });
   });
 
   group('nextLetters', () {

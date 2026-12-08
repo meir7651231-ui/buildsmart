@@ -324,15 +324,22 @@ class _BsKeyboardHostState extends ConsumerState<BsKeyboardHost> {
               final cart = ref.read(smartCartProvider.notifier);
               // same key every other catalog add path uses ('lip:<sku>')
               final key = 'lip:${item.sku}';
-              cart.setQtyForKey(SmartCartLine(
-                productKey: key,
-                productName: item.name,
-                productEmoji: item.emoji,
-                brandName: item.brand,
-                brandPrice: item.price ?? 0,
-                productQty: cart.qtyForKey(key) + qty,
-                accessories: const [],
-              ));
+              final lines = ref.read(smartCartProvider);
+              final at = lines.indexWhere((l) => l.productKey == key);
+              if (at >= 0) {
+                // grow the existing line in place (keeps its accessories / config)
+                cart.setLineQty(at, lines[at].productQty + qty);
+              } else {
+                cart.add(SmartCartLine(
+                  productKey: key,
+                  productName: item.name,
+                  productEmoji: item.emoji,
+                  brandName: item.brand,
+                  brandPrice: item.price ?? 0,
+                  productQty: qty,
+                  accessories: const [],
+                ));
+              }
             },
           ),
         ),

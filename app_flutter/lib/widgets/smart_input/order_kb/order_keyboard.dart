@@ -9,6 +9,7 @@ import 'dart:async';
 
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'order_engine.dart';
@@ -73,6 +74,7 @@ class OrderKeyboardState extends State<OrderKeyboard> {
   QtyEntry? entry;
   String? flash;
   Timer? _flashTimer;
+  GlobalKey<OrderTapeState> _tapeKey = GlobalKey<OrderTapeState>();
 
   OrderKbColors get c => widget.dark ? OrderKbColors.dark : OrderKbColors.light;
 
@@ -80,10 +82,41 @@ class OrderKeyboardState extends State<OrderKeyboard> {
   void initState() {
     super.initState();
     query = widget.controller?.text ?? '';
+    widget.controller?.addListener(_onControllerText);
+  }
+
+  @override
+  void didUpdateWidget(OrderKeyboard old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller?.removeListener(_onControllerText);
+      widget.controller?.addListener(_onControllerText);
+      query = widget.controller?.text ?? '';
+      sel = 0;
+    }
+  }
+
+  /// The field is the source of truth: a send that clears it, a paste, a
+  /// hardware key or a focus change re-seeds the query (never the reverse).
+  void _onControllerText() {
+    final t = widget.controller?.text ?? '';
+    if (t == query || !mounted) return;
+    void apply() {
+      if (mounted) setState(() {
+        query = t;
+        sel = 0;
+      });
+    }
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => apply());
+    } else {
+      apply();
+    }
   }
 
   @override
   void dispose() {
+    widget.controller?.removeListener(_onControllerText);
     _flashTimer?.cancel();
     super.dispose();
   }
@@ -130,6 +163,7 @@ class OrderKeyboardState extends State<OrderKeyboard> {
     _tick(true);
     setState(() {
       current = it;
+      _tapeKey = GlobalKey<OrderTapeState>();
       entry = QtyEntry(it.defaultQty, pallet: it.lot);
       mode = OrderKbMode.qty;
     });
@@ -137,16 +171,20 @@ class OrderKeyboardState extends State<OrderKeyboard> {
 
   // ── qty mode actions ──
   void digit(int d) {
+    _tapeKey.currentState?.halt();
     _tick();
     setState(() => entry!.digit(d));
   }
 
   void qtyBackspace() {
+    _tapeKey.currentState?.halt();
     _tick();
     setState(() => entry!.backspace());
   }
 
   void setPallets(bool on) {
+    _tapeKey.currentState?.halt();
+    _tapeKey = GlobalKey<OrderTapeState>();
     _tick();
     setState(() => entry!.togglePallets(on));
   }
@@ -158,6 +196,7 @@ class OrderKeyboardState extends State<OrderKeyboard> {
       });
 
   void add({int? override}) {
+    if (current == null || entry == null) return; // a second finger after the sheet closed
     final it = current!, e = entry!;
     final q = override ?? e.value;
     if (q <= 0) return;
@@ -183,20 +222,26 @@ class OrderKeyboardState extends State<OrderKeyboard> {
 
   // ── building blocks ──
   Widget _key(String label,
-      {required VoidCallback onTap, Key? key, bool fn = false, bool commit = false, bool ring = false, double h = 48, int flex = 10, double fs = 21, Widget? child, String? semantics}) {
+      {required VoidCallback? onTap, Key? key, bool fn = false, bool commit = false, bool ring = false, double h = 48, int flex = 10, double fs = 21, Widget? child, String? semantics}) {
     final bg = commit ? OrderKbColors.commit : fn ? c.fn : c.key;
     final fg = commit ? OrderKbColors.commitInk : c.ink;
+    // The gap around a key belongs to it: the detector wraps the padding, so a
+    // slightly-off tap (gloves, sun, one hand) still lands.
     return Expanded(
       flex: flex,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2.5),
-        child: Semantics(
-          button: true,
-          label: semantics ?? label,
-          child: GestureDetector(
-            key: key,
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
+      child: Semantics(
+        button: onTap != null,
+        enabled: onTap != null,
+        selected: ring,
+        excludeSemantics: true,
+        label: semantics ?? label,
+        onTap: onTap,
+        child: GestureDetector(
+          key: key,
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(2.5, 7, 2.5, 0),
             child: Container(
               height: h,
               alignment: Alignment.center,
@@ -206,8 +251,14 @@ class OrderKeyboardState extends State<OrderKeyboard> {
                 border: ring ? Border.all(color: c.ink, width: 2.5) : null,
                 boxShadow: [BoxShadow(color: commit ? BsTokens.brandDark : (fn ? c.keyLip : c.keyLip), offset: const Offset(0, 2))],
               ),
+              padding: const EdgeInsets.symmetric(horizontal: 3),
               child: child ??
-                  Text(label, style: TextStyle(color: fg, fontSize: fs, fontWeight: commit ? FontWeight.w800 : FontWeight.w700)),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label,
+                        maxLines: 1,
+                        style: TextStyle(color: fg, fontSize: fs, fontWeight: commit ? FontWeight.w800 : FontWeight.w700)),
+                  ),
             ),
           ),
         ),
@@ -215,10 +266,8 @@ class OrderKeyboardState extends State<OrderKeyboard> {
     );
   }
 
-  Widget _row(List<Widget> keys) => Padding(
-        padding: const EdgeInsets.only(top: 7),
-        child: Directionality(textDirection: TextDirection.ltr, child: Row(children: keys)),
-      );
+  Widget _row(List<Widget> keys) =>
+      Directionality(textDirection: TextDirection.ltr, child: Row(children: keys));
 
   Widget _resultCard(OrderItem it, bool selected) {
     final n = it.name;
@@ -226,7 +275,16 @@ class OrderKeyboardState extends State<OrderKeyboard> {
     final prefix = normHe(n).startsWith(normHe(query)) ? ql.clamp(0, n.length) : 0;
     return Semantics(
       button: true,
-      label: '${it.name}${it.price != null ? ', ${it.price} שקלים' : ''}',
+      selected: selected,
+      excludeSemantics: true,
+      label: [
+        it.name,
+        if (it.brand.isNotEmpty) it.brand,
+        if (it.lot != null) '${it.lotName} ${it.lot}',
+        it.price != null ? '${it.price} שקלים ליחידה' : 'מחיר בהזמנה',
+        if (selected) 'ייבחר באנטר',
+      ].join(', '),
+      onTap: () => pick(it),
       child: GestureDetector(
         key: ValueKey('order-res-${it.sku}'),
         onTap: () => pick(it),
@@ -287,9 +345,10 @@ class OrderKeyboardState extends State<OrderKeyboard> {
   }
 
   Widget _textMode() {
-    final res = widget.catalog.search(query);
-    final sug = query.isEmpty ? <String>{} : widget.catalog.nextLetters(query);
-    final total = widget.catalog.count(query);
+    final look = widget.catalog.lookup(query);
+    final res = look.top;
+    final sug = look.next;
+    final total = look.count;
     Widget letter(String ch) => _key(ch,
         key: ValueKey('order-key-$ch'), onTap: () => type(ch), ring: sug.contains(ch), semantics: ch);
     return Column(mainAxisSize: MainAxisSize.min, children: [
@@ -331,13 +390,15 @@ class OrderKeyboardState extends State<OrderKeyboard> {
     final phrase = lotPhrase(it, q);
     final price = it.price;
     Widget tok(String t, {bool on = false, Color? color}) => Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: on ? c.card : c.sheet,
             borderRadius: BorderRadius.circular(12),
-            border: on ? Border.all(color: OrderKbColors.commit, width: 3) : null,
           ),
+          foregroundDecoration: on
+              ? BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: OrderKbColors.commit, width: 3))
+              : null,
           child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: TextStyle(color: color ?? c.ink, fontWeight: FontWeight.w800, fontSize: 15)),
         );
@@ -369,7 +430,8 @@ class OrderKeyboardState extends State<OrderKeyboard> {
                 Expanded(
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                    decoration: BoxDecoration(color: c.sheet, borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(
+                        color: c.sheet, borderRadius: BorderRadius.circular(4), border: Border.all(color: c.mut, width: 1)),
                     alignment: AlignmentDirectional.centerStart,
                     child: FractionallySizedBox(
                       widthFactor: f,
@@ -407,7 +469,7 @@ class OrderKeyboardState extends State<OrderKeyboard> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6),
         child: OrderTape(
-          key: ValueKey('order-tape-${it.sku}-${e.palletMode}'),
+          key: _tapeKey,
           value: e.value.toDouble(),
           onChanged: (v) => setState(() => e.set(v.round())),
           max: kOrderMaxQty.toDouble(),
@@ -428,7 +490,7 @@ class OrderKeyboardState extends State<OrderKeyboard> {
       _row([numKey(1), numKey(2), numKey(3), _key('', key: const ValueKey('order-num-bksp'), onTap: qtyBackspace, fn: true, semantics: 'מחיקה',
           child: Icon(Icons.backspace_outlined, color: c.ink, size: 22))]),
       _row([numKey(4), numKey(5), numKey(6), _key('יח׳', key: const ValueKey('order-unit-units'), onTap: () => setPallets(false), fn: true, fs: 16, ring: !e.palletMode)]),
-      _row([numKey(7), numKey(8), numKey(9), _key(p != null ? it.lotPlural : '—', key: const ValueKey('order-unit-pallets'), onTap: p != null ? () => setPallets(true) : () {}, fn: true, fs: 15, ring: e.palletMode)]),
+      _row([numKey(7), numKey(8), numKey(9), _key(p != null ? it.lotPlural : '—', key: const ValueKey('order-unit-pallets'), onTap: p != null ? () => setPallets(true) : null, fn: true, fs: 15, ring: e.palletMode)]),
       _row([
         _key('אבג', key: const ValueKey('order-abc'), onTap: backToText, fn: true, fs: 16),
         _key('0', key: const ValueKey('order-num-0'), onTap: () => digit(0), flex: 21, fs: 24),
@@ -444,7 +506,9 @@ class OrderKeyboardState extends State<OrderKeyboard> {
     final up = p != null ? ((q + p - 1) ~/ p) * p : q;
     Widget opt(String title, String sub, VoidCallback onTap, {bool rec = false, Key? key}) => Semantics(
           button: true,
-          label: title,
+          excludeSemantics: true,
+          label: '$title, $sub',
+          onTap: onTap,
           child: GestureDetector(
             key: key,
             onTap: onTap,
@@ -477,10 +541,10 @@ class OrderKeyboardState extends State<OrderKeyboard> {
           opt('רק מה שיש: ${it.stock}', 'חסרים ${q - it.stock!}', () => add(override: it.stock), rec: true, key: const ValueKey('order-opt-stock'))
         else if (w == QtyWarning.unusual)
           opt('כן, $q זה נכון', 'מוסיפים כמו שהקלדתם', () => add(override: q), rec: true, key: const ValueKey('order-opt-ok')),
-        if (p != null && up != q && (w == QtyWarning.unusual || (it.stock != null && up <= it.stock!))) opt('עגלו ל־${up ~/ p} ${it.lotPlural} ($up)', 'בלי שאריות', () => add(override: up), key: const ValueKey('order-opt-round')),
+        if (p != null && up != q && (w == QtyWarning.unusual || (it.stock != null && up <= it.stock!))) opt('עגלו ל־${up ~/ p == 1 ? '${it.lotName} ${it.lotIsPallet ? 'אחד' : 'אחת'}' : '${up ~/ p} ${it.lotPlural}'} ($up)', 'בלי שאריות', () => add(override: up), key: const ValueKey('order-opt-round')),
         _row([_key('תיקון הכמות', key: const ValueKey('order-opt-fix'), onTap: () => setState(() {
               mode = OrderKbMode.qty;
-              entry!.fresh = true;
+              entry?.fresh = true;
             }), fn: true, h: 54, fs: 16)]),
       ]),
     );

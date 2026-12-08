@@ -60,12 +60,13 @@ class OrderTape extends StatefulWidget {
   State<OrderTape> createState() => OrderTapeState();
 }
 
-@visibleForTesting
 class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
   FrictionSimulation? _sim;
   Duration _simStart = Duration.zero;
   double _v = 0;
+  bool _dragging = false;
+  int _emitted = 0;
   int _lastTickMs = 0;
 
   double get value => _v;
@@ -74,13 +75,30 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
   void initState() {
     super.initState();
     _v = widget.value;
+    _emitted = _v.round();
     _ticker = createTicker(_onTick);
   }
 
   @override
   void didUpdateWidget(OrderTape old) {
     super.didUpdateWidget(old);
-    if (!_ticker.isActive && widget.value != _v) _v = widget.value;
+    // keep the fractional position while the finger (or inertia) moves the blade;
+    // only adopt an outside value that really differs (typing, presets)
+    // a value that did not come from this tape (typed digits, a preset) wins,
+    // even mid-fling: stop the blade and adopt it
+    if (!_dragging && widget.value.round() != _emitted && (widget.value - _v.round()).abs() >= 1) {
+      _ticker.stop();
+      _sim = null;
+      _v = widget.value;
+      _emitted = _v.round();
+    }
+  }
+
+  /// Stop any fling right now (the keypad / a preset just took over).
+  void halt() {
+    _ticker.stop();
+    _sim = null;
+    _dragging = false;
   }
 
   @override
@@ -105,6 +123,7 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
         HapticFeedback.selectionClick();
       }
     }
+    _emitted = _v.round();
     widget.onChanged(_v);
     setState(() {});
   }
@@ -145,6 +164,7 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
   }
 
   void _onStart(DragStartDetails _) {
+    _dragging = true;
     _ticker.stop();
     _sim = null;
   }
@@ -152,6 +172,7 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
   void _onUpdate(DragUpdateDetails d) => _set(_v - d.delta.dx / widget.pixelsPerUnit);
 
   void _onEnd(DragEndDetails d) {
+    _dragging = false;
     final vel = -(d.primaryVelocity ?? 0) / widget.pixelsPerUnit; // units per second
     if (vel.abs() < 8) {
       _settle();
@@ -167,14 +188,7 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
   @override
   Widget build(BuildContext context) {
     final bladeColor = widget.dark ? OrderTape.bladeNight : OrderTape.blade;
-    return Semantics(
-      label: 'סרט מדידה. ערך ${_v.round()} ${widget.unitLabel}',
-      value: '${_v.round()}',
-      increasedValue: '${(_v + widget.minor).round()}',
-      decreasedValue: '${(_v - widget.minor).round()}',
-      onIncrease: () => _set(_v + widget.minor),
-      onDecrease: () => _set(_v - widget.minor),
-      child: SizedBox(
+    return SizedBox(
         height: 112,
         child: Stack(clipBehavior: Clip.none, children: [
           Positioned(
@@ -182,7 +196,16 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
             right: 70,
             top: 20,
             height: 72,
-            child: GestureDetector(
+            child: Semantics(
+              container: true,
+              slider: true,
+              label: 'סרט מדידה, כמות',
+              value: '${_v.round()} יח׳',
+              increasedValue: '${(_v + widget.minor).round()} יח׳',
+              decreasedValue: '${(_v - widget.minor).round()} יח׳',
+              onIncrease: () => _set(_v + widget.minor),
+              onDecrease: () => _set(_v - widget.minor),
+              child: GestureDetector(
               key: const ValueKey('order-tape-blade'),
               behavior: HitTestBehavior.opaque,
               onHorizontalDragStart: _onStart,
@@ -199,6 +222,7 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
                   blade: bladeColor,
                 ),
               ),
+            ),
             ),
           ),
           if (widget.reading != null && widget.reading!.isNotEmpty)
@@ -229,8 +253,10 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
             width: 70,
             height: 92,
             child: Semantics(
+              container: true,
               button: true,
-              label: 'החלפת יחידה: ${widget.unitLabel}',
+              excludeSemantics: true,
+              label: 'החלפת יחידה, עכשיו: ${widget.unitLabel}',
               onTap: widget.onUnitTap,
               child: GestureDetector(
                 key: const ValueKey('order-tape-case'),
@@ -250,7 +276,6 @@ class OrderTapeState extends State<OrderTape> with SingleTickerProviderStateMixi
             ),
           ),
         ]),
-      ),
     );
   }
 }

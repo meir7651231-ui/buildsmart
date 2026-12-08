@@ -169,4 +169,118 @@ void main() {
     expect(lines.single.productQty, 5);
     await t.pump(const Duration(seconds: 4));
   });
+
+  testWidgets('slow drags accumulate sub-unit moves (no lost or inflated drag)', (t) async {
+    final s = await _pump(t, onAdd: (_, __) {});
+    await _tap(t, 'order-key-ב');
+    await _tap(t, 'order-key-enter');
+    final blade = find.byKey(const ValueKey('order-tape-blade'));
+    final g = await t.startGesture(t.getCenter(blade));
+    for (var i = 0; i < 40; i++) {
+      await g.moveBy(const Offset(-1, 0)); // ppu 5 → 0.2 unit per move, 8 units total
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    // starts on 60; 40 × 1px at 5px/unit = +8 (the slop is part of the drag)
+    final mid = s.entry!.value;
+    expect(mid, inInclusiveRange(66, 69));
+    await g.up();
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('each key and card is ONE screen-reader node (no doubled labels)', (t) async {
+    final h = t.ensureSemantics();
+    await _pump(t, onAdd: (_, __) {});
+    await _tap(t, 'order-key-ב');
+    expect(find.bySemanticsLabel('ק'), findsOneWidget);
+    final card = t.getSemantics(find.byKey(const ValueKey('order-res-b20')));
+    expect(card.label, contains('בלוק בטון 20'));
+    expect(card.label, isNot(contains('\u2066')));
+    await _tap(t, 'order-key-enter');
+    expect(find.bySemanticsLabel('סרט מדידה, כמות'), findsOneWidget);
+    h.dispose();
+  });
+
+  testWidgets('text scale 1.3 at 320px: no overflow, labels shrink instead of wrapping', (t) async {
+    t.view.physicalSize = const Size(320, 1100);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(
+      home: MediaQuery(
+        data: const MediaQueryData(size: Size(320, 1100), textScaler: TextScaler.linear(1.3)),
+        child: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: OrderKeyboard(catalog: _cat, onAdd: (_, __) {}, haptics: false),
+          ),
+        ),
+      ),
+    ));
+    await _tap(t, 'order-key-ב');
+    await _tap(t, 'order-key-enter');
+    await _tap(t, 'order-unit-pallets');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the field is the source of truth: clearing it outside resets the query', (t) async {
+    final ctl = TextEditingController();
+    final s = await _pump(t, onAdd: (_, __) {}, ctl: ctl);
+    await _tap(t, 'order-key-ש');
+    expect(ctl.text, 'ש');
+    ctl.clear(); // e.g. the host sent the message
+    await t.pump();
+    expect(s.query, isEmpty);
+    await _tap(t, 'order-key-א');
+    expect(ctl.text, 'א');
+  });
+
+  testWidgets('a digit typed during a fling wins over the moving tape', (t) async {
+    final s = await _pump(t, onAdd: (_, __) {});
+    await _tap(t, 'order-key-ב');
+    await _tap(t, 'order-key-enter');
+    await t.fling(find.byKey(const ValueKey('order-tape-blade')), const Offset(-200, 0), 1500);
+    await t.pump(const Duration(milliseconds: 50));
+    expect(s.entry!.value, isNot(60)); // the blade is moving
+    await t.tap(find.byKey(const ValueKey('order-num-7')));
+    await t.pumpAndSettle();
+    expect(s.entry!.value, 7);
+  });
+
+  testWidgets('adding to a product already in the cart grows that line and keeps its accessories', (t) async {
+    t.view.physicalSize = const Size(390, 1100);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await t.pumpWidget(UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: BsKeyboardHost(controller: TextEditingController(), focusNode: FocusNode(), forceShow: true, forceOrder: true, onSend: () {}),
+          ),
+        ),
+      ),
+    ));
+    await t.pumpAndSettle();
+    final s = t.state<OrderKeyboardState>(find.byType(OrderKeyboard));
+    final first = s.widget.catalog.items.first;
+    container.read(smartCartProvider.notifier).add(SmartCartLine(
+          productKey: 'lip:${first.sku}',
+          productName: first.name,
+          productEmoji: first.emoji,
+          brandName: first.brand,
+          brandPrice: 10,
+          productQty: 4,
+          accessories: const [SmartCartAcc(name: 'אטם', emoji: '⭕', price: 2, qty: 1)],
+        ));
+    s.pick(first);
+    await t.pump();
+    s.add(override: 6);
+    await t.pump();
+    final lines = container.read(smartCartProvider).where((l) => l.productKey == 'lip:${first.sku}').toList();
+    expect(lines.single.productQty, 10);
+    expect(lines.single.accessories, hasLength(1));
+    await t.pump(const Duration(seconds: 4));
+  });
 }
