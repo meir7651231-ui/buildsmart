@@ -1,5 +1,14 @@
 # WIRING CONTRACT — app_flutter
 
+## #ai-hub-search-handoff — 🎙️📷 דיבור / ברקוד במרכז-ה-AI מגיעים לחיפוש החי — 2026-12-08
+אריחי **🎙️ דיבור** ו-**📷 ברקוד** (כשהקוד אינו מק"ט מוכר) כתבו ל-`searchQueryProvider` — שריד של סרגל-החיפוש שנמחק, **שאף widget לא קורא**. התוצאה: המרכז נסגר, המשתמש נחת על מסך-הבית הרגיל והתמליל/הקוד אבד.
+- **`ai_hub_screen.dart` · `pushHubSearchQuery(ref, query)` (חדש):** כותב ל-`keyboardDiveQueryProvider` (השאילתה החיה שגוף-הקטלוג ולוח-החיפוש-הגלובלי צופים בה) · פותח את המקלדת (`keyboardOverlayOpenProvider` — ידית-הסגירה שלה היא המקום היחיד שמנקה את השאילתה, אחרת התוצאות נשארות בלי דרך-יציאה) · `mainTabProvider = 0`. מקצץ רווחים; תמליל ריק = no-op.
+- `_runVoice` + `_runBarcode` קוראים ל-helper. מק"ט מוכר ממשיך לפתוח את גיליון-המוצר ישירות (ללא שינוי).
+- **מגבלה ידועה:** שדה-המקלדת נפתח ריק (אין seam לזריעת ה-controller) — ההקשה הראשונה מתחילה חיפוש חדש; זהה ל-`_DiveEntryTile` הקיים.
+- **מצבים (screen-reviewer):** חיווי "🎙️ מקשיב…" בזמן ההאזנה · הודעה גלויה כשההאזנה נכשלת (קודם: האריח נראה מת) · תמליל/ברקוד קצר מ-2 תווים → הודעה במקום נחיתה ריקה · `ref` לא נקרא אחרי שהמרכז נסגר באמצע האזנה.
+- **נגישות/רספונסיביות (screen-reviewer):** טקסט המרכז (`aiAppBar`·`AiMdHead`·`AiFinTile`·כרטיסי-התוצאה) theme-aware דרך `_ink`/`_muted` — בהיר זהה-בייטים, כהה = `inkDark`/`mutedDark` (קודם ~1:1 על `cardDark`) · גובה-אריח = max(יחס-1.45 הישן, צורך-הטקסט לפי text-scale) + `FittedBox(scaleDown)` ⇒ אין overflow ב-320px / טקסט-מוגדל · `Semantics(button)` לכל אריח.
+- **🔑 בדיקות:** `test/ai_hub_search_handoff_test.dart` (4) · `test/ai_hub_screen_layout_test.dart` (6 — 320px · scale 1.3/1.5 · dark · light זהה · semantics). `searchQueryProvider` עצמו נשאר (ה-harness ב-`behavior.dart` עדיין נוגע בו) — מחיקתו = ניקוי נפרד.
+
 ## #screen-sections-live-sync — 🖥️ ניהול-מסך מגיע לכל המשתמשים · סנכרון-שרת חי (בעלים-מפרסם · מגודר) — 2026-08-23
 "ניהול מסכים" (`screen_sections.dart`) שמר עד היום **מקומית בלבד** (SharedPreferences `bs.screen-sections.v1`) ⇒ סידור/הסתרה/שינוי-שם של סקציות מסך שהמנהל עשה **השפיע רק על המכשיר שלו**. הפרוסה מחווטת סנכרון-שרת חי במירור-מדויק של org-config-live המוכח: המנהל עורך → מפרסם ל**מסמך-שרת אחד ניתן-לכתיבה-ע"י-הבעלים** (`screenSectionsLive/current`), וכל קליינט קורא אותו **חי** ⇒ הפריסה שהמנהל בחר פעילה אצל כולם. **זה מה שסוגר את "ניהול מסך משפיע רק עליי".**
 - **`screen_sections_sink_firebase.dart` (חדש):** seam `ScreenSectionsDocPort` (read/write/remove/snapshots · Firebase-free-testable) + adapter Firestore lazy + `publishScreenSections` (ריק→remove · best-effort · **לעולם לא זורק**). דגלים+getters: `kScreenSectionsLive` (`SCREEN_SECTIONS_LIVE`) · `useScreenSectionsLive`/`canPublishScreenSections` = `kScreenSectionsLive && Firebase.apps.isNotEmpty`.
