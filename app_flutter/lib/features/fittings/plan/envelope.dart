@@ -47,6 +47,7 @@ class Envelope {
 /// מספיק אותיות (מחוץ-לתחום) — fallback, לעולם לא תיבה שגויה (M1).
 Envelope? envelopeFor(String family, int od, {int? od2}) {
   if (!_kEnvelopeFamilies.contains(family)) return null; // unknown → fallback
+  if (!hasEngineDims(family, od, od2: od2)) return null; // OD מחוץ-לטבלה (M1)
   final d = generate(family, od, od2: od2);
   double? f(String k) => d[k];
 

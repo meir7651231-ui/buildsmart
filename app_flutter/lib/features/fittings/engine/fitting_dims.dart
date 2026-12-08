@@ -18,6 +18,17 @@ const Map<int, double> kDepth = {
   63: 27.5, 75: 30.0, 90: 33.0, 110: 37.0, 125: 40.0,
 };
 
+/// האם ל-(family, od[, od2]) יש מידות-מנוע? אביזר-ריתוך רגיל דורש OD שנמצא בטבלת
+/// העומק ([kDepth]); מצרה דורשת את **שני** הקטרים. מחוץ-לטבלה `base()` מחזיר
+/// `F = NaN` ו-[r1] זורק `RangeError` — לכן כל שכבת-"null ⇒ fallback" (M1) חייבת
+/// לשאול כאן **לפני** [generate]. ברך-מחותכת (טווח-גדול) אינה תלויה בטבלה.
+bool hasEngineDims(String family, int od, {int? od2}) {
+  if (family == 'ברך מחותכת') return true;
+  if (!kDepth.containsKey(od)) return false;
+  if (family == 'מצרה') return kDepth.containsKey(od2 ?? od);
+  return true;
+}
+
 /// עיגול לספרה-עשרונית אחת, **זהה ל-Python `round(x, 1)`** — half-to-even על
 /// *הערך-האמיתי* של ה-double. מאומת golden 1:1 מול `pure_engine.py` (140 שורות).
 ///

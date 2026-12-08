@@ -43,6 +43,7 @@ class ElementMeshes {
 /// (ברך-מחותכת / לא-מוכר) → `null` (fallback · ה-assembler מדלג · M1).
 ElementMeshes? elementMeshesFor(String family, int od, {int? od2}) {
   if (!_kSupported.contains(family)) return null;
+  if (!hasEngineDims(family, od, od2: od2)) return null; // OD מחוץ-לטבלה → דילוג
   final g = generate(family, od, od2: od2);
 
   if (family == 'מצמד') {
