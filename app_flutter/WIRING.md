@@ -1,5 +1,13 @@
 # WIRING CONTRACT — app_flutter
 
+## #order-keyboard — 🧾 מקלדת הזמנה (קטלוג שמנחש · סרט מדידה · משטחים) מאחורי `ORDER_KB` (כבוי) — 2026-12-08
+מקלדת שעורכת **שורת הזמנה**, לא טקסט, מתוך אב-הטיפוס שאושר ע״י הבעלים (`docs/design/order-keyboard/live/`). שדות טקסט (חיפוש מוצר) מקבלים: אותיות SI-1452 עם טבעת על אותיות שממשיכות שם מהקטלוג (סופיות מקופלות), עד 3 התאמות מעל המקשים (הטובה ביותר צמודה לאגודל, ↵ בוחר), ואז גיליון כמות: סרט מדידה נגרר (אינרציה · עצירות חצי/משטח/2 משטחים · רטט), ביטוי משטחים, פס משטחים, מקלדת מספרים נעולה (⌫ למעלה-ימין · יח׳/משטחים · אבג · הוסף), ואישור לכמות מעל המלאי או פי 3 מהרגיל (רק מה שיש · עיגול למשטחים · תיקון).
+- **`widgets/smart_input/order_kb/` (חדש):** `order_engine.dart` (טהור: `normHe` · `OrderCatalog.search/count/nextLetters` · `palletPhrase` · `palletSegments` · `qtyWarning` · `QtyEntry` — ספרה ראשונה מחליפה, ⌫ על ערך טרי מנקה, מצב-משטחים) · `order_catalog_source.dart` (מתאם מ-`kCatalogProducts`; מחיר = `priceFor`; מלאי לא ידוע ⇒ null) · `order_tape.dart` (ה-widget של הסרט) · `order_keyboard.dart` · `order_flag.dart` (`kOrderKb` = `ORDER_KB`, ברירת-מחדל false).
+- **`bs_keyboard_host.dart`:** ענף אחד לפני ענף ה-monster — `(kOrderKb || forceOrder) && tiles==null && !showToolStrip && !startOnSymbols && kind∈{null,text}` ⇒ `OrderKeyboard`; `onAdd` ממזג לסל דרך `smartCartProvider.setQtyForKey` (שורה אחת למק״ט). פרמטר חדש `forceOrder` (בדיקות/הדגמה). שדות מספריים לא נוגעים.
+- **`_app_order_kb_demo.dart` (TEMP demo entry, לא main).**
+- **DoD:** דגל OFF ⇒ הענף מת ⇒ זהה-בייטים. 27 בדיקות `order_kb` ירוקות (מנוע 18 · התנהגות/מארח/סל 9) · analyze 0 שגיאות/אזהרות בקבצים החדשים.
+- **מגבלות:** מלאי ו"כמות רגילה" אינם בנתוני הקטלוג היום (ה-guard פועל רק כשמוזנים) · מחיר הוא הערכה לפי קטגוריה עד ש-StoreRepo חי · אורכים (מטרים) עוד לא — הסל שומר כמויות שלמות בלבד.
+
 ## #monster-keyboard — ⌨️ מקלדת שטח ("המפלצת") מאחורי `MONSTER_KB` (כבוי) — 2026-12-07
 מקלדת-אפליקציה חדשה לאתר בנייה: 5 פריסות לפי סוג-שדה (אותיות · מידה · כמות · מחיר · טלפון), שורת-תוצאה חיה (מחשבון, אינץ׳↔מ״מ, מע״מ), השלמות מהקטלוג, ו-3 מצבי שטח (כפפות · יד-אחת · שמש). מתקנת את 3 באגי המקלדת הישנה (חץ-שלח לא משוקף · "?123" נשבר · רמזי-ספרות חלשים).
 - **`widgets/smart_input/monster/` (חדש):** `monster_engine.dart` (מחשבון בטוח בלי eval · אחוז-מחשבון `a+b%` · אורכים/שברים · טלפון ישראלי · ₪ · `isolateNumbers` BiDi) · `monster_palette.dart` (בהיר/כהה/שמש/שמש-כהה + `contrastRatio` WCAG) · `monster_keyboard.dart` (הווידג׳ט) · `monster_flag.dart` (`kMonsterKb` = `MONSTER_KB`, ברירת-מחדל false).

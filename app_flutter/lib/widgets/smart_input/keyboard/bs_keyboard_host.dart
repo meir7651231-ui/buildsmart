@@ -23,6 +23,10 @@ import 'package:buildsmart/widgets/smart_input/keyboard/kb_field_mode.dart';
 import 'package:buildsmart/widgets/smart_input/monster/monster_engine.dart';
 import 'package:buildsmart/widgets/smart_input/monster/monster_flag.dart';
 import 'package:buildsmart/widgets/smart_input/monster/monster_keyboard.dart';
+import 'package:buildsmart/widgets/smart_input/order_kb/order_catalog_source.dart';
+import 'package:buildsmart/widgets/smart_input/order_kb/order_flag.dart';
+import 'package:buildsmart/widgets/smart_input/order_kb/order_keyboard.dart';
+import 'package:buildsmart/state/smart_cart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -233,6 +237,7 @@ class BsKeyboardHost extends ConsumerStatefulWidget {
     this.activeLayer,
     this.monsterKind,
     this.forceMonster = false,
+    this.forceOrder = false,
   });
 
   /// MONSTER_KB: the kind of the focused field (text / measure / qty / price /
@@ -242,6 +247,9 @@ class BsKeyboardHost extends ConsumerStatefulWidget {
   /// Test/demo escape hatch: render the monster keyboard even when the
   /// `MONSTER_KB` dart-define is off (flutter test doesn't forward defines).
   final bool forceMonster;
+
+  /// Test/demo escape hatch for the ORDER_KB order keyboard (see [forceMonster]).
+  final bool forceOrder;
 
   @override
   ConsumerState<BsKeyboardHost> createState() => _BsKeyboardHostState();
@@ -296,6 +304,39 @@ class _BsKeyboardHostState extends ConsumerState<BsKeyboardHost> {
     // MONSTER_KB (default OFF → this branch is dead code and the legacy
     // keyboard below renders byte-identically). Tool/morph mounts keep the
     // legacy keyboard: the monster replaces only plain typing surfaces.
+    // ORDER_KB (default OFF → dead code): plain TEXT fields get the
+    // catalog-aware order keyboard; numeric fields keep the paths below.
+    if ((kOrderKb || widget.forceOrder) &&
+        widget.tiles == null &&
+        !widget.showToolStrip &&
+        !widget.startOnSymbols &&
+        (widget.monsterKind == null || widget.monsterKind == MonsterField.text)) {
+      return SafeArea(
+        top: false,
+        child: Material(
+          type: MaterialType.transparency,
+          child: OrderKeyboard(
+            catalog: appOrderCatalog(),
+            controller: widget.controller,
+            onSubmit: widget.onSend,
+            dark: Theme.of(context).brightness == Brightness.dark,
+            onAdd: (item, qty) {
+              final cart = ref.read(smartCartProvider.notifier);
+              cart.setQtyForKey(SmartCartLine(
+                productKey: item.sku,
+                productName: item.name,
+                productEmoji: item.emoji,
+                brandName: item.brand,
+                brandPrice: item.price ?? 0,
+                productQty: cart.qtyForKey(item.sku) + qty,
+                accessories: const [],
+              ));
+            },
+          ),
+        ),
+      );
+    }
+
     if ((kMonsterKb || widget.forceMonster) &&
         widget.tiles == null &&
         !widget.showToolStrip) {
