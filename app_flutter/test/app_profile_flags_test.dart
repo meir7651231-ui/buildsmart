@@ -121,6 +121,12 @@ const Set<String> kArmingLayer = {
 const Set<String> kPassthrough = {
   'ENABLE_CARD_KEYBOARD',
   'KB_BUTTONS_V2',
+  // MONSTER_KB — the construction-site keyboard (widgets/smart_input/monster/).
+  // Default-off unshipped experiment; no profile owns it (arms via --dart-define).
+  'MONSTER_KB',
+  // ORDER_KB — the catalog-aware order keyboard (widgets/smart_input/order_kb/).
+  // Default-off unshipped experiment; no profile owns it (arms via --dart-define).
+  'ORDER_KB',
   'FINDER_FRONT',
   // atom-engine slice-1: a default-off dev dial that renders the finder ('מאתר')
   // from the atom assembly engine. No profile owns it (arms via --dart-define).
