@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>Order Keyboard v3</title>
+<style>
+@font-face{font-family:Heebo;src:url(Heebo.ttf);font-weight:100 900}
+/* ===== system =====
+   radius: tappable 14 · containers 20 · sheet 28
+   selection: ORANGE ring = happens on Enter (commit) · INK ring = suggested
+   one signature colour: tape yellow (measuring / fitting to stock) */
+:root{--page:#F3F0EB;--card:#FFFFFF;--sheet:#E8E4DD;--key:#FFFFFF;--keyLip:#C6BEB2;--fn:#DAD4CB;--fnLip:#B1A89C;
+ --ink:#15120E;--ink2:#3A3632;--mut:#4A433C;--line:#E0D9CE;--commit:#F26B1D;--commitInk:#1A0D04;--commitLip:#B4470A;
+ --tape:#FFD21F;--tapeInk:#16130F;--tapeLip:#C79F00;--ok:#0B5D2A;--sug:#15120E;--sugFill:#FFFFFF;--flag:#0B5D2A;--det:#15120E;--warn:#7A4300}
+body.sun{--page:#FFFFFF;--card:#FFFFFF;--sheet:#FFFFFF;--key:#FFFFFF;--keyLip:#000;--fn:#FFFFFF;--fnLip:#000;
+ --ink:#000;--ink2:#000;--mut:#000;--line:#000;--commit:#FFD400;--commitInk:#000;--commitLip:#000;--tape:#FFD400;--ok:#000;--sug:#000;--sugFill:#FFD400;--flag:#000;--det:#000;--warn:#000}
+body.night{--page:#0C0A08;--card:#17130F;--sheet:#110E0B;--key:#1E1A16;--keyLip:#000;--fn:#15120F;--fnLip:#000;
+ --ink:#F4EEE4;--ink2:#DCD2C4;--mut:#B9AE9F;--line:#2C251D;--commit:#F26B1D;--commitInk:#140800;--commitLip:#7A3608;--tape:#F0B800;--tapeInk:#0A0600;--tapeLip:#6A5000;--ok:#8FD9A8;--sug:#F4EEE4;--sugFill:#1E1A16;--flag:#1F8A4C;--det:#000;--warn:#F2A23A}
+*{box-sizing:border-box}
+html,body{margin:0;width:390px;height:844px;overflow:hidden;font-family:Heebo,"DejaVu Sans",sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.sb{position:absolute;top:14px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:center;direction:ltr;font:700 15px Heebo;color:var(--ink)}
+.hd{position:absolute;top:48px;right:20px;left:20px;display:flex;justify-content:space-between;align-items:flex-end}
+.hd small{display:block;font:600 13px Heebo;color:var(--mut)}
+.hd b{display:block;font:800 25px/1.2 Heebo;margin-top:1px}
+.sync{font:700 12px Heebo;color:var(--ok);display:flex;align-items:center;gap:5px;margin-bottom:5px}
+.sync:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.sync.off{color:var(--warn)}
+.card{position:absolute;left:16px;right:16px;border-radius:20px;background:var(--card);box-shadow:0 1px 0 var(--line),0 12px 30px rgba(30,20,10,.07)}
+body.sun .card{border:3px solid #000;box-shadow:none}
+body.night .card{box-shadow:inset 0 0 0 1px var(--line)}
+.so-far{height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;font:600 13.5px Heebo;color:var(--ink2)}
+.so-far b{font-weight:800;color:var(--ink)}
+.so-far i{margin-right:auto;font-style:normal;font:800 14px Heebo;color:var(--ink)}
+.ticket{padding:10px 14px 12px}
+.ticket .lab{display:flex;justify-content:space-between;font:700 12px Heebo;color:var(--mut)}
+.field{font:800 28px Heebo;display:flex;align-items:center;height:38px;margin-top:2px}
+.caret{width:3px;height:26px;background:var(--commit);border-radius:2px;margin-right:2px}
+body.sun .caret{background:#000}
+.tokens{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tok{height:38px;border-radius:14px;padding:0 12px;display:flex;align-items:center;gap:6px;font:700 15px Heebo;background:var(--page);white-space:nowrap}
+body.sun .tok{border:2px solid #000;background:#fff}
+.tok.on{background:var(--card);box-shadow:inset 0 0 0 3px var(--commit)}
+body.sun .tok.on{border:5px solid #000;box-shadow:none}
+.tok.calc{color:var(--ok);background:transparent;padding:0 2px;font-weight:800}
+.tok svg{width:24px;height:18px}
+/* yard-fit: the second signature — how your number lands on real stock */
+.fit{margin-top:10px;border-radius:12px;background:var(--page);padding:8px 10px}
+body.sun .fit{border:2px solid #000;background:#fff}
+.fit .top{display:flex;justify-content:space-between;font:800 13px Heebo}
+.fit .top span:last-child{color:var(--ok)}
+.fit .bar{display:flex;gap:3px;height:22px;margin-top:6px;direction:ltr;border-radius:6px;overflow:hidden}
+.fit .seg{background:var(--tape);color:var(--tapeInk);font:800 11px/22px Heebo;text-align:center;border-radius:4px}
+.fit .waste{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);color:var(--mut);font:800 11px/22px Heebo;text-align:center;border-radius:4px}
+body.sun .fit .waste{background:repeating-linear-gradient(45deg,#000 0 2px,transparent 2px 6px);color:#000}
+.fit .note{font:600 12px Heebo;color:var(--mut);margin-top:5px}
+.upline{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;font:600 14px Heebo;color:var(--ink2)}
+.upline b{font-weight:800;color:var(--ink)}
+.upline i{margin-right:auto;font-style:normal;height:32px;border-radius:14px;padding:0 10px;display:flex;align-items:center;font:800 13.5px Heebo;color:var(--ink);box-shadow:inset 0 0 0 2px var(--sug)}
+/* results grow upward from the keyboard */
+.results{position:absolute;left:16px;right:16px;display:flex;flex-direction:column;gap:8px}
+.res{height:74px;border-radius:20px;background:var(--card);display:flex;align-items:center;gap:12px;padding:0 14px 0 12px;position:relative;box-shadow:0 1px 0 var(--line)}
+body.sun .res{border:2.5px solid #000;box-shadow:none}
+body.night .res{box-shadow:inset 0 0 0 1px var(--line)}
+.res.sel{margin-top:12px;box-shadow:inset 0 0 0 3px var(--commit),0 10px 24px rgba(242,107,29,.18);transform:translateY(-2px)}
+body.sun .res.sel{border:5px solid #000;box-shadow:none}
+.res .ic{width:50px;height:50px;border-radius:14px;background:var(--page);display:grid;place-items:center;flex:none}
+.res .ic svg{width:34px;height:26px}
+.res .tx{flex:1;min-width:0}
+.res .nm{font:500 17px/1.2 Heebo;white-space:nowrap}
+.res .nm b{font-weight:800}
+.res .sp{font:600 12.5px Heebo;color:var(--mut);margin-top:3px;white-space:nowrap}
+.res .sp .st{color:var(--ok);font-weight:700}
+.res .pr{font:800 19px Heebo;white-space:nowrap;text-align:left}
+.res .pr small{display:block;font:600 11px Heebo;color:var(--mut);text-align:left}
+.res .go{position:absolute;top:-10px;left:14px;height:21px;border-radius:999px;background:var(--commit);color:var(--commitInk);font:800 11px Heebo;padding:0 9px;display:flex;align-items:center;gap:4px}
+body.sun .res .go{border:2px solid #000}
+.res .go svg{width:12px;height:12px}
+.more{text-align:center;font:700 12.5px Heebo;color:var(--mut)}
+/* sheet + keys */
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:8px 6px 30px}
+body.sun .sheet{border:3px solid #000;border-bottom:0}
+.home{position:absolute;bottom:9px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);opacity:.4}
+.row{display:flex;gap:5px;margin-top:7px;direction:ltr}
+.k{flex:1 1 0;height:50px;border-radius:14px;background:var(--key);box-shadow:0 2px 0 var(--keyLip);display:grid;place-items:center;font:700 22px Heebo;color:var(--ink);position:relative}
+body.sun .k{box-shadow:none;border:2.5px solid #000}
+.k.sug{box-shadow:0 2px 0 var(--keyLip),inset 0 0 0 2.5px var(--sug);background:var(--sugFill)}
+body.sun .k.sug{border-width:3px}
+.k.fn{background:var(--fn);box-shadow:0 2px 0 var(--fnLip);font:700 16px Heebo}
+body.sun .k.fn{background:#fff}
+.k.commit{background:var(--commit);color:var(--commitInk);box-shadow:0 2px 0 var(--commitLip);font:800 17px Heebo;display:flex;gap:6px;align-items:center;justify-content:center}
+body.sun .k.commit{border:3px solid #000}
+.k svg{width:24px;height:24px}
+.k .u{position:absolute;bottom:4px;font:700 10px Heebo;color:var(--mut)}
+.chips{display:flex;gap:6px;direction:rtl}
+.chip{flex:1;height:48px;border-radius:14px;background:var(--key);box-shadow:0 2px 0 var(--keyLip);display:flex;align-items:center;justify-content:center;gap:6px;font:800 15px Heebo;white-space:nowrap}
+body.sun .chip{box-shadow:none;border:2.5px solid #000}
+.chip small{font:700 13px Heebo;color:var(--mut)}
+.chip.sug{box-shadow:inset 0 0 0 2.5px var(--sug),0 2px 0 var(--keyLip)}
+body.sun .chip.sug{background:#FFD400;border-width:3px}
+/* the tape (signature) */
+.tape{position:relative;margin:8px 0 0;direction:ltr}
+.blade{position:absolute;left:0;right:66px;bottom:0;background:linear-gradient(180deg,rgba(255,255,255,.45) 0,rgba(255,255,255,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.10) 100%),var(--tape);border-radius:6px 4px 4px 6px;box-shadow:0 3px 0 var(--tapeLip);overflow:hidden}
+body.sun .blade{border:3px solid #000;box-shadow:none}
+.blade svg{position:absolute;inset:0;width:100%;height:100%}
+.case{position:absolute;right:6px;bottom:-10px;width:66px;border-radius:18px 24px 24px 18px;background:linear-gradient(150deg,#34302B,#100E0C);box-shadow:0 3px 0 #000,inset 0 1px 0 rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#F4EEE4}
+.case:before{content:"";position:absolute;left:-2px;top:14%;height:72%;width:8px;border-radius:3px;background:#46403A}
+.case b{font:900 17px Heebo}
+.case i{font-style:normal;font:800 12px Heebo;opacity:.85}
+.case span{font:700 10px Heebo;opacity:.7}
+.case:after{content:"";position:absolute;right:9px;top:16%;bottom:16%;width:5px;border-radius:3px;background:var(--commit)}
+body.night .case:after{box-shadow:0 0 10px 2px rgba(242,107,29,.75)}
+body.sun .case{background:#000;border:3px solid #000}
+.read{position:absolute;top:0;left:calc(50% - 33px);transform:translateX(-50%);height:34px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--page);font:900 22px/34px Heebo;white-space:nowrap;box-shadow:0 4px 10px rgba(0,0,0,.2);z-index:3;direction:rtl}
+body.sun .read{background:#000;color:#fff}
+body.night .read{background:#000;color:var(--ink)}
+.read small{font:700 13px Heebo;opacity:.85;margin-right:5px}
+.needle{position:absolute;bottom:0;left:calc(50% - 33px);width:3px;margin-left:-1.5px;background:var(--ink);z-index:3;border-radius:2px}
+body.night .needle{background:#000}
+.tapehint{display:flex;justify-content:space-between;font:700 12px Heebo;color:var(--ink2);padding:8px 6px 0;direction:rtl}
+.tape.fl+.tapehint{padding-top:36px}
+.dead{height:14px}
+/* toast / summary */
+.toast{height:58px;border-radius:20px;background:var(--ink);color:var(--page);display:flex;align-items:center;gap:10px;padding:0 16px;font:700 15px Heebo;position:relative;overflow:hidden;margin:0 2px}
+.toast b{margin-right:auto;color:var(--commit);font-weight:900}
+.toast .bar{position:absolute;bottom:0;left:0;right:38%;height:4px;background:var(--commit)}
+.toast small{font:700 12px Heebo;opacity:.7}
+.ln{display:flex;align-items:center;gap:10px;min-height:60px;padding:6px 14px;border-bottom:1px solid var(--line)}
+.ln:last-child{border:0}
+.ln .t{flex:1;min-width:0}
+.ln .t b{display:block;font:800 15px Heebo}
+.ln .t span{display:block;font:600 12.5px Heebo;color:var(--mut);margin-top:2px}
+.ln .q{font:800 14px Heebo;text-align:left;width:86px}
+.ln .q small{display:block;font:600 11.5px Heebo;color:var(--mut)}
+.ln .ed{width:40px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--ink2);box-shadow:inset 0 0 0 1.5px var(--line)}
+.ln .ed svg{width:20px;height:20px}
+.hold{position:relative;overflow:hidden}
+.hold .fill{position:absolute;top:0;bottom:0;right:0;width:34%;background:rgba(0,0,0,.16)}
+.hold:after{content:"";position:absolute;inset:4px;border-radius:11px;border:2px solid rgba(0,0,0,.25)}
+.wave{display:flex;gap:4px;align-items:center;justify-content:center;height:54px}
+.wave i{width:6px;border-radius:3px;background:var(--commit)}
+</style></head><body>
+<div id="app"></div>
+<script>
+const Q=new URLSearchParams(location.search),S=Q.get('s')||'text';if(Q.get('theme'))document.body.className=Q.get('theme');
+const L=s=>'⁦'+s+'⁩';const NIS=n=>L(n)+' ₪';const IN='″';
+const IC={
+ block:'<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 10l14-6 18 6-14 7z"/><path d="M4 10v12l18 7V17M36 10v12l-14 7"/><path d="M11 9l5-2 5 2-5 2zM22 12l5-2 5 2-5 2" opacity=".6"/></svg>',
+ tile:'<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 14l17-9 17 9-17 9z"/><path d="M11.5 9.5l17 9M28.5 9.5l-17 9" opacity=".55"/><path d="M3 14v3l17 9 17-9v-3"/></svg>',
+ valve:'<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 17h12M26 17h12M14 11h12v12H14z"/><path d="M20 11V5M13 5h14"/></svg>',
+ bag:'<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 6h22l3 20H6z"/><path d="M9 6l2-3h18l2 3M13 14h14M13 18h9"/></svg>',
+ beam:'<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 18l26-12 8 3-26 12z"/><path d="M3 18v4l8 3v-4M11 25l26-12V9"/></svg>',
+ search:'<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="13" r="8"/><path d="M24 19l7 7"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+};
+const I={
+ bksp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M8 5h12v14H8l-6-7z"/><path d="M11 9l6 6M17 9l-6 6"/></svg>',
+ enter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v7H5"/><path d="M9 8l-4 4 4 4"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0012 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+ scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>',
+ globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16"/></svg>',
+ undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12h-2"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+};
+const STATUS=`<div class="sb"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".75" y=".75" width="22" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.6" fill="currentColor"/></svg></span></div>`;
+const key=(l,c='',st='')=>`<div class="k ${c}" ${st?`style="${st}"`:''}>${l}</div>`;
+const row=(a,st='')=>`<div class="row" ${st?`style="${st}"`:''}>${a.join('')}</div>`;
+const head=(crumb,title,sync=true)=>STATUS+`<div class="hd"><div><small>${crumb}</small><b>${title}</b></div>${sync===true?'<span class="sync">נשמר</span>':sync?`<span class="sync off">${sync}</span>`:''}</div>`;
+const CRUMB='רמת גן 12 · שלב שלד · #2741';
+const R1=['׳','ק','ר','א','ט','ו','ן','ם','פ'],R2=['ש','ד','ג','כ','ע','י','ח','ל','ך','ף'],R3=['ז','ס','ב','ה','נ','מ','צ','ת','ץ'];
+function hebrew(sug){const f=c=>key(c,sug&&sug.includes(c)?'sug':'');
+ return row([...R1.map(f),key(I.bksp,'fn','flex-grow:1.2')])+row(R2.map(f))+row([...R3.map(f),key('.','')])+
+  row([key('123','fn','flex-grow:1.35'),key(I.globe,'fn'),key(I.mic,'fn'),key('רווח','','flex-grow:3.3;font-size:15px;font-weight:600;color:var(--mut)'),key(I.scan,'fn'),key('בחר '+I.enter,'commit','flex-grow:1.9')])}
+// locked numeric pad: col4 = unitA / unitB / אבג ; bottom = [.|C] 0 ⌫ הוסף
+function numpad(uA,uB,dot=true,h=50,fs=24,arm=false){const n=x=>key(x,'',`height:${h}px;font-size:${fs}px`);const f=(x,st='')=>key(x,'fn',`height:${h}px;${st}`);
+ return row([n(1),n(2),n(3),f(I.bksp)])+row([n(4),n(5),n(6),f(uA)])+row([n(7),n(8),n(9),f(uB)])+row([f('אבג'),dot?n(0):key('0','',`height:${h}px;font-size:${fs}px;flex-grow:2.08`),dot?n('.'):'',key('הוסף '+I.enter,'commit'+(arm?' down':''),`height:${h}px`)])}
+const res=(o)=>`<div class="res ${o.sel?'sel':''}" ${o.st2?`style="${o.st2}"`:''}>${o.sel?`<div class="go">${I.enter} ייבחר</div>`:''}<div class="ic">${IC[o.i]}</div><div class="tx"><div class="nm">${o.n}</div><div class="sp">${o.s}${o.st?` · <span class="st">${L(o.st)} במלאי</span>`:''}</div></div>${o.p?`<div class="pr">${NIS(o.p)}<small>${o.u}</small></div>`:''}</div>`;
+function tape(o){const H=o.h||72,W=330,c=W/2;let svg='';const near=(a,b)=>Math.abs(a/b-Math.round(a/b))<1e-6;const fs=o.fs||16;
+ for(let v=o.from;v<=o.to+1e-9;v=+(v+o.step).toFixed(4)){const x=c+(v-o.val)*o.ppu;if(x<-2||x>W+2)continue;const maj=near(v,o.major),mid=o.mid&&near(v,o.mid);
+  svg+=`<line x1="${x}" x2="${x}" y1="${maj?H*.42:mid?H*.6:H*.74}" y2="${H}" stroke="var(--tapeInk)" stroke-width="${maj?2.4:mid?1.8:1.2}"/>`;
+  if(maj&&x<W-18){const at=Math.abs(x-c)<4;if(at||Math.abs(x-c)>o.major*o.ppu*1.2)svg+=`<text x="${x}" y="${H*.34}" text-anchor="middle" font-family="Heebo" font-weight="900" font-size="${at?fs*1.35:fs}" fill="var(--tapeInk)">${o.fmt?o.fmt(v):v}</text>`}}
+ let flags='';for(const m of (o.marks||[])){const x=c+(m.v-o.val)*o.ppu;if(x<14||x>W-26)continue;const col=m.stock?'var(--flag)':'var(--det)';
+  svg+=`<path d="M${x-6} ${H} L${x} ${H-10} L${x+6} ${H}z" fill="${col}"/>`;
+  flags+=`<div style="position:absolute;left:${x}px;bottom:-30px;transform:translateX(-50%);height:24px;border-radius:8px;padding:0 8px;background:${col};color:#fff;font:800 12px/24px Heebo;white-space:nowrap;direction:rtl">${m.label}</div>`}
+ return `<div class="tape ${flags?'fl':''}" style="height:${H+44}px"><div class="blade" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${svg}</svg></div>${flags}<div class="case" style="height:${H+20}px"><b>${o.unit}</b><i style="font-size:16px">⇄</i></div><div class="needle" style="height:${H*.56}px"></div><div class="read">${o.read}</div></div>`}
+const SOFAR=(top)=>`<div class="card so-far" style="top:${top}px">${IC.bag.replace('<svg','<svg style="width:24px;height:18px"')}<span>עד עכשיו <b>2 שורות</b> · מלט, ברזל</span><i>${NIS('1,197.40')}</i></div>`;
+let H='';
+const BLOCKS3=[{i:'valve',n:'<b>בל</b>ם מים פליז '+L('½'+IN),s:'הברגה פנימית',st:'17',p:'38.00',u:'ליחידה'},{i:'tile',n:'<b>בל</b>טות גרניט פורצלן',s:L('60×60')+' ס״מ',st:'52',p:'89.00',u:'למ״ר'},{i:'block',n:'<b>בל</b>וק בטון 20 ס״מ',s:L('20×20×40'),st:'340',p:'4.20',u:'ליחידה',sel:1}];
+// keyboard-anchored stack helper: items top-down given heights; returns html with absolute tops computed from sheetH
+function stack(sheetH,parts){let y=844-sheetH-12;let out='';for(let i=parts.length-1;i>=0;i--){const [h,html]=parts[i];y-=h;out=html.replace('@TOP@',y)+out;y-=12}return out}
+if(S==='text'){
+ H=head(CRUMB,'מה צריך לאתר?')+stack(266,[[50,SOFAR('@TOP@')],[86,`<div class="card ticket" style="top:@TOP@px"><div class="lab"><span>שורה 3 · מוצר</span><span>3 התאמות · לפי הקטלוג שלכם</span></div><div class="field">בל<span class="caret"></span></div></div>`],[250,`<div class="results" style="top:@TOP@px">${BLOCKS3.map(res).join('')}</div>`]])+
+ `<div class="sheet">${hebrew(['ט','ו','ם'])}<div class="home"></div></div>`;
+}
+if(S==='qty'){
+ H=head(CRUMB,'כמה?')+`<div class="card ticket" style="top:112px"><div class="lab"><span>שורה 3 · כמות</span><span>${NIS('252.00')} · כולל מע״מ</span></div>
+ <div class="tokens"><span class="tok">${IC.block}בלוק בטון 20</span><span class="tok on">${L('60')} יח׳</span><span class="tok calc">= ${L('1')} משטח מלא</span></div>
+ <div class="fit"><div class="top"><span>איך זה מגיע מהספק</span><span>בלי שאריות</span></div><div class="bar"><div class="seg" style="flex:1">משטח ${L('1')} · ${L('60/60')}</div></div><div class="note">${L('1.1')} טון · פריקה במנוף · משאית אחת</div></div></div>
+ <div class="card upline" style="top:330px">${IC.bag.replace('<svg','<svg style="width:24px;height:18px"')}<span>לבלוקים צריך גם <b>מלט 25&nbsp;ק״ג</b></span><i>+ ${L('6')} שקים</i></div>
+ <div class="sheet">
+ ${tape({from:0,to:400,step:1,major:10,mid:5,ppu:6.2,val:60,read:`משטח מלא`,unit:'יח׳',unitAlt:'משטח',marks:[{v:30,label:'חצי'},{v:120,label:'2 משטחים'}]})}
+ <div class="tapehint"><span>גררו לצדדים · רטט בכל משטח</span><span>⇄ על המארז = משטחים</span></div><div class="dead"></div>
+ ${numpad('יח׳','משטח',false)}<div class="home"></div></div>`;
+}
+if(S==='measure'){
+ H=head('רמת גן 12 · שלב גג · #2741','איזה אורך?')+`<div class="card ticket" style="top:112px"><div class="lab"><span>שורה 4 · אורך</span><span>${L('50.8×101.6')} מ״מ</span></div>
+ <div class="tokens"><span class="tok">${IC.beam}קורת עץ אורן</span><span class="tok">${L('2'+IN+'×4'+IN)}</span><span class="tok on">${L('4.00')} מ׳</span></div>
+ <div class="fit"><div class="top"><span>הכי חסכוני מהמלאי</span><span>חיתוך ${L('0.80')} מ׳ אצל הספק</span></div><div class="bar"><div class="seg" style="flex:4">${L('4.00')} מ׳ · שלכם</div><div class="waste" style="flex:.8">${L('0.80')}</div></div><div class="note">מקורה של ${L('4.80')} מ׳ שבמלאי · ללא תוספת מחיר</div></div></div>
+ <div class="sheet"><div class="chips">${[['3.00',0],['3.60',1],['4.00',0],['4.80',1]].map(([v,st])=>`<div class="chip" style="${v==='4.00'?'box-shadow:inset 0 0 0 3px var(--commit)':''}">${st===2?v:L(v)+' מ׳'}${st===1?'<span style="width:7px;height:7px;border-radius:50%;background:var(--ok)"></span>':''}</div>`).join('')}</div>
+ ${tape({from:0,to:8,step:.1,major:1,mid:.5,ppu:70,val:4,read:`מקורה ${L('4.80')} · חיתוך ${L('0.80')}`,unit:'מ׳',unitAlt:'אינץ׳',fmt:v=>v.toFixed(0),marks:[{v:3.6,label:L('3.60'),stock:1},{v:4.8,label:L('4.80'),stock:1}]})}
+ <div class="tapehint"><span>נצמד כל ${L('0.5')} מ׳ · ירוק = אורך שיש במלאי</span><span>⇄ על המארז = אינץ׳ ושברים</span></div><div class="dead"></div>
+ ${numpad('מ׳','ס״מ',true)}<div class="home"></div></div>`;
+}
+if(S==='glovetext'){
+ const sheetH=30+10+18+3*129;
+ H=head('מצב כפפות · '+CRUMB,'מה צריך לאתר?')+stack(sheetH,[[86,`<div class="card ticket" style="top:@TOP@px"><div class="lab"><span>שורה 3 · מוצר</span><span>3 התאמות</span></div><div class="field">בל<span class="caret"></span></div></div>`],[188,`<div class="results" style="top:@TOP@px"><div class="res" style="height:84px;justify-content:center;box-shadow:inset 0 0 0 2.5px var(--sug)"><div style="font:800 18px Heebo">עוד ${L('2')} התאמות</div><div style="font:600 14px Heebo;color:var(--mut)">בלטות גרניט · בלם מים</div></div>${res({i:'block',n:'<b>בל</b>וק בטון 20 ס״מ',s:L('20×20×40'),st:'340',p:'4.20',u:'ליחידה',sel:1,st2:'height:84px'})}</div>`]])+
+ `<div class="sheet" style="padding-top:10px"><div style="font:700 13px Heebo;color:var(--mut);padding:0 8px">אותיות אפשריות</div>
+ ${row(['ט','ו','ם'].map(c=>key(c,'sug','height:122px;font-size:48px')))}
+ ${row([key(I.bksp,'fn','height:122px'),key('כל האותיות','fn','height:122px;font-size:18px'),key('בחר '+I.enter,'commit','height:122px;font-size:22px')])}
+ ${row([key(I.mic.replace('<svg','<svg style="width:34px;height:34px"')+'<span style="font-size:18px;margin-right:8px">דיבור</span>','fn','height:122px;display:flex;align-items:center;justify-content:center'),key(I.scan.replace('<svg','<svg style="width:34px;height:34px"')+'<span style="font-size:18px;margin-right:8px">ברקוד</span>','fn','height:122px;display:flex;align-items:center;justify-content:center')])}<div class="home"></div></div>`;
+}
+if(S==='gloveqty'){
+ H=head('מצב כפפות · '+CRUMB,'כמה?')+`<div class="card ticket" style="top:112px"><div class="lab"><span>שורה 3 · כמות</span><span>${NIS('252.00')}</span></div><div class="tokens"><span class="tok">${IC.block}בלוק בטון 20</span><span class="tok on">${L('60')} יח׳</span><span class="tok calc">= ${L('1')} משטח מלא</span></div></div>
+ <div class="sheet"><div class="row" style="margin-top:0">${key('חצי משטח<small style="display:block;font:700 15px Heebo;color:var(--mut)">'+L('30')+' יח׳</small>','','height:118px;font-size:19px;line-height:1.2')}${key('משטח<small style="display:block;font:700 15px Heebo;color:var(--mut)">'+L('60')+' יח׳</small>','','height:118px;font-size:19px;line-height:1.2;box-shadow:inset 0 0 0 3px var(--commit)')}${key(I.bksp.replace('<svg','<svg style="width:34px;height:34px"'),'fn','height:118px')}</div>
+ ${[[1,2,3],[4,5,6],[7,8,9]].map(r=>row(r.map(n=>key(n,'','height:110px;font-size:40px')))).join('')}
+ ${row([key('אבג','fn','height:110px;font-size:20px'),key('0','','height:110px;font-size:40px'),key('הוסף','commit','height:110px;font-size:24px')])}<div class="home"></div></div>`;
+}
+if(S==='onehand'){
+ const sug=['ט','ו','א','ב','ח','ל'];const f=c=>key(c,sug.includes(c)?'sug':'','height:56px;font-size:19px;border-radius:10px');
+ const sheetH=30+18+3*63+51;
+ H=head('יד אחת · ימין · '+CRUMB,'מה צריך לאתר?')+stack(sheetH,[[66,`<div style="position:absolute;top:@TOP@px;left:16px;right:16px"><div style="font:700 12px Heebo;color:var(--mut);margin:0 4px 6px">הוזמן כאן לאחרונה</div><div class="chips">${['מלט פורטלנד','חול מחצבה','ברזל 12'].map(t=>`<div class="chip" style="height:44px;font-size:14px">${t}</div>`).join('')}</div></div>`],[50,SOFAR('@TOP@')],[86,`<div class="card ticket" style="top:@TOP@px"><div class="lab"><span>שורה 3 · מוצר</span><span>2 התאמות</span></div><div class="field">מל<span class="caret"></span></div></div>`],[168,`<div class="results" style="top:@TOP@px">${[{i:'bag',n:'<b>מל</b>ט לבן 25&nbsp;ק״ג',s:'שק',st:'38',p:'44.90',u:'לשק'},{i:'bag',n:'<b>מל</b>ט פורטלנד 25&nbsp;ק״ג',s:'שק',st:'210',p:'32.90',u:'לשק',sel:1}].map(res).join('')}</div>`]])+
+ `<div class="sheet" style="display:flex;gap:5px;direction:ltr;padding-left:34px">
+  <div style="flex:1;min-width:0"><div style="font:700 11.5px Heebo;color:var(--mut);direction:rtl;padding:0 2px">סידור רגיל · ׳ ונקודה — לחיצה ארוכה על פ</div>${row(['ק','ר','א','ט','ו','ן','ם','פ'].map(f),'gap:4px')}${row(R2.map(f),'gap:4px')}${row(R3.map(f),'gap:4px')}${row([key('123','fn','height:44px;font-size:14px'),key('רווח','','height:44px;flex-grow:3;font-size:14px;color:var(--mut)')],'gap:4px')}</div>
+  <div style="width:56px;display:flex;flex-direction:column;gap:7px;padding-top:21px">${key(I.bksp,'fn','flex:1')}${key(I.mic,'fn','flex:1')}${key(I.scan,'fn','flex:1')}${key(I.enter,'commit','flex:1.5')}</div>
+  <div class="home"></div></div>`;
+}
+if(S==='review'){
+ const lines=[['bag','מלט פורטלנד','שק 25&nbsp;ק״ג · '+L('6')+' שקים',NIS('32.90')+' לשק','197.40'],['rebar','ברזל מצולע 12&nbsp;מ״מ',L('32')+' × '+L('12')+' מ׳ · '+L('0.34')+' טון',NIS('31.25')+' למוט','1,000.00'],['block','בלוק בטון','20&nbsp;ס״מ · '+L('60')+' יח׳',NIS('4.20')+' ליח׳','252.00']];
+ IC.rebar='<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 22L37 8M3 26L37 12"/><path d="M8 20l2 4M14 17.5l2 4M20 15l2 4M26 12.5l2 4M32 10l2 4" opacity=".6"/></svg>';
+ H=head(CRUMB,'סיכום הזמנה')+`<div class="card" style="top:112px;padding:4px 0">
+ ${lines.map(r=>`<div class="ln" style="min-height:72px"><div class="ic" style="width:44px;height:44px;border-radius:12px;background:var(--page);display:grid;place-items:center">${IC[r[0]].replace('<svg','<svg style="width:28px;height:21px"')}</div><div class="t"><b>${r[1]}</b><span>${r[2]}</span></div><div class="q">${NIS(r[4])}<small>${r[3]}</small></div><div class="ed">${I.edit}</div></div>`).join('')}
+ <div class="ln" style="min-height:64px"><div class="t"><b>אספקה מחר, ${L('07:00–09:00')}</b><span>מנוף · רמת גן 12 · שער צפוני</span></div><div class="ed" style="width:auto;height:52px;padding:0 14px;font:800 14px Heebo">שינוי ›</div></div>
+ <div style="display:flex;align-items:center;gap:6px;padding:10px 14px 8px;font:700 12.5px Heebo;color:var(--ok)"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16h11a5 5 0 000-10 7 7 0 00-13 2 4 4 0 002 8z"/><path d="M9 11l2 2 4-4"/></svg>נשמר בטלפון · יישלח גם בלי קליטה</div></div>
+ <div class="sheet" style="padding-top:12px"><div class="toast">${I.undo.replace('<svg','<svg style="width:22px;height:22px"')}<span>נוספה: בלוק × ${L('60')}</span><b>בטל הוספה</b><small>${L('6')} שניות</small><div class="bar"></div></div>
+ <div class="row" style="margin-top:10px">${key(I.plus.replace('<svg','<svg style="width:22px;height:22px"')+'<span style="margin-right:6px">שורה חדשה</span>','fn','height:64px;font-size:18px;display:flex;align-items:center;justify-content:center')}</div>
+ <div style="height:24px"></div>
+ <div class="row"><div class="k commit hold" style="height:84px;font-size:20px;position:relative"><span style="position:relative;z-index:2">החזיקו לשליחה · ${NIS('1,449.40')}</span><div class="fill"></div></div></div>
+ <div style="text-align:center;font:700 12.5px Heebo;color:var(--mut);padding-top:10px">החזקה של חצי שנייה · בלי שליחה בטעות</div><div class="home"></div></div>`;
+}
+if(S==='voice'){
+ const sheetH=30+10+54+26+64+10+72+20;
+ H=head(CRUMB,'מה צריך לאתר?')+stack(sheetH,[[50,SOFAR('@TOP@')]])+`<div class="card ticket" style="top:112px;padding:16px 16px 16px"><div class="lab"><span>שורה 3 · שמעתי</span><span>רעש באתר: גבוה · סינון פעיל</span></div>
+ <div style="font:600 34px/1.25 Heebo;margin:10px 0 6px">שישים <b>בלוק</b> עשרים לקומה שתיים</div>
+ <div class="tokens"><span class="tok">${IC.block}בלוק בטון 20</span><span class="tok on">${L('60')} יח׳</span><span class="tok">קומה ${L('2')}</span><span class="tok calc">= ${L('1')} משטח</span></div></div>`+
+ `<div class="sheet"><div class="wave">${[6,8,10,8,6,8,10,8,6,8,6,8,6,6].map(h=>`<i style="height:${h}px;opacity:.5"></i>`).join('')}</div>
+ <div style="text-align:center;font:700 14px Heebo;color:var(--ink2);margin-top:4px">סיימתי להקשיב · בדקו ואשרו</div>
+ ${row([key('תיקון ביד','fn','height:64px;font-size:17px'),key(I.mic+'<span style="font-size:14px;margin-right:4px">שוב</span>','fn','height:64px;flex-grow:.8;display:flex;align-items:center;justify-content:center'),key('אישור '+I.enter,'commit','height:64px;font-size:19px;flex-grow:1.6')])}
+ <div class="row" style="margin-top:10px;direction:rtl">${[['לא בלוק','מלט'],['לא '+L('60'),L('16')]].map(([a,b])=>key(`<span>${a} ← <b>${b}</b></span>`,'','height:72px;font-size:16px;font-weight:600')).join('')}</div><div class="home"></div></div>`;
+}
+if(S==='none'){
+ H=head(CRUMB,'מה צריך לאתר?')+stack(266,[[50,SOFAR('@TOP@')],[86,`<div class="card ticket" style="top:@TOP@px"><div class="lab"><span>שורה 3 · מוצר</span><span>אין התאמה בקטלוג</span></div><div class="field">זיפזיף מנופה<span class="caret"></span></div></div>`],[250,`<div class="results" style="top:@TOP@px">
+ <div class="res"><div class="ic">${IC.bag}</div><div class="tx"><div class="nm">אולי: <b>חול זיפזיף</b></div><div class="sp">שק גדול ${L('1')} קוב · <span class="st">${L('24')} במלאי</span></div></div><div class="pr">${NIS('165.00')}<small>לשק</small></div></div>
+ <div class="res sel" style="height:auto;padding:12px 14px 12px 12px;align-items:flex-start"><div class="go">${I.enter} ייבחר</div><div class="ic">${IC.search}</div><div class="tx"><div class="nm"><b>בקשה חופשית לספק</b></div><div class="sp">תשובה עם מחיר עד ${L('10:30')} · אם לא, נתקשר</div><div class="tokens" style="margin-top:8px"><span class="tok" style="height:56px;flex:1;justify-content:center">+ כמות</span><span class="tok" style="height:56px;flex:1;justify-content:center">${IC.cam.replace('<svg','<svg style="width:18px;height:18px"')} צילום</span><span class="tok" style="height:56px;flex:1;justify-content:center">${I.mic.replace('<svg','<svg style="width:16px;height:16px"')} הקלטה</span></div></div></div></div>`]])+
+ `<div class="sheet">${hebrew(null)}<div class="home"></div></div>`;
+}
+if(S==='overstock'){
+ const TR='<svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 8h20v13H3zM23 12h8l5 5v4H23z"/><circle cx="10" cy="23" r="3"/><circle cx="29" cy="23" r="3"/></svg>';
+ H=head(CRUMB,'כמה?')+`<div class="card ticket" style="top:112px"><div class="lab"><span>שורה 3 · כמות</span><span>${NIS('1,680.00')}</span></div>
+ <div class="tokens"><span class="tok">${IC.block}בלוק בטון 20</span><span class="tok on">${L('400')} יח׳</span><span class="tok calc" style="color:var(--ink)">= ${L('6')} משטחים + ${L('40')}</span></div>
+ <div class="fit"><div class="top"><span>במלאי ${L('340')} · חסרים ${L('60')}</span><span style="color:var(--warn)">חלק מגיע ביום ה׳ ${L('10.12')}</span></div><div class="bar" style="direction:rtl">${Array.from({length:5}).map(()=>'<div class="seg" style="flex:1">60</div>').join('')}<div class="seg" style="flex:.67">40</div><div class="waste" style="flex:1;outline:2px dashed var(--warn);outline-offset:-2px;color:var(--warn)">${L('60')}</div></div><div class="note">פי ${L('6.7')} מההזמנה הרגילה שלכם באתר הזה — בדקו שזה נכון</div></div></div>
+ <div class="results" style="top:344px;gap:6px">${[['פיצול: '+L('340')+' מחר, '+L('60')+' ביום ה׳ '+L('10.12'),'שתי אספקות · ללא תוספת',NIS('+0'),1],['הכול מחר: '+L('340')+' בלבד','חסרים '+L('60')+' · תעדכנו אחר כך',NIS('−252'),0],['עגלו ל־'+L('7')+' משטחים ('+L('420')+')','הכול ביום ה׳ '+L('10.12')+' · בלי שאריות',NIS('+84'),0]].map(([a,b,c,sel])=>`<div class="res ${sel?'sel':''}" style="height:62px">${sel?`<div class="go">${I.enter} ייבחר</div>`:''}<div class="ic" style="width:42px;height:42px">${TR.replace('<svg','<svg style="width:28px;height:21px"')}</div><div class="tx"><div class="nm" style="font-weight:800;font-size:15.5px">${a}</div><div class="sp">${b}</div></div><div class="pr" style="font-size:15px">${c}</div></div>`).join('')}</div>
+ <div class="sheet">${numpad('יח׳','משטח',false)}<div class="home"></div></div>`;
+}
+if(S==='track'){
+ const steps=[['נשלחה','08:12',1],['התקבלה אצל הספק','08:13',1],['בהכנה · מעמיסים מנוף','מחר 06:30',0],['בדרך לאתר','',0],['נפרקה · חתימה','',0]];
+ H=head(CRUMB,'הזמנה #2741')+`<div class="card" style="top:112px;padding:14px 16px">${steps.map(([a,b,done],i)=>`<div style="display:flex;gap:12px;align-items:flex-start;min-height:${i<4?54:30}px"><div style="display:flex;flex-direction:column;align-items:center;width:22px"><div style="width:22px;height:22px;border-radius:50%;${done?'background:var(--ok)':'box-shadow:inset 0 0 0 2.5px var(--line)'};display:grid;place-items:center">${done?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</div>${i<4?`<div style="width:2.5px;flex:1;min-height:30px;background:${done?'var(--ok)':'var(--line)'}"></div>`:''}</div><div style="flex:1;padding-top:1px"><div style="font:${done?800:600} 16px Heebo;color:${done?'var(--ink)':'var(--mut)'}">${a}</div>${b?`<div style="font:600 12.5px Heebo;color:var(--mut)">${L(b)}</div>`:''}</div></div>`).join('')}</div>
+ <div class="card" style="top:430px;padding:14px 16px;box-shadow:inset 0 0 0 2.5px var(--warn)"><div style="display:flex;justify-content:space-between;font:800 15px Heebo"><span>המחיר השתנה בזמן שהיית בלי קליטה</span></div><div style="font:600 13.5px/1.5 Heebo;color:var(--ink2);margin-top:6px">ברזל מצולע 12 מ״מ: ${NIS('31.25')} ← <b>${NIS('32.10')}</b> למוט · סה״כ ${L('+27.20')}&nbsp;₪<br>הספק מחכה לאישור שלכם. בלי אישור — רק הברזל לא יישלח.</div>
+ <div class="row" style="direction:rtl;margin-top:12px">${key('אשר מחיר חדש','commit','height:56px;font-size:16px')}${key('הסר ברזל','fn','height:56px;font-size:16px')}</div></div>
+ <div class="sheet" style="padding-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px 10px;font:700 13px Heebo;color:var(--ink2)"><span>בקשה חופשית: זיפזיף מנופה</span><span style="color:var(--warn)">אין תשובה עד ${L('10:30')}</span></div>
+ <div class="row" style="direction:rtl;margin-top:0">${key(I.mic.replace('<svg','<svg style="width:20px;height:20px"')+'<span style="margin-right:6px">התקשרו אליי</span>','fn','height:60px;font-size:16px;display:flex;align-items:center;justify-content:center')}${key('שלח לספק אחר','fn','height:60px;font-size:16px')}</div><div class="home"></div></div>`;
+}
+if(S==='notouch'){
+ H=head(CRUMB,'מה צריך לאתר?')+`<div class="card" style="top:112px;padding:18px 16px"><div style="font:800 20px Heebo">המסך לא מרגיש את הכפפות</div><div style="font:600 14.5px/1.55 Heebo;color:var(--ink2);margin-top:6px">זיהינו ${L('3')} ניסיונות בלי מגע. אפשר להמשיך בלי להוריד כפפות:</div></div>
+ <div class="sheet" style="padding-top:12px">
+ <div class="row" style="direction:rtl;margin-top:0">${key(I.mic.replace('<svg','<svg style="width:44px;height:44px"')+'<span style="display:block;font:800 20px Heebo;margin-top:8px">דברו</span><span style="display:block;font:600 13px Heebo;color:var(--commitInk);opacity:.8">מתחיל מעצמו · בלי ללחוץ</span>','commit','height:200px;flex-direction:column;display:flex;align-items:center;justify-content:center')}</div>
+ <div class="row" style="direction:rtl">${key(I.scan.replace('<svg','<svg style="width:36px;height:36px"')+'<span style="display:block;font:800 17px Heebo;margin-top:6px">ברקוד מהשק</span>','fn','height:140px;flex-direction:column;display:flex;align-items:center;justify-content:center')}${key('<span style="display:block;font:800 17px Heebo">הזמנה חוזרת</span><span style="display:block;font:600 12.5px Heebo;color:var(--mut);margin-top:4px">כמו ביום ב׳</span>','fn','height:140px;flex-direction:column;display:flex;align-items:center;justify-content:center')}</div>
+ <div style="text-align:center;font:700 13px/1.5 Heebo;color:var(--ink2);padding:12px 10px 0">טיפ: הורידו כפפה אחת או געו עם פרק האצבע — והמקלדת חוזרת</div><div class="home"></div></div>`;
+}
+document.getElementById('app').innerHTML=H;window.ready=true;
+</script></body></html>

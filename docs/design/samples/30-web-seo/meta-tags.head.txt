@@ -1,0 +1,11 @@
+<!-- Open Graph / Twitter / PWA meta for a product page (sample) -->
+<meta property="og:type" content="product">
+<meta property="og:title" content="מלט פורטלנד 25 ק״ג · ₪32.90 | BuildSmart">
+<meta property="og:description" content="אספקה לאתר מחר בין 07:00 ל-10:00. הזמנה בשתי לחיצות.">
+<meta property="og:image" content="https://buildsmart.example/og/cement-25.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F26B1D" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141009" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icons/icon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="/icons/icon-180.png">

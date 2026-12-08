@@ -1,0 +1,9 @@
+{
+ "rule": "WCAG 2.5.5 target size ≥44×44 CSS px",
+ "checked": [
+  "plus buttons 44×44 ✓",
+  "chips 32px tall ✗ (decorative filter — enlarge hit area)",
+  "bottom-nav items ≥ 44 ✓"
+ ],
+ "contrast_source": "05-color/contrast-matrix.json"
+}
