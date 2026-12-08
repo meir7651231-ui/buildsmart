@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>תעודה בכל מקום</title>
+<style>
+@font-face{font-family:Heebo;src:url(Heebo.ttf);font-weight:100 900}
+@font-face{font-family:Mono;src:url(Mono.ttf)}
+:root{--paper:#f7f2e7;--ink:#1c1813;--muted:#5c5246;--rule:#cfc2ab;--edge:#8c7d68;--brand:#e2621a;--brandInk:#b8480b;--sup:#1d4aa0;--rust:#b23a12;--ok:#0f6b3a;--warn:#8a5a00;--bad:#b42a1c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo;background:#1e1a16;color:#f4ede1;padding:70px 80px;width:1960px}
+.num{font-family:Mono;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:46px;align-items:flex-start;margin-bottom:80px}
+.cell{flex:none}
+.cap{margin-top:18px;width:390px}
+.cap b{display:block;font-size:24px;font-weight:900}
+.cap span{display:block;font-size:17px;color:#cdbfac;font-weight:500;line-height:1.45;margin-top:4px}
+.k{font-size:22px;color:#f0915a;font-weight:700}
+h1{font-size:96px;font-weight:900;letter-spacing:-2.4px;line-height:1}
+.lead{font-size:28px;color:#d6cab8;font-weight:500;margin-top:16px;max-width:1400px}
+.ph{width:390px;height:844px;border-radius:48px;position:relative;overflow:hidden;box-shadow:0 30px 60px -18px rgba(0,0,0,.7),0 0 0 9px #0e0c09,0 0 0 10px #3a332a}
+.paperbg{background:linear-gradient(rgba(247,242,231,.93),rgba(247,242,231,.93)),url(grain.png);color:var(--ink)}
+.perf{-webkit-mask:radial-gradient(circle at 7px 0,transparent 3.2px,#000 3.7px) 0 0/14px 100% repeat-x}
+.perf2{-webkit-mask:radial-gradient(circle at 7px 0,transparent 3.2px,#000 3.7px) 0 0/14px 51% repeat-x,radial-gradient(circle at 7px 100%,transparent 3.2px,#000 3.7px) 0 100%/14px 51% repeat-x}
+.sb{position:absolute;top:0;left:0;right:0;height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:15px;font-weight:700;z-index:3}
+.stamp{mix-blend-mode:multiply}
+/* lock screen */
+.lock{background:radial-gradient(90% 60% at 70% 85%,#f2a45e 0%,#a8634a 30%,#4a3d4c 62%,#1b2131 100%)}
+.lock .t{position:absolute;top:86px;left:0;right:0;text-align:center;color:#fff8ee}
+.lock .t small{display:block;font-size:19px;font-weight:600;opacity:.9}
+.lock .t b{display:block;font-family:Heebo;font-size:96px;font-weight:300;letter-spacing:-2px;line-height:1;margin-top:4px;direction:ltr}
+.pill{position:absolute;top:12px;left:50%;transform:translateX(-50%);height:34px;border-radius:20px;background:#000;color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:14px;font-weight:800;z-index:4}
+.live{position:absolute;left:14px;right:14px;bottom:150px;border-radius:22px;padding:16px 18px 14px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.live .h{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--muted)}
+.live .eta{display:flex;align-items:baseline;gap:10px;margin-top:6px}
+.live .eta b{font-size:52px;font-weight:900;letter-spacing:-1px;line-height:1}
+.live .eta span{font-size:16px;font-weight:800}
+.track{position:relative;height:30px;margin-top:10px}
+.track .dots{position:absolute;top:14px;left:0;right:0;height:3px;background:radial-gradient(circle,var(--rule) 1.6px,transparent 2px) 0 0/10px 3px repeat-x}
+.track .done{position:absolute;top:13px;right:0;height:5px;border-radius:3px;background:var(--brand)}
+.track i{position:absolute;top:0;font-style:normal;font-size:20px}
+.est{font-size:12px;font-weight:900;color:var(--muted);border:1.5px solid var(--muted);border-radius:6px;padding:0 6px}
+/* notifications */
+.nt{margin:0 12px 10px;border-radius:20px;background:rgba(250,246,238,.92);color:var(--ink);padding:12px 14px;display:flex;gap:12px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.nt .ic{width:44px;height:44px;flex:none;border-radius:12px;background:var(--paper);display:grid;place-items:center;overflow:hidden}
+.nt b{font-size:15px;font-weight:900;display:block}
+.nt p{font-size:14px;font-weight:600;color:#3d352c;line-height:1.3}
+.nt .ap{font-size:12px;color:var(--muted);font-weight:700}
+.na{display:flex;gap:8px;margin:8px 12px 12px}
+.na div{flex:1;height:46px;border-radius:14px;background:rgba(250,246,238,.9);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:15px}
+.na div.p{background:var(--brand);color:#fff}
+/* chat + link card */
+.chat{background:#e9e2d4}
+.cbar{position:absolute;top:46px;left:0;right:0;height:64px;background:#f7f2e7;border-bottom:1px solid #d8cfbf;display:flex;align-items:center;gap:12px;padding:0 18px;color:var(--ink)}
+.av{width:40px;height:40px;border-radius:50%;background:#c9b79a;display:grid;place-items:center;font-weight:900}
+.bub{position:absolute;right:14px;max-width:318px;border-radius:18px 18px 4px 18px;background:#fffaf0;color:var(--ink);box-shadow:0 2px 3px rgba(0,0,0,.12);overflow:hidden}
+.og{width:318px;height:167px;position:relative}
+/* supplier */
+.sup{color:var(--sup)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px 30px;background:#e8e1d4}
+.kp div{height:58px;border-radius:12px;background:#fffaf0;display:grid;place-items:center;font-family:Mono;font-size:26px;color:var(--ink);box-shadow:0 1px 0 #b9ad98}
+.inp{min-width:96px;height:40px;border-radius:8px;border:2px solid var(--sup);display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-family:Mono;font-size:18px;color:var(--sup);background:#eef3fc}
+.inp.on{box-shadow:0 0 0 4px rgba(29,74,160,.2)}
+.ln{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1.5px dashed var(--rule);min-height:58px}
+.ln .nm{flex:1;font-size:16px;font-weight:800;line-height:1.15}
+.ln .nm small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.ln .q{font-family:Mono;font-size:19px;min-width:40px;text-align:center}
+.hd{padding:18px 20px 10px;border-bottom:2.5px solid var(--ink);position:relative}
+.hd h2{font-size:27px;font-weight:900;letter-spacing:-.6px}
+.hd .nol{font-family:Mono;font-size:13px;color:var(--muted)}
+.hd .st{font-size:14px;font-weight:800;margin-top:6px}
+.mk{position:absolute;left:10px;top:10px;width:80px;height:80px}
+/* driver */
+.drv{background:#0f0d0b;color:#fff}
+.bigbtn{border-radius:26px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:900}
+/* widget */
+.home{background:radial-gradient(90% 60% at 30% 90%,#e79a5c,#6a4c4a 45%,#1b2131)}
+.wg{position:absolute;left:22px;right:22px;top:96px;height:170px;border-radius:26px;padding:14px 16px;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.apps{position:absolute;left:30px;right:30px;top:300px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px 0;justify-items:center}
+.apps div{width:62px;height:62px;border-radius:16px;background:rgba(255,255,255,.18)}
+/* binder */
+.tick{border-radius:6px;padding:10px 12px;box-shadow:0 2px 4px rgba(40,25,10,.25);position:relative}
+/* modes */
+.sun{background:#fff;color:#000}
+.night{background:#15120f;color:#efe6d6}
+.board{background:#2b251e}
+.pdf{width:560px;height:794px;border-radius:4px;box-shadow:0 30px 60px -18px rgba(0,0,0,.7);overflow:hidden}
+</style></head><body>
+<div class="k">BuildSmart · מערכת · תעודה בכל מקום</div>
+<h1>אותה תעודה. בכל מקום שיש לה תפקיד.</h1>
+<div class="lead">מסך הנעילה, ההתראות, הלינק ליוסי, הספק, הנהג, הנייר שמודפס, הווידג׳ט והקלסר של הפרויקט. אותו מספר, אותן חותמות, אותה שפה. שמש, לילה וכפפות.</div>
+<div style="height:60px"></div>
+
+<div class="row">
+ <!-- 1 lock screen live card -->
+ <div class="cell"><div class="ph lock"><div class="sb" style="color:#fff"><span class="num">09:18</span><span>5G</span></div>
+  <div class="pill"><span>🚚</span><span class="num">22′</span><span style="opacity:.6">·</span><span>24-0871</span></div>
+  <div class="t"><small>יום שלישי, 8 בדצמבר</small><b class="num">09:18</b></div>
+  <div class="live paperbg perf2">
+   <div class="h"><span>תעודת משלוח <span class="num">№ 24-0871</span></span><span>BuildSmart</span></div>
+   <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div style="font-size:15px;font-weight:800;margin-top:6px">בדרך לשער הצפוני · מוחמד</div>
+     <div class="eta"><b class="num">09:40</b><span><span class="est">משוער</span> עוד 22 דק׳</span></div></div>
+    <div class="stamp" style="width:78px;height:78px;transform:rotate(-8deg)" data-stamp="אושרה|07:25|#b23a12|ok"></div></div>
+   <div class="track"><div class="dots"></div><div class="done" style="width:58%"></div><i style="right:56%">🚚</i><i style="left:-4px;top:2px;font-size:16px">🏗️</i></div>
+   <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted)"><span>ח.ש. חומרי בניין</span><span>מגדל הרצליה · קומה 4</span></div>
+  </div>
+  <div style="position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:space-between;padding:0 48px;font-size:26px">🔦<span></span>📷</div>
+ </div><div class="cap"><b>1 · מסך הנעילה</b><span>כרטיס חי בצורת תעודה מנוקבת: שעת הגעה עם מקור, המסלול כשורת ניקוב שמתמלאת, והחותמת האחרונה. גם באי העליון: משאית ודקות.</span></div></div>
+
+ <!-- 2 notifications -->
+ <div class="cell"><div class="ph lock" style="filter:saturate(.9)"><div class="sb" style="color:#fff"><span class="num">07:22</span><span>5G</span></div>
+  <div class="t" style="top:70px"><b class="num" style="font-size:64px">07:22</b></div>
+  <div style="position:absolute;top:220px;left:0;right:0">
+   <div class="nt"><div class="ic"><div class="stamp" style="width:44px;height:44px" data-stamp="הצעה|07:22|#1d4aa0|quote"></div></div><div><span class="ap">BuildSmart · עכשיו</span><b>הספק תמחר · ₪1,690</b><p>ח.ש. מילא 3 שורות. המשאית יוצאת רק אחרי שתאשר.</p></div></div>
+   <div class="na"><div>פתח תעודה</div><div class="p">אשר ₪1,690</div></div>
+   <div class="nt" style="opacity:.92"><div class="ic"><div class="stamp" style="width:44px;height:44px" data-stamp="נשלחה|06:43|#b23a12|sent"></div></div><div><span class="ap">BuildSmart · 06:43</span><b>נשלחה לספק · № 24-0871</b><p>3 שורות מחכות למחיר. ₪334 ידוע עד עכשיו.</p></div></div>
+   <div style="margin:22px 26px 8px;font-size:14px;font-weight:800;color:#fff;opacity:.85">אחר כך היום</div>
+   <div class="nt" style="opacity:.86"><div class="ic"><div class="stamp" style="width:44px;height:44px" data-stamp="אושרה|07:25|#b23a12|ok"></div></div><div><span class="ap">BuildSmart · 09:02</span><b>בדרך · מגיע 09:40 משוער</b><p>מוחמד יצא. הלינק אצל יוסי כהן.</p></div></div>
+   <div class="nt" style="opacity:.8"><div class="ic"><div class="stamp" style="width:44px;height:44px" data-stamp="נחתמה|חוסר 12|#b23a12|signed"></div></div><div><span class="ap">BuildSmart · 09:55</span><b>יוסי חתם · חסרים 12 בלוקים</b><p>בחר השלמה או זיכוי. הנהג אישר את החוסר.</p></div></div>
+  </div>
+ </div><div class="cap"><b>2 · התראות</b><span>כל התראה היא חותמת. האייקון הוא החותמת של השלב, ובהתראה של המחיר אפשר לאשר בלי לפתוח את האפליקציה.</span></div></div>
+
+ <!-- 3 link to Yossi -->
+ <div class="cell"><div class="ph chat"><div class="sb" style="color:var(--ink);background:#f7f2e7"><span class="num">09:05</span><span>LTE</span></div>
+  <div class="cbar"><div class="av">א</div><div><b style="font-size:17px">אבי לוי</b><div style="font-size:13px;color:var(--muted);font-weight:600">קבלן · מגדל הרצליה</div></div></div>
+  <div class="bub" style="top:150px;padding:10px 12px;border-radius:18px 4px 18px 18px;right:auto;left:14px;background:#fff"><span style="font-size:15px;font-weight:600">יוסי, משאית בדרך לשער הצפוני. תספור ותחתום בלינק 🙏</span></div>
+  <div class="bub" style="top:220px;left:14px;right:auto;border-radius:4px 18px 18px 18px;background:#fff">
+   <div class="og" id="og"></div>
+   <div style="padding:10px 12px 12px"><b style="font-size:15px">תעודת משלוח 24-0871 · מגיע 09:40</b><div style="font-size:13px;color:var(--muted);font-weight:600;margin-top:2px">3 פריטים · קומה 4 · שער צפוני · לספור ולחתום, בלי אפליקציה</div></div>
+  </div>
+  <div style="position:absolute;bottom:30px;left:14px;right:14px;height:52px;border-radius:26px;background:#fff"></div>
+ </div><div class="cap"><b>3 · הלינק ליוסי</b><span>כבר בתצוגה המקדימה רואים מספר, שעה, קומה ושער. כרטיס ה-OG הוא כרטיס תעודה מנוקב עם החותמת האחרונה, לא צילום מסך.</span></div></div>
+
+ <!-- 4 supplier -->
+ <div class="cell"><div class="ph paperbg"><div class="sb" style="color:var(--ink)"><span class="num">07:19</span><span>5G</span></div>
+  <div style="position:absolute;top:46px;left:0;right:0;bottom:0;display:flex;flex-direction:column">
+   <div class="hd perf"><div class="nol">№ 24-0871 · 08.12.26 · מאת אבי לוי</div><h2>הצעת מחיר</h2><div class="st sup">אתה כותב בכחול · הקבלן מאשר</div></div>
+   <div style="padding:0 20px;flex:1">
+    <div class="ln"><span style="font-size:22px">🌀</span><div class="nm">סיפון לכיור רחצה<small>1¼" · לבן</small></div><span class="q">3</span><div class="inp num">₪32</div></div>
+    <div class="ln"><span style="font-size:22px">🧱</span><div class="nm">בלוק 20 ס״מ<small>משטח · 120 יח׳</small></div><span class="q">120</span><div class="inp on num">₪9.50<span style="display:inline-block;width:2px;height:20px;background:var(--sup);margin-left:2px"></span></div></div>
+    <div class="ln"><span style="font-size:22px">🏗️</span><div class="nm">מנוף לקומה 4<small>הקבלן ביקש</small></div><span class="q"></span><div class="inp num" style="color:#8aa0c8">₪—</div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:900;font-size:16px"><span>סה״כ ההצעה</span><span class="num sup" style="font-size:24px">₪1,525+</span></div>
+   </div>
+   <div class="kp"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div style="font-size:18px">.</div><div>0</div><div style="font-size:20px">⌫</div>
+    <div style="grid-column:1/4;background:var(--sup);color:#fff;font-family:Heebo;font-size:19px;font-weight:900">שלח הצעה לאבי</div></div>
+  </div>
+ </div><div class="cap"><b>4 · הצד של הספק</b><span>אותה תעודה. הכחול כאן הוא דיו של מי שכותב: הקלט, הסכום והכפתור. מקלדת ספרות מהמקלדת של הזמנות.</span></div></div>
+</div>
+
+<div class="row">
+ <!-- 5 driver glove mode -->
+ <div class="cell"><div class="ph drv"><div class="sb" style="color:#fff"><span class="num">09:39</span><span>5G</span></div>
+  <div style="position:absolute;top:60px;left:18px;right:18px">
+   <div style="font-size:15px;font-weight:800;color:#c9bca8">№ 24-0871 · ח.ש. → מגדל הרצליה</div>
+   <div style="font-size:40px;font-weight:900;line-height:1.05;margin-top:8px">שער צפוני<br><span style="color:#f0915a">רח׳ המדע</span></div>
+   <div style="display:flex;gap:10px;margin-top:16px"><div style="flex:1;background:#221d18;border-radius:16px;padding:12px"><div style="font-size:13px;color:#a99d8b;font-weight:800">מקבל</div><div style="font-size:19px;font-weight:900">יוסי כהן</div></div><div style="flex:1;background:#221d18;border-radius:16px;padding:12px"><div style="font-size:13px;color:#a99d8b;font-weight:800">פריקה</div><div style="font-size:19px;font-weight:900">מנוף · קומה 4</div></div></div>
+   <div class="bigbtn" style="margin-top:16px;height:230px;background:#e2621a;color:#fff"><span style="font-size:54px">📍</span><span style="font-size:40px;line-height:1.1">הגעתי לשער</span><span style="font-size:16px;font-weight:700;opacity:.9;margin-top:6px">החזק בכפפה · שולח ליוסי</span></div>
+   <div style="display:flex;gap:10px;margin-top:12px"><div class="bigbtn" style="flex:1;height:120px;background:#f4ede1;color:#1c1813"><span style="font-size:36px">📷</span><span style="font-size:20px">צלם פריקה</span></div><div class="bigbtn" style="flex:1;height:120px;background:#221d18;border:2px solid #4a4136"><span style="font-size:36px">📞</span><span style="font-size:20px">יוסי</span></div></div>
+   <div style="margin-top:12px;font-size:14px;font-weight:700;color:#a99d8b;text-align:center">מסך נהג · כל כפתור 120px ומעלה · ניגודיות 12:1</div>
+  </div>
+ </div><div class="cap"><b>5 · הנהג, מצב כפפות</b><span>פעולה אחת גדולה בכל רגע: הגעתי, צילום, יוסי. בלי טקסט קטן ובלי לחיצות מדויקות. החתימה הנגדית על החוסר נעשית במסך של יוסי.</span></div></div>
+
+ <!-- 6 widget -->
+ <div class="cell"><div class="ph home"><div class="sb" style="color:#fff"><span class="num">09:18</span><span>5G</span></div>
+  <div class="wg paperbg perf2">
+   <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted)"><span>היום · 3 תעודות</span><span>BuildSmart</span></div>
+   <div style="position:relative;height:120px;margin-top:6px">
+    <div class="tick" style="position:absolute;inset:16px 10px 0 -6px;background:#eccdcf;transform:rotate(-2deg)"></div>
+    <div class="tick" style="position:absolute;inset:8px 4px 0 -2px;background:#f1e4a0;transform:rotate(1.2deg)"></div>
+    <div class="tick" style="position:absolute;inset:0;background:#fbf8f0">
+     <div style="display:flex;justify-content:space-between"><b style="font-size:16px">24-0871 · בדרך</b><span class="num" style="font-size:26px;font-weight:700">09:40</span></div>
+     <div style="font-size:13px;font-weight:700;color:var(--muted)">מגדל הרצליה · קומה 4 · <span class="est">משוער</span></div>
+     <div class="track" style="height:22px;margin-top:6px"><div class="dots" style="top:10px"></div><div class="done" style="width:58%;top:9px"></div><i style="right:55%;font-size:16px;top:-1px">🚚</i></div>
+    </div>
+   </div>
+  </div>
+  <div class="apps"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+ </div><div class="cap"><b>6 · ווידג׳ט</b><span>המשלוחים של היום כערימת תעודות: העליונה חיה, והשתיים מתחתיה מציצות בצבעי ההעתקים.</span></div></div>
+
+ <!-- 7 binder -->
+ <div class="cell"><div class="ph board"><div class="sb" style="color:#efe6d8"><span class="num">17:40</span><span>5G</span></div>
+  <div style="position:absolute;top:58px;left:18px;right:18px;color:#f4ede1"><div style="font-size:14px;font-weight:800;color:#cbbfae">מגדל הרצליה · קומה 4</div><div style="font-size:30px;font-weight:900">הקלסר של הפרויקט</div>
+   <div style="display:flex;gap:8px;margin-top:10px"><span style="border:2px solid #f0915a;color:#f0915a;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800">חוסר פתוח · 1</span><span style="border:2px solid #4a4136;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800">דצמבר · 9 תעודות</span><span style="border:2px solid #4a4136;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:800">₪14,820</span></div></div>
+  <div id="binder" style="position:absolute;top:190px;left:18px;right:18px;bottom:0"></div>
+ </div><div class="cap"><b>7 · הקלסר</b><span>כל התעודות של הפרויקט מסודרות כדפים, עם החותמת האחרונה של כל אחת. חוסר פתוח בולט בשוליים. אין יותר "תמצא את התמונה".</span></div></div>
+
+ <!-- 8 PDF -->
+ <div class="cell"><div class="pdf paperbg" id="pdf" style="padding:34px 36px;position:relative"></div>
+  <div class="cap" style="width:560px"><b>8 · הנייר שמודפס (PDF אמיתי, A5)</b><span>המקור של התעודה: שורות, מחירים בכחול, חותמות, שתי חתימות, תמונת הוכחה, ו-QR שמחבר את הנייר שבידי הנהג לתעודה החיה.</span></div></div>
+</div>
+
+<div class="row">
+ <!-- 9 sun / night -->
+ <div class="cell"><div class="ph sun" id="sun"></div><div class="cap"><b>9א · מצב שמש</b><span>בלי מרקם, בלי אפור. דיו שחור 900, קווים של 3px, כתום כהה. לבן מלא בשמש של צהריים.</span></div></div>
+ <div class="cell"><div class="ph night" id="night"></div><div class="cap"><b>9ב · מצב לילה</b><span>נייר קופי כהה. הדיו בהיר, החותמות זוהרות בעדינות. לפריקות של לפנות בוקר.</span></div></div>
+ <div class="cell" style="width:820px"><div style="background:#f7f2e7;border-radius:12px;padding:26px;color:var(--ink)">
+  <div style="font-size:22px;font-weight:900">כרטיס תצוגה מקדימה (OG) · 1200×630</div><div id="ogBig" style="width:768px;height:403px;margin-top:14px;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)"></div>
+  <div style="font-size:16px;font-weight:600;color:var(--muted);margin-top:12px">נוצר לכל תעודה בשרת: מספר, שעת הגעה, יעד והחותמת האחרונה. זה מה שיוסי רואה לפני שהוא לוחץ.</div></div></div>
+</div>
+
+<script>
+const OG=(w,h,big)=>`<div class="paperbg" style="width:${w}px;height:${h}px;position:relative;padding:${big?36:14}px ${big?44:16}px;font-family:Heebo">
+ <div style="position:absolute;inset:0;-webkit-mask:radial-gradient(circle at ${big?10:6}px 0,transparent ${big?5:3}px,#000 ${big?5.6:3.5}px) 0 0/${big?20:12}px 100% repeat-x;background:inherit"></div>
+ <div style="position:relative"><div style="font-family:Mono;font-size:${big?22:11}px;color:#5c5246">№ 24-0871 · 08.12.26</div>
+ <div style="font-size:${big?64:28}px;font-weight:900;letter-spacing:-1px;line-height:1;margin-top:${big?8:4}px">תעודת משלוח</div>
+ <div style="font-size:${big?28:13}px;font-weight:800;margin-top:${big?14:6}px;color:#b8480b">בדרך · מגיע <span class="num">09:40</span> משוער</div>
+ <div style="font-size:${big?26:12}px;font-weight:700;color:#5c5246;margin-top:${big?6:2}px">מגדל הרצליה · קומה 4 · שער צפוני · 3 פריטים</div>
+ <div style="position:absolute;left:0;top:0;width:${big?190:78}px;height:${big?190:78}px;transform:rotate(-8deg)" class="stamp" data-stamp="אושרה|07:25|#b23a12|ok"></div>
+ <div style="position:absolute;right:0;top:${big?300:128}px;font-size:${big?24:11}px;font-weight:900;color:#1c1813">Build<span style="color:#e2621a">Smart</span></div></div></div>`;
+document.getElementById('og').innerHTML=OG(318,167,false);
+const OGB=()=>`<div class="paperbg" style="width:1200px;height:630px;position:relative;font-family:Heebo;overflow:hidden">
+ <div style="position:absolute;top:0;left:0;right:0;height:14px;background:radial-gradient(circle at 10px 0,#1e1a16 6px,transparent 6.5px) 0 0/20px 14px repeat-x"></div>
+ <div style="position:absolute;right:70px;top:70px;left:420px">
+  <div class="num" style="font-size:26px;color:#5c5246;text-align:right">№ 24-0871 · 08.12.26</div>
+  <div style="font-size:104px;font-weight:900;letter-spacing:-2.5px;line-height:1;margin-top:10px">תעודת משלוח</div>
+  <div style="font-size:40px;font-weight:900;color:#b8480b;margin-top:26px">בדרך · מגיע <span class="num">09:40</span> <span style="font-size:24px;border:2.5px solid #5c5246;color:#5c5246;border-radius:8px;padding:0 10px;vertical-align:middle">משוער</span></div>
+  <div style="font-size:32px;font-weight:700;color:#3d352c;margin-top:14px">מגדל הרצליה · קומה 4 · שער צפוני</div>
+  <div style="height:8px;border-radius:4px;background:#e1d6c3;margin-top:40px;position:relative"><div style="position:absolute;right:0;top:0;bottom:0;width:60%;background:#e2621a;border-radius:4px"></div></div>
+ </div>
+ <div class="stamp" style="position:absolute;left:80px;top:150px;width:290px;height:290px;transform:rotate(-9deg)" data-stamp="אושרה|07:25|#b23a12|ok"></div>
+ <div style="position:absolute;left:70px;bottom:48px;font-size:40px;font-weight:900;letter-spacing:-.5px">Build<span style="color:#e2621a">Smart</span></div>
+ <div style="position:absolute;right:70px;bottom:52px;font-size:26px;font-weight:800;color:#5c5246">לספור ולחתום · בלי אפליקציה ›</div></div>`;
+document.getElementById('ogBig').innerHTML=`<div style="transform:scale(.64);transform-origin:100% 0;width:1200px;height:630px">${OGB()}</div>`;
+// binder
+const notes=[['24-0871','מגדל הרצליה · 08.12','₪1,576','נחתמה|חוסר 12|#b23a12|signed','חוסר 12 · השלמה פתוחה',1],['24-0866','ריצוף · 06.12','₪4,210','נחתמה|06.12|#0f6b3a|signed','',0],['24-0859','אינסטלציה · 04.12','₪2,980','נחתמה|04.12|#0f6b3a|signed','',0],['24-0851','טיח · 02.12','₪6,054','נחתמה|02.12|#0f6b3a|signed','',0]];
+document.getElementById('binder').innerHTML=notes.map((n,i)=>`<div class="tick paperbg" style="height:132px;margin-bottom:-12px;transform:rotate(${[-1.2,.8,-.5,1][i]}deg);z-index:${10-i};padding:14px 16px">
+ <div style="display:flex;justify-content:space-between"><div><div style="font-family:Mono;font-size:13px;color:#5c5246">№ ${n[0]}</div><div style="font-size:19px;font-weight:900">${n[1]}</div><div style="font-size:14px;font-weight:800;color:${n[5]?'#b42a1c':'#5c5246'}">${n[4]||'3 עותקים · נחתם'}</div></div>
+ <div style="display:flex;align-items:center;gap:10px"><span class="num" style="font-size:18px">${n[2]}</span><div class="stamp" style="width:64px;height:64px;transform:rotate(${[-8,6,-4,7][i]}deg)" data-stamp="${n[3]}"></div></div></div>
+ ${n[5]?'<div style="position:absolute;left:-8px;top:18px;width:8px;height:40px;background:#b42a1c;border-radius:4px 0 0 4px"></div>':''}</div>`).join('');
+// PDF content
+document.getElementById('pdf').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #1c1813;padding-bottom:12px">
+ <div><div style="font-family:Mono;font-size:13px;color:#5c5246">№ 24-0871 · 08.12.26 · מקור</div><div style="font-size:38px;font-weight:900;letter-spacing:-1px;line-height:1">תעודת משלוח</div><div style="font-size:14px;font-weight:700;color:#5c5246;margin-top:6px">ח.ש. חומרי בניין · ח.פ. 51-4471239 → אבי לוי · מגדל הרצליה, קומה 4, שער צפוני</div></div>
+ <div style="width:86px;height:86px"><img src="qr.svg" style="width:86px;height:86px"></div></div>
+ <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:15px">
+ <tr style="font-size:12px;color:#5c5246;font-weight:800"><td style="padding:6px 0">פריט</td><td>הוזמן</td><td>הגיע</td><td style="text-align:left">סכום</td></tr>
+ ${[['סיפון לכיור רחצה','3','3','₪96'],['בלוק 20 ס״מ','120','108','₪1,140'],['ברז לכיור','1','1','₪289'],['מנוף לקומה 4','','','₪120'],['משלוח · יום-יומיים','','','₪45']].map((r,i)=>`<tr style="border-top:1.5px dashed #cfc2ab;font-weight:800"><td style="padding:9px 0">${r[0]}</td><td class="num">${r[1]}</td><td class="num" style="color:${r[1]!==r[2]?'#b42a1c':'#1c1813'}">${r[2]}</td><td class="num" style="text-align:left;color:${i===2||i===4?'#1c1813':'#1d4aa0'}">${r[3]}</td></tr>`).join('')}
+ </table>
+ <div style="border-top:3px solid #1c1813;margin-top:6px;padding-top:10px;display:flex;justify-content:space-between;font-weight:900"><span>לחיוב · שוטף +30 · כולל מע״מ 18%</span><span class="num" style="font-size:24px">₪1,576</span></div>
+ <div style="font-size:13px;font-weight:700;color:#8a5a00;margin-top:4px">חוסר 12 בלוקים · השלמה 24-0871/1 · ₪114 יחויבו עם ההשלמה</div>
+ <div style="display:flex;gap:16px;margin-top:18px">
+  <div style="flex:1;border:2px solid #8c7d68;border-radius:10px;height:110px;position:relative"><svg viewBox="0 0 220 90" style="width:100%;height:76px"><path d="M14,58 C30,20 44,24 50,52 S70,70 84,36 S110,20 118,50 S142,66 160,34 S190,40 206,30" fill="none" stroke="#1b2340" stroke-width="2.6" stroke-linecap="round"/></svg><div style="position:absolute;bottom:6px;right:10px;font-size:12px;font-weight:800">יוסי כהן · מקבל · 09:53</div></div>
+  <div style="flex:1;border:2px solid #8c7d68;border-radius:10px;height:110px;position:relative"><svg viewBox="0 0 220 90" style="width:100%;height:76px"><path d="M30,56 C44,30 60,30 66,50 S86,64 100,40 S124,36 140,48" fill="none" stroke="#1b2340" stroke-width="2.6" stroke-linecap="round"/></svg><div style="position:absolute;bottom:6px;right:10px;font-size:12px;font-weight:800">מוחמד · נהג · אישר חוסר 12</div></div>
+ </div>
+ <div style="display:flex;gap:16px;margin-top:16px;align-items:center">
+  <div style="width:150px;height:92px;border-radius:8px;background:linear-gradient(180deg,rgba(0,0,0,0) 50%,rgba(0,0,0,.5)),repeating-linear-gradient(90deg,#b9a98d 0 40px,#a8977a 40px 42px)"></div>
+  <div style="font-size:12px;font-weight:700;color:#5c5246;flex:1">הוכחת מסירה · 3 תמונות<br>📍 <span class="num">32.1624, 34.8443</span> · <span class="num">09:51</span><br><span class="num">SHA-256 4f9c…a21e</span></div>
+  ${['נשלחה|06:43|#b23a12|sent','הצעה|07:22|#1d4aa0|quote','אושרה|07:25|#b23a12|ok','נחתמה|חוסר 12|#b23a12|signed'].map((x,i)=>`<div class="stamp" style="width:70px;height:70px;margin-right:-18px;transform:rotate(${[-9,7,-5,8][i]}deg)" data-stamp="${x}"></div>`).join('')}
+ </div>
+ <div style="position:absolute;bottom:18px;left:36px;right:36px;display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#8c7d68"><span>מקור · העתק ספק · העתק נהג</span><span>Build<b style="color:#e2621a">Smart</b> · נוצר אוטומטית מהתעודה החיה</span></div>`;
+// sun + night: the route screen in two lighting modes
+const route=(m)=>{const sun=m==='sun';const ink=sun?'#000':'#efe6d6',mut=sun?'#2d2620':'#b3a796',acc=sun?'#a83f00':'#f0915a',rule=sun?'#000':'#4a4136',bg=sun?'#fff':'#1d1915';
+ return `<div class="sb" style="color:${ink}"><span class="num">09:26</span><span>5G</span></div><div style="position:absolute;top:56px;left:14px;right:14px;bottom:0;background:${bg};${sun?'border:3px solid #000;border-bottom:0':''};border-radius:4px 4px 0 0;color:${ink}">
+ <div style="padding:16px 18px 10px;border-bottom:${sun?4:2.5}px solid ${sun?'#000':'#efe6d6'};position:relative"><div class="num" style="font-size:13px;color:${mut}">№ 24-0871 · 08.12.26</div><div style="font-size:28px;font-weight:900">תעודת משלוח</div><div style="font-size:15px;font-weight:900;color:${acc};margin-top:4px">● בדרך לאתר</div>
+ <div class="stamp" style="position:absolute;left:10px;top:10px;width:80px;height:80px;transform:rotate(-8deg);${sun?'':'mix-blend-mode:screen;filter:drop-shadow(0 0 6px rgba(240,145,90,.45))'}" data-stamp="אושרה|07:25|${sun?'#a32a00':'#f07a4a'}|ok"></div></div>
+ <div style="padding:14px 18px"><div style="font-size:15px;font-weight:800;color:${mut}">מגיע לשער הצפוני</div><div class="num" style="font-size:72px;font-weight:700;line-height:1">09:40</div>
+ <div style="font-size:16px;font-weight:900;margin-top:6px"><span style="border:2px solid ${ink};border-radius:6px;padding:0 6px;font-size:13px">משוער</span> עוד 14 דק׳</div>
+ <div style="margin-top:18px;height:6px;border-radius:3px;background:${sun?'#ccc':'#3a332a'};position:relative"><div style="position:absolute;right:0;top:0;bottom:0;width:62%;background:${acc};border-radius:3px"></div><span style="position:absolute;right:58%;top:-14px;font-size:22px">🚚</span></div>
+ ${['אישרת ₪1,690|07:25','הועמס · מוחמד|08:55','בדרך לשער הצפוני|09:02','קבלה · קומה 4|'].map((x,i)=>{const [a,b]=x.split('|');return `<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:${sun?2:1.5}px ${sun?'solid':'dashed'} ${rule};font-size:17px;font-weight:${i===2?900:800};${i===3?'color:'+mut:''}"><span>${i===2?'● ':''}${a}</span><span class="num" style="color:${mut}">${b}</span></div>`}).join('')}
+ <div style="margin-top:16px;height:66px;border-radius:16px;background:${sun?'#a83f00':'#e2621a'};color:#fff;display:grid;place-items:center;font-size:21px;font-weight:900">התקשר למוחמד</div>
+ <div style="text-align:center;font-size:13px;font-weight:800;color:${mut};margin-top:10px">${sun?'מצב שמש · ניגודיות 21:1 לטקסט':'מצב לילה · דיו בהיר על קופי כהה'}</div></div></div>`};
+document.getElementById('sun').innerHTML=route('sun');document.getElementById('night').innerHTML=route('night');
+// stamps from the prototype's own generator
+fetch('app.html').then(r=>r.text()).then(t=>{const d=t.match(/<svg width="0" height="0"[\s\S]*?<\/defs><\/svg>/);document.body.insertAdjacentHTML('afterbegin',d[0]);
+ const fn=t.match(/let SID=0;[\s\S]*?const MROT=/)[0].replace('const MROT=','');
+ eval(fn.replace('let SID=0;','window.SID=0;').replace('const RINGS=','window.RINGS=').replace('function visualRing','window.visualRing=function').replace('function stampSVG','window.stampSVG=function'));
+ document.querySelectorAll('[data-stamp]').forEach((el,i)=>{const [w,s,c,k]=el.dataset.stamp.split('|');el.innerHTML=stampSVG(w,s,c,RINGS[k],i)});
+ document.fonts.ready.then(()=>window.done=true)});
+</script></body></html>
