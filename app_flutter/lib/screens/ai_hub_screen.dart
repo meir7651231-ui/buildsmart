@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:buildsmart/data/contractor_seeds.dart' show fMoney;
 import 'package:buildsmart/data/related_info.dart' show catalogProductForSku;
@@ -8,7 +9,7 @@ import 'package:buildsmart/data/task_skus_local.dart' show catalogSiblingsFor;
 import 'package:buildsmart/logic/ai_hub_logic.dart';
 import 'package:buildsmart/screens/barcode_scanner.dart';
 import 'package:buildsmart/screens/catalog_screen.dart'
-    show searchQueryProvider;
+    show keyboardDiveQueryProvider;
 import 'package:buildsmart/screens/contractor_tools_sheets.dart';
 import 'package:buildsmart/screens/ai_assistant_screen.dart'
     show AiAssistantScreen;
@@ -17,15 +18,15 @@ import 'package:buildsmart/screens/business_summary_screen.dart'
 import 'package:buildsmart/screens/describe_to_cart_screen.dart'
     show DescribeToCartScreen;
 import 'package:buildsmart/screens/home_shell.dart' show CartFab;
-import 'package:buildsmart/screens/keyboard_tool_tree.dart'
-    show KbToolNode;
+import 'package:buildsmart/screens/keyboard_tool_tree.dart' show KbToolNode;
 import 'package:buildsmart/screens/lipskey_product_sheet.dart'
     show showLipskeyProductSheet;
 import 'package:buildsmart/services/voice.dart';
 import 'package:buildsmart/services/weather.dart';
 import 'package:buildsmart/state/app_profile.dart' show kProfileRawShell;
 import 'package:buildsmart/state/dial_state.dart' show mainTabProvider;
-import 'package:buildsmart/state/keyboard_overlay.dart' show kKbGlobal;
+import 'package:buildsmart/state/keyboard_overlay.dart'
+    show kKbGlobal, keyboardOverlayOpenProvider;
 import 'package:buildsmart/state/keyboard_screen_tools.dart' show KbScreen;
 import 'package:buildsmart/state/orders_engine.dart' show ordersEngineProvider;
 import 'package:buildsmart/state/smart_cart.dart'
@@ -43,8 +44,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Faithful native port of proto Category G (`openAIHub` @21123). Nine tools.
 /// Each is wired to REAL behaviour or honestly flagged:
 ///   • 📷 ברקוד + 🎙️ דיבור = REAL — drive the catalog's live
-///     [searchQueryProvider] and switch to the catalog tab (same wiring the
-///     catalog's own search-tools use).
+///     [keyboardDiveQueryProvider] and switch to the catalog tab
+///     ([pushHubSearchQuery] — same provider the keyboard's own search writes).
 ///   • 💡 חלופות זולות + 📐 סריקת תוכניות = REAL — open the canonical contractor
 ///     sheets that COMPUTE over the live catalog price tiers / smart-cart.
 ///   • 📦 חיזוי מלאי = REAL/COMPUTED — [computeStockForecast] over the live
@@ -60,6 +61,41 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// stateless-widget 🎙️ tile against overlapping listens (module-level because the
 /// dispatch is a `static` method). Mirrors VoiceDictateButton's `_listening`.
 bool _voiceBusy = false;
+
+/// Theme-aware ink for the hub's own text. Light = the same tokens as before
+/// (byte-identical); dark = the AA-verified dark pair (tokens.dart) instead of
+/// the light ink, which was ~1:1 on the dark card (invisible).
+Color _ink(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? BsTokens.inkDark
+        : BsTokens.inkLight;
+Color _muted(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? BsTokens.mutedDark
+        : BsTokens.mutedLight;
+
+/// Shortest query the live search acts on (`diveResultsProvider` needs ≥ 2).
+const int _kMinSearchChars = 2;
+
+/// Hand a spoken transcript / an unknown scanned code to the app's LIVE search
+/// and land on the home tab, where the results render.
+///
+/// The live query is [keyboardDiveQueryProvider] — the one the catalog body
+/// (`diveResultsProvider`) and the global-search panel watch. This used to write
+/// the removed search-bar's `searchQueryProvider`, which nothing reads, so the
+/// transcript was dropped and the user landed on the plain home screen.
+///
+/// The keyboard is opened too: its close handle is the ONE place that clears the
+/// live query, so "a query is showing" must imply "the keyboard is open" —
+/// otherwise the results would stay up with no way to dismiss them. Its field
+/// starts empty; the first keystroke starts a fresh search.
+void pushHubSearchQuery(WidgetRef ref, String query) {
+  final q = query.trim();
+  if (q.isEmpty) return;
+  ref.read(keyboardDiveQueryProvider.notifier).state = q;
+  ref.read(keyboardOverlayOpenProvider.notifier).state = true;
+  ref.read(mainTabProvider.notifier).state = 0;
+}
 
 /// WIRE: reached from the home menu-dial 🤖 leaf and the home AI-hub button —
 /// `Navigator.push(AIHubScreen.route())`. See the agent report's WIRE notes.
@@ -130,7 +166,7 @@ class AIHubScreen extends ConsumerWidget {
   ];
 
   /// REAL barcode — scan, push the code into the live catalog search, land on
-  /// the catalog tab. Mirrors catalog_screen.dart:1721-1726. `static` (uses only
+  /// the catalog tab (see [pushHubSearchQuery]). `static` (uses only
   /// its [context]/[ref] args) so the build-once [_kbNodes] dispatch can reach it.
   static Future<void> _runBarcode(BuildContext context, WidgetRef ref) async {
     final code = await openBarcodeScanner(context);
@@ -142,13 +178,16 @@ class AIHubScreen extends ConsumerWidget {
       showLipskeyProductSheet(context, product, catalogSiblingsFor(product));
       return;
     }
-    ref.read(searchQueryProvider.notifier).state = code;
-    ref.read(mainTabProvider.notifier).state = 0;
+    if (code.trim().length < _kMinSearchChars) {
+      showToast(context, 'הקוד שנסרק קצר מדי לחיפוש — נסו שוב');
+      return;
+    }
+    pushHubSearchQuery(ref, code);
     unawaited(Navigator.of(context).maybePop());
   }
 
-  /// REAL voice — listen, push the transcript into the live catalog search.
-  /// Mirrors catalog_screen.dart:1701-1716. `static` (uses only its
+  /// REAL voice — listen, push the transcript into the live catalog search
+  /// (see [pushHubSearchQuery]). `static` (uses only its
   /// [context]/[ref] args) so the build-once [_kbNodes] dispatch can reach it.
   static Future<void> _runVoice(BuildContext context, WidgetRef ref) async {
     // Busy guard: this screen is a stateless ConsumerWidget, so a second 🎙️ tap
@@ -162,24 +201,56 @@ class AIHubScreen extends ConsumerWidget {
     final ok = await VoiceService.instance.listen(
       onFinal: (t) {
         _voiceBusy = false;
-        if (t.isNotEmpty) {
-          ref.read(searchQueryProvider.notifier).state = t;
-          ref.read(mainTabProvider.notifier).state = 0;
-          if (context.mounted) unawaited(Navigator.of(context).maybePop());
+        messenger.hideCurrentSnackBar();
+        // The hub may have been left while listening — its ref is then disposed
+        // (ref.read would throw from the speech callback). Nothing to hand off to.
+        if (!context.mounted) return;
+        final q = t.trim();
+        if (q.length < _kMinSearchChars) {
+          messenger.showSnackBar(
+            const SnackBar(content: Text('לא זוהה דיבור — נסו שוב')),
+          );
+          return;
         }
+        try {
+          pushHubSearchQuery(ref, q);
+          // ignore: avoid_catching_errors, a disposed ref throws StateError
+        } on StateError {
+          // Keyboard-mirror path: [context] is the navigator overlay (still
+          // mounted) while [ref] belonged to a keyboard that has since closed.
+          return;
+        }
+        unawaited(Navigator.of(context).maybePop());
       },
-      // Previously omitted → an errored session went unreported AND left no way to
-      // clear the guard. Clear on error so the button re-arms.
-      onError: (_) => _voiceBusy = false,
+      // Clear the guard so the button re-arms, and SAY so — a denied mic
+      // permission / no-speech timeout used to leave the tile looking dead.
+      onError: (_) {
+        _voiceBusy = false;
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text(
+                'לא הצלחנו לשמוע — בדקו את הרשאת המיקרופון ונסו שוב',
+              ),
+            ),
+          );
+      },
     );
+    if (ok && _voiceBusy) {
+      // Listening feedback — nothing showed between the tap and the result.
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('🎙️ מקשיב… דברו עכשיו'),
+          duration: Duration(seconds: 8),
+        ),
+      );
+    }
     if (!ok) {
       _voiceBusy = false;
       messenger.showSnackBar(
         const SnackBar(
-          content: CfgText(
-            'ai_hub_screen.t01',
-            'הדפדפן לא תומך בחיפוש קולי',
-          ),
+          content: CfgText('ai_hub_screen.t01', 'הדפדפן לא תומך בחיפוש קולי'),
         ),
       );
     }
@@ -189,19 +260,19 @@ class AIHubScreen extends ConsumerWidget {
   /// floating-keyboard tiles need IconData). `static` (pure switch on [id], no
   /// instance state) so the build-once [_kbNodes] can reference it.
   static IconData _kbIcon(String id) => switch (id) {
-        'describe' => Icons.record_voice_over_outlined,
-        'stock' => Icons.inventory_2_outlined,
-        'barcode' => Icons.qr_code_scanner,
-        'voice' => Icons.mic_none_outlined,
-        'alt' => Icons.lightbulb_outline,
-        'plan' => Icons.picture_as_pdf_outlined,
-        'analytics' => Icons.analytics_outlined,
-        'assistant' => Icons.smart_toy_outlined,
-        '3way' => Icons.link,
-        'weather' => Icons.cloud_outlined,
-        'wear' => Icons.handyman_outlined,
-        _ => Icons.auto_awesome_outlined,
-      };
+    'describe' => Icons.record_voice_over_outlined,
+    'stock' => Icons.inventory_2_outlined,
+    'barcode' => Icons.qr_code_scanner,
+    'voice' => Icons.mic_none_outlined,
+    'alt' => Icons.lightbulb_outline,
+    'plan' => Icons.picture_as_pdf_outlined,
+    'analytics' => Icons.analytics_outlined,
+    'assistant' => Icons.smart_toy_outlined,
+    '3way' => Icons.link,
+    'weather' => Icons.cloud_outlined,
+    'wear' => Icons.handyman_outlined,
+    _ => Icons.auto_awesome_outlined,
+  };
 
   /// Run a hub tile by id — the SAME dispatch as the on-screen grid's onTap, so
   /// a keyboard tool and its tile do exactly the same thing. `static` (uses only
@@ -277,13 +348,27 @@ class AIHubScreen extends ConsumerWidget {
               sub: 'כלים חכמים שחוסכים זמן וטעויות.',
             ),
             const SizedBox(height: BsTokens.space4),
-            GridView.count(
-              crossAxisCount: 2,
+            GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: BsTokens.space3,
-              crossAxisSpacing: BsTokens.space3,
-              childAspectRatio: 1.45,
+              // The old fixed 1.45 aspect ratio gave a 95px tile at 320-wide and
+              // overflowed there and at large text sizes. Height is now the same
+              // width-derived value OR what the text scale needs, whichever is
+              // larger (unchanged look at normal sizes); the tile content also
+              // scales down as a last resort (see [AiFinTile]).
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: BsTokens.space3,
+                crossAxisSpacing: BsTokens.space3,
+                mainAxisExtent: math.max(
+                  (MediaQuery.sizeOf(context).width -
+                          2 * BsTokens.space4 -
+                          BsTokens.space3) /
+                      2 /
+                      1.45,
+                  MediaQuery.textScalerOf(context).scale(80) + 40,
+                ),
+              ),
               children: [
                 for (final t in _visibleTiles)
                   AiFinTile(
@@ -543,15 +628,12 @@ class _ThreeCol extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Text(
-            label,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
-          ),
+          Text(label, style: TextStyle(color: _muted(context), fontSize: 12)),
           const SizedBox(height: 2),
           Text(
             value,
             style: TextStyle(
-              color: bad ? const Color(0xFFC62828) : BsTokens.inkLight,
+              color: bad ? const Color(0xFFC62828) : _ink(context),
               fontWeight: FontWeight.w800,
               fontSize: 13,
             ),
@@ -710,8 +792,8 @@ class _Analytics extends ConsumerWidget {
               children: [
                 Text(
                   '${it.ic} ${it.title}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: _ink(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -737,8 +819,8 @@ PreferredSizeWidget aiAppBar(BuildContext context, String title) => AppBar(
   titleSpacing: BsTokens.space4,
   title: Text(
     title,
-    style: const TextStyle(
-      color: BsTokens.inkLight,
+    style: TextStyle(
+      color: _ink(context),
       fontWeight: FontWeight.w800,
       fontSize: 20,
     ),
@@ -746,10 +828,10 @@ PreferredSizeWidget aiAppBar(BuildContext context, String title) => AppBar(
   actions: [
     TextButton(
       onPressed: () => Navigator.of(context).maybePop(),
-      child: const CfgText(
+      child: CfgText(
         'ai_hub_screen.t05',
         '‹ חזרה',
-        style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+        style: TextStyle(color: _muted(context), fontSize: 14),
       ),
     ),
   ],
@@ -776,17 +858,14 @@ class AiMdHead extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           title,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: _ink(context),
             fontWeight: FontWeight.w800,
             fontSize: 20,
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          sub,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
-        ),
+        Text(sub, style: TextStyle(color: _muted(context), fontSize: 13)),
       ],
     );
   }
@@ -808,41 +887,53 @@ class AiFinTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.circular(cfgRadius(context)),
-      child: InkWell(
+    return Semantics(
+      button: true,
+      child: Material(
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(BsTokens.space3),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(cfgRadius(context)),
-            border: Border.all(color: const Color(0xFFEEEEEE)),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Text(ic, style: const TextStyle(fontSize: 26)),
-              const SizedBox(height: 6),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(cfgRadius(context)),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(BsTokens.space3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(cfgRadius(context)),
+              border: Border.all(
+                color:
+                    Theme.of(context).brightness == Brightness.dark
+                        ? Colors.white24
+                        : const Color(0xFFEEEEEE),
               ),
-              const SizedBox(height: 2),
-              Text(
-                sub,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
-                  fontSize: 12,
-                ),
+            ),
+            // scaleDown: never overflows — a long label / huge text shrinks to
+            // fit the tile instead of painting the overflow stripes.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(ic, style: const TextStyle(fontSize: 26)),
+                  const SizedBox(height: 6),
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: _ink(context),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    sub,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: _muted(context), fontSize: 12),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -893,8 +984,8 @@ class AiCardTop extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: _ink(context),
               fontWeight: FontWeight.w800,
               fontSize: 14,
             ),
@@ -910,7 +1001,7 @@ class AiCardTop extends StatelessWidget {
           child: Text(
             pill,
             style: TextStyle(
-              color: danger ? const Color(0xFFC62828) : BsTokens.inkLight,
+              color: danger ? const Color(0xFFC62828) : _ink(context),
               fontWeight: FontWeight.w700,
               fontSize: 12,
             ),
@@ -927,10 +1018,8 @@ class AiCardSub extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, style: TextStyle(color: _muted(context), fontSize: 13));
 }
 
 class AiBar extends StatelessWidget {
@@ -1023,10 +1112,7 @@ class AiServerNote extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
       ),
-      child: Text(
-        text,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
-      ),
+      child: Text(text, style: TextStyle(color: _muted(context), fontSize: 12)),
     );
   }
 }

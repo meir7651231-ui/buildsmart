@@ -2,7 +2,7 @@
 //
 // Faithful port of proto Category G — AI & AUTOMATION (index.html:21123-21400,
 // `openAIHub` @21123). Nine tools; barcode + voice are REAL (they drive the
-// catalog's live [searchQueryProvider] — wired in the screen), the rest show a
+// catalog's live [keyboardDiveQueryProvider] — wired in the screen), the rest show a
 // SIMULATED on-screen AI result (NOT a toast):
 //   • aiPredictStock   @21155 — stock run-out prediction.
 //   • aiAlternatives   @21232 — cheaper same-product brand options. REUSES the
