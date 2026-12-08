@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>טיפוגרפיה · מסך אחד</title>
+<style>
+@font-face{font-family:Heebo;src:url(Heebo.ttf);font-weight:100 900}
+@font-face{font-family:JBMono;src:url(Mono.ttf)}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-hebrew-500-normal.woff2);font-weight:500;unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-hebrew-900-normal.woff2);font-weight:900;unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-400-normal.woff2);font-weight:400;unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-500-normal.woff2);font-weight:500;unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+20AA,U+FB1D-FB4F}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:PlexMono;src:url(ibm-plex-mono-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:PlexMono;src:url(ibm-plex-mono-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Kar;src:url(karantina-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Kar;src:url(karantina-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Kar;src:url(karantina-hebrew-400-normal.woff2);font-weight:400;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Kar;src:url(karantina-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-00FF}
+@font-face{font-family:Rubik;src:url(rubik-hebrew-500-normal.woff2);font-weight:500;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Rubik;src:url(rubik-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Rubik;src:url(rubik-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:Rubik;src:url(rubik-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Hand;src:url(gveret-levin-hebrew-400-normal.woff2);unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Hand;src:url(gveret-levin-latin-400-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:Suez;src:url(suez-one-hebrew-400-normal.woff2);unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Suez;src:url(suez-one-latin-400-normal.woff2);unicode-range:U+0000-00FF}
+:root{--ink:#1c1813;--muted:#5c5246;--rule:#cfc2ab;--brand:#e2621a;--brandInk:#b8480b;--sup:#1d4aa0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1e1a16;color:#f4ede1;font-family:Plex;padding:60px 70px;width:2380px}
+.top .k{font-size:22px;color:#f0915a;font-weight:700}
+.top h1{font-family:Frank;font-size:84px;font-weight:900;letter-spacing:-1px;line-height:1;margin-top:8px}
+.top p{font-size:26px;color:#d6cab8;margin-top:12px;max-width:1500px;line-height:1.4}
+.row{display:flex;gap:44px;margin-top:50px;align-items:flex-start}
+.ph{width:390px;height:844px;border-radius:46px;overflow:hidden;position:relative;background:#2a231c;box-shadow:0 30px 60px -18px rgba(0,0,0,.7),0 0 0 9px #0e0c09,0 0 0 10px #3a332a}
+.sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font:700 15px Plex;color:#efe6d8}
+.sh{position:absolute;top:54px;left:12px;right:12px;bottom:0;border-radius:4px 4px 0 0;background:linear-gradient(rgba(247,242,231,.93),rgba(247,242,231,.93)),url(grain.png);color:var(--ink);display:flex;flex-direction:column;-webkit-mask:radial-gradient(circle at 7px 0,transparent 3.2px,#000 3.7px) 0 0/14px 100% repeat-x}
+.hd{padding:18px 20px 10px;border-bottom:2.5px solid var(--ink);position:relative;min-height:96px}
+.mk{position:absolute;left:8px;top:10px;width:84px;height:84px;mix-blend-mode:multiply}
+.body{flex:1;padding:0 20px;overflow:hidden}
+.ln{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1.5px dashed var(--rule);min-height:58px}
+.ln .nm{flex:1;line-height:1.15}
+.dock{padding:12px 20px 30px;border-top:2.5px solid var(--ink)}
+.cta{height:60px;border-radius:16px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.ghost{height:60px;border-radius:16px;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;padding:0 14px}
+.pair{display:flex;gap:10px;margin-top:10px}.pair .cta{flex:1}
+.cap{width:390px;margin-top:20px}
+.cap b{display:block;font:700 26px Plex}
+.cap em{display:block;font:400 16px PlexMono;color:#f0915a;font-style:normal;margin-top:4px;direction:ltr;text-align:right}
+.cap span{display:block;font-size:17px;color:#cdbfac;line-height:1.45;margin-top:6px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+</style></head><body>
+<div class="top"><div class="k">BuildSmart · מחקר טיפוגרפי · מסך אחד: אישור מחיר</div><h1>אותו מסך, חמש הצבעות</h1>
+<p>התוכן והפריסה זהים. משתנה רק הקול של הטקסט: מאיזה גופן הכותרת, איך נראים המספרים, ואיך נראה מה שהספק כתב. המטרה: שהמסך ירגיש כמו תעודה אמיתית מאתר בנייה, לא כמו עוד אפליקציה.</p></div>
+<div class="row" id="row"></div>
+<script>
+// one screen, five typographic systems. T = per-direction type tokens
+const D=[
+ {id:'0',name:'היום',fonts:'Heebo · JetBrains Mono',why:'גופן אחד לכל דבר. נקי, אבל זה Heebo של כל אפליקציה שנייה. אין לו קול של מסמך.',
+  title:'900 28px Heebo',ls:'-.7px',lab:'700 13px Heebo',name_:'800 16px Heebo',sub:'700 13px Heebo',num:'400 16px JBMono',qty:'400 20px JBMono',supF:'400 16px JBMono',tot:'400 28px JBMono',totL:'900 16px Heebo',cta:'900 20px Heebo',state:'800 14px Heebo'},
+ {id:'A',name:'מסמך רשמי',fonts:'Frank Ruhl Libre · IBM Plex Sans Hebrew · Plex Mono',why:'הכותרת בסריף העברי הקלאסי של עיתונים ומסמכים: התעודה נראית כמו טופס אמיתי. כל השאר ב-Plex, גופן הנדסי ומדויק, והמספרים במונו של IBM.',
+  title:'900 40px Frank',ls:'-.5px',lab:'500 12.5px Plex',name_:'700 18px Frank',sub:'400 13px Plex',num:'500 16px PlexMono',qty:'400 20px PlexMono',supF:'500 16px PlexMono',tot:'500 30px PlexMono',totL:'700 17px Frank',cta:'700 19px Plex',state:'500 14px Plex',rules:true},
+ {id:'B',name:'שילוט אתר',fonts:'Karantina · Rubik',why:'קרנטינה הוא גופן צר וגבוה בסגנון שלטי אתר ופיגומים. הכותרת והסכום נראים כמו שלט בטיחות, בולטים מרחוק ובשמש. ממשק ב-Rubik עגול ויציב.',
+  title:'700 46px Kar',ls:'0',lab:'500 12.5px Rubik',name_:'700 16px Rubik',sub:'500 12.5px Rubik',num:'700 24px Kar',qty:'700 28px Kar',supF:'700 24px Kar',tot:'700 54px Kar',totL:'700 26px Kar',cta:'700 30px Kar',state:'500 14px Rubik',big:true},
+ {id:'C',name:'עריכה הנדסית',fonts:'IBM Plex Sans Hebrew (משקלים) · Plex Mono',why:'גופן אחד, אבל עם היררכיה של מגזין: כותרת קטנה ומדויקת וסכום ענק. המספר הוא הגיבור, כי בסוף הקבלן מאשר סכום.',
+  title:'700 20px Plex',ls:'0',lab:'500 12px Plex',name_:'500 16px Plex',sub:'400 13px Plex',num:'400 15px PlexMono',qty:'400 18px PlexMono',supF:'500 15px PlexMono',tot:'400 52px PlexMono',totL:'500 14px Plex',cta:'700 18px Plex',state:'500 13px Plex',huge:true},
+ {id:'D',name:'כתב יד של הספק',fonts:'Frank Ruhl Libre · Plex · Gveret Levin',why:'הסיפור עד הסוף: מה שהספק כתב נראה כמו כתב יד בכחול על העתק, ליד המספר המודפס. המספר המודפס הוא הכסף, וכתב היד הוא האמון. כך אין עמימות בכסף.',
+  title:'900 40px Frank',ls:'-.5px',lab:'500 12.5px Plex',name_:'700 18px Frank',sub:'400 13px Plex',num:'500 16px PlexMono',qty:'400 20px PlexMono',supF:'500 16px PlexMono',tot:'500 30px PlexMono',totL:'700 17px Frank',cta:'700 19px Plex',state:'500 14px Plex',rules:true,hand:true}];
+const L=[['🌀','סיפון לכיור רחצה','₪32 × 3','3','₪96',1],['🧱','בלוק 20 ס״מ','₪9.50 × 120','120','₪1,140',1],['🚰','ברז לכיור','','1','₪289',0],['🏗️','מנוף לקומה 4','','','₪120',1],['📦','משלוח · יום-יומיים','','','₪45',0]];
+function screen(t){
+ const sup=s=>t.hand?`<span style="font:400 22px Hand;color:#1d4aa0;transform:rotate(-3deg);display:inline-block;margin-left:6px">✓</span><span class="ltr" style="font:${t.supF};color:#1d4aa0">${s}</span>`:`<span class="ltr" style="font:${t.supF};color:#1d4aa0">${s}</span>`;
+ const rows=L.map(([em,n,s,q,p,isSup])=>`<div class="ln"><span style="font-size:22px">${em}</span><div class="nm"><div style="font:${t.name_}">${n}</div>${s?(t.hand?`<div style="font:400 21px Hand;color:#1d4aa0;line-height:1;margin-top:2px;transform:rotate(-1.5deg);transform-origin:right"><span class="ltr">${s}</span></div>`:`<div class="ltr" style="font:${t.sub};color:#1d4aa0;text-align:right">${s}</div>`):''}</div>
+  <span class="ltr" style="font:${t.qty};min-width:40px;text-align:center">${q}</span><span style="min-width:${t.big?100:88}px;text-align:left">${isSup?sup(p):`<span class="ltr" style="font:${t.num}">${p}</span>`}</span></div>`).join('');
+ const head=t.rules?`<div style="display:flex;justify-content:space-between;font:${t.lab};color:#5c5246;padding:8px 0 2px;border-bottom:1px solid #1c1813;letter-spacing:.02em"><span style="flex:1;padding-right:32px">פריט</span><span style="min-width:40px;text-align:center">כמות</span><span style="min-width:88px;text-align:left">סכום</span></div>`:'';
+ return `<div class="ph"><div class="sb"><span class="ltr">07:22</span><span>5G</span></div><div class="sh">
+ <div class="hd"><div style="font:${t.lab};color:#5c5246"><span class="ltr">№ 24-0871 · 08.12.26</span></div>
+  <div style="font:${t.title};letter-spacing:${t.ls};line-height:1;margin-top:4px">תעודת משלוח</div>
+  <div style="font:${t.state};color:#b8480b;margin-top:6px">● הספק מילא · מחכה לאישור שלך</div>
+  <div style="font:${t.lab};color:#5c5246;margin-top:3px">06:43 נשלחה · 07:22 הצעה</div>
+  <div class="mk" data-stamp="הצעה|07:22|#1d4aa0|quote"></div></div>
+ <div class="body">${head}${rows}
+  <div style="background:#efe8dc;border-radius:10px;padding:9px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center"><span style="font:${t.state};color:#3d352c">הספק תמחר 3 שורות</span>${t.hand?`<span style="font:400 24px Hand;color:#1d4aa0;transform:rotate(-2deg)">ח.ש. ✍</span>`:`<span class="ltr" style="font:${t.supF};color:#1d4aa0">+₪1,356</span>`}</div></div>
+ <div class="dock">
+  ${t.huge?`<div style="font:${t.totL};color:#5c5246">סה״כ לאישור · כולל מע״מ 18% · שוטף +30</div><div class="ltr" style="font:${t.tot};letter-spacing:-2px;line-height:1;text-align:right;margin-top:2px">₪1,690</div>`
+   :`<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:${t.totL}">סה״כ לאישור</span><span class="ltr" style="font:${t.tot};${t.big?'letter-spacing:1px':''}">₪1,690</span></div><div style="display:flex;justify-content:space-between;font:${t.lab};color:#5c5246"><span>אשראי ספק · שוטף +30</span><span>כולל מע״מ 18%</span></div>`}
+  <div class="pair"><div class="cta" style="font:${t.cta}">אשר ₪1,690</div><div class="ghost" style="font:${t.cta};font-size:${t.big?'26px':'17px'}">בקש שינוי</div></div></div></div></div>
+ <div class="cap"><b>${t.id==='0'?'היום':'כיוון '+t.id+' · '+t.name}</b><em>${t.fonts}</em><span>${t.why}</span></div>`}
+document.getElementById('row').innerHTML=D.map(t=>`<div>${screen(t)}</div>`).join('');
+fetch('app.html').then(r=>r.text()).then(t=>{const d=t.match(/<svg width="0" height="0"[\s\S]*?<\/defs><\/svg>/);document.body.insertAdjacentHTML('afterbegin',d[0]);
+ const fn=t.match(/let SID=0;[\s\S]*?const MROT=/)[0].replace('const MROT=','');
+ eval(fn.replace('let SID=0;','window.SID=0;').replace('const RINGS=','window.RINGS=').replace('function visualRing','window.visualRing=function').replace('function stampSVG','window.stampSVG=function'));
+ document.querySelectorAll('[data-stamp]').forEach((el,i)=>{const [w,s,c,k]=el.dataset.stamp.split('|');el.innerHTML=stampSVG(w,s,c,RINGS[k],i)});
+ document.fonts.ready.then(()=>window.done=true)});
+</script></body></html>
