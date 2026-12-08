@@ -19,6 +19,7 @@ const Set<String> _kCutFamilies = {'ברך 90°', 'ברך 45°', 'מצמד', 'מ
 /// ל-טי: [socket] = `'run'` (רַץ · ברירת-מחדל) או `'branch'` (הסתעפות).
 double? cutDeductionFor(String family, int od, {String socket = 'run', int? od2}) {
   if (!_kCutFamilies.contains(family)) return null;
+  if (!hasEngineDims(family, od, od2: od2)) return null; // OD מחוץ-לטבלה → fallback
   final d = generate(family, od, od2: od2);
   final f = d['F'];
   if (f == null || f.isNaN) return null; // OD מחוץ-לטבלה → fallback

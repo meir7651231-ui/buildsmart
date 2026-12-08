@@ -1,5 +1,13 @@
 # WIRING CONTRACT — app_flutter
 
+## #fittings-off-table-od — 🧊 עמוד-התלת-ממד בגלריית-הכרטיס לא קורס על OD מחוץ-לטבלה — 2026-12-08
+`base()` מחזיר `F = NaN` ל-OD שאינו ב-`kDepth`, ו-`r1(NaN)` זורק `RangeError`. כל שכבות-ה-"null ⇒ fallback" (M1) קראו ל-`generate` בלי לבדוק ⇒ `ProductLine3D` קרס בעמוד-התלת-ממד של הכרטיס הפנימי (`INTERNAL_CARD=true` חי) ל-**520 מוצרי-קטלוג** ש-`runElementFor` הקליד ל-OD לא-בטבלה (למשל `92317062` · odOf=29).
+- **`engine/fitting_dims.dart`:** `hasEngineDims(family, od, {od2})` — מקור-אמת-יחיד: OD ב-`kDepth` (מצרה: שני הקטרים · ברך-מחותכת: תמיד).
+- **נשאל לפני `generate`:** `elementMeshesFor` · `layoutDeltaFor` · `buildableSpecFor` · `envelopeFor` · `cutDeductionFor` ⇒ `null` (כפי שהתיעוד שלהם הבטיח).
+- **`_galleryThreeDRoute` (full_internal_card) · `routeFromProducts` (line_planner):** מוצר שהמנוע לא יכול לגזור לו מידות ⇒ רצף ריק ⇒ הגלריה מציגה את ה-emoji (ה-fallback הקיים) במקום מסך-שגיאה. `runElementFor` (זריעת-רשת-הסודוקו) **לא הוצר** — הרשת אינה צריכה מידות, ו-`assembleRoute` מדלג בעצמו.
+- **🔑 בדיקות:** `test/fittings/off_table_od_test.dart` (20) — כולל סריקת כל `kCatalogProducts`. analyze 0.
+- **לא טופל (שורש נפרד):** `odOf` קורא OD שגוי משמות-תבריג (29/34/43/37/13) — המוצרים האלה מקבלים עכשיו emoji במקום 3D; תיקון ה-typing עצמו = פרוסה נפרדת.
+
 ## #screen-sections-live-sync — 🖥️ ניהול-מסך מגיע לכל המשתמשים · סנכרון-שרת חי (בעלים-מפרסם · מגודר) — 2026-08-23
 "ניהול מסכים" (`screen_sections.dart`) שמר עד היום **מקומית בלבד** (SharedPreferences `bs.screen-sections.v1`) ⇒ סידור/הסתרה/שינוי-שם של סקציות מסך שהמנהל עשה **השפיע רק על המכשיר שלו**. הפרוסה מחווטת סנכרון-שרת חי במירור-מדויק של org-config-live המוכח: המנהל עורך → מפרסם ל**מסמך-שרת אחד ניתן-לכתיבה-ע"י-הבעלים** (`screenSectionsLive/current`), וכל קליינט קורא אותו **חי** ⇒ הפריסה שהמנהל בחר פעילה אצל כולם. **זה מה שסוגר את "ניהול מסך משפיע רק עליי".**
 - **`screen_sections_sink_firebase.dart` (חדש):** seam `ScreenSectionsDocPort` (read/write/remove/snapshots · Firebase-free-testable) + adapter Firestore lazy + `publishScreenSections` (ריק→remove · best-effort · **לעולם לא זורק**). דגלים+getters: `kScreenSectionsLive` (`SCREEN_SECTIONS_LIVE`) · `useScreenSectionsLive`/`canPublishScreenSections` = `kScreenSectionsLive && Firebase.apps.isNotEmpty`.

@@ -26,6 +26,8 @@
 import 'package:buildsmart/data/lipskey_catalog.dart';
 import 'package:buildsmart/data/product_images.dart' show resolveProductImage;
 import 'package:buildsmart/data/related_info.dart';
+import 'package:buildsmart/features/fittings/engine/fitting_dims.dart'
+    show hasEngineDims;
 import 'package:buildsmart/features/fittings/engine/models.dart' show RunElement;
 // `Family` collides with Riverpod's provider `Family`, so the engine enums come
 // in under a prefix (used only by the gallery-3D route builder).
@@ -1492,15 +1494,27 @@ class _CardView extends ConsumerWidget {
 /// Empty ⇒ untyped product ⇒ the caller shows the emoji.
 List<RunElement> _galleryThreeDRoute(LipskeyCatalogProduct p) {
   final seed = runElementFor(p);
-  if (seed == null) return const [];
+  // Typed, but to an OD the engine has no dims for (off the DIN depth table —
+  // e.g. a threaded name mis-read as OD 29): there is no body to draw, so this
+  // is the emoji fallback too — never a 3D build that throws (M1).
+  if (seed == null || !_engineCanDraw(seed)) return const [];
   final star = _revealRouting(seed);
   final mates = [
     for (final m in compatibleProductsFor(p).take(2))
-      if (runElementFor(m) case final RunElement e) e,
+      if (runElementFor(m) case final RunElement e)
+        if (_engineCanDraw(e)) e,
   ];
   // A plug terminates the assembler ⇒ put it last so the mates render first.
   return star.family == fm.Family.plug ? [...mates, star] : [star, ...mates];
 }
+
+bool _engineCanDraw(RunElement e) =>
+    hasEngineDims(e.family.label, e.od, od2: e.od2);
+
+/// The gallery's 3D-page route for [p] — exposed for tests only.
+@visibleForTesting
+List<RunElement> galleryThreeDRouteFor(LipskeyCatalogProduct p) =>
+    _galleryThreeDRoute(p);
 
 /// Re-stamp a bending fitting so its geometry reads in the static gallery view:
 /// an elbow/tee/saddle laid out inline (`Dir.right`) hides its turn behind the
