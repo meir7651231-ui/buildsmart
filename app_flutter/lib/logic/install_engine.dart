@@ -1390,11 +1390,13 @@ InstallationPlan buildInstallation(
       } else {
         gaps.add(InstallationGap(anchors.last, anchors.first));
       }
-    } else {
+    } else if (back.length > 2) {
       for (final p in back.sublist(1, back.length - 1)) {
         add(p); // skip both endpoints (already counted)
       }
     }
+    // back.length <= 2: the ends are the same product (path == [from]) or
+    // connect directly — the ring is already closed, nothing to add.
   }
 
   // Materialize the flow path: insert the explicit pipe segment at every
