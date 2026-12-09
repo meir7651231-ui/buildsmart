@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #nightly-2026-12-09 — איתור משתמש לפי טלפון לא תלוי במקפים/רווחים/‎+972 (2026-12-09)
+**באג:** `UsersLookup.uidByPhone` השווה את `users/{uid}.phone` לשאילתה תו-בתו; ה-welcome flow שומר את הטלפון כפי שהוקלד («050-123 4567») → מנהל שמקליד 0501234567 בגיליון שיוך-התפקיד קיבל «לא נמצא משתמש», וכפתור הצ'אט-ללקוח נפל ל-fallback. **תיקון:** שני הצדדים עוברים `normalizePhone`; שאילתה בלי ספרות לא תואמת אף פעם; טלפון שמור שאינו String מדולג. טסט: `users_lookup_phone_shape_test` (8).
