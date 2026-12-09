@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #nightly-2026-12-09 — ח.פ של לקוח שמור לא נמחק בעריכה (2026-12-09)
+**באג:** עורך «ערוך פרטי לקוח» בנה `SavedCustomer` מ-4 שדות-הטופס בלי `businessId` → כל עריכה (גם הערה) מחקה את הח.פ שיובא מ-CSV, והח.פ גם לא הוצג. **תיקון:** `editedSavedCustomer` (customers_store) נושא כל שדה שהטופס לא חושף · שורת `ח.פ` בבלוק. **סקירת-מסך (לפני: נגישות 3 · רספונסיביות 5 · מצבים 4):** צבעי-theme (dark 1.01:1 → 13.4:1) · עורך גליל + SafeArea · ולידציית טלפון/מייל כמו ב-CSV · כשל-שמירה נשאר פתוח עם הודעה + rollback · מצב-טעינה / כשל-קריאה מנטרלים את הכפתור (`savedCustomersReadyProvider`, `loadOrNull`). טסטים: `saved_customer_panel_test` (12) · `saved_customer_edit_keeps_business_id_test` (4).

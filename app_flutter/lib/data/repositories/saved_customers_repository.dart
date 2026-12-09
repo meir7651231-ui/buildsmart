@@ -49,7 +49,14 @@ class SavedCustomersRepository {
   /// the local path's `raw == null`). A ONE-SHOT read of the uid-scoped source
   /// (0-or-1 doc) — the async twin of the SharedPreferences `getString`.
   /// Per-entry tolerant (a bad row is skipped), mirroring the local `tryFromJson`.
-  Future<List<SavedCustomer>> load(String uid) async {
+  Future<List<SavedCustomer>> load(String uid) async =>
+      await loadOrNull(uid) ?? const <SavedCustomer>[];
+
+  /// [load] that keeps "the doc is absent" (→ empty list) apart from "the read
+  /// FAILED" (→ null). The store needs the difference: after a failed read its
+  /// in-memory list is not the stored CRM, and saving it would overwrite the
+  /// real `savedCustomers/{uid}` doc. NEVER throws.
+  Future<List<SavedCustomer>?> loadOrNull(String uid) async {
     try {
       final docs = await _source.snapshots().first;
       for (final d in docs) {
@@ -57,7 +64,7 @@ class SavedCustomersRepository {
       }
       return const <SavedCustomer>[];
     } on Object catch (_) {
-      return const <SavedCustomer>[];
+      return null;
     }
   }
 

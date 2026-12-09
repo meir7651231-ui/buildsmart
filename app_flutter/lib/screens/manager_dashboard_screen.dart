@@ -21,6 +21,8 @@ import 'package:buildsmart/logic/attention_engine.dart'
     show AttentionItem, AttentionSev;
 import 'package:buildsmart/logic/customer_score.dart' show CustomerScore;
 import 'package:buildsmart/logic/fuzzy_match.dart' show fuzzyNameMatch;
+import 'package:buildsmart/logic/input_validators.dart'
+    show validEmail, validIsraeliMobile;
 import 'package:buildsmart/logic/delivery_note.dart'
     show buildDeliveryNoteRows, deliveryNoteTitle;
 import 'package:buildsmart/logic/invoice.dart'
@@ -69,7 +71,12 @@ import 'package:buildsmart/state/attention_source.dart'
 import 'package:buildsmart/state/customer_score_source.dart'
     show customerScoreProvider;
 import 'package:buildsmart/state/customers_store.dart'
-    show SavedCustomer, savedCustomerForProvider, savedCustomersProvider;
+    show
+        SavedCustomer,
+        editedSavedCustomer,
+        savedCustomerForProvider,
+        savedCustomersProvider,
+        savedCustomersReadyProvider;
 import 'package:buildsmart/state/directory.dart'
     show
         DirectoryEntry,
@@ -3949,84 +3956,145 @@ class _SavedCustomerSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final saved = ref.watch(savedCustomerForProvider(displayName));
-    Widget row(String label, String value) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(label,
-                    style: const TextStyle(
-                        color: BsTokens.mutedLight, fontSize: 13)),
-              ),
-              Flexible(
-                child: Text(value,
-                    textAlign: TextAlign.end,
-                    style: const TextStyle(
-                        color: BsTokens.inkLight,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700)),
-              ),
-            ],
+    // loading → null · read → true · read FAILED → false. The add/edit button
+    // is live only on `true`: an edit built on a list that is not the stored
+    // one would persist over the real CRM.
+    // `isLoading` first: on a store rebuild (auth uid change) the provider
+    // re-runs while still exposing its PREVIOUS value.
+    final readyAsync = ref.watch(savedCustomersReadyProvider);
+    final ready = readyAsync.isLoading ? null : readyAsync.valueOrNull;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    // [ltr] — a machine value (phone / email / ח.פ): laid out as its own LTR
+    // paragraph so `050 123 4567` or `+972…` is not reordered by the RTL row.
+    Widget row(String label, String value,
+            {bool ltr = false, bool prose = false}) =>
+        MergeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: BsTokens.space1_5),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: TextStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: BsTokens.typeLabel)),
+                const SizedBox(width: BsTokens.space3),
+                Expanded(
+                  child: Text(value,
+                      textDirection: ltr ? TextDirection.ltr : null,
+                      // the row's END edge (left, in this RTL sheet) either way
+                      // (free text reads from its start edge instead)
+                      textAlign: ltr
+                          ? TextAlign.left
+                          : (prose ? TextAlign.start : TextAlign.end),
+                      style: TextStyle(
+                          color: cs.onSurface,
+                          fontSize: BsTokens.typeLabel,
+                          fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
           ),
         );
+    final hasDetails = saved != null && saved.hasDetails;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: BsTokens.space3),
-        const Divider(height: 1, color: Color(0xFFEDEDED)),
+        Divider(height: 1, color: theme.dividerColor),
         const SizedBox(height: BsTokens.space2),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Text(
-            orgTerm(ref, 'entity.customer', 'פרטי לקוח'),
-            style: const TextStyle(
-                color: BsTokens.inkLight,
-                fontWeight: FontWeight.w800,
-                fontSize: 14),
+          child: Semantics(
+            header: true,
+            child: Text(
+              orgTerm(ref, 'entity.customer', 'פרטי לקוח'),
+              style: TextStyle(
+                  color: cs.onSurface,
+                  fontWeight: FontWeight.w800,
+                  fontSize: BsTokens.typeBody),
+            ),
           ),
         ),
         const SizedBox(height: BsTokens.space2),
-        if (saved != null) ...[
-          if (saved.phone.isNotEmpty) row('טלפון', saved.phone),
-          if (saved.email.isNotEmpty) row('מייל', saved.email),
-          if (saved.notes.isNotEmpty) row('הערות', saved.notes),
+        if (ready == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: BsTokens.space2),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, semanticsLabel: 'טוען פרטי לקוח'),
+              ),
+            ),
+          )
+        else if (ready == false)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Semantics(
+              liveRegion: true,
+              child: Text('לא ניתן לטעון את פרטי הלקוח — נסה שוב מאוחר יותר',
+                  style: TextStyle(
+                      color: cs.error, fontSize: BsTokens.typeLabel)),
+            ),
+          )
+        else if (hasDetails) ...[
+          if (saved.phone.isNotEmpty) row('טלפון', saved.phone, ltr: true),
+          if (saved.email.isNotEmpty) row('מייל', saved.email, ltr: true),
+          if (saved.businessId.isNotEmpty)
+            row('ח.פ', saved.businessId, ltr: true),
+          if (saved.notes.isNotEmpty) row('הערות', saved.notes, prose: true),
           if (saved.tags.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final t in saved.tags)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: BsTokens.space2, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: BsTokens.brand.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(6),
+              padding: const EdgeInsets.symmetric(vertical: BsTokens.space1_5),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Wrap(
+                  spacing: BsTokens.space1_5,
+                  runSpacing: BsTokens.space1_5,
+                  children: [
+                    for (final t in saved.tags)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: BsTokens.space2, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: BsTokens.brand.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        // brand orange on its own 10% tint is 2.7:1 in light —
+                        // the dark amber is 4.5:1 there; brand is fine on dark.
+                        child: Text(t,
+                            style: TextStyle(
+                                color:
+                                    dark ? BsTokens.brand : BsTokens.warnText,
+                                fontSize: BsTokens.typeLabel,
+                                fontWeight: FontWeight.w600)),
                       ),
-                      child: Text(t,
-                          style: const TextStyle(
-                              color: BsTokens.brand,
-                              fontSize: BsTokens.typeLabel,
-                              fontWeight: FontWeight.w600)),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
         ] else
-          const Padding(
-            padding: EdgeInsets.only(bottom: 4),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
             child: Text('אין פרטי לקוח שמורים עדיין',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+                style: TextStyle(
+                    color: cs.onSurfaceVariant,
+                    fontSize: BsTokens.typeLabel)),
           ),
         const SizedBox(height: BsTokens.space2),
         SizedBox(
           width: double.infinity,
           child: OutlinedButton.icon(
-            onPressed: () =>
-                _openSavedCustomerEditor(context, ref, displayName, saved),
-            icon: Text(saved == null ? '➕' : '✏️'),
+            onPressed: ready == true
+                ? () =>
+                    _openSavedCustomerEditor(context, ref, displayName, saved)
+                : null,
+            icon: ExcludeSemantics(child: Text(saved == null ? '➕' : '✏️')),
             label: Text(saved == null ? 'הוסף פרטי לקוח' : 'ערוך פרטי לקוח'),
           ),
         ),
@@ -4043,7 +4111,13 @@ void _openSavedCustomerEditor(
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: Theme.of(context).colorScheme.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(BsTokens.radiusCard),
+      ),
+    ),
     builder: (_) => _SavedCustomerEditor(displayName: displayName, existing: existing),
   );
 }
@@ -4065,6 +4139,15 @@ class _SavedCustomerEditorState extends ConsumerState<_SavedCustomerEditor> {
   late final TextEditingController _notes;
   late final TextEditingController _tags;
 
+  /// Minted ONCE per editor: a retry after a failed save (possibly with a
+  /// corrected phone, i.e. a new dedup key) must edit the SAME new record.
+  late final String _newId = DateTime.now().microsecondsSinceEpoch.toString();
+
+  String? _phoneError;
+  String? _emailError;
+  String? _formError;
+  bool _saving = false;
+
   @override
   void initState() {
     super.initState();
@@ -4084,64 +4167,155 @@ class _SavedCustomerEditorState extends ConsumerState<_SavedCustomerEditor> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
+    if (_saving) return;
+    final phone = _phone.text.trim();
+    final email = _email.text.trim();
+    final notes = _notes.text.trim();
     final tags = _tags.text
         .split(RegExp('[,·]'))
         .map((t) => t.trim())
         .where((t) => t.isNotEmpty)
         .toList();
-    final id = widget.existing?.id ??
-        DateTime.now().microsecondsSinceEpoch.toString();
-    ref.read(savedCustomersProvider.notifier).upsert(SavedCustomer(
-          id: id,
+    final existing = widget.existing;
+    // Same FORMAT rules as the CSV import. A value the manager did not touch is
+    // never re-validated — an old record must stay editable (e.g. its notes).
+    final phoneError =
+        phone.isNotEmpty && phone != existing?.phone && !validIsraeliMobile(phone)
+            ? 'טלפון לא תקין'
+            : null;
+    final emailError =
+        email.isNotEmpty && email != existing?.email && !validEmail(email)
+            ? 'אימייל לא תקין'
+            : null;
+    final formError = existing == null &&
+            phone.isEmpty &&
+            email.isEmpty &&
+            notes.isEmpty &&
+            tags.isEmpty
+        ? 'אין פרטים לשמירה'
+        : null;
+    if (phoneError != null || emailError != null || formError != null) {
+      setState(() {
+        _phoneError = phoneError;
+        _emailError = emailError;
+        _formError = formError;
+      });
+      return;
+    }
+    setState(() {
+      _phoneError = null;
+      _emailError = null;
+      _formError = null;
+      _saving = true;
+    });
+    final saved = await ref
+        .read(savedCustomersProvider.notifier)
+        .upsertAndPersist(editedSavedCustomer(
+          existing: existing,
+          newId: _newId,
           name: widget.displayName,
-          phone: _phone.text.trim(),
-          email: _email.text.trim(),
-          notes: _notes.text.trim(),
+          phone: phone,
+          email: email,
+          notes: notes,
           tags: tags,
         ));
-    Navigator.of(context).pop();
+    if (!mounted) return;
+    if (saved) {
+      showToast(context, 'פרטי הלקוח נשמרו');
+      Navigator.of(context).pop();
+    } else {
+      // The sheet stays open: the edit is not lost and «שמור» retries the write.
+      setState(() {
+        _saving = false;
+        _formError = 'השמירה נכשלה — נסה שוב';
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;
+    final cs = Theme.of(context).colorScheme;
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(BsTokens.space4, BsTokens.space4,
-            BsTokens.space4, BsTokens.space4 + bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('👷 ${widget.displayName}',
-                style: const TextStyle(
-                    fontWeight: FontWeight.w800, fontSize: 16)),
-            const SizedBox(height: BsTokens.space3),
-            TextField(
-              controller: _phone,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'טלפון'),
-            ),
-            TextField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'מייל'),
-            ),
-            TextField(
-              controller: _notes,
-              maxLines: 2,
-              decoration: const InputDecoration(labelText: 'הערות'),
-            ),
-            TextField(
-              controller: _tags,
-              decoration: const InputDecoration(
-                  labelText: 'תגיות (מופרדות בפסיק)'),
-            ),
-            const SizedBox(height: BsTokens.space4),
-            FilledButton(onPressed: _save, child: const Text('שמור')),
-          ],
+      child: SafeArea(
+        // Scrollable: with the keyboard open on a short phone (or text ×1.3)
+        // the four fields + «שמור» are taller than what is left of the sheet.
+        child: SingleChildScrollView(
+          padding: EdgeInsetsDirectional.fromSTEB(BsTokens.space4,
+              BsTokens.space4, BsTokens.space4, BsTokens.space4 + bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text('👷 ${widget.displayName}',
+                    semanticsLabel: widget.displayName,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 16)),
+              ),
+              Text(
+                  widget.existing == null
+                      ? 'הוסף פרטי לקוח'
+                      : 'ערוך פרטי לקוח',
+                  style: TextStyle(
+                      color: cs.onSurfaceVariant,
+                      fontSize: BsTokens.typeLabel)),
+              const SizedBox(height: BsTokens.space3),
+              TextField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.right,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) {
+                  if (_phoneError != null) setState(() => _phoneError = null);
+                },
+                decoration: InputDecoration(
+                    labelText: 'טלפון', errorText: _phoneError),
+              ),
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.right,
+                textInputAction: TextInputAction.next,
+                autocorrect: false,
+                onChanged: (_) {
+                  if (_emailError != null) setState(() => _emailError = null);
+                },
+                decoration: InputDecoration(
+                    labelText: 'מייל', errorText: _emailError),
+              ),
+              TextField(
+                controller: _notes,
+                maxLines: 2,
+                maxLength: 500,
+                decoration: const InputDecoration(labelText: 'הערות'),
+              ),
+              TextField(
+                controller: _tags,
+                decoration: const InputDecoration(
+                    labelText: 'תגיות (מופרדות בפסיק)'),
+              ),
+              if (_formError != null) ...[
+                const SizedBox(height: BsTokens.space2),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(_formError!,
+                      style: TextStyle(
+                          color: cs.error, fontSize: BsTokens.typeLabel)),
+                ),
+              ],
+              const SizedBox(height: BsTokens.space4),
+              FilledButton(
+                onPressed: _saving ? null : _save,
+                child: Text(_saving ? 'שומר…' : 'שמור'),
+              ),
+            ],
+          ),
         ),
       ),
     );
