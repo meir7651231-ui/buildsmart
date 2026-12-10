@@ -20,6 +20,7 @@ import 'package:buildsmart/screens/onboarding_screen.dart';
 import 'package:buildsmart/screens/profile_screen.dart';
 import 'package:buildsmart/screens/role_picker_sheet.dart';
 import 'package:buildsmart/screens/role_request_sheet.dart';
+import 'package:buildsmart/screens/shell_back_scope.dart';
 import 'package:buildsmart/screens/store_screen.dart';
 import 'package:buildsmart/screens/store_settings_screen.dart';
 import 'package:buildsmart/screens/updates_screen.dart';
@@ -156,14 +157,19 @@ class HomeShell extends ConsumerWidget {
       appBar: const _HomeAppBar(),
       body: Stack(
         children: [
-          IndexedStack(
-            index: tabIndex,
-            children: const [
-              CatalogScreen(), // 0 · בית — smart-home landing (#32) + catalog
-              DepartmentsScreen(), // 1 · מחלקות
-              UpdatesScreen(), // 2 · עדכונים — התראות + שיחות merged
-              StoreScreen(), // 3 · חנות
-            ],
+          // System BACK (Android hardware/gesture, browser Back) steps OUT of the
+          // visible tab's in-tab drill one level at a time instead of closing
+          // the app — the drills are providers, not routes (shell_back_scope).
+          ShellBackScope(
+            child: IndexedStack(
+              index: tabIndex,
+              children: const [
+                CatalogScreen(), // 0 · בית — smart-home landing (#32) + catalog
+                DepartmentsScreen(), // 1 · מחלקות
+                UpdatesScreen(), // 2 · עדכונים — התראות + שיחות merged
+                StoreScreen(), // 3 · חנות
+              ],
+            ),
           ),
           // U1.5.2 → superseded: the "ממתין לאישור" top strip was REMOVED at the
           // owner's request ("ללא באנר"). The account/registration state now lives

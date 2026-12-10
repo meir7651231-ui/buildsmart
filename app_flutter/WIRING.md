@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #android-back-drill — «חזרה» של המערכת עולה רמה אחת במקום לסגור את האפליקציה (2026-12-10)
+**באג:** ה-drill של הקטלוג / העץ-החכם / המחלקות הוא providers ולא routes — ל-Navigator לא היה מה לסגור, ו«חזרה» של אנדרואיד (כפתור/מחווה) מתוך drill סגר את האפליקציה. **תיקון:** `ShellBackScope` (`screens/shell_back_scope.dart`) עוטף את ה-`IndexedStack` ב-`home_shell.dart` ב-`PopScope`: בטאב הגלוי בלבד (בית/מחלקות) — facet אחרון → רמת-עץ → קטגוריית עץ-חכם → «כל המוצרים» → סגירת מחלקה; ברמה העליונה היציאה כרגיל. לא חוסם כשהמקלדת פתוחה (היא מטפלת ב-BACK), במצב-היכרות, או כשפאנל החיפוש-הגלובלי מכסה. אפס שינוי פיקסלים. טסט: `test/screens/shell_back_scope_test.dart` (11).
