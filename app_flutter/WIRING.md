@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #project-quote-unpriced — הצעת-מחיר לפרויקט: פריט בלי מחיר = «מחיר לפי ספק», לא ‎~₪0 (2026-12-10)
+**באג:** `projectQuoteText` הדפיס `~₪0` לפריט בלי מחיר ידוע (קטגוריה לא-מתומחרת / מותג בלי מק״ט) והשמיט אותו מהסה״כ בלי לציין. **תיקון:** שורה «מחיר לפי ספק», והסה״כ מציין כמה פריטים לא נכללו; סכומים עם פסיק-אלפים (`state/card_projects.dart`). טסט: `test/card_projects_test.dart` (+4).
