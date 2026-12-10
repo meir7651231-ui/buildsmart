@@ -1,4 +1,7 @@
 // Roadmap steps 71/72/74 — per-product project assignment model.
+import 'package:buildsmart/data/related_info.dart'
+    show catalogProductForSku, priceFor;
+import 'package:buildsmart/logic/money_format.dart' show groupThousands;
 import 'package:buildsmart/state/card_projects.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -117,6 +120,59 @@ void main() {
     test('empty project → just header + zero total', () {
       final q = projectQuoteText('ריק', const []);
       expect(q, contains('סה"כ משוער: ~₪0'));
+    });
+
+    // An item with NO known price is "מחיר לפי ספק" — never ₪0 — and the total
+    // says how many items it leaves out (the text is a customer quote).
+    ProjectItem sku(String sku, String loc, {int qty = 1}) => ProjectItem(
+          project: 'P',
+          location: loc,
+          productKey: 'k-$sku-$loc',
+          brandName: 'מותג',
+          sku: sku,
+          qty: qty,
+        );
+    const pricedSku = '217861'; // מחסומים גלויים — in the price table
+    const unpricedSku = '61230060'; // SmartLock siphon — category not priced
+
+    test('fixtures: one SKU is priced, one is in the catalog but unpriced', () {
+      expect(priceFor(catalogProductForSku(pricedSku)!), isNotNull);
+      final p = catalogProductForSku(unpricedSku);
+      expect(p, isNotNull);
+      expect(priceFor(p!), isNull);
+    });
+
+    test('unpriced items print "מחיר לפי ספק", never ~₪0, and are counted', () {
+      final unit = priceFor(catalogProductForSku(pricedSku)!)!;
+      final q = projectQuoteText('P', [
+        sku(pricedSku, 'מטבח', qty: 2),
+        sku(unpricedSku, 'אמבטיה'), // real product, unpriced category
+        sku('', 'שירותים'), // template brand without a SKU
+      ]);
+      final lines = q.split('\n');
+      expect(lines[1], contains('×2 — ~₪${groupThousands(unit * 2)}'));
+      expect(lines[2], endsWith('— מחיר לפי ספק'));
+      expect(lines[3], endsWith('— מחיר לפי ספק'));
+      expect(q, isNot(contains('— ~₪0')));
+      expect(
+          lines[4],
+          'סה"כ משוער: ~₪${groupThousands(unit * 2)} '
+          '(לא כולל 2 פריטים במחיר לפי ספק)');
+    });
+
+    test('a single unpriced item uses the singular wording', () {
+      final q = projectQuoteText('P', [sku('', 'מטבח')]);
+      expect(q, contains('סה"כ משוער: ~₪0 (לא כולל פריט אחד במחיר לפי ספק)'));
+    });
+
+    test('a fully priced quote has no "לא כולל" note and groups thousands', () {
+      final unit = priceFor(catalogProductForSku(pricedSku)!)!;
+      final qty = (1000 ~/ unit) + 1; // pushes the line past ₪1,000
+      final q = projectQuoteText('P', [sku(pricedSku, 'מטבח', qty: qty)]);
+      expect(q, isNot(contains('לא כולל')));
+      expect(q, isNot(contains('מחיר לפי ספק')));
+      expect(q, contains('סה"כ משוער: ~₪${groupThousands(unit * qty)}'));
+      expect(groupThousands(unit * qty), contains(','));
     });
   });
 }
