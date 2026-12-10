@@ -22,7 +22,9 @@
 //   • `setStage`   → manager god-step, ignores unknown stage / unknown id / no-op.
 //
 // SEED CONTRACT (offline-first, fresh-backend-safe):
-//   • the cache is BORN with `kOrdersEngineSeed` (app non-empty before snapshot 1);
+//   • the cache is BORN with `kOrdersEngineSeed` (app non-empty before snapshot 1)
+//     on the demo build / SEED_FRESH_BACKEND; a LIVE backend is born honest-empty
+//     (no demo order on screen ⇒ none can be advanced/claimed into real `orders`);
 //   • a FIRST snapshot that arrives EMPTY (fresh Firestore) → `pushCacheToRemote`
 //     seeds the backend from that seed (the four legacy orders appear server-side);
 //   • `resetToSeed` → `replaceAll(seed)`.
@@ -34,6 +36,8 @@
 // the 6 parallel S3 repos copy.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import 'package:buildsmart/data/repositories/backend.dart'
+    show kSeedFreshBackend, useFirebaseBackend;
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart';
 import 'package:buildsmart/data/repositories/orders_repository.dart';
 import 'package:buildsmart/logic/manager_dashboard.dart' show kManagerOrderFlow;
@@ -47,16 +51,35 @@ class FirebaseOrdersRepository extends FirestoreCachedRepo<Order>
   /// instance is resolved LAZILY by [FirestoreCollectionSource] (never here), so
   /// construction does not require Firebase to be initialised. Pass [source] in
   /// tests to drive the cache with a fake.
-  FirebaseOrdersRepository({RemoteCollectionSource? source})
-      : super(source ?? FirestoreCollectionSource('orders'));
+  ///
+  /// [live] / [seedFresh] are TEST SEAMS only (same idiom as `seedCatalog` in
+  /// `authored_products_firebase.dart`): they default to [useFirebaseBackend] /
+  /// [kSeedFreshBackend] and let a test drive the live-backend [seed] branch
+  /// without initialising Firebase or a dart-define.
+  ///
+  /// The base constructor BODY reads [seed] (the cache is born from it); Dart
+  /// runs this initializer list BEFORE that body, so both fields are set in time.
+  FirebaseOrdersRepository({
+    RemoteCollectionSource? source,
+    bool? live,
+    bool? seedFresh,
+  })  : _live = live ?? useFirebaseBackend,
+        _seedFresh = seedFresh ?? kSeedFreshBackend,
+        super(source ?? FirestoreCollectionSource('orders'));
+
+  final bool _live;
+  final bool _seedFresh;
 
   // ── base contract: seed · mapping · ordering · fresh-backend hook ───────────
 
-  /// The cache is born with the four seed orders (lifted from `kManagerOrderSeed`
-  /// via `kOrdersEngineSeed`) so the app is non-empty before the first snapshot —
-  /// identical genesis to the local engine.
+  /// A LIVE backend is born honest-empty: no demo order is ever shown, so none
+  /// can be advanced/claimed (`upsert`) into the real `orders` collection. The
+  /// demo build / SEED_FRESH_BACKEND keep the four seed orders (lifted from
+  /// `kManagerOrderSeed` via `kOrdersEngineSeed`) so the app is non-empty before
+  /// the first snapshot — identical genesis to the local engine.
   @override
-  List<Order> get seed => kOrdersEngineSeed;
+  List<Order> get seed =>
+      (_live && !_seedFresh) ? const <Order>[] : kOrdersEngineSeed;
 
   /// doc-id = `order.id` (e.g. `BS-1042`).
   @override
