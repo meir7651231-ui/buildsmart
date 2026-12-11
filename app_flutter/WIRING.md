@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #nightly-2026-12-11-barcode-appbar — סורק-הברקוד: כותרת ו-✕ קריאים, השדה הידני מעל המקלדת (2026-12-11)
+**באג:** ה-AppBar של הסורק שחור-קבוע בלי `foregroundColor` ⇒ ב-theme הבהיר הכותרת וכפתור ה-✕ (היציאה היחידה) ירשו דיו כהה על שחור. **תיקון:** `foregroundColor: Colors.white`. **בעקבות `/screen-reviewer`:** tooltip «סגור» ל-✕ · שורת-ההקלדה הידנית (`bottomNavigationBar`) מרופדת ב-`viewInsets.bottom` (Scaffold לא מרים אותה מעל המקלדת) · הכוונת עברה ל-`MobileScanner.overlayBuilder` (רק על תמונה חיה, לא על הודעת-השגיאה; מתכווצת במסך צר) · «מפעיל מצלמה…» בזמן הטעינה · הפניה לשדה-הידני מתחת להודעת-השגיאה · `focusedBorder` · כפתור-החיפוש הוא `IconButton.filled` עם tooltip. טסט: `test/barcode_scanner_appbar_contrast_test.dart`.
