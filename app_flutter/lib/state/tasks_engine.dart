@@ -635,8 +635,11 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
       ),
     );
     // auto-advance: promote the same worker's next queued task.
+    // Same worker = same uid when the task carries one (on the server every real
+    // worker shares the 0 index, so an index-only match promoted ANOTHER
+    // worker's queued task and left this worker's own queue stuck).
     final next = state
-        .where((x) => x.worker == t.worker && x.status == 'pending')
+        .where((x) => _sameWorker(t, x) && x.status == 'pending')
         .toList();
     if (next.isNotEmpty) {
       _patch(next.first.id, (x) => x.copyWith(status: 'active'));
@@ -790,7 +793,51 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
         severity: severity,
       ),
     );
+    // A task minted for a worker who has NOTHING on their plate must not sit
+    // «בתור» forever — see [_promoteIfIdle].
+    _promoteIfIdle(id);
     return id;
+  }
+
+  /// Start a queued task when its worker is idle. A queued (`'pending'`) task
+  /// only ever became `'active'` as the auto-advance inside [submitForReview] —
+  /// i.e. when THAT worker submitted a current task. A worker with no current
+  /// task (`active`/`rejected`) has nothing to submit, so a task the contractor
+  /// created for (or reassigned to) them stayed queued forever and the worker
+  /// could neither start nor submit it. Called right after such a write.
+  ///
+  /// Identity is the uid when the task carries one, else the demo int index
+  /// among uid-less tasks — on the server every real worker shares index 0, so
+  /// an int-only match would conflate them. A uid-less task on a BOUND repo is
+  /// unassigned (a contractor-opened defect "starts unassigned") → left queued
+  /// until it is assigned. The worker's EARLIEST queued task is the one promoted
+  /// (same order as the auto-advance), which also releases a task stuck by this
+  /// bug before the fix. The create stays `'pending'` and the promotion is a
+  /// separate write on purpose: `firestore.rules` only lets an employer CREATE
+  /// with `status == 'pending'`, and the worker's server bell
+  /// (`functions/src/taskNotifs.ts`) keys on the pending→active UPDATE.
+  /// Is [x] addressed to the same worker as [t]? The uid when [t] carries one,
+  /// else the demo int index among uid-less tasks.
+  static bool _sameWorker(TaskItem t, TaskItem x) =>
+      t.assignedWorkerUid.isNotEmpty
+          ? x.assignedWorkerUid == t.assignedWorkerUid
+          : x.assignedWorkerUid.isEmpty && x.worker == t.worker;
+
+  void _promoteIfIdle(int id) {
+    final t = _byId(id);
+    if (t == null || t.status != 'pending') return;
+    final uid = t.assignedWorkerUid;
+    if (uid.isEmpty && _remote != null) return;
+    final mine = state.where((x) => _sameWorker(t, x)).toList();
+    if (mine.any((x) => x.status == 'active' || x.status == 'rejected')) return;
+    final next = mine.firstWhere((x) => x.status == 'pending');
+    _patch(next.id, (x) => x.copyWith(status: 'active'));
+    _ref?.read(workerNotifsProvider.notifier).addForWorker(
+          next.worker,
+          emoji: '📋',
+          title: 'משימה חדשה הוקצתה',
+          body: next.name,
+        );
   }
 
   // ───────────────────────────────────────────────────────────────────────
@@ -986,6 +1033,8 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
         severity: t.severity,
       ),
     );
+    // A queued task handed to an idle worker starts — see [_promoteIfIdle].
+    _promoteIfIdle(id);
   }
 
   /// SERVER-SWAP seam (Wave T1): bind the engine to the live Firestore-backed

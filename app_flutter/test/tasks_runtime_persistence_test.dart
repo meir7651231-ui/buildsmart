@@ -53,7 +53,9 @@ void main() {
       final restored =
           c2.read(tasksProvider).firstWhere((t) => t.id == id);
       expect(restored.name, 'התקנת ברז גן');
-      expect(restored.status, 'pending');
+      // Its worker had no current task → it started on create, and the
+      // started status is what survives the restart.
+      expect(restored.status, 'active');
       expect(restored.createdBy, 'contractor');
       expect(restored.steps, const ['פתיחת מים', 'חיבור הברז']);
       expect(restored.employerId, 'contractor-demo');

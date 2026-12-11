@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #nightly-2026-12-11-task-idle-promote — משימה לעובד פנוי מתחילה ולא נתקעת «בתור» (2026-12-11)
+**באג:** `createTask` יצר תמיד `pending`, והקידום היחיד ל-`active` היה ה-auto-advance בתוך `submitForReview` של אותו עובד — לעובד בלי משימה נוכחית אין מה להגיש, אז המשימה (וגם ליקוי שהוקצה) נשארה «בתור» לתמיד. **תיקון (`state/tasks_engine.dart`):** `_promoteIfIdle` אחרי `createTask` ואחרי `assignTask` — אם לעובד אין `active`/`rejected`, המשימה הראשונה שלו בתור עוברת ל-`active` (+ פעמון). היצירה נשארת `pending` והקידום הוא כתיבה שנייה (ה-rules מתירים למעסיק ליצור רק `pending`; הפעמון בשרת נשען על עדכון pending→active). משימה בלי uid על שרת חי (ליקוי «לא-משויך») לא מקודמת. **באג שני שתוקן באותה הזדמנות:** ה-auto-advance זיהה עובד לפי האינדקס בלבד — בשרת כל העובדים האמיתיים חולקים אינדקס 0, אז קודמה משימה של עובד אחר; עכשיו `_sameWorker` (uid כשיש, אחרת אינדקס בין משימות בלי uid). טסט: `test/task_idle_worker_promote_test.dart`.
