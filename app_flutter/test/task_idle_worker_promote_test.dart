@@ -100,6 +100,28 @@ void main() {
       expect(_status(n, b), 'pending');
     });
 
+    test('assignTask: taking a worker\'s CURRENT task away starts their queue',
+        () {
+      final n = TasksNotifier(persist: false);
+      final a = n.createTask(name: 'a', assignedWorkerUid: 'wrk-9'); // active
+      final b = n.createTask(name: 'b', assignedWorkerUid: 'wrk-9'); // queued
+      n.assignTask(a, assignedWorkerUid: 'wrk-7');
+      expect(_status(n, a), 'active', reason: 'still current, now for wrk-7');
+      expect(_status(n, b), 'active', reason: 'wrk-9 was left idle');
+    });
+
+    test('assignTask: moving a QUEUED task away changes nothing for the rest',
+        () {
+      final n = TasksNotifier(persist: false);
+      final a = n.createTask(name: 'a', assignedWorkerUid: 'wrk-9'); // active
+      final b = n.createTask(name: 'b', assignedWorkerUid: 'wrk-9'); // queued
+      final c = n.createTask(name: 'c', assignedWorkerUid: 'wrk-9'); // queued
+      n.assignTask(b, assignedWorkerUid: 'wrk-7');
+      expect(_status(n, a), 'active');
+      expect(_status(n, b), 'active', reason: 'wrk-7 was idle');
+      expect(_status(n, c), 'pending', reason: 'wrk-9 is still busy with a');
+    });
+
     test('a worker proposal is untouched — it still waits for approval', () {
       final n = TasksNotifier(persist: false);
       final id = n.proposeTask(name: 'הצעה', worker: 1);

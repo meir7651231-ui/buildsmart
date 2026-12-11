@@ -799,6 +799,13 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     return id;
   }
 
+  /// Is [x] addressed to the same worker as [t]? The uid when [t] carries one,
+  /// else the demo int index among uid-less tasks.
+  static bool _sameWorker(TaskItem t, TaskItem x) =>
+      t.assignedWorkerUid.isNotEmpty
+          ? x.assignedWorkerUid == t.assignedWorkerUid
+          : x.assignedWorkerUid.isEmpty && x.worker == t.worker;
+
   /// Start a queued task when its worker is idle. A queued (`'pending'`) task
   /// only ever became `'active'` as the auto-advance inside [submitForReview] —
   /// i.e. when THAT worker submitted a current task. A worker with no current
@@ -816,13 +823,6 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
   /// separate write on purpose: `firestore.rules` only lets an employer CREATE
   /// with `status == 'pending'`, and the worker's server bell
   /// (`functions/src/taskNotifs.ts`) keys on the pending→active UPDATE.
-  /// Is [x] addressed to the same worker as [t]? The uid when [t] carries one,
-  /// else the demo int index among uid-less tasks.
-  static bool _sameWorker(TaskItem t, TaskItem x) =>
-      t.assignedWorkerUid.isNotEmpty
-          ? x.assignedWorkerUid == t.assignedWorkerUid
-          : x.assignedWorkerUid.isEmpty && x.worker == t.worker;
-
   void _promoteIfIdle(int id) {
     final t = _byId(id);
     if (t == null || t.status != 'pending') return;
@@ -832,6 +832,10 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     if (mine.any((x) => x.status == 'active' || x.status == 'rejected')) return;
     final next = mine.firstWhere((x) => x.status == 'pending');
     _patch(next.id, (x) => x.copyWith(status: 'active'));
+    // The local bell is keyed by the DEMO index → usernames. A uid-addressed
+    // task carries the 0 default index, so it would ring demo worker 0 on the
+    // contractor's own device; the real worker's bell is the server function.
+    if (next.assignedWorkerUid.isNotEmpty) return;
     _ref?.read(workerNotifsProvider.notifier).addForWorker(
           next.worker,
           emoji: '📋',
@@ -1002,6 +1006,17 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
   /// caller can move the demo index, stamp the uid, or both.
   void assignTask(int id, {int? worker, String? assignedWorkerUid}) {
     final uid = assignedWorkerUid?.trim();
+    // The worker LOSING the task: if it was their current one they are now
+    // idle, so their own queue must advance too (checked after the patch).
+    final before = _byId(id);
+    final vacated = before == null
+        ? null
+        : state
+            .where((x) =>
+                x.id != id &&
+                x.status == 'pending' &&
+                _sameWorker(before, x))
+            .firstOrNull;
     _patch(
       id,
       (t) => TaskItem(
@@ -1035,6 +1050,7 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     );
     // A queued task handed to an idle worker starts — see [_promoteIfIdle].
     _promoteIfIdle(id);
+    if (vacated != null) _promoteIfIdle(vacated.id);
   }
 
   /// SERVER-SWAP seam (Wave T1): bind the engine to the live Firestore-backed
