@@ -34,6 +34,7 @@ import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/contact_actions.dart';
 import 'package:buildsmart/widgets/help_target.dart';
+import 'package:buildsmart/widgets/order_ship_notes.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -1086,6 +1087,13 @@ class _CourierJobCard extends StatelessWidget {
                   // 📞/💬 — call / WhatsApp the contractor who placed the order
                   // (hidden when the order carries no phone — seed/legacy).
                   ContactActions(phone: order.customerPhone, compact: true),
+                  // 🏠/📝 — where to deliver + the buyer's notes (hidden when
+                  // the order carries neither — seed/legacy).
+                  OrderShipNotes(
+                    shipTo: order.shipTo,
+                    notes: order.notes,
+                    compact: true,
+                  ),
                   Text(
                     '🕒 נדרש: בתיאום · ${haul.ic} ${haul.name}',
                     style: const TextStyle(

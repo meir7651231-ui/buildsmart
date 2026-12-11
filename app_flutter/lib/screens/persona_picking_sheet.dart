@@ -29,6 +29,7 @@ import 'package:buildsmart/state/under_construction.dart';
 import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
+import 'package:buildsmart/widgets/order_ship_notes.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -119,6 +120,9 @@ class PersonaPickingSheet extends ConsumerWidget {
                   fontSize: 13,
                 ),
               ),
+              // 🏠/📝 — the store's FULL view of the delivery address + the
+              // buyer's notes (the order cards clamp them to 2 lines).
+              OrderShipNotes(shipTo: order.shipTo, notes: order.notes),
               const SizedBox(height: 2),
               Text(
                 'סטטוס: ${kOrderStageLabel[order.stage]}',

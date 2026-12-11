@@ -80,6 +80,10 @@ class SysOrdersNotifier extends StateNotifier<List<SysOrder>> {
       // Project the placer's phone so the store/courier card can show 📞/💬
       // (empty for seed/legacy orders → ContactActions hides itself).
       customerPhone: o.customerPhone,
+      // …and where to deliver + the buyer's notes for the courier (both captured
+      // at checkout; '' on seed/legacy orders → nothing extra is rendered).
+      shipTo: o.shipTo,
+      notes: o.notes,
     );
   }
 

@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #nightly-2026-12-11-courier-ship-notes — כתובת-המסירה והערות-לשליח מגיעות לשליח ולחנות (2026-12-11)
+**באג:** הקופה שומרת `shipTo`/`notes` על ה-`Order` (ומסנכרנת לשרת), אבל ההיטל לחנות/לשליח (`SysOrder` ב-`_toSysOrder`) השמיט אותם — השליח ראה רק את שם-הפרויקט. **תיקון (קריאה-בלבד, בלי שינוי ב-Firestore/rules):** `SysOrder.shipTo/notes` (ברירת-מחדל `''`) + היטל ב-`sys_orders.dart` + `widgets/order_ship_notes.dart` (🏠 כתובת למסירה · 📝 הערות לשליח; דיו theme-aware; FSI/PDI לטקסט-חופשי; הזמנה בלי אף אחד מהם → `SizedBox.shrink`). מוצג ב: כרטיס-משלוח ו-detail sheet של השליח · POD sheet · שני כרטיסי-ההזמנה בדשבורד-החנות (2 שורות) · תעודת-הליקוט (מלא). טסט: `test/order_ship_notes_reach_courier_test.dart`.
