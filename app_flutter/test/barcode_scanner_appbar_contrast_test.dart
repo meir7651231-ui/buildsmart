@@ -81,7 +81,8 @@ void main() {
         const ProviderScope(child: MaterialApp(home: BarcodeScanner())),
       );
       await t.pumpAndSettle();
-      expect(find.text('מפעיל מצלמה…'), findsOneWidget);
+      expect(find.textContaining('מפעיל מצלמה…'), findsOneWidget);
+      expect(find.textContaining('אפשר גם להקליד'), findsOneWidget);
     },
   );
 

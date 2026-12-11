@@ -73,8 +73,11 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
             (context, child) => const ColoredBox(
               color: Colors.black,
               child: Center(
+                // The camera may never start (a pending permission prompt, no
+                // plugin) — so point at the manual field here too.
                 child: Text(
-                  'מפעיל מצלמה…',
+                  'מפעיל מצלמה…\nאפשר גם להקליד את המק"ט בשדה שלמטה',
+                  textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white70, fontSize: 13.5),
                 ),
               ),
