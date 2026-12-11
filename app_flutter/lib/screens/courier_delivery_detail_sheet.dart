@@ -25,6 +25,7 @@ import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/contact_actions.dart';
+import 'package:buildsmart/widgets/order_ship_notes.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/toast.dart';
 import 'package:flutter/material.dart';
@@ -189,6 +190,12 @@ class CourierDeliveryDetailSheet extends ConsumerWidget {
               child: ContactActions(phone: order.customerPhone),
             ),
             _infoRow('📍 ${order.site}'),
+            // 🏠/📝 — the delivery address + the buyer's notes, in full.
+            OrderShipNotes(
+              shipTo: order.shipTo,
+              notes: order.notes,
+              bottomGap: BsTokens.space1,
+            ),
             _infoRow('${haul.ic} דורש ${haul.name}'),
             _infoRow('${order.items} פריטים · סה״כ ${fMoney(order.sum)}'),
             const SizedBox(height: BsTokens.space3),
