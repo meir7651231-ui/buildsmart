@@ -10,6 +10,8 @@ import 'package:buildsmart/screens/contractor_tools_sheets.dart';
 import 'package:buildsmart/screens/finance_hub_sheets.dart';
 import 'package:buildsmart/screens/login_sheet.dart' show showLoginSheet;
 import 'package:buildsmart/screens/order_notif_sheet.dart';
+import 'package:buildsmart/screens/persona_picking_sheet.dart'
+    show showContractorMissingDecisionSheet;
 import 'package:buildsmart/screens/role_request_sheet.dart'
     show showRoleRequestSheet;
 import 'package:buildsmart/state/app_profile.dart'
@@ -25,6 +27,8 @@ import 'package:buildsmart/state/intel/intel_bus.dart';
 import 'package:buildsmart/state/intel/intel_events.dart';
 import 'package:buildsmart/state/orders_engine.dart';
 import 'package:buildsmart/state/org_gates.dart' show featOn, modOn;
+import 'package:buildsmart/state/persona_fulfillment.dart'
+    show fulfillmentProvider;
 import 'package:buildsmart/state/projects_engine.dart';
 import 'package:buildsmart/state/share_seam.dart';
 import 'package:buildsmart/state/smart_cart.dart';
@@ -3861,6 +3865,23 @@ class _OrdersList extends ConsumerWidget {
     }
     // rating / distance: no meaningful equivalent for orders; preserve order.
 
+    // #contractor-missing-decision — a held row shows 'פריט חסר' in place of
+    // its stage label, so the search must match that label too. Watched only
+    // while searching, keyed on the joined held ids (no unrelated rebuilds).
+    final heldIds =
+        query.isEmpty
+            ? const <String>{}
+            : ref
+                .watch(
+                  fulfillmentProvider.select(
+                    (m) => allOrders
+                        .where((o) => m[o.id]?.heldForMissing ?? false)
+                        .map((o) => o.id)
+                        .join('\n'),
+                  ),
+                )
+                .split('\n')
+                .toSet();
     final orders =
         query.isEmpty
             ? allOrders
@@ -3869,7 +3890,8 @@ class _OrdersList extends ConsumerWidget {
                   (o) =>
                       o.id.toLowerCase().contains(query) ||
                       o.items.toLowerCase().contains(query) ||
-                      o.stageLabel.toLowerCase().contains(query),
+                      o.stageLabel.toLowerCase().contains(query) ||
+                      (heldIds.contains(o.id) && 'פריט חסר'.contains(query)),
                 )
                 .toList();
 
@@ -3896,14 +3918,45 @@ class _OrdersHidden extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: SizedBox(
-          height: constraints.maxHeight,
+    // #contractor-missing-decision — hiding the purchase history must not hide
+    // a supplier hold: an order held for a missing item stays reachable through
+    // a compact notice above the privacy gate. The select key is the joined
+    // held ids, so unrelated fulfillment changes (picks, PODs) do not rebuild.
+    final orderIds = [for (final o in ref.watch(storeOrdersProvider)) o.id];
+    final heldKey = ref.watch(
+      fulfillmentProvider.select(
+        (m) => orderIds
+            .where((id) => m[id]?.heldForMissing ?? false)
+            .join('\n'),
+      ),
+    );
+    final heldIds = heldKey.isEmpty ? const <String>[] : heldKey.split('\n');
+    // Slivers (not a fixed-height box): the notice(s) and the privacy message
+    // share ONE scrollable, so nothing overflows on short viewports or at large
+    // text scales; with no held order the message is centred exactly as before.
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        if (heldIds.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+            sliver: SliverList.separated(
+              itemCount: heldIds.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              itemBuilder: (context, i) => _MissingDecisionCard(
+                key: ValueKey('missing-notice-${heldIds[i]}'),
+                orderId: heldIds[i],
+                showOrderId: true,
+                // Opens the decision directly: the order sheet is not on
+                // offer while the purchase history is hidden.
+              ),
+            ),
+          ),
+        SliverFillRemaining(
+          hasScrollBody: false,
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -3932,29 +3985,223 @@ class _OrdersHidden extends ConsumerWidget {
                   CfgVisible(
                     'store_screen.orders_hidden_show',
                     child: OutlinedButton(
-                    onPressed: () => ref
-                        .read(storeSettingsProvider.notifier)
-                        .update((s) => s.copyWith(purchaseHistory: true)),
-                    child: const CfgText('store_screen.orders_hidden_show', 'הצג היסטוריה'),
-                  ),
+                      onPressed: () => ref
+                          .read(storeSettingsProvider.notifier)
+                          .update((s) => s.copyWith(purchaseHistory: true)),
+                      child: const CfgText(
+                        'store_screen.orders_hidden_show',
+                        'הצג היסטוריה',
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+// ─── #contractor-missing-decision — held-for-missing entry points ─────────────
+
+/// Amber "missing item" palette, theme-aware. Light = the supplier dashboard's
+/// held pill surface (`#FFF4D6`, store_dashboard_screen.dart) with a darker ink
+/// than its `#8A6D00` (4.49:1 — just under AA): `#6B5400` on `#FFF4D6` = 6.62:1.
+/// Dark = `#FFE08A` on `#3A2E0A` = 10.34:1. The action button inverts the pair
+/// (white on `#6B5400` = 7.26:1 · `#3A2E0A` on `#FFE08A` = 10.34:1).
+({Color bg, Color fg, Color border, Color actionBg, Color actionFg})
+_missingAmber(BuildContext context) {
+  return Theme.of(context).brightness == Brightness.dark
+      ? (
+        bg: const Color(0xFF3A2E0A),
+        fg: const Color(0xFFFFE08A),
+        border: const Color(0xFF8A6D00),
+        actionBg: const Color(0xFFFFE08A),
+        actionFg: const Color(0xFF3A2E0A),
+      )
+      : (
+        bg: const Color(0xFFFFF4D6),
+        fg: const Color(0xFF6B5400),
+        border: const Color(0xFFE0C36A),
+        actionBg: const Color(0xFF6B5400),
+        actionFg: Colors.white,
+      );
+}
+
+/// The 'פריט חסר' status pill — replaces the stage pill on a held order (row,
+/// and [large] in the order sheet header). Same metrics, weight and alpha
+/// border as the neighbouring stage pill.
+class _MissingPill extends StatelessWidget {
+  const _MissingPill({this.large = false});
+
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _missingAmber(context);
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: large ? 10 : 8,
+        vertical: large ? 4 : 2,
+      ),
+      decoration: BoxDecoration(
+        color: c.bg,
+        borderRadius: BorderRadius.circular(large ? 20 : 10),
+        border: Border.all(color: c.fg.withValues(alpha: 0.4)),
+      ),
+      child: Text(
+        'פריט חסר',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: c.fg,
+          fontSize: large ? 12 : 11,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
 }
 
-class _OrderRow extends StatelessWidget {
+/// Amber 'פריט חסר — נדרשת החלטה' banner + the 'טיפול בפריט החסר' action that
+/// opens the contractor decision sheet for [orderId]. Used above the lines of
+/// the order sheet, and (with [showOrderId]) as the compact notice above the
+/// purchase-history privacy gate.
+class _MissingDecisionCard extends StatelessWidget {
+  const _MissingDecisionCard({
+    required this.orderId,
+    this.showOrderId = false,
+    this.liveRegion = false,
+    super.key,
+  });
+
+  final String orderId;
+
+  /// Name the order under the title — needed where the card stands alone (the
+  /// privacy-gate notice); redundant inside the order's own sheet.
+  final bool showOrderId;
+
+  /// Announce on appearance — only for the single banner inside an open order
+  /// sheet, not for each card of the privacy-gate list.
+  final bool liveRegion;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _missingAmber(context);
+    return Semantics(
+      container: true,
+      liveRegion: liveRegion,
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 12),
+        decoration: BoxDecoration(
+          color: c.bg,
+          borderRadius: BorderRadius.circular(BsTokens.radiusCard),
+          border: Border.all(color: c.border),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const ExcludeSemantics(
+                  child: Text('⚠️', style: TextStyle(fontSize: 16)),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'פריט חסר — נדרשת החלטה',
+                    style: TextStyle(
+                      color: c.fg,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (showOrderId) ...[
+              const SizedBox(height: 2),
+              Text(
+                'הזמנה $orderId',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: c.fg, fontSize: 13),
+              ),
+            ],
+            const SizedBox(height: 10),
+            FilledButton(
+              onPressed:
+                  () => showContractorMissingDecisionSheet(
+                    context,
+                    orderId,
+                    // Back to the caller once the hold is released — its
+                    // banner / notice is already gone.
+                    popWhenResolved: true,
+                  ),
+              style: FilledButton.styleFrom(
+                backgroundColor: c.actionBg,
+                foregroundColor: c.actionFg,
+                minimumSize: const Size(48, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(BsTokens.radiusPill),
+                ),
+              ),
+              child: Text(
+                'טיפול בפריט החסר',
+                semanticsLabel: 'טיפול בפריט החסר · הזמנה $orderId',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OrderRow extends ConsumerWidget {
   const _OrderRow({required this.order});
   final _Order order;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // #contractor-missing-decision — the supplier flagged a line 'חסר' and is
+    // blocked until the contractor decides. `select` on this order's flag only,
+    // so a pick/POD on any other order does not rebuild every row.
+    final held = ref.watch(
+      fulfillmentProvider.select(
+        (m) => m[order.id]?.heldForMissing ?? false,
+      ),
+    );
+    final row = _row(context, held);
+    if (!held) return row;
+    // One merged node: a button whose label leads with the required decision
+    // (the pill itself is excluded — the label already says it).
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        label: 'פריט חסר — נדרשת החלטה',
+        child: row,
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, bool held) {
     return InkWell(
+      // Held or not, the row opens the ordinary order sheet; while held, that
+      // sheet leads with the missing-item banner + its decision action.
       onTap:
           () => showModalBottomSheet<void>(
             context: context,
@@ -3984,26 +4231,36 @@ class _OrderRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
+                  // Wrap (not Row): id at the start, time at the end on one
+                  // line; on a narrow screen / large text scale the time drops
+                  // to its own line instead of overflowing.
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        Text(
                           order.id,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: Theme.of(context).brightness ==
+                                    Brightness.dark
+                                ? Theme.of(context).colorScheme.onSurface
+                                : BsTokens.inkLight,
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ),
-                      Text(
-                        order.time,
-                        style: const TextStyle(
-                          color: Color(0xFF888888),
-                          fontSize: 12,
+                        Text(
+                          order.time,
+                          style: const TextStyle(
+                            color: Color(0xFF888888),
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 3),
                   Row(
@@ -4019,6 +4276,9 @@ class _OrderRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      if (held)
+                        const ExcludeSemantics(child: _MissingPill())
+                      else
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -4062,6 +4322,15 @@ class _OrderSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Theme-aware ink: the sheet surface turns dark in dark mode.
+    // Light keeps the original literals byte-for-byte.
+    final sheetDark = Theme.of(context).brightness == Brightness.dark;
+    final sheetInk = sheetDark
+        ? Theme.of(context).colorScheme.onSurface
+        : BsTokens.inkLight;
+    final sheetMuted = sheetDark
+        ? Theme.of(context).colorScheme.onSurfaceVariant
+        : const Color(0xFF555555);
     // Look up the live engine order to get its persisted line items, shipTo,
     // and notes. Null = order not (yet) in engine (should not happen).
     final engineOrders = ref.watch(ordersEngineProvider);
@@ -4081,6 +4350,13 @@ class _OrderSheet extends ConsumerWidget {
     final lineSubtotal = lines.fold<int>(0, (s, l) => s + l.price);
     final grandTotal = engineOrder?.sum ?? lineSubtotal;
     final extras = grandTotal - lineSubtotal;
+    // #contractor-missing-decision — live hold flag for THIS order only; the
+    // banner below disappears the moment the last pending line is decided.
+    final held = ref.watch(
+      fulfillmentProvider.select(
+        (m) => m[order.id]?.heldForMissing ?? false,
+      ),
+    );
     // gate 32: wrap in a scroll view so the order sheet never overflows on
     // short viewports (was a 3.6px RenderFlex overflow at the test viewport).
     return SingleChildScrollView(
@@ -4105,13 +4381,17 @@ class _OrderSheet extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     'הזמנה ${order.id}',
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: sheetInk,
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
+                // Held ⇒ the header agrees with the banner below.
+                if (held)
+                  const _MissingPill(large: true)
+                else
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -4150,8 +4430,8 @@ class _OrderSheet extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       shipTo,
-                      style: const TextStyle(
-                        color: Color(0xFF555555),
+                      style: TextStyle(
+                        color: sheetMuted,
                         fontSize: 12,
                       ),
                     ),
@@ -4169,14 +4449,18 @@ class _OrderSheet extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       notes,
-                      style: const TextStyle(
-                        color: Color(0xFF555555),
+                      style: TextStyle(
+                        color: sheetMuted,
                         fontSize: 12,
                       ),
                     ),
                   ),
                 ],
               ),
+            ],
+            if (held) ...[
+              const SizedBox(height: 12),
+              _MissingDecisionCard(orderId: order.id, liveRegion: true),
             ],
             const SizedBox(height: 12),
             const Divider(color: Color(0xFFF5F5F5), height: 1),
@@ -4204,8 +4488,8 @@ class _OrderSheet extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           line.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: sheetInk,
                             fontSize: 14,
                           ),
                         ),
@@ -4220,8 +4504,8 @@ class _OrderSheet extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Text(
                         _price(line.price),
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: sheetInk,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -4262,19 +4546,19 @@ class _OrderSheet extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const CfgText(
+                CfgText(
                   'store_screen.order_total',
                   'סה"כ',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: sheetInk,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   order.total,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: sheetInk,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
@@ -4282,13 +4566,13 @@ class _OrderSheet extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 20),
-            const Align(
+            Align(
               alignment: Alignment.centerRight,
               child: CfgText(
                 'shop.tracking.title',
                 '🚛 מעקב הזמנה',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: sheetInk,
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
