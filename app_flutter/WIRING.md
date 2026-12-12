@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #rest-poll-keep-last — כשל-חולף ב-polling של REST לא מרוקן צרכנים (2026-12-12)
+`EdgeRestCollectionSource.snapshots()`: כשל-חולף (רשת/5xx/גוף-פגום) אחרי קריאה טובה ⇒ לא נפלט כלום (הזמנות/צ׳אט/מילון שומרים תמונה אחרונה); ריק רק לפני קריאה טובה ראשונה או ב-401/403. בקר מפורש במקום async* ⇒ ביטול עוצר דגימה גם בזמן כשל. `edge_poll_keeps_last_good_test` 15/15.

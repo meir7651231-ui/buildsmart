@@ -9,6 +9,8 @@
 // אחרת listDocs לאוסף-שלם). כתיבה-בלבד (roleRequests/users) עוברת בלי scope
 // ו-snapshots לא-נצרך שם.
 
+import 'dart:async';
+
 import 'package:buildsmart/data/edge/firestore_rest.dart';
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart'
     show RemoteCollectionSource, RemoteDoc;
@@ -49,16 +51,42 @@ class EdgeRestCollectionSource implements RemoteCollectionSource {
   }
 
   @override
-  Stream<List<RemoteDoc>> snapshots() async* {
-    // קריאה מיידית ואז polling; כשל (רשת/הרשאה) ⇒ רשימה-ריקה, לא קריסה.
-    while (true) {
-      try {
-        yield await _read();
-      } on Object {
-        yield const <RemoteDoc>[];
+  Stream<List<RemoteDoc>> snapshots() {
+    // קריאה מיידית ואז polling. כשל-חולף (רשת/5xx/גוף-פגום) אחרי קריאה טובה ⇒
+    // לא פולטים כלום (הצרכן שומר את התמונה האחרונה — לא מרוקנים הזמנות/צ׳אט).
+    // ריק נפלט רק: (א) לפני קריאה טובה ראשונה (‏first לא נתקע · users חסום ⇒
+    // ריק) · (ב) 401/403 (התנתקות/אובדן-הרשאה). בקר מפורש ולא async*: ביטול
+    // נבדק שם רק ב-yield, ומסלול בלי-yield היה ממשיך לדגום אחרי ביטול.
+    late final StreamController<List<RemoteDoc>> out;
+    var cancelled = false;
+    Future<void> poll() async {
+      var hasGood = false;
+      while (!cancelled) {
+        // מושהה ⇒ לא דוגמים (כמו ה-backpressure של הגנרטור), רק ממתינים.
+        if (!out.isPaused) {
+          try {
+            final docs = await _read();
+            if (cancelled) return;
+            hasGood = true;
+            out.add(docs);
+          } on Object catch (e) {
+            if (cancelled) return;
+            final denied = e is FirestoreRestException &&
+                (e.status == 401 || e.status == 403);
+            if (denied) hasGood = false;
+            if (!hasGood) out.add(const <RemoteDoc>[]);
+          }
+        }
+        // תמיד ממתינים בין דגימות — גם בכשל (אין לולאה-חמה).
+        await Future<void>.delayed(pollInterval);
       }
-      await Future<void>.delayed(pollInterval);
     }
+
+    out = StreamController<List<RemoteDoc>>(
+      onListen: poll,
+      onCancel: () => cancelled = true,
+    );
+    return out.stream;
   }
 
   @override
