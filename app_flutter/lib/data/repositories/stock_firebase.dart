@@ -42,10 +42,14 @@
 // background Firestore `set`.
 //
 // SEED CONTRACT (offline-first, fresh-backend-safe):
-//   • the cache is BORN with `kStockDemo` mapped to `STK-##` items (the 📦 screen
-//     is non-empty before snapshot 1 — identical 11 rows to the local path);
-//   • a FIRST snapshot that arrives EMPTY (fresh Firestore) → `pushCacheToRemote`
-//     seeds the backend from that seed (the 11 inventory rows appear server-side);
+//   • LIVE server (`useFirebaseBackend && !kSeedFreshBackend`) → the cache is
+//     BORN EMPTY: no demo row is ever shown to a real user, and `move` (look-up
+//     by name over the cache) can never write a demo `STK-##` doc into the real
+//     collection. An empty first snapshot stays honest-empty, nothing is pushed.
+//   • demo / tests / dev-seed (`SEED_FRESH_BACKEND`) → unchanged: the cache is
+//     BORN with `kStockDemo` mapped to `STK-##` items (identical 11 rows to the
+//     local path), and a FIRST snapshot that arrives EMPTY → `pushCacheToRemote`
+//     seeds the backend from that seed;
 //   • doc-id order = seed order, so `sortBy` re-imposes seed order after every
 //     snapshot (Firestore returns docs in doc-id order = `STK-00…STK-10`).
 //
@@ -53,6 +57,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:buildsmart/data/phaseb_seeds.dart' show kStockDemo;
+import 'package:buildsmart/data/repositories/backend.dart'
+    show kSeedFreshBackend, useFirebaseBackend;
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart';
 import 'package:buildsmart/data/repositories/stock_repository.dart';
 import 'package:buildsmart/data/supplier_data.dart'
@@ -115,21 +121,38 @@ class FirebaseStockRepository extends FirestoreCachedRepo<StockItem>
   /// Firebase-free / in tests), the org [toDoc] stamps as `orgId` — GUARDED
   /// (only when non-empty), the C2 `ownerUid` discipline
   /// (`customers_firebase.dart`).
-  FirebaseStockRepository({RemoteCollectionSource? source, String orgId = ''})
-      : _orgId = orgId,
+  ///
+  /// [live] / [seedFresh] are the demo-seed seam (null = the real flags
+  /// [useFirebaseBackend] / [kSeedFreshBackend]); tests inject them. See [seed].
+  FirebaseStockRepository({
+    RemoteCollectionSource? source,
+    String orgId = '',
+    bool? live,
+    bool? seedFresh,
+  })  : _orgId = orgId,
+        // Initialised BEFORE super(...): the base constructor body reads [seed].
+        _live = live ?? useFirebaseBackend,
+        _seedFresh = seedFresh ?? kSeedFreshBackend,
         super(source ?? FirestoreCollectionSource('stock'));
 
   /// stage-3.3 St3 — the session org claim [toDoc] stamps as `orgId` ('' = no
   /// claim, nothing to stamp).
   final String _orgId;
 
+  /// Whether this repo runs against the real server / the dev seed opt-in.
+  final bool _live;
+  final bool _seedFresh;
+
   // ── base contract: seed · mapping · ordering · fresh-backend hook ───────────
 
   /// The 11-row inventory seed mapped to `STK-##` items in SEED ORDER. Lifted
   /// from [kStockDemo] (the single seed source of truth) so the cache is born
   /// with the exact same inventory the local path starts from — identical 11 rows.
+  /// On a LIVE server (not the dev seed opt-in) the genesis is EMPTY: demo rows
+  /// must never be shown to — or written by (`move`) — a real user.
   @override
-  List<StockItem> get seed => _seedItems;
+  List<StockItem> get seed =>
+      (_live && !_seedFresh) ? const <StockItem>[] : _seedItems;
 
   /// doc-id = the surrogate `STK-##` (== `sku`). Hebrew names with `/` can NOT be
   /// doc-ids, so the surrogate is the id everywhere the base writes/de-dups.

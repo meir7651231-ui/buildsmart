@@ -24,11 +24,15 @@
 // the local path stays the source of those aggregates.
 //
 // SEED CONTRACT (offline-first, fresh-backend-safe) — same shape as the pilot:
-//   • the cache is BORN with the four seed customers (`mgrCustomerList()` over
-//     `kManagerOrderSeed`) so the app is non-empty before snapshot 1 — byte-for-byte
-//     the list `LocalCustomersRepository.all()` returns on the seed engine;
-//   • a FIRST snapshot that arrives EMPTY (fresh Firestore) → `pushCacheToRemote`
-//     seeds the backend from that seed (the four legacy customers appear server-side);
+//   • LIVE server (`useFirebaseBackend && !kSeedFreshBackend`) → the cache is
+//     BORN EMPTY: the four demo customers never reach a real manager's list,
+//     dashboard, copilot grounding, search or the `computeCredit` fallback. An
+//     empty first snapshot stays honest-empty, nothing is pushed.
+//   • demo / tests / dev-seed (`SEED_FRESH_BACKEND`) → unchanged: the cache is
+//     BORN with the four seed customers (`mgrCustomerList()` over
+//     `kManagerOrderSeed`) — byte-for-byte `LocalCustomersRepository.all()` on
+//     the seed engine — and a FIRST snapshot that arrives EMPTY →
+//     `pushCacheToRemote` seeds the backend from that seed;
 //
 // FIELD MAPPING (Dart `ManagerCustomer` ⇄ Firestore doc) per
 // `knowledge/firestore-schema.md` `customers/{id} {name, phone, creditLimit, used,
@@ -63,7 +67,8 @@
 // Comment density/voice mirrors `orders_firebase.dart` — the S2.3 template.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import 'package:buildsmart/data/repositories/backend.dart' show kServerCallables;
+import 'package:buildsmart/data/repositories/backend.dart'
+    show kSeedFreshBackend, kServerCallables, useFirebaseBackend;
 import 'package:buildsmart/data/repositories/customers_repository.dart';
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart';
 import 'package:buildsmart/data/repositories/order_functions.dart';
@@ -96,16 +101,24 @@ class FirebaseCustomersRepository extends FirestoreCachedRepo<ManagerCustomer>
   /// Firebase-free / in tests), the org [toDoc] stamps as `orgId` — GUARDED
   /// (only when non-empty), the same taken-at-construction discipline as
   /// [ownerUid].
+  ///
+  /// [live] / [seedFresh] are the demo-seed seam (null = the real flags
+  /// [useFirebaseBackend] / [kSeedFreshBackend]); tests inject them. See [seed].
   FirebaseCustomersRepository({
     RemoteCollectionSource? source,
     bool? serverCallables,
     OrderFunctionsGateway? functions,
     String ownerUid = '',
     String orgId = '',
+    bool? live,
+    bool? seedFresh,
   })  : _serverCallables = serverCallables,
         _functions = functions,
         _ownerUid = ownerUid,
         _orgId = orgId,
+        // Initialised BEFORE super(...): the base constructor body reads [seed].
+        _live = live ?? useFirebaseBackend,
+        _seedFresh = seedFresh ?? kSeedFreshBackend,
         super(source ?? FirestoreCollectionSource('customers'));
 
   /// A13 — null means "use the compile-time default" ([kServerCallables]).
@@ -121,14 +134,21 @@ class FirebaseCustomersRepository extends FirestoreCachedRepo<ManagerCustomer>
   /// claim, nothing to stamp).
   final String _orgId;
 
+  /// Whether this repo runs against the real server / the dev seed opt-in.
+  final bool _live;
+  final bool _seedFresh;
+
   // ── base contract: seed · mapping · ordering · fresh-backend hook ───────────
 
   /// The cache is born with the four seed customers — `mgrCustomerList()` folded
   /// over `kManagerOrderSeed` (the no-arg fold is exactly what
   /// `LocalCustomersRepository.all()` returns on the seed engine). Identical
   /// genesis numbers to the local path, so the app is non-empty before snapshot 1.
+  /// On a LIVE server (not the dev seed opt-in) the genesis is EMPTY: demo
+  /// customers must never be shown to a real manager as their own.
   @override
-  List<ManagerCustomer> get seed => mgrCustomerList();
+  List<ManagerCustomer> get seed =>
+      (_live && !_seedFresh) ? const <ManagerCustomer>[] : mgrCustomerList();
 
   /// doc-id = the buyer name (the natural key — `byName` keys on it and the
   /// aggregate groups by buyer `who`/name).

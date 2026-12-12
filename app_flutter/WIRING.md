@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #live-stock-customers-seed — stock/customers נולדים ריקים בשרת חי (2026-12-12)
+**תיקון:** ב-live (`useFirebaseBackend && !kSeedFreshBackend`) ה-`seed` של `FirebaseStockRepository`/`FirebaseCustomersRepository` ריק — אין יותר 11 שורות מלאי דמו (STK-00..10) / 4 לקוחות דמו למשתמש אמיתי, ו-`move()` לא כותב שורת דמו לאוסף האמיתי. דמו/טסטים/`SEED_FRESH_BACKEND` ללא שינוי. seam לכל repo (`live`/`seedFresh`), בלי לגעת ב-`firestore_cached_repo.dart`. טסטים: `live_stock_no_demo_seed_test` + `live_customers_no_demo_seed_test`.
