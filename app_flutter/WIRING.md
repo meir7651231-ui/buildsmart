@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #contractor-missing-decision — כניסת הקבלן להחלטת פריט-חסר (2026-12-12)
+**store_screen.dart (הזמנות):** `showContractorMissingDecisionSheet` קיבל קורא — שורת הזמנה מוחזקת (`heldForMissing`) מציגה תג `פריט חסר` ונפתחת לגיליון ההזמנה הרגיל, שבראשו תג + באנר `פריט חסר — נדרשת החלטה` + `טיפול בפריט החסר` → גיליון ההחלטה (נסגר לבד כשההחזקה משתחררת) · הודעה מעל שער הפרטיות כש"היסטוריית רכישות" כבויה (פותחת את ההחלטה ישירות) · חיפוש `פריט חסר` מוצא הזמנות מוחזקות. **persona_picking_sheet.dart:** גיליון ההחלטה של הקבלן theme-aware (dark קריא). מגבלה: ההחזקה מקומית (SharedPreferences) — אין סנכרון/התראה בין מכשירים. test/contractor_missing_decision_test.dart.

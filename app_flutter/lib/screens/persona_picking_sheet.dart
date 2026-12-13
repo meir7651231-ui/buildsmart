@@ -572,6 +572,7 @@ void showContractorMissingDecisionSheet(
   BuildContext context,
   String orderId, {
   VoidCallback? onCancelOrder,
+  bool popWhenResolved = false,
 }) {
   showModalBottomSheet<void>(
     context: context,
@@ -585,6 +586,7 @@ void showContractorMissingDecisionSheet(
       child: ContractorMissingDecisionSheet(
         orderId: orderId,
         onCancelOrder: onCancelOrder,
+        popWhenResolved: popWhenResolved,
       ),
     ),
   );
@@ -598,6 +600,7 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
   const ContractorMissingDecisionSheet({
     required this.orderId,
     this.onCancelOrder,
+    this.popWhenResolved = false,
     super.key,
   });
 
@@ -607,6 +610,11 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
   /// (the fulfillment notifier does not expose an order-cancel yet).
   final VoidCallback? onCancelOrder;
 
+  /// When true the sheet closes itself once the LAST pending line is decided
+  /// (the caller's own surface already reflects the release live). Default
+  /// false keeps the in-sheet '✓ ההחלטה התקבלה' confirmation.
+  final bool popWhenResolved;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(sysOrdersProvider);
@@ -614,6 +622,17 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
     final order = idx < 0 ? null : orders[idx];
     final f = ref.watch(fulfillmentProvider)[orderId] ?? const Fulfillment();
     final fn = ref.read(fulfillmentProvider.notifier);
+    final c = _decisionColors(context);
+    // Close after the decision that released the hold (see [popWhenResolved]).
+    void popIfResolved() {
+      if (!popWhenResolved) return;
+      final held = ref.read(fulfillmentProvider)[orderId]?.heldForMissing;
+      if (held ?? false) return;
+      // Only pop while this sheet is the top route (a late second tap must not
+      // pop the order sheet underneath).
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      Navigator.of(context).pop();
+    }
     final pending = order == null
         ? const <int>[]
         : [
@@ -639,12 +658,12 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
             const SizedBox(height: BsTokens.space2),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: CfgText(
                     'persona_picking_sheet.t06',
                     'פריט חסר — נדרשת החלטה',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: c.ink,
                       fontWeight: FontWeight.w800,
                       fontSize: 18,
                     ),
@@ -658,30 +677,28 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
                     minWidth: 48,
                     minHeight: 48,
                   ),
-                  icon: const Icon(
-                    Icons.close,
-                    color: BsTokens.mutedLight,
-                  ),
+                  icon: Icon(Icons.close, color: c.muted),
                 ),
               ],
             ),
             const SizedBox(height: BsTokens.space2),
             if (order == null)
-              const CfgText(
+              CfgText(
                 'persona_picking_sheet.t07',
                 'ההזמנה אינה זמינה עוד',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                style: TextStyle(color: c.muted, fontSize: 14),
               )
             else ...[
-              _decisionRow('הזמנה: ${order.id} · ${order.site}'),
+              _decisionRow(c, 'הזמנה: ${order.id} · ${order.site}'),
               if (pending.isEmpty)
-                const _Banner(
+                _Banner(
                   text: '✓ ההחלטה התקבלה — הספק ממשיך בליקוט (תיקון בוצע)',
-                  bg: Color(0xFFD7F5DF),
-                  fg: Color(0xFF1F8A4C),
+                  bg: c.okBg,
+                  fg: c.okFg,
                 )
               else ...[
                 _decisionRow(
+                  c,
                   'הספק עצר את הליקוט — יש לבחור לכל פריט חסר: החלפה או הסרה, '
                   'או לבטל את ההזמנה כולה.',
                 ),
@@ -697,6 +714,7 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
                         '🔁 ההחלטה נשלחה לספק — '
                         '"${order.lines[i].name}" יוחלף במוצר חלופי',
                       );
+                      popIfResolved();
                     },
                     onRemove: () {
                       fn.proceedWithout(orderId, i);
@@ -705,6 +723,7 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
                         'הפריט "${order.lines[i].name}" הוסר — '
                         'הספק ממשיך בליקוט',
                       );
+                      popIfResolved();
                     },
                   ),
                 // The "cancel whole order" action. When wired (onCancelOrder !=
@@ -735,7 +754,7 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     side: BorderSide(
                       color: onCancelOrder == null
-                          ? const Color(0xFFE0E0E0)
+                          ? c.hairline
                           : BsTokens.brandDark,
                     ),
                     shape: RoundedRectangleBorder(
@@ -747,9 +766,7 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
                         ? '🚫 ביטול ההזמנה כולה — בקרוב'
                         : '🚫 בטל את ההזמנה כולה',
                     style: TextStyle(
-                      color: onCancelOrder == null
-                          ? BsTokens.mutedLight
-                          : BsTokens.brandDark,
+                      color: onCancelOrder == null ? c.muted : c.danger,
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
@@ -765,7 +782,59 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
   }
 }
 
-Widget _decisionRow(String text) => Padding(
+/// Theme-aware foregrounds/surfaces for the contractor decision sheet. LIGHT
+/// keeps the original literals, except the two that failed AA on their
+/// background (resolved-banner green, cancel-order orange text). DARK swaps to
+/// the dark tokens so nothing is dark-ink-on-dark-surface (sheet bg =
+/// `colorScheme.surface` = `BsTokens.cardDark` #1F1A13 in dark).
+({
+  Color ink,
+  Color muted,
+  Color panel,
+  Color hairline,
+  Color amber,
+  Color okBg,
+  Color okFg,
+  Color danger,
+})
+_decisionColors(BuildContext context) {
+  return Theme.of(context).brightness == Brightness.dark
+      ? (
+        ink: BsTokens.inkDark, // 14.97:1 on #1F1A13 · 13.15:1 on panel
+        muted: BsTokens.mutedDark, // 6.55:1
+        panel: const Color(0xFF2B251C),
+        hairline: const Color(0xFF4A4238),
+        amber: const Color(0xFFFFE08A), // 13.40:1
+        okBg: const Color(0xFF12351F),
+        okFg: const Color(0xFF9FE3B5), // 9.09:1 on okBg
+        danger: const Color(0xFFFF9A5C), // 8.25:1
+      )
+      : (
+        ink: BsTokens.inkLight, // 17.40:1 on white · 16.67:1 on panel
+        muted: BsTokens.mutedLight, // 5.71:1
+        panel: BsTokens.bgLight,
+        hairline: const Color(0xFFE0E0E0),
+        amber: const Color(0xFF8A6D00), // 4.92:1
+        okBg: const Color(0xFFD7F5DF),
+        okFg: const Color(0xFF176B3A), // 5.63:1 (was #1F8A4C · 3.75:1)
+        danger: const Color(0xFFB84A08), // 5.22:1 (was brandDark · 3.94:1)
+      );
+}
+
+Widget _decisionRow(
+  ({
+    Color ink,
+    Color muted,
+    Color panel,
+    Color hairline,
+    Color amber,
+    Color okBg,
+    Color okFg,
+    Color danger,
+  })
+  c,
+  String text,
+) => Padding(
   padding: const EdgeInsets.only(bottom: BsTokens.space2),
   child: Container(
     width: double.infinity,
@@ -774,13 +843,10 @@ Widget _decisionRow(String text) => Padding(
       vertical: BsTokens.space3,
     ),
     decoration: BoxDecoration(
-      color: BsTokens.bgLight,
+      color: c.panel,
       borderRadius: BorderRadius.circular(BsTokens.radiusCard),
     ),
-    child: Text(
-      text,
-      style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
-    ),
+    child: Text(text, style: TextStyle(color: c.ink, fontSize: 13.5)),
   ),
 );
 
@@ -801,6 +867,8 @@ class _DecisionLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = _decisionColors(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(bottom: BsTokens.space2),
       child: Container(
@@ -808,15 +876,17 @@ class _DecisionLine extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(
+            color: dark ? c.hairline : const Color(0xFFEDEDED),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               name,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: c.ink,
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
@@ -824,10 +894,7 @@ class _DecisionLine extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               'כמות: $qty · ⏳ הספק ממתין להחלטתך',
-              style: const TextStyle(
-                color: Color(0xFF8A6D00),
-                fontSize: 12.5,
-              ),
+              style: TextStyle(color: c.amber, fontSize: 12.5),
             ),
             const SizedBox(height: BsTokens.space2),
             Row(
@@ -866,17 +933,17 @@ class _DecisionLine extends StatelessWidget {
                       onPressed: onRemove,
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 13),
-                        side: const BorderSide(color: Color(0xFFE0E0E0)),
+                        side: BorderSide(color: c.hairline),
                         shape: RoundedRectangleBorder(
                           borderRadius:
                               BorderRadius.circular(BsTokens.radiusPill),
                         ),
                       ),
-                      child: const CfgText(
+                      child: CfgText(
                         'persona_picking_sheet.t09',
                         'הסר מההזמנה',
                         style: TextStyle(
-                          color: BsTokens.inkLight,
+                          color: c.ink,
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
                         ),
