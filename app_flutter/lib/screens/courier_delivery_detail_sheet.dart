@@ -435,12 +435,17 @@ class _CourierDeliveryDetailSheetState
       // The dialog opened a second staleness window — re-verify.
       if (!_isLive(order)) return;
     }
+    // #103: capture the long-lived container BEFORE the clock await — the
+    // advance/reward are business facts and must land even if the sheet is
+    // dismissed mid-write (a disposed WidgetRef can't be read). Only the
+    // toast at the end stays gated on `mounted`.
+    final c = ProviderScope.containerOf(context, listen: false);
     // #86.6 (F-1): ברגע המסירה — ייחוס per-שליח על רשומת ה-fulfillment.
     // נחתם רק כשסשן שליח מחובר; אחרת courierUser נשאר null בכנות.
     if (wasTransit) {
-      final s = ref.read(boardAuthProvider);
+      final s = c.read(boardAuthProvider);
       if (s != null && s.role == BoardRole.courier) {
-        ref
+        c
             .read(fulfillmentProvider.notifier)
             .stampCourier(order.id, s.username);
       }
@@ -451,16 +456,18 @@ class _CourierDeliveryDetailSheetState
       order.id,
       pickedUp: wasPickup,
       delivered: wasTransit,
-      repo: ref.read(courierClockRepositoryProvider),
+      repo: c.read(courierClockRepositoryProvider),
     );
-    if (!mounted) return;
-    ref
+    // Merged #73 + #104: no `mounted` bail here — the advance is a business
+    // fact and must land even if the sheet was dismissed (#104), but it is
+    // compare-and-set on the stage we saw (#73).
+    c
         .read(sysOrdersProvider.notifier)
         .courierAdvance(order.id, from: order.stage);
 
     // Re-read: did the engine REALLY move it? (compare-and-set may no-op if
     // another screen advanced it meanwhile.) Only a real move toasts / pays.
-    final after = ref.read(sysOrdersProvider);
+    final after = c.read(sysOrdersProvider);
     final moved = !after.any(
       (x) => x.id == order.id && x.stage == order.stage,
     );
@@ -474,10 +481,10 @@ class _CourierDeliveryDetailSheetState
         wasTransit &&
         after.any((x) => x.id == order.id && x.stage == OrderStage.delivered);
     if (delivered) {
-      ref.read(rewardsProvider.notifier).awardCoins(kCourierDeliveryCoins);
-      final s = ref.read(boardAuthProvider);
+      c.read(rewardsProvider.notifier).awardCoins(kCourierDeliveryCoins);
+      final s = c.read(boardAuthProvider);
       if (s != null && s.role == BoardRole.courier) {
-        ref
+        c
             .read(workerNotifsProvider.notifier)
             .addNotification(
               username: s.username,
@@ -487,6 +494,7 @@ class _CourierDeliveryDetailSheetState
             );
       }
     }
+    if (!context.mounted) return;
     showToast(context, 'המשלוח ${order.id} עודכן — מסונכרן עם החנות והמנהל ✓');
   }
 
