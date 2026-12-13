@@ -1,7 +1,7 @@
 # BuildSmart Functions — setRole (S1.9) + S8 server logic + S7.2 R2 bridge
 
 Region **`me-west1`** (ת"א — כמו ה-Firestore) לכל הפונקציות; חייב להתאים
-ל-`kAuthFunctionsRegion` באפליקציה. Node 20 · TypeScript strict ·
+ל-`kAuthFunctionsRegion` באפליקציה. Node 22 · TypeScript strict ·
 firebase-functions **v2/gen2** (כל הפונקציות — Cloud Run/Eventarc).
 
 | function | סוג | תפקיד |
