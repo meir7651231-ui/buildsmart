@@ -7,6 +7,7 @@ import 'package:buildsmart/config/app_brand.dart';
 import 'package:buildsmart/data/related_info.dart';
 import 'package:buildsmart/data/repositories/catalog_local.dart';
 import 'package:buildsmart/data/smart_tree.dart';
+import 'package:buildsmart/logic/money_format.dart';
 
 /// A product assigned to a project location from the SmartProduct card.
 /// Roadmap steps 71 (add to project), 72 (duplicate to many points),
@@ -78,17 +79,34 @@ List<ProjectItem> projectItemsAfterAdd(
 
 /// Step 75 — a plain-text customer quote for a whole project, aggregating each
 /// assigned item at its estimated unit price. Pure (price via `priceFor`).
+///
+/// Unpriced rule: an item with no known price (SKU not in the catalog, or
+/// `priceFor` returns null) is printed as "מחיר לפי ספק" — never ₪0 — and is
+/// excluded from the total; the total line then states how many items it does
+/// not include. ₪ amounts are thousands-grouped via [groupThousands].
 String projectQuoteText(String project, List<ProjectItem> items) {
   final lines = <String>['הצעת מחיר — פרויקט "$project"'];
   var total = 0;
+  var unpriced = 0;
   for (final it in items) {
     final prod = catalogProductForSku(it.sku);
-    final unit = prod == null ? 0 : (priceFor(prod) ?? 0);
+    final unit = prod == null ? null : priceFor(prod);
+    if (unit == null) {
+      unpriced++;
+      lines.add('• ${it.location}: ${it.brandName} ×${it.qty} — מחיר לפי ספק');
+      continue;
+    }
     final sub = unit * it.qty;
     total += sub;
-    lines.add('• ${it.location}: ${it.brandName} ×${it.qty} — ~₪$sub');
+    lines.add(
+        '• ${it.location}: ${it.brandName} ×${it.qty} — ~₪${groupThousands(sub)}');
   }
-  lines.add('סה"כ משוער: ~₪$total');
+  final excluded = unpriced == 0
+      ? ''
+      : unpriced == 1
+          ? ' (לא כולל פריט אחד במחיר לפי ספק)'
+          : ' (לא כולל $unpriced פריטים במחיר לפי ספק)';
+  lines.add('סה"כ משוער: ~₪${groupThousands(total)}$excluded');
   lines.add('— נוצר ב-${AppBrand.name}');
   return lines.join('\n');
 }
