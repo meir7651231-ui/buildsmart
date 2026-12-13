@@ -884,7 +884,8 @@ void main() {
       expect(c.read(smartCartProvider), isEmpty);
       expect(c.read(cartQtysProvider), isEmpty);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('bs.smart-cart.v1'), '[]',
+      // The account wipe (#163) removes the key; an empty list is fine too.
+      expect(prefs.getString('bs.smart-cart.v1'), anyOf(isNull, '[]'),
           reason: 'a relaunch must not resurrect the previous cart');
     });
 

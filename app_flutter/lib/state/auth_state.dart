@@ -48,9 +48,9 @@ import 'package:buildsmart/data/edge/rest_auth.dart';
 import 'package:buildsmart/data/personas.dart';
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart';
-import 'package:buildsmart/screens/store_screen.dart' show cartQtysProvider;
+import 'package:buildsmart/state/account_data_wipe.dart'
+    show claimDeviceData, wipeAccountData;
 import 'package:buildsmart/state/dial_state.dart';
-import 'package:buildsmart/state/smart_cart.dart';
 import 'package:buildsmart/state/user_profile.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
@@ -608,10 +608,12 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   AuthStateNotifier(
     AuthGateway? gateway, {
     void Function()? onIdentityCleared,
-    void Function()? onSessionEnded,
+    Future<void> Function()? onAccountDataCleared,
+    Future<void> Function(String uid)? onRealUserLanded,
   })  : _gateway = gateway,
         _onIdentityCleared = onIdentityCleared,
-        _onSessionEnded = onSessionEnded,
+        _onAccountDataCleared = onAccountDataCleared,
+        _onRealUserLanded = onRealUserLanded,
         super(
           gateway == null
               ? const AuthSnapshot(loaded: true)
@@ -645,14 +647,17 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// directly unit-testable with a recording callback.
   final void Function()? _onIdentityCleared;
 
-  /// Wipe hook for the DEVICE-scoped shopping cart (wired by
-  /// [authStateProvider]). Narrower than [_onIdentityCleared]: it fires when a
-  /// REAL user's session ends — sign-out, account deletion, or the auth stream
-  /// moving away from a non-anonymous uid — but NOT when an anonymous guest
-  /// signs in (anon uid → real uid), so a guest's cart survives login.
-  /// Without it the local cart (`bs.smart-cart.v1`, device-wide unless
-  /// USER_DATA_SERVER) passed to whoever signed in next, ready to order.
-  final void Function()? _onSessionEnded;
+  /// Account-data wipe hook — wired by [authStateProvider] to
+  /// `wipeAccountData` (account_data_wipe.dart): every per-person key on the
+  /// device (projects, saved cart lists, recent searches, …) + the in-memory
+  /// stores holding them. Runs when a REAL user leaves: explicit sign-out,
+  /// account deletion, or the auth stream moving away from a real user.
+  final Future<void> Function()? _onAccountDataCleared;
+
+  /// Device-owner check — wired to `claimDeviceData`: a real user landing on a
+  /// device whose data belongs to ANOTHER real uid wipes it first (covers a
+  /// session that ended while the app was closed, which no transition shows).
+  final Future<void> Function(String uid)? _onRealUserLanded;
 
   StreamSubscription<AuthUser?>? _sub;
 
@@ -687,10 +692,28 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
     // reset and a persona null), so overlapping with an explicit sign-out costs
     // nothing.
     final previous = state.user;
-    final previousUid = previous?.uid;
-    if (previousUid != null && previousUid != user?.uid) {
+    if (previous != null && previous.uid != user?.uid) {
       _clearIdentityCache();
-      if (previous!.isRealUser) _onSessionEnded?.call();
+      // A REAL person left this device (to another account or to nobody):
+      // their projects / saved lists / searches must not reach whoever is
+      // next. Awaited BEFORE the next user lands, so the stores they read are
+      // rebuilt from wiped storage. An anonymous GUEST becoming a real user is
+      // not a departure — the guest keeps what they built (same person).
+      if (previous.isRealUser) {
+        // Show "signed out" while the wipe runs, so nothing (e.g. a
+        // reloadRole tap) can re-land the departed user in the meantime.
+        state = const AuthSnapshot(loaded: true);
+        await _clearAccountData();
+        if (!mounted || gen != _gen) return; // a newer event took over
+      }
+    }
+    if (user != null && user.isRealUser) {
+      try {
+        await _onRealUserLanded?.call(user.uid);
+      } on Object catch (e) {
+        debugPrint('AuthStateNotifier: device-owner check failed: $e');
+      }
+      if (!mounted || gen != _gen) return;
     }
     if (user == null) {
       state = const AuthSnapshot(loaded: true);
@@ -772,9 +795,12 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// never thrown.
   Future<void> signOut() async {
     _gen++; // kill any in-flight claims apply
+    final leaving = state.user;
     state = const AuthSnapshot(loaded: true);
     _clearIdentityCache();
-    _onSessionEnded?.call();
+    // An anonymous guest signing out keeps what they built (same rule as a
+    // guest signing in); anyone else's data leaves the device with them.
+    if (!(leaving?.isAnonymous ?? false)) await _clearAccountData();
     try {
       await _gateway?.signOut();
     } on Object catch (e) {
@@ -793,7 +819,7 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
     _gen++;
     if (mounted) state = const AuthSnapshot(loaded: true);
     _clearIdentityCache();
-    _onSessionEnded?.call();
+    await _clearAccountData();
   }
 
   /// S1.9 — the in-app call-site of the `setRole` callable: an ADMIN assigns
@@ -845,6 +871,15 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// active persona, via the injected hook). Device preferences (theme,
   /// catalog settings, welcome-seen) are NOT account data and survive.
   void _clearIdentityCache() => _onIdentityCleared?.call();
+
+  /// The account-data wipe. Never throws — a sign-out must always complete.
+  Future<void> _clearAccountData() async {
+    try {
+      await _onAccountDataCleared?.call();
+    } on Object catch (e) {
+      debugPrint('AuthStateNotifier: account-data wipe failed: $e');
+    }
+  }
 
   @override
   void dispose() {
@@ -924,12 +959,10 @@ final StateNotifierProvider<AuthStateNotifier, AuthSnapshot> authStateProvider =
       ref.read(userProfileProvider.notifier).reset();
       ref.read(activePersonaProvider.notifier).state = null;
     },
-    onSessionEnded: () {
-      // The device cart + its quick-qty mirror end with the session, so the
-      // next account never inherits (and orders) the previous one's cart.
-      ref.read(smartCartProvider.notifier).forgetDeviceCart();
-      ref.read(cartQtysProvider.notifier).state = const {};
-    },
+    // Everything else one person leaves on a shared device (projects, saved
+    // cart lists, recent searches, …) — storage + in-memory stores.
+    onAccountDataCleared: () => wipeAccountData(ref),
+    onRealUserLanded: (uid) => claimDeviceData(ref, uid),
   );
 });
 
