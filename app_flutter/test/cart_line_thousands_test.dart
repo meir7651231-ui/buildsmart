@@ -76,6 +76,8 @@ void main() {
 
     expect(shared, hasLength(1));
     expect(shared.single, contains('= ₪5,400'));
-    expect(shared.single, contains('סה״כ: ₪5,400'));
+    // #106: the shared total matches the on-screen total, delivery included
+    // (₪5,400 + ₪45 delivery).
+    expect(shared.single, contains('סה״כ: ₪5,445'));
   });
 }

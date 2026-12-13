@@ -1586,7 +1586,10 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
         selected: sel,
         enabled: enabled,
         label: 'יחידת מכירה: $label',
+        // excludeSemantics drops the GestureDetector's own tap action, so the
+        // node must carry it or a screen reader can't switch the unit.
         excludeSemantics: true,
+        onTap: enabled ? () => _switchUnit(u) : null,
         child: GestureDetector(
         onTap: enabled ? () => _switchUnit(u) : null,
         child: Container(

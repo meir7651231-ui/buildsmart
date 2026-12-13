@@ -99,7 +99,10 @@ void main() {
       expect(deliver, findsOneWidget);
       await tester.ensureVisible(deliver);
       await tester.tap(deliver);
-      await tester.pumpAndSettle();
+      // The button shows a spinner while the confirm dialog is up (#73's busy
+      // guard), so pumpAndSettle would never settle — pump the dialog open.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.text('נמסר'));
       await tester.pump(); // dialog pops → _advance resumes → parks on load()
 

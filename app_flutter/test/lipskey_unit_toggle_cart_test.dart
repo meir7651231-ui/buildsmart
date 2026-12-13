@@ -117,7 +117,8 @@ void main() {
     expect(
       t.getSemantics(find.text('ארגז')),
       matchesSemantics(
-        label: 'ארגז',
+        // #124 names the control for screen readers («יחידת מכירה: …»).
+        label: 'יחידת מכירה: ארגז',
         isButton: true,
         isSelected: true,
         isEnabled: true,
