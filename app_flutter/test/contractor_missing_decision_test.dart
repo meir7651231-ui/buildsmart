@@ -305,7 +305,7 @@ void main() {
       await settle(t, 2);
       final node = t.getSemantics(find.text(ids.single));
       final data = node.getSemanticsData();
-      expect(data.flagsCollection.isButton, isTrue);
+      expect(node, containsSemantics(isButton: true));
       expect(data.hasAction(SemanticsAction.tap), isTrue);
       expect(data.label, contains(_title));
       expect(data.label, contains(ids.single));
@@ -345,7 +345,7 @@ void main() {
       await settle(t);
       final node = t.getSemantics(find.text(_action));
       final data = node.getSemanticsData();
-      expect(data.flagsCollection.isButton, isTrue);
+      expect(node, containsSemantics(isButton: true));
       expect(data.hasAction(SemanticsAction.tap), isTrue);
       expect(data.label, 'טיפול בפריט החסר · הזמנה $id');
       expect(
