@@ -1115,7 +1115,7 @@ class _NumberRowState extends State<_NumberRow> {
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Theme.of(context).brightness == Brightness.dark
-                      ? BsTokens.bgDark
+                      ? Theme.of(context).scaffoldBackgroundColor
                       : const Color(0xFFF2F3F5),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
