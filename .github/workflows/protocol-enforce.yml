@@ -20,8 +20,17 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.3'
+          # אותה גרסה כמו הבנייה ב-Vercel (scripts/vercel-build.sh) ושאר ה-workflows.
+          flutter-version: '3.44.0'
           channel: 'stable'
+
+      # Gate 8 (Gradle 8.11.1) לא רץ על ה-JDK 25 שבא כברירת-מחדל ב-ubuntu-latest:
+      # הכישלון הופיע כ-"What went wrong: 25.0.5.1". מצמידים JDK 17, כמו android-package.yml.
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Install dependencies
         working-directory: app_flutter
@@ -104,4 +113,7 @@ jobs:
 
       - name: Gate 8 — Android release build (לקח בנצי — debug מדלג על permission enforcement)
         working-directory: app_flutter
-        run: flutter build appbundle --release --no-pub
+        # בלי --no-pub: מ-Flutter 3.44 רק `flutter build` עם pub מייצר מחדש את
+        # GeneratedPluginRegistrant למצב release (בלי plugins של dev_dependencies,
+        # כמו integration_test). עם --no-pub נשאר הרישום מ-`pub get` ו-javac נכשל.
+        run: flutter build appbundle --release
