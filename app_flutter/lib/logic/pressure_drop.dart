@@ -19,6 +19,8 @@
 // and Reynolds number, so this module gives an *engineering estimate* useful
 // for warning the user about long or twisty chains, not a certification.
 
+import 'dart:math' as math;
+
 import 'package:buildsmart/data/lipskey_catalog.dart';
 import 'package:buildsmart/data/lipskey_hotwater.dart' show chainUniverse;
 import 'package:buildsmart/data/lipskey_verified_connections.dart';
@@ -325,19 +327,12 @@ double _frictionFactor(double reynolds) {
 }
 
 double _pow025(double x) {
-  // sqrt(sqrt(x)) — faster than dart's pow() for this hot path
+  // Re^0.25 = sqrt(sqrt(Re)). Exact `math.sqrt` — the previous hand-rolled
+  // 5-iteration Newton loop (seeded at x/2) had NOT converged for turbulent
+  // Re (≈1e4–1e5): it returned Re^0.25 34–59% too high, so the Blasius
+  // friction factor — and every pipe-friction ΔP — came out that much low.
   final s = x > 0 ? x : 1e-9;
-  final r1 = _sqrt(s);
-  return _sqrt(r1);
-}
-
-double _sqrt(double x) {
-  // Newton's method, 5 iterations — sufficient for the resolution we need
-  var r = x / 2;
-  for (var i = 0; i < 5; i++) {
-    r = 0.5 * (r + x / r);
-  }
-  return r;
+  return math.sqrt(math.sqrt(s));
 }
 
 /// Estimate pressure drop of a chain of plumbing products.
