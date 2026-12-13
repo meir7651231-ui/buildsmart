@@ -48,6 +48,7 @@ import 'package:buildsmart/data/edge/rest_auth.dart';
 import 'package:buildsmart/data/personas.dart';
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart';
+import 'package:buildsmart/state/account_data_wipe.dart' show wipeAccountData;
 import 'package:buildsmart/state/dial_state.dart';
 import 'package:buildsmart/state/user_profile.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -590,9 +591,13 @@ class AuthSnapshot {
 /// Firebase-free sandbox) it is born `loaded` and signed-out, and every flow
 /// method throws `unavailable` — the UI shows a Hebrew toast, nothing breaks.
 class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
-  AuthStateNotifier(AuthGateway? gateway, {void Function()? onIdentityCleared})
-      : _gateway = gateway,
+  AuthStateNotifier(
+    AuthGateway? gateway, {
+    void Function()? onIdentityCleared,
+    Future<void> Function()? onAccountDataCleared,
+  })  : _gateway = gateway,
         _onIdentityCleared = onIdentityCleared,
+        _onAccountDataCleared = onAccountDataCleared,
         super(
           gateway == null
               ? const AuthSnapshot(loaded: true)
@@ -626,6 +631,13 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// directly unit-testable with a recording callback.
   final void Function()? _onIdentityCleared;
 
+  /// Account-data wipe hook — wired by [authStateProvider] to
+  /// `wipeAccountData` (account_data_wipe.dart): every per-person key on the
+  /// device (projects, saved cart lists, recent searches, …) + the in-memory
+  /// stores holding them. Runs when a REAL user leaves: explicit sign-out,
+  /// account deletion, or the auth stream moving away from a real user.
+  final Future<void> Function()? _onAccountDataCleared;
+
   StreamSubscription<AuthUser?>? _sub;
 
   /// The `_loaded` discipline of orders_engine.dart adapted to a stream+fetch
@@ -658,9 +670,18 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
     // same uid is not a switch either. The callback is idempotent (a profile
     // reset and a persona null), so overlapping with an explicit sign-out costs
     // nothing.
-    final previousUid = state.user?.uid;
-    if (previousUid != null && previousUid != user?.uid) {
+    final previous = state.user;
+    if (previous != null && previous.uid != user?.uid) {
       _clearIdentityCache();
+      // A REAL person left this device (to another account or to nobody):
+      // their projects / saved lists / searches must not reach whoever is
+      // next. Awaited BEFORE the next user lands, so the stores they read are
+      // rebuilt from wiped storage. An anonymous GUEST becoming a real user is
+      // not a departure — the guest keeps what they built (same person).
+      if (previous.isRealUser) {
+        await _clearAccountData();
+        if (!mounted || gen != _gen) return; // a newer event took over
+      }
     }
     if (user == null) {
       state = const AuthSnapshot(loaded: true);
@@ -741,6 +762,7 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
     _gen++; // kill any in-flight claims apply
     state = const AuthSnapshot(loaded: true);
     _clearIdentityCache();
+    await _clearAccountData();
     try {
       await _gateway?.signOut();
     } on Object catch (e) {
@@ -759,6 +781,7 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
     _gen++;
     if (mounted) state = const AuthSnapshot(loaded: true);
     _clearIdentityCache();
+    await _clearAccountData();
   }
 
   /// S1.9 — the in-app call-site of the `setRole` callable: an ADMIN assigns
@@ -799,6 +822,15 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// active persona, via the injected hook). Device preferences (theme,
   /// catalog settings, welcome-seen) are NOT account data and survive.
   void _clearIdentityCache() => _onIdentityCleared?.call();
+
+  /// The account-data wipe. Never throws — a sign-out must always complete.
+  Future<void> _clearAccountData() async {
+    try {
+      await _onAccountDataCleared?.call();
+    } on Object catch (e) {
+      debugPrint('AuthStateNotifier: account-data wipe failed: $e');
+    }
+  }
 
   @override
   void dispose() {
@@ -878,6 +910,9 @@ final authStateProvider =
       ref.read(userProfileProvider.notifier).reset();
       ref.read(activePersonaProvider.notifier).state = null;
     },
+    // Everything else one person leaves on a shared device (projects, saved
+    // cart lists, recent searches, …) — storage + in-memory stores.
+    onAccountDataCleared: () => wipeAccountData(ref),
   );
 });
 
