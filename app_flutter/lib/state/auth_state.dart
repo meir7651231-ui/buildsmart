@@ -789,9 +789,9 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// re-apply the role, so a user whose role was just (re)assigned server-side
   /// sees it WITHOUT a re-login. A no-op when signed-out / gateway-less. Same
   /// generation guard as [_onAuthEvent]: a slow refresh can never clobber a
-  /// newer auth event or resurrect a signed-out user. Additive — no live
-  /// surface calls it yet (a gated "refresh my role" action wires it under
-  /// kUserSystem), so with the flag OFF it is uncalled and tree-shakes out.
+  /// newer auth event or resurrect a signed-out user. Called on every tap of
+  /// the role chip (home_shell), so the snapshot it builds must carry every
+  /// claim-derived field `_onAuthEvent` does (roles, orgId, employerId).
   Future<void> reloadRole() async {
     final g = _gateway;
     final user = state.user;
