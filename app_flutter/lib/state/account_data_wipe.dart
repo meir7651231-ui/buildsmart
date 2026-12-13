@@ -58,11 +58,9 @@ import 'package:buildsmart/screens/store_dashboard_screen.dart'
 import 'package:buildsmart/screens/store_screen.dart'
     show
         cartDeliveryProvider,
-        cartNotesProvider,
         cartPaymentProvider,
         cartProjectProvider,
         cartQtysProvider,
-        shipToProvider,
         storeFavoritesProvider,
         storeOrderOpenProvider,
         storeProjectsProvider,
@@ -296,12 +294,14 @@ void invalidateAccountDataProviders(Ref ref) {
     ..invalidate(smartCartProvider)
     ..invalidate(cartQtysProvider)
     ..invalidate(cartDeliveryProvider)
-    ..invalidate(cartNotesProvider)
     ..invalidate(cartPaymentProvider)
     ..invalidate(storeOrderOpenProvider)
     ..invalidate(storeSettingsProvider)
     ..invalidate(cartProjectProvider)
-    ..invalidate(shipToProvider)
+    // cartNotesProvider + shipToProvider are NOT invalidated here: they watch
+    // currentUidProvider (→ authStateProvider), so they already reset on any
+    // account change, and invalidating them from authStateProvider's own ref
+    // throws CircularDependencyError and aborts this whole reset.
     ..invalidate(cartListsProvider)
     ..invalidate(draftQuoteProvider)
     ..invalidate(ordersEngineProvider)
