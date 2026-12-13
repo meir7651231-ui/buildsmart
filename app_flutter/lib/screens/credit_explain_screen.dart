@@ -16,6 +16,7 @@
 
 import 'package:buildsmart/data/repositories/claude_functions.dart'
     show claudeGatewayProvider;
+import 'package:buildsmart/logic/money_format.dart';
 import 'package:buildsmart/logic/prompt_sanitize.dart' show promptSafeText;
 import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
@@ -190,16 +191,17 @@ class _CreditExplainState extends ConsumerState<CreditExplainScreen> {
             // the one figure here that was never in doubt.
             if (widget.creditLimit <= 0) ...[
               _row('מסגרת', 'לא רשומה'),
-              _row('נוצל', '₪${widget.used}'),
+              _row('נוצל', formatNis(widget.used)),
               _row('יתרה', '—'),
               _row('ניצול', '—'),
             ] else ...[
-              _row('מסגרת', '₪${widget.creditLimit}'),
-              _row('נוצל', '₪${widget.used}'),
-              _row('יתרה', '₪${widget.balance}'),
+              _row('מסגרת', formatNis(widget.creditLimit)),
+              _row('נוצל', formatNis(widget.used)),
+              _row('יתרה', formatNis(widget.balance)),
               _row('ניצול', '${widget.pct}%'),
             ],
-            const Divider(height: BsTokens.space5, color: BsTokens.divider),
+            Divider(
+                height: BsTokens.space5, color: Theme.of(context).dividerColor),
 
             if (!aiAvailable)
               const AiOffState('💡 ההסבר החכם דורש חיבור לשרת.')
