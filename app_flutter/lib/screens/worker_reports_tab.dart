@@ -442,7 +442,7 @@ class WorkerReportsTab extends ConsumerWidget {
                       context,
                       ref,
                       worker: worker,
-                      day: weekStart.add(Duration(days: i)),
+                      day: addCalendarDays(weekStart, i),
                     ),
               ),
               if (noDate > 0) ...[

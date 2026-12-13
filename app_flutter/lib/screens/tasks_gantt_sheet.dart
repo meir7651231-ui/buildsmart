@@ -22,6 +22,7 @@
 // sub-fill from the start (right) edge.
 
 import 'package:buildsmart/data/persona_data.dart' show kTaskStatusLabel;
+import 'package:buildsmart/logic/calendar_days.dart';
 import 'package:buildsmart/logic/tasks_gantt.dart';
 import 'package:buildsmart/screens/tasks_screen.dart'
     show authoringEmployerId;
@@ -118,12 +119,12 @@ class _TasksGanttSheet extends ConsumerWidget {
               // Header row — title + a ✕ close (≥48dp tap target).
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: CfgText(
                       'tasks_gantt_sheet.header',
                       '📊 גאנט משימות',
                       style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
                       ),
@@ -138,28 +139,28 @@ class _TasksGanttSheet extends ConsumerWidget {
                     ),
                     tooltip: 'סגור',
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close, color: BsTokens.mutedLight),
+                    icon: Icon(Icons.close, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
               const SizedBox(height: 2),
-              const CfgText(
+              CfgText(
                 'tasks_gantt_sheet.subtitle',
                 'לוח-הזמנים של המשימות לפי תאריך-התחלה מתוזמן (לצפייה בלבד)',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
               ),
               const SizedBox(height: BsTokens.space3),
 
               // Whole-board empty state — no scheduled bars AND no unscheduled.
               if (empty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: BsTokens.space5),
                   child: CfgText(
                     'tasks_gantt_sheet.empty',
                     'אין משימות',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -168,11 +169,11 @@ class _TasksGanttSheet extends ConsumerWidget {
 
               // ══ TIMELINE — one proportional bar per scheduled task ══
               if (layout.bars.isNotEmpty) ...[
-                const CfgText(
+                CfgText(
                   'tasks_gantt_sheet.timeline',
                   '📊 לוח-זמנים (גאנט)',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w800,
                     fontSize: 18,
                   ),
@@ -183,7 +184,7 @@ class _TasksGanttSheet extends ConsumerWidget {
                     bar: bar,
                     spanDays: layout.spanDays,
                     // earliest is non-null here (bars non-empty ⇒ ≥1 scheduled).
-                    start: earliest!.add(Duration(days: bar.startDay)),
+                    start: addCalendarDays(earliest!, bar.startDay),
                   ),
                   const SizedBox(height: BsTokens.space3),
                 ],
@@ -194,17 +195,17 @@ class _TasksGanttSheet extends ConsumerWidget {
                 if (layout.bars.isNotEmpty) const Divider(height: 32),
                 Text(
                   '🗓️ ללא תאריך מתוזמן (${layout.unscheduled.length})',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w800,
                     fontSize: 18,
                   ),
                 ),
                 const SizedBox(height: 2),
-                const CfgText(
+                CfgText(
                   'tasks_gantt_sheet.unscheduled_note',
                   'משימות אלו לא ממוקמות על הציר — הקבלן יכול לשבץ להן תאריך התחלה.',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 13),
                 ),
                 const SizedBox(height: BsTokens.space3),
                 for (final t in layout.unscheduled) ...[
@@ -254,8 +255,8 @@ class _GanttBarRow extends StatelessWidget {
             Expanded(
               child: Text(
                 bar.name,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
                 ),
@@ -264,8 +265,8 @@ class _GanttBarRow extends StatelessWidget {
             // Real start date (dd.MM) + duration in days — honest, never faked.
             Text(
               '${_fmtDayMonth(start)} · ${bar.lenDays} ימ׳',
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
               ),
@@ -322,8 +323,8 @@ class _GanttBarRow extends StatelessWidget {
                             child: Center(
                               child: Text(
                                 '${bar.donePercent}%',
-                                style: const TextStyle(
-                                  color: BsTokens.inkLight,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.onSurface,
                                   fontWeight: FontWeight.w800,
                                   fontSize: 10,
                                 ),
@@ -365,8 +366,8 @@ class _UnscheduledRow extends StatelessWidget {
           Expanded(
             child: Text(
               task.name,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
               ),
@@ -374,8 +375,8 @@ class _UnscheduledRow extends StatelessWidget {
           ),
           Text(
             kTaskStatusLabel[task.status] ?? task.status,
-            style: const TextStyle(
-              color: BsTokens.mutedLight,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w700,
               fontSize: 12.5,
             ),
