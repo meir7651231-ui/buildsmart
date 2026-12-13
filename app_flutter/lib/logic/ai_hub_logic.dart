@@ -336,7 +336,7 @@ const List<Insight> kInsights = [
 /// 🟢 REAL — smart-analytics insights computed from in-app data, NOT a model.
 ///
 /// Folds the LIVE shared orders engine ([orders] = `ordersEngineProvider`)
-/// together with the budget seeds and the real cheaper-alternatives scan
+/// together with the budget and the real cheaper-alternatives scan
 /// ([aiAlternatives], itself a fold over the catalog price tiers). Every line is
 /// a deterministic aggregate — no invented numbers, no language model:
 ///   • 📦 total orders + Σ spend       — `orders.length`, `Σ o.sum`.
@@ -344,10 +344,21 @@ const List<Insight> kInsights = [
 ///   • 🚚 open vs delivered            — `where(isOpen).length` / total.
 ///   • 💰 possible savings             — `Σ aiAlternatives().save` (real catalog
 ///                                       recommended-vs-cheaper deltas).
-///   • 📊 budget utilization           — `round(kBudgetSpent/kBudgetTotal*100)`
-///                                       + remaining `kBudgetTotal-kBudgetSpent`.
+///   • 📊 budget utilization           — `round(budgetSpent/budgetTotal*100)`
+///                                       + remaining `budgetTotal-budgetSpent`.
+///                                       The caller passes the LIVE budget
+///                                       (`budgetProvider`); the defaults are
+///                                       the demo seed, kept only so pure-logic
+///                                       tests and seed-only callers stay
+///                                       byte-identical. Omitted when no budget
+///                                       is set (`budgetTotal <= 0`); an overrun
+///                                       reads «חריגה של … מעל …».
 /// Stable order; with the seed-only engine every number is reproducible.
-List<Insight> computeAnalyticsInsights(List<Order> orders) {
+List<Insight> computeAnalyticsInsights(
+  List<Order> orders, {
+  int budgetTotal = kBudgetTotal,
+  int budgetSpent = kBudgetSpent,
+}) {
   final out = <Insight>[];
 
   final orderCount = orders.length;
@@ -384,14 +395,19 @@ List<Insight> computeAnalyticsInsights(List<Order> orders) {
     ));
   }
 
-  final budgetPctValue =
-      kBudgetTotal > 0 ? (kBudgetSpent / kBudgetTotal * 100).round() : 0;
-  const budgetLeft = kBudgetTotal - kBudgetSpent;
-  out.add(Insight(
-    ic: '📊',
-    title: 'ניצול תקציב: $budgetPctValue%',
-    sub: 'נותרו ${fMoney(budgetLeft)} מתוך ${fMoney(kBudgetTotal)}',
-  ));
+  // No budget set (a live user's honest-empty 0/0) → no 📊 row at all: an
+  // invented "0% · נותרו ₪0 מתוך ₪0" is as wrong as the old demo constant.
+  if (budgetTotal > 0) {
+    final budgetPctValue = (budgetSpent / budgetTotal * 100).round();
+    final budgetLeft = budgetTotal - budgetSpent;
+    out.add(Insight(
+      ic: '📊',
+      title: 'ניצול תקציב: $budgetPctValue%',
+      sub: budgetLeft >= 0
+          ? 'נותרו ${fMoney(budgetLeft)} מתוך ${fMoney(budgetTotal)}'
+          : 'חריגה של ${fMoney(-budgetLeft)} מעל ${fMoney(budgetTotal)}',
+    ));
+  }
 
   return out;
 }

@@ -8,6 +8,7 @@ import 'package:buildsmart/data/repositories/claude_functions.dart'
 import 'package:buildsmart/data/task_skus_local.dart' show catalogSiblingsFor;
 import 'package:buildsmart/logic/ai_hub_logic.dart';
 import 'package:buildsmart/screens/barcode_scanner.dart';
+import 'package:buildsmart/screens/budget_screen.dart' show budgetProvider;
 import 'package:buildsmart/screens/catalog_screen.dart'
     show keyboardDiveQueryProvider;
 import 'package:buildsmart/screens/contractor_tools_sheets.dart';
@@ -747,7 +748,12 @@ class _Analytics extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(ordersEngineProvider);
-    final insights = computeAnalyticsInsights(orders);
+    final budget = ref.watch(budgetProvider);
+    final insights = computeAnalyticsInsights(
+      orders,
+      budgetTotal: budget.total,
+      budgetSpent: budget.spent,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -800,6 +806,30 @@ class _Analytics extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 AiCardSub(it.sub),
+              ],
+            ),
+          ),
+        // #ai-budget-insight — no budget set → say so instead of silently
+        // dropping the 📊 row (and never invent one). Not part of [insights],
+        // so it is not fed to the business summary as a fact.
+        if (budget.total <= 0)
+          AiCard(
+            overdue: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '📊 לא הוגדר תקציב',
+                  style: TextStyle(
+                    // Theme ink (not the fixed light token): the card surface
+                    // is `colorScheme.surface`, so this stays readable in dark.
+                    color: Theme.of(context).colorScheme.onSurface,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const AiCardSub('הגדירו תקציב במסך «תקציב הפרויקט» כדי לקבל תובנת ניצול.'),
               ],
             ),
           ),
