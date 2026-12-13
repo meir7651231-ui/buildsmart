@@ -55,20 +55,18 @@ class WorkerAttendanceRepository {
   /// unassigned (the doc is then self-only until an admin runs setEmployer).
   final String employerId;
 
-  /// Read `workerAttendance/{uid}` and decode its `days`; the empty list when the
-  /// doc is absent / unreadable (NEVER throws — the caller starts empty, like the
-  /// local path's `raw == null`). Per-entry tolerant (a bad row is skipped),
-  /// mirroring the local `AttendanceDay.tryFromJson`.
+  /// Read `workerAttendance/{uid}` and decode its `days` — the empty list ONLY when the
+  /// server confirms there is no doc (a cache-only empty snapshot is withheld by
+  /// [readConfirmed]). THROWS when the read fails: "unknown" is not "empty", and
+  /// the notifier must never whole-list-write over a ledger it could not read
+  /// (that overwrote the worker's server history from a fresh/offline device).
+  /// Per-entry tolerant (a bad row is skipped).
   Future<List<AttendanceDay>> loadMine() async {
-    try {
-      final docs = await _source.snapshots().first;
-      for (final d in docs) {
-        if (d.id == currentUid) return _daysOf(d.data);
-      }
-      return const <AttendanceDay>[];
-    } on Object catch (_) {
-      return const <AttendanceDay>[];
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id == currentUid) return _daysOf(d.data);
     }
+    return const <AttendanceDay>[];
   }
 
   /// Merge-write the worker's WHOLE ledger to `workerAttendance/{uid}` as

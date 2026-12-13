@@ -75,7 +75,7 @@ void main() {
       expect(back.single.employerId, 'contractor-9');
     });
 
-    test('loadMine with no doc ⇒ empty list (never throws)', () async {
+    test('loadMine with no doc (server-confirmed) ⇒ empty list', () async {
       final repo = WorkerTrainingsRepository(
         _FakeSource(),
         currentUid: 'w-uid-1',

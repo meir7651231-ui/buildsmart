@@ -77,12 +77,39 @@ abstract class RemoteCollectionSource {
   bool get isScoped;
 }
 
+/// OPTIONAL capability of a [RemoteCollectionSource] — a stream that WITHHOLDS a
+/// snapshot which is both served from the local cache AND empty. With offline
+/// persistence on, a device that never cached the doc gets an immediate
+/// `isFromCache` EMPTY snapshot even though the server holds data; a caller that
+/// reads "empty" from it and then whole-list-writes would wipe the server copy.
+/// A server-confirmed snapshot (or a cached one that HAS docs) passes through.
+/// A separate interface (not a new abstract member) so every hand-rolled test
+/// fake keeps compiling — a fake has no cache, so its first event is truth.
+abstract interface class ConfirmedSnapshotSource {
+  Stream<List<RemoteDoc>> confirmedSnapshots();
+}
+
+/// One-shot AUTHORITATIVE read of [source] — the first event of
+/// [ConfirmedSnapshotSource.confirmedSnapshots] when supported, else of
+/// `snapshots()`. Unlike the old `catch → []` reads it THROWS on a failed read,
+/// so a caller can tell "unknown" from "genuinely empty" and must never persist
+/// a whole list on top of a read it did not get. Offline it simply waits for the
+/// server (no timeout — the first post-reconnect snapshot completes it).
+Future<List<RemoteDoc>> readConfirmed(RemoteCollectionSource source) {
+  final stream = switch (source) {
+    final ConfirmedSnapshotSource confirmed => confirmed.confirmedSnapshots(),
+    _ => source.snapshots(),
+  };
+  return stream.first;
+}
+
 /// The REAL Firestore adapter. Resolves `FirebaseFirestore.instance` LAZILY —
 /// never in the constructor — so merely constructing a repository (e.g. when a
 /// provider is read) does NOT require Firebase to be initialised; the instance
 /// is only touched on the first `snapshots()`/`set()`/`delete()`. It maps the
 /// live `QuerySnapshot` down to neutral [RemoteDoc]s for the base.
-class FirestoreCollectionSource implements RemoteCollectionSource {
+class FirestoreCollectionSource
+    implements RemoteCollectionSource, ConfirmedSnapshotSource {
   FirestoreCollectionSource(
     this.collectionPath, {
     FirebaseFirestore? firestore,
@@ -141,6 +168,20 @@ class FirestoreCollectionSource implements RemoteCollectionSource {
 
   @override
   Stream<List<RemoteDoc>> snapshots() => _ref.snapshots().map(
+        (snap) => snap.docs
+            .map((d) => RemoteDoc(d.id, d.data()))
+            .toList(growable: false),
+      );
+
+  /// [snapshots] minus a cache-only EMPTY event (see [ConfirmedSnapshotSource]).
+  /// `includeMetadataChanges` is required: a server reply that is ALSO empty
+  /// changes only the metadata (fromCache → false), which a plain listen would
+  /// never deliver — the read would then hang on a genuinely-empty server doc.
+  @override
+  Stream<List<RemoteDoc>> confirmedSnapshots() => _ref
+      .snapshots(includeMetadataChanges: true)
+      .where((snap) => !(snap.metadata.isFromCache && snap.docs.isEmpty))
+      .map(
         (snap) => snap.docs
             .map((d) => RemoteDoc(d.id, d.data()))
             .toList(growable: false),

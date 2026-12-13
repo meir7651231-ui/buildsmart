@@ -78,7 +78,7 @@ void main() {
       expect(back.single.worked, const Duration(hours: 9));
     });
 
-    test('loadMine with no doc ⇒ empty list (never throws)', () async {
+    test('loadMine with no doc (server-confirmed) ⇒ empty list', () async {
       final repo = WorkerAttendanceRepository(
         _FakeSource(),
         currentUid: 'w-uid-1',

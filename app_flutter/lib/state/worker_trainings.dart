@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/repositories/worker_trainings_repository.dart';
 import 'package:buildsmart/state/board_auth.dart';
+import 'package:buildsmart/state/remote_ledger_gate.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -166,7 +167,8 @@ List<WorkerTraining> demoSeedTrainings() => [
       ),
     ];
 
-class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>> {
+class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>>
+    with RemoteLedgerGate<WorkerTraining> {
   WorkerTrainingsNotifier(
       {this.storageKey = kWorkerTrainingsKey, this.persist = true, this.repo})
       : super(const []) {
@@ -200,6 +202,12 @@ class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>> {
   /// attach has written state, a late async `_load()` becomes non-destructive.
   bool _userTouched = false;
 
+  @override
+  bool get ledgerTouched => _userTouched;
+
+  @override
+  Object ledgerKeyOf(WorkerTraining row) => row.id;
+
   /// Monotonic id suffix — on web DateTime precision is ~1ms, so two rapid adds
   /// could collide on a timestamp-only id (a later remove/attach would then hit
   /// BOTH rows). Mirrors the vacation_requests notifier's `_seq` guard.
@@ -213,13 +221,11 @@ class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>> {
       // empty server wallet (the demo rows are a local-only affordance). The
       // _userTouched guard still blocks a load from clobbering an add that
       // landed before the read resolved.
-      try {
-        final list = await r.loadMine();
-        if (!mounted || _userTouched) return;
-        state = list;
-      } on Object catch (_) {
-        // Absent/unreadable — keep the empty log.
-      }
+      // A read that lands AFTER an edit is merged UNDER it (never discarded —
+      // that left the edit's persist holding only the edit); a failed read
+      // keeps the in-memory log and blocks server writes until a retry reads
+      // (see [RemoteLedgerGate]).
+      await ensureRemoteLoaded(r.loadMine);
       return;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -265,7 +271,13 @@ class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>> {
       // Firestore has no localStorage doc-quota, so the write is optimistic —
       // return true (a rare server failure is swallowed, never rolls back the
       // UI; the attendance/certs migrations take the same optimistic stance).
+      // NEVER whole-list-write over a server log this device has not read:
+      // that replaced the worker's history with just this edit (fresh/offline
+      // device, or an edit racing the first load). Wait for the authoritative
+      // read (merged under the edits); a failed read skips this write — the
+      // next persist retries, and the edit stays live in memory.
       try {
+        if (!await ensureRemoteLoaded(r.loadMine) || !mounted) return true;
         await r.saveMine(state);
       } on Object catch (_) {}
       return true;
