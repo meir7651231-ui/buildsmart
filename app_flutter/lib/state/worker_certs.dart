@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/repositories/worker_certs_repository.dart';
+import 'package:buildsmart/logic/calendar_days.dart';
 import 'package:buildsmart/state/board_auth.dart';
+import 'package:buildsmart/state/remote_ledger_gate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -65,7 +67,7 @@ class WorkerCert {
     final today = DateTime(now.year, now.month, now.day);
     final exp = DateTime(expiry.year, expiry.month, expiry.day);
     if (exp.isBefore(today)) return CertExpiryStatus.expired;
-    if (exp.difference(today).inDays <= 31) {
+    if (daysBetweenDst(today, exp) <= 31) {
       return CertExpiryStatus.expiringSoon;
     }
     return CertExpiryStatus.valid;
@@ -110,7 +112,8 @@ class WorkerCert {
   }
 }
 
-class WorkerCertsNotifier extends StateNotifier<List<WorkerCert>> {
+class WorkerCertsNotifier extends StateNotifier<List<WorkerCert>>
+    with RemoteLedgerGate<WorkerCert> {
   WorkerCertsNotifier({this.storageKey = kWorkerCertsKey, this.repo})
       : super(const []) {
     _load();
@@ -132,6 +135,12 @@ class WorkerCertsNotifier extends StateNotifier<List<WorkerCert>> {
   /// state, a late `_load()` becomes non-destructive.
   bool _userTouched = false;
 
+  @override
+  bool get ledgerTouched => _userTouched;
+
+  @override
+  Object ledgerKeyOf(WorkerCert row) => row.id;
+
   /// Monotonic id suffix — web DateTime is ~1ms-precise, so two adds in the same
   /// millisecond would collide on a timestamp-only id, and `remove(id)` (delete
   /// every row with that id) would then wipe BOTH. Mirrors vacation_requests /
@@ -144,13 +153,11 @@ class WorkerCertsNotifier extends StateNotifier<List<WorkerCert>> {
       // Server path (USER_DATA_SERVER): this worker's wallet lives at
       // `workerCerts/{uid}`. The _userTouched guard still blocks a load from
       // clobbering an add that landed before the read resolved.
-      try {
-        final list = await r.loadMine();
-        if (!mounted || _userTouched) return;
-        state = list;
-      } on Object catch (_) {
-        // Absent/unreadable — keep the empty wallet.
-      }
+      // A read that lands AFTER an edit is merged UNDER it (never discarded —
+      // that left the edit's persist holding only the edit); a failed read
+      // keeps the in-memory wallet and blocks server writes until a retry reads
+      // (see [RemoteLedgerGate]).
+      await ensureRemoteLoaded(r.loadMine);
       return;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -179,7 +186,13 @@ class WorkerCertsNotifier extends StateNotifier<List<WorkerCert>> {
       // Firestore has no localStorage photo-quota, so the write is optimistic —
       // return true (a rare server failure is swallowed, never rolls back the
       // UI; the other migrations take the same optimistic stance).
+      // NEVER whole-list-write over a server wallet this device has not read:
+      // that replaced the worker's history with just this edit (fresh/offline
+      // device, or an edit racing the first load). Wait for the authoritative
+      // read (merged under the edits); a failed read skips this write — the
+      // next persist retries, and the edit stays live in memory.
       try {
+        if (!await ensureRemoteLoaded(r.loadMine) || !mounted) return true;
         await r.saveMine(state);
       } on Object catch (_) {}
       return true;

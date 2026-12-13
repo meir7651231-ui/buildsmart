@@ -49,6 +49,8 @@ import 'package:buildsmart/data/contractor_seeds.dart'
     show BudgetCategory, caToday;
 import 'package:buildsmart/data/phaseb_seeds.dart'
     show kActivePaymentTerm, kApprovalQueue;
+import 'package:buildsmart/data/repositories/backend.dart'
+    show kSeedFreshBackend, useFirebaseBackend;
 import 'package:buildsmart/data/repositories/finance_local.dart'
     show LocalFinanceRepository;
 import 'package:buildsmart/data/repositories/finance_repository.dart';
@@ -64,25 +66,42 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `AP-201`). Seed = the [kApprovalQueue] genesis (status starts 'ממתין'),
 // identical to `ApprovalQueueNotifier`'s initial state. The write port `decide`
 // is a verbatim port of `ApprovalQueueNotifier.decide`.
+// On a LIVE server (not the `SEED_FRESH_BACKEND` dev opt-in) the seed is EMPTY.
 // ─────────────────────────────────────────────────────────────────────────────
 class _ApprovalsCacheRepo extends FirestoreCachedRepo<FinanceApproval> {
-  _ApprovalsCacheRepo({RemoteCollectionSource? source})
-      : super(source ?? FirestoreCollectionSource('financeApprovals'));
+  _ApprovalsCacheRepo({
+    RemoteCollectionSource? source,
+    bool? live,
+    bool? seedFresh,
+  })  // Initialised BEFORE super(...): the base constructor body reads [seed].
+      : _live = live ?? useFirebaseBackend,
+        _seedFresh = seedFresh ?? kSeedFreshBackend,
+        super(source ?? FirestoreCollectionSource('financeApprovals'));
+
+  /// Whether this repo runs against the real server / the dev seed opt-in.
+  final bool _live;
+  final bool _seedFresh;
 
   /// The cache is born with the two seed requests (lifted from [kApprovalQueue]
   /// — the single seed source of truth) so the queue is non-empty before the
   /// first snapshot, identical genesis to `ApprovalQueueNotifier`.
+  ///
+  /// On a LIVE server (not the dev seed opt-in) the genesis is EMPTY — the demo
+  /// requests must never be shown to, or written by (`decide`), a real user.
+  /// Demo / tests / `SEED_FRESH_BACKEND` are unchanged (the seeded genesis).
   @override
-  List<FinanceApproval> get seed => [
-        for (final a in kApprovalQueue)
-          FinanceApproval(
-            id: a.id,
-            what: a.what,
-            amount: a.amount,
-            by: a.by,
-            status: a.status,
-          ),
-      ];
+  List<FinanceApproval> get seed => _live && !_seedFresh
+      ? const <FinanceApproval>[]
+      : [
+          for (final a in kApprovalQueue)
+            FinanceApproval(
+              id: a.id,
+              what: a.what,
+              amount: a.amount,
+              by: a.by,
+              status: a.status,
+            ),
+        ];
 
   @override
   String idOf(FinanceApproval value) => value.id;
@@ -111,7 +130,9 @@ class _ApprovalsCacheRepo extends FirestoreCachedRepo<FinanceApproval> {
   }
 
   /// Fresh backend (first snapshot empty) → seed the remote from the local seed
-  /// the cache was born with, so the two seed requests exist server-side.
+  /// the cache was born with, so the two seed requests exist server-side (demo
+  /// / tests / `SEED_FRESH_BACKEND`). On a LIVE server the cache is born empty
+  /// (see [seed]), so this pushes nothing.
   @override
   void onFirstSnapshotEmpty() => pushCacheToRemote();
 }
@@ -318,17 +339,24 @@ class FirebaseFinanceRepository implements FinanceRepository {
   /// here), so construction does not require Firebase to be initialised. Pass
   /// the [Ref] so the delegated [activeRevenue] can reach the live orders engine
   /// (null in tests that don't exercise revenue). The three `*Source` params let
-  /// tests drive each sub-repo's cache with a fake.
+  /// tests drive each sub-repo's cache with a fake. [live] / [seedFresh] are
+  /// the demo-seed seam (null = the real flags); tests inject them.
   FirebaseFinanceRepository(
     Ref? ref, {
     RemoteCollectionSource? approvalsSource,
     RemoteCollectionSource? penaltiesSource,
     RemoteCollectionSource? paymentTermSource,
     RemoteCollectionSource? budgetSource,
+    bool? live,
+    bool? seedFresh,
   })  : _derived = ref == null
             ? const LocalFinanceRepository.constData()
             : LocalFinanceRepository(ref),
-        _approvals = _ApprovalsCacheRepo(source: approvalsSource),
+        _approvals = _ApprovalsCacheRepo(
+          source: approvalsSource,
+          live: live,
+          seedFresh: seedFresh,
+        ),
         _penalties = _PenaltiesCacheRepo(source: penaltiesSource),
         _paymentTerm = _PaymentTermCacheRepo(source: paymentTermSource),
         _budget = _BudgetCacheRepo(source: budgetSource);

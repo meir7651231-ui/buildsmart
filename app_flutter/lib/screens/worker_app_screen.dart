@@ -1,5 +1,6 @@
 import 'package:buildsmart/data/persona_data.dart';
 import 'package:buildsmart/data/task_skus_local.dart';
+import 'package:buildsmart/logic/calendar_days.dart';
 import 'package:buildsmart/screens/barcode_scanner.dart';
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/defects_sheet.dart';
@@ -543,21 +544,26 @@ class _TasksTabState extends ConsumerState<_TasksTab> {
     final notifier = ref.read(workerAttendanceProvider.notifier);
     final today = notifier.todayFor(widget.username);
     final clockingOut = today != null && today.outTs == null;
+    // Captured BEFORE the GPS await: the clock write below is unconditional so
+    // a slow fix never drops the attendance stamp when the board is closed
+    // mid-lookup. Only the toasts are gated on `mounted`.
+    final username = widget.username;
+    final employerId = ref.read(boardAuthProvider)?.employerId ?? '';
 
     final fix = await currentGeoFix();
-    if (!mounted) return;
 
     final bool ok;
     if (clockingOut) {
-      ok = notifier.clockOut(widget.username, lat: fix?.lat, lng: fix?.lng);
+      ok = notifier.clockOut(username, lat: fix?.lat, lng: fix?.lng);
     } else {
       ok = notifier.clockIn(
-        widget.username,
+        username,
         lat: fix?.lat,
         lng: fix?.lng,
-        employerId: ref.read(boardAuthProvider)?.employerId ?? '',
+        employerId: employerId,
       );
     }
+    if (!mounted) return;
 
     if (!ok) {
       showToast(
@@ -683,7 +689,7 @@ class _WeekStripCard extends ConsumerWidget {
     // The seven days ending on today (today is the last/rightmost in RTL flow,
     // rendered start→end so the oldest is first).
     final days = [
-      for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i)),
+      for (var i = 6; i >= 0; i--) addCalendarDays(today, -i),
     ];
 
     // Day-keys with attendance for this worker (a dot source).
@@ -723,12 +729,12 @@ class _WeekStripCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: CfgText(
                   'worker.section.journal',
                   '📅 היומן שלי',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -816,7 +822,7 @@ class _DayChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fill = selected ? BsTokens.brand : Colors.transparent;
-    final numColor = selected ? bsOnAccent(context) : BsTokens.inkLight;
+    final numColor = selected ? bsOnAccent(context) : Theme.of(context).colorScheme.onSurface;
     return Semantics(
       button: true,
       selected: selected,
@@ -834,7 +840,7 @@ class _DayChip extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  color: selected ? BsTokens.brandDark : BsTokens.mutedLight,
+                  color: selected ? BsTokens.brandDark : Theme.of(context).colorScheme.onSurfaceVariant,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),

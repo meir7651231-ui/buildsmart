@@ -63,15 +63,41 @@ mixin StringSetPrefsPersisted on StateNotifier<Set<String>> {
   /// The SharedPreferences key (was the module's `_key`).
   String get persistKey;
 
-  /// Load the stored list into the set; a missing value keeps the default.
-  Future<void> loadFromPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    final list = prefs.getStringList(persistKey);
-    if (list != null) state = list.toSet();
+  /// Latch: a mutation landed before the async [loadFromPrefs] resolved.
+  bool _touchedBeforeLoad = false;
+  Future<void>? _loading;
+
+  @override
+  set state(Set<String> value) {
+    _touchedBeforeLoad = true;
+    super.state = value;
   }
 
-  /// Persist the set as a string list.
+  /// Load the stored list into the set; a missing value keeps the default.
+  ///
+  /// LOAD-RACE SAFE (nightly 2026-12-05). Before: a tap that landed before
+  /// SharedPreferences resolved was (a) persisted FIRST — overwriting the
+  /// stored set on disk with just the tap — and then (b) the load read that
+  /// already-clobbered value. Now [persistToPrefs] waits for the load, and the
+  /// load UNIONS the stored set with whatever was mutated meanwhile.
+  Future<void> loadFromPrefs() => _loading ??= _load();
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final list = prefs.getStringList(persistKey);
+    if (list == null) return;
+    if (!_touchedBeforeLoad) {
+      super.state = list.toSet();
+      return;
+    }
+    super.state = {...list, ...state};
+    await prefs.setStringList(persistKey, state.toList());
+  }
+
+  /// Persist the set as a string list (after any pending load has merged).
   Future<void> persistToPrefs() async {
+    final loading = _loading;
+    if (loading != null) await loading;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(persistKey, state.toList());
   }
@@ -84,20 +110,48 @@ mixin StringSetPrefsPersisted on StateNotifier<Set<String>> {
 mixin StringMapPrefsPersisted on StateNotifier<Map<String, String>> {
   String get persistKey;
 
-  Future<void> loadFromPrefs() async {
+  bool _touchedBeforeLoad = false;
+  Future<void>? _loading;
+
+  @override
+  set state(Map<String, String> value) {
+    _touchedBeforeLoad = true;
+    super.state = value;
+  }
+
+  /// How a stored map combines with entries written before the load resolved.
+  /// Default: the newer (pending) entry wins per key. A notifier whose stored
+  /// value must stay sticky (e.g. an A/B bucket) overrides this.
+  Map<String, String> mergeLoaded(
+    Map<String, String> stored,
+    Map<String, String> pending,
+  ) => {...stored, ...pending};
+
+  /// LOAD-RACE SAFE — see [StringSetPrefsPersisted.loadFromPrefs].
+  Future<void> loadFromPrefs() => _loading ??= _load();
+
+  Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(persistKey);
-    if (raw != null) {
-      try {
-        final m = jsonDecode(raw) as Map<String, dynamic>;
-        state = m.map((k, v) => MapEntry(k, v as String));
-      } on Object catch (_) {
-        // corrupt/legacy payload — keep default state
-      }
+    if (raw == null) return;
+    final Map<String, String> stored;
+    try {
+      final m = jsonDecode(raw) as Map<String, dynamic>;
+      stored = m.map((k, v) => MapEntry(k, v as String));
+    } on Object catch (_) {
+      return; // corrupt/legacy payload — keep current state
     }
+    if (!_touchedBeforeLoad) {
+      super.state = stored;
+      return;
+    }
+    super.state = mergeLoaded(stored, state);
+    await prefs.setString(persistKey, jsonEncode(state));
   }
 
   Future<void> persistToPrefs() async {
+    final loading = _loading;
+    if (loading != null) await loading;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(persistKey, jsonEncode(state));
   }
@@ -113,24 +167,52 @@ mixin JsonListPrefsPersisted<E> on StateNotifier<List<E>> {
   E decodeElement(Map<String, dynamic> json);
   Map<String, dynamic> encodeElement(E element);
 
-  Future<void> loadFromPrefs() async {
+  bool _touchedBeforeLoad = false;
+  Future<void>? _loading;
+
+  @override
+  set state(List<E> value) {
+    _touchedBeforeLoad = true;
+    super.state = value;
+  }
+
+  /// LOAD-RACE SAFE — see [StringSetPrefsPersisted.loadFromPrefs]. Records
+  /// written before the load resolved are APPENDED after the stored ones
+  /// (oldest-first order is kept).
+  Future<void> loadFromPrefs() => _loading ??= _load();
+
+  Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(persistKey);
-    if (raw != null) {
-      try {
-        state = (jsonDecode(raw) as List)
-            .map((e) => decodeElement(e as Map<String, dynamic>))
-            .toList();
-      } on Object catch (_) {
-        // corrupt/legacy payload — keep default state
-      }
+    if (raw == null) return;
+    final List<E> stored;
+    try {
+      stored =
+          (jsonDecode(raw) as List)
+              .map((e) => decodeElement(e as Map<String, dynamic>))
+              .toList();
+    } on Object catch (_) {
+      return; // corrupt/legacy payload — keep current state
     }
+    if (!_touchedBeforeLoad) {
+      super.state = stored;
+      return;
+    }
+    super.state = [...stored, ...state];
+    await prefs.setString(
+      persistKey,
+      jsonEncode(state.map(encodeElement).toList()),
+    );
   }
 
   Future<void> persistToPrefs() async {
+    final loading = _loading;
+    if (loading != null) await loading;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        persistKey, jsonEncode(state.map(encodeElement).toList()));
+      persistKey,
+      jsonEncode(state.map(encodeElement).toList()),
+    );
   }
 }
 

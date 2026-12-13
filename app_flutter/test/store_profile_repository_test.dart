@@ -75,6 +75,19 @@ void main() {
       expect(back.logo, 'data:image/png;base64,AAA=');
     });
 
+    test('removing the logo reaches the server (merge-write must not keep the '
+        'old one)', () async {
+      final src = _FakeSource();
+      final repo = StoreProfileRepository(src, uid: 's-uid-1');
+      await repo.save(p);
+      await repo.save(p.copyWith(logo: null));
+
+      expect(src.docs['s-uid-1']!.containsKey('logo'), isTrue);
+      final back = await repo.load();
+      expect(back!.logo, isNull);
+      expect(back.businessName, 'פלדות הצפון בע״מ');
+    });
+
     test('load with no doc ⇒ null (caller keeps its empty fallback; no legacy '
         'seed on the server path)', () async {
       final repo = StoreProfileRepository(_FakeSource(), uid: 's-uid-1');

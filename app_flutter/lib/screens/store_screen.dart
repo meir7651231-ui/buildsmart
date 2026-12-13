@@ -6,6 +6,7 @@ import 'package:buildsmart/data/repositories/backend.dart' show kUserSystem;
 import 'package:buildsmart/data/task_skus_local.dart' show productBySku;
 import 'package:buildsmart/features/global_search/global_search.dart'
     show kGlobalSearch;
+import 'package:buildsmart/logic/money_format.dart';
 import 'package:buildsmart/screens/contractor_tools_sheets.dart';
 import 'package:buildsmart/screens/finance_hub_sheets.dart';
 import 'package:buildsmart/screens/login_sheet.dart' show showLoginSheet;
@@ -40,6 +41,7 @@ import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/smart_input/keyboard/bs_keyboard_field.dart';
 import 'package:buildsmart/widgets/smart_input/nav/category_suggestion_strip.dart';
 import 'package:buildsmart/widgets/toast.dart';
+import 'package:buildsmart/logic/money_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -185,7 +187,14 @@ final cartProjectProvider = StateProvider<String>(
 
 /// Benzi #4 — optional, NON-binding "where to ship" address chosen during the
 /// purchase (empty = not set; checkout never requires it).
-final shipToProvider = StateProvider<String>((_) => '');
+///
+/// Identity-scoped: watching [currentUidProvider] rebuilds (→ resets to '')
+/// whenever the signed-in account changes, so user A's address never rides
+/// on user B's order after a sign-out / account switch on the same device.
+final shipToProvider = StateProvider<String>((ref) {
+  ref.watch(currentUidProvider);
+  return '';
+});
 
 /// Benzi #4 — whether the one-time "לאן לשלוח" popup has already been shown. It
 /// pops up ONCE, the first time a product is added to the cart (the selection
@@ -210,7 +219,12 @@ final cartPaymentProvider = StateProvider<CartPaymentMethod>(
 );
 
 /// Free-text delivery note carried into the confirmed order.
-final cartNotesProvider = StateProvider<String>((_) => '');
+final cartNotesProvider = StateProvider<String>((ref) {
+  // Identity-scoped like [shipToProvider]: reset on any account change so a
+  // courier note typed by one user never lands on the next user's order.
+  ref.watch(currentUidProvider);
+  return '';
+});
 
 // ─── static data ─────────────────────────────────────────────────────────────
 
@@ -467,6 +481,35 @@ int cartTotal(int subtotal, int deliveryFee, {required bool vatInclusive}) =>
     vatInclusive
         ? subtotal + deliveryFee
         : subtotal + cartVat(subtotal, vatInclusive: false) + deliveryFee;
+
+/// The cart summary handed to the share sheet. Its «סה״כ» is the SAME
+/// [cartTotal] the on-screen summary shows as «סה"כ לתשלום» — delivery (and, on
+/// a VAT-exclusive store, the VAT on top) included — so a teammate never gets a
+/// lower number than the one that will be charged. Amounts use the app-wide
+/// thousands grouping ([formatNis]).
+String cartShareText(
+  List<SmartCartLine> lines, {
+  required int deliveryFee,
+  required bool vatInclusive,
+}) {
+  final items = lines
+      .map(
+        (l) =>
+            '${l.productEmoji} ${l.productName} × ${l.productQty} = '
+            '${formatNis(l.total)}',
+      )
+      .join('\n');
+  final subtotal = lines.fold<int>(0, (s, l) => s + l.total);
+  final total = cartTotal(subtotal, deliveryFee, vatInclusive: vatInclusive);
+  final vatLine = vatInclusive
+      ? ''
+      : 'מע"מ 18%: ${formatNis(cartVat(subtotal, vatInclusive: false))}\n';
+  final delivery = deliveryFee == 0 ? 'חינם' : formatNis(deliveryFee);
+  return 'סל ${AppBrand.name}:\n$items\n\n'
+      '$vatLine'
+      'משלוח: $delivery\n'
+      'סה״כ: ${formatNis(total)}';
+}
 
 /// Total number of units in the cart: summed fixed-item quantities plus the
 /// quantity of every smart-cart line (so 3× of one product counts as 3).
@@ -1656,6 +1699,15 @@ class _CartViewState extends ConsumerState<_CartView> {
 
   @override
   Widget build(BuildContext context) {
+    // The notes controller is seeded from cartNotesProvider only once (in
+    // initState), but checkout success and 'נקה' reset the PROVIDER while this
+    // view stays mounted. Mirror external changes back into the field so the
+    // previous order's note never lingers on screen while the provider (what
+    // placeOrder reads) is already '' — and so typing doesn't send old+new.
+    // Typing writes the same value back → no-op here.
+    ref.listen<String>(cartNotesProvider, (_, next) {
+      if (_notesCtrl.text != next) _notesCtrl.text = next;
+    });
     // Step 94 — checkout_step: fired on a delivery/payment CHANGE via ref.listen.
     // The callback runs OUTSIDE build, so — unlike the ref.watch below — it never
     // trips the "modify a provider while building" assertion. `value` is the bare
@@ -1769,7 +1821,11 @@ class _CartViewState extends ConsumerState<_CartView> {
         const SizedBox(height: 12),
         _PaymentSelector(selected: payment),
         const SizedBox(height: 16),
-        _CheckoutButton(subtotal: subtotal, total: total),
+        _CheckoutButton(
+          subtotal: subtotal,
+          total: total,
+          deliveryFee: deliveryFee,
+        ),
         const SizedBox(height: 4),
         const _CartActionsRow(),
         const SizedBox(height: 24),
@@ -1991,26 +2047,34 @@ class _SmartCartRow extends ConsumerWidget {
                   ],
                 ),
               ),
-              // Quantity stepper — adjust the real cart line.
-              _SmartQtyStepper(
-                qty: line.productQty,
-                onMinus:
-                    () => ref
-                        .read(smartCartProvider.notifier)
-                        .setLineQty(index, line.productQty - 1),
-                onPlus:
-                    () => ref
-                        .read(smartCartProvider.notifier)
-                        .setLineQty(index, line.productQty + 1),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '₪${line.total}',
-                style: const TextStyle(
-                  color: BsTokens.brand,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+              // Quantity stepper + line total stacked, so a large total
+              // ("₪124,656") never crushes the product name on a narrow phone
+              // (side-by-side, the name column hit 0px at ≤360px).
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _SmartQtyStepper(
+                    qty: line.productQty,
+                    onMinus:
+                        () => ref
+                            .read(smartCartProvider.notifier)
+                            .setLineQty(index, line.productQty - 1),
+                    onPlus:
+                        () => ref
+                            .read(smartCartProvider.notifier)
+                            .setLineQty(index, line.productQty + 1),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    formatNis(line.total),
+                    style: const TextStyle(
+                      color: BsTokens.brand,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
               IconButton(
                 tooltip: 'הסר מהסל',
@@ -2048,7 +2112,7 @@ class _SmartCartRow extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      '₪${a.price * a.qty}',
+                      formatNis(a.price * a.qty),
                       style: const TextStyle(
                         color: Color(0xFF888888),
                         fontSize: 12,
@@ -2138,12 +2202,16 @@ class _SupplierHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
         children: [
-          Text(
-            '🏪 $name',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              '🏪 $name',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: BsTokens.inkLight,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -2531,33 +2599,44 @@ class _NotesField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Theme-aware ink: the old fixed black54 / inkLight / #666 were ~1:1 on the
+    // dark-mode surface (unreadable typed text + invisible label).
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CfgText(
-          'shop.notes.title',
-          '📝 הערות לשליח',
-          style: TextStyle(color: Colors.black54, fontSize: 12),
+        // The visible title is decorative for screen readers — the field itself
+        // carries the name below (otherwise only the hint was announced, and
+        // nothing once text was typed).
+        ExcludeSemantics(
+          child: CfgText(
+            'shop.notes.title',
+            '📝 הערות לשליח',
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+          ),
         ),
         const SizedBox(height: 6),
         // APP-KEYBOARD-ONLY — delivery-notes field (multi-line, brand caret).
-        BsKeyboardField(
-          controller: controller,
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 13),
-          cursorColor: BsTokens.brand,
-          maxLines: 2,
-          decoration: InputDecoration(
-            hintText: 'קומה / כניסה / שם האתר / הוראות לנהג...',
-            hintStyle: const TextStyle(color: Color(0xFF666666)),
-            filled: true,
-            fillColor: Theme.of(context).colorScheme.surface,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 10,
+        Semantics(
+          label: 'הערות לשליח',
+          child: BsKeyboardField(
+            controller: controller,
+            style: TextStyle(color: scheme.onSurface, fontSize: 13),
+            cursorColor: BsTokens.brand,
+            maxLines: 2,
+            decoration: InputDecoration(
+              hintText: 'קומה / כניסה / שם האתר / הוראות לנהג...',
+              hintStyle: TextStyle(color: scheme.onSurfaceVariant),
+              filled: true,
+              fillColor: scheme.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 10,
+              ),
             ),
           ),
         ),
@@ -2745,9 +2824,17 @@ class _PaymentChip extends StatelessWidget {
 // ─── checkout button ──────────────────────────────────────────────────────────
 
 class _CheckoutButton extends ConsumerStatefulWidget {
-  const _CheckoutButton({required this.subtotal, required this.total});
+  const _CheckoutButton({
+    required this.subtotal,
+    required this.total,
+    this.deliveryFee = 0,
+  });
   final int subtotal;
   final int total;
+
+  /// The delivery part of [total] — stamped on the order so the invoice backs
+  /// the VAT out of the goods only (the cart adds no VAT on delivery).
+  final int deliveryFee;
 
   @override
   ConsumerState<_CheckoutButton> createState() => _CheckoutButtonState();
@@ -2862,7 +2949,10 @@ class _CheckoutButtonState extends ConsumerState<_CheckoutButton> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => _CheckoutSheet(total: widget.total),
+      builder: (_) => _CheckoutSheet(
+        total: widget.total,
+        deliveryFee: widget.deliveryFee,
+      ),
     );
   }
 }
@@ -2870,8 +2960,11 @@ class _CheckoutButtonState extends ConsumerState<_CheckoutButton> {
 // ─── checkout sheet ───────────────────────────────────────────────────────────
 
 class _CheckoutSheet extends ConsumerStatefulWidget {
-  const _CheckoutSheet({required this.total});
+  const _CheckoutSheet({required this.total, this.deliveryFee = 0});
   final int total;
+
+  /// The delivery part of [total] (see [_CheckoutButton.deliveryFee]).
+  final int deliveryFee;
 
   @override
   ConsumerState<_CheckoutSheet> createState() => _CheckoutSheetState();
@@ -3090,6 +3183,8 @@ class _CheckoutSheetState extends ConsumerState<_CheckoutSheet> {
                         emoji: l.productEmoji,
                         qty: l.productQty,
                         price: l.total,
+                        // #86 — the real unit price (accessories excluded).
+                        unitPrice: l.brandPrice,
                       ),
                     )
                     .toList();
@@ -3134,6 +3229,7 @@ class _CheckoutSheetState extends ConsumerState<_CheckoutSheet> {
                       orgId: orgId,
                       customerPhone: customerPhone,
                       customerEmail: customerEmail,
+                      deliveryFee: widget.deliveryFee,
                     );
                 // G4 — key funnel event: a contractor completed checkout. Only
                 // forwards to FirebaseAnalytics when Firebase is up; a no-op on
@@ -3257,7 +3353,7 @@ class _CartActionsRow extends ConsumerWidget {
                               emoji: l.productEmoji,
                               name: l.productName,
                               qty: l.productQty,
-                              price: '₪${l.total}',
+                              price: formatNis(l.total),
                             ),
                           )
                           .toList();
@@ -3477,16 +3573,15 @@ class _CartActionsRow extends ConsumerWidget {
                 showToast(context, 'הסל ריק');
                 return;
               }
-              final items = lines
-                  .map(
-                    (l) =>
-                        '${l.productEmoji} ${l.productName} × ${l.productQty} = ₪${l.total}',
-                  )
-                  .join('\n');
               // Real share — hand the cart summary to the native/Web share sheet
               // (via the injectable seam so a test captures the exact text).
-              final total = lines.fold<int>(0, (s, l) => s + l.total);
-              final text = 'סל ${AppBrand.name}:\n$items\n\nסה״כ: ₪$total';
+              // Same delivery + VAT math as the on-screen summary, so the
+              // shared «סה״כ» equals «סה"כ לתשלום».
+              final text = cartShareText(
+                lines,
+                deliveryFee: deliveryFeeFor(ref.read(cartDeliveryProvider)),
+                vatInclusive: ref.read(storeSettingsProvider).vatInclusive,
+              );
               await ref.read(shareTextProvider)(text);
             },
             icon: const Icon(Icons.share_outlined, size: 16),

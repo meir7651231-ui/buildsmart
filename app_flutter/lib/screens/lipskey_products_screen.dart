@@ -178,7 +178,7 @@ class _LipskeyProductsListState extends ConsumerState<LipskeyProductsList> {
               'lipskey_products_screen.empty_title',
               'אין מוצרים להצגה',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -904,8 +904,8 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
 
   int get _unitMult => switch (_unit) {
         _Unit.single => 1,
-        _Unit.pack => p.qtyPack ?? 1,
-        _Unit.pallet => p.qtyPallet ?? 1,
+        _Unit.pack => p.packQty ?? 1,
+        _Unit.pallet => p.palletQty ?? 1,
       };
 
   SmartCartLine _cartLine(int qty) => SmartCartLine(
@@ -935,6 +935,29 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
   void _setQty(int n) {
     setState(() => _qty = max(1, n));
     ref.read(smartCartProvider.notifier).setQtyForKey(_cartLine(_qty * _unitMult));
+  }
+
+  /// Unit chip (בודד / ארגז / משטח). When the product is already in the cart
+  /// the stepper is DERIVED from the cart (`cartQty ~/ _unitMult` in build), so
+  /// a bare `setState(_unit = u)` left them disagreeing: 30 units → "1 ארגז"
+  /// (20) on screen, and the next "−" silently wrote 20 to the cart (10 units
+  /// lost). Now the switch converts: the cart is rounded UP to whole units of
+  /// the new size (never loses quantity) and the stepper equals the cart.
+  void _switchUnit(_Unit u) {
+    if (u == _unit) return;
+    final cartQty = ref
+        .read(smartCartProvider)
+        .where((l) => l.productKey == 'lip:${p.sku}')
+        .fold<int>(0, (s, l) => s + l.productQty);
+    setState(() => _unit = u);
+    if (cartQty <= 0) return;
+    final mult = _unitMult;
+    _qty = max(1, (cartQty + mult - 1) ~/ mult);
+    if (_qty * mult != cartQty) {
+      ref
+          .read(smartCartProvider.notifier)
+          .setQtyForKey(_cartLine(_qty * mult));
+    }
   }
 
   /// Cancel the selection — clears every line of this product and collapses
@@ -1556,8 +1579,19 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
   Widget _unitToggle() {
     Widget opt(String label, _Unit u, {required bool enabled}) {
       final sel = _unit == u;
-      return GestureDetector(
-        onTap: enabled ? () => setState(() => _unit = u) : null,
+      // Screen readers: a real button with its selected/disabled state (was a
+      // bare GestureDetector → read as plain text, state invisible).
+      return Semantics(
+        button: true,
+        selected: sel,
+        enabled: enabled,
+        label: 'יחידת מכירה: $label',
+        // excludeSemantics drops the GestureDetector's own tap action, so the
+        // node must carry it or a screen reader can't switch the unit.
+        excludeSemantics: true,
+        onTap: enabled ? () => _switchUnit(u) : null,
+        child: GestureDetector(
+        onTap: enabled ? () => _switchUnit(u) : null,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
           color: sel ? _brand : Colors.transparent,
@@ -1569,6 +1603,7 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
                       : (enabled ? _muted : const Color(0xFF44495A)),
                   fontWeight: sel ? FontWeight.w800 : FontWeight.w400)),
         ),
+      ),
       );
     }
 
@@ -1582,8 +1617,8 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
         mainAxisSize: MainAxisSize.min,
         children: [
           opt('בודד', _Unit.single, enabled: true),
-          opt('ארגז', _Unit.pack, enabled: p.qtyPack != null),
-          opt('משטח', _Unit.pallet, enabled: p.qtyPallet != null),
+          opt('ארגז', _Unit.pack, enabled: p.packQty != null),
+          opt('משטח', _Unit.pallet, enabled: p.palletQty != null),
         ],
       ),
     );
@@ -1706,20 +1741,6 @@ AttrKind? _attrKindFor(String word) {
   if (kLipskeySubtypes.contains(word)) return AttrKind.subtype;
   return null;
 }
-
-/// Emoji marker per attribute kind (shown on the chip).
-String _attrEmoji(AttrKind k) => switch (k) {
-      AttrKind.size => '📐',
-      AttrKind.color => '🎨',
-      AttrKind.colorMod => '✨',
-      AttrKind.model => '🏷',
-      AttrKind.subtype => '📋',
-      AttrKind.type => '🔧',
-      AttrKind.material => '🧪',
-      AttrKind.pressure => '🔵',
-      AttrKind.sdr => '📊',
-      AttrKind.maker => '🏭',
-    };
 
 /// Drop every word that belongs to [kind] from a name. What remains is the
 /// "frame" — the part of the name that should match between siblings.
@@ -2159,8 +2180,8 @@ class _NameWords extends StatelessWidget {
         onTap: onAttrTap,
         isOpen: openKind == AttrKind.maker,
       );
-      if (afterSubtypeIdx != null && afterSubtypeIdx! <= chips.length) {
-        chips.insert(afterSubtypeIdx!, makerChip);
+      if (afterSubtypeIdx != null && afterSubtypeIdx <= chips.length) {
+        chips.insert(afterSubtypeIdx, makerChip);
       } else {
         chips.add(makerChip);
       }
@@ -2516,22 +2537,5 @@ List<LipskeyCatalogProduct> findSizeSiblings(LipskeyCatalogProduct p) {
   return kLipskeyCatalog
       .where((q) => q.categoryHe == p.categoryHe && _stripSizeTokens(q.nameHe) == base)
       .toList();
-}
-
-/// Pick the first size token from a product name as a short label.
-String _sizeLabel(LipskeyCatalogProduct p) {
-  final sizeWords = p.nameHe
-      .split(RegExp(r'\s+'))
-      .where(isSizeToken)
-      .toList();
-  return sizeWords.isEmpty ? p.sku : sizeWords.join(' ');
-}
-
-/// First numeric value in a size label (e.g. "1/2\"" → 1, "DN50" → 50). Used
-/// to sort size siblings in an intuitive order.
-double _firstSizeNum(String s) {
-  final m = RegExp(r'\d+(?:\.\d+)?').firstMatch(s);
-  if (m == null) return 0;
-  return double.tryParse(m.group(0)!) ?? 0;
 }
 

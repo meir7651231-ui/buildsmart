@@ -17,7 +17,9 @@ import 'package:buildsmart/state/screen_sections_sink_firebase.dart'
     show
         FirestoreScreenSectionsDocPort,
         canPublishScreenSections,
-        publishScreenSections;
+        ownerGatedPublish,
+        publishScreenSections,
+        screenSectionsAuthEmail;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,13 +31,21 @@ class ScreenLayout {
       {this.order = const [], this.hidden = const {}, this.labels = const {}});
 
   factory ScreenLayout.fromJson(Map<String, dynamic> j) => ScreenLayout(
+        // EAGER + type-filtered: a lazy `.cast<String>()` let a malformed
+        // remote doc (`{"order":[1]}`) pass adoptRemote's try and then throw a
+        // TypeError later inside a build (orderedIds) — crashing the screen.
+        // Non-string entries are dropped instead.
         order: (j['order'] as List<dynamic>? ?? const <dynamic>[])
-            .cast<String>(),
+            .whereType<String>()
+            .toList(),
         hidden: (j['hidden'] as List<dynamic>? ?? const <dynamic>[])
-            .cast<String>()
+            .whereType<String>()
             .toSet(),
-        labels: (j['labels'] as Map<String, dynamic>? ?? const {})
-            .map((k, v) => MapEntry(k, v as String)),
+        labels: <String, String>{
+          for (final e
+              in (j['labels'] as Map<String, dynamic>? ?? const {}).entries)
+            if (e.value is String) e.key: e.value as String,
+        },
       );
 
   final List<String> order;
@@ -79,11 +89,18 @@ class ScreenSectionsNotifier extends StateNotifier<Map<String, ScreenLayout>> {
 
   static const _key = 'bs.screen-sections.v1';
 
+  /// Latch: a live snapshot ([adoptRemote]) or a local edit ([_set]) already
+  /// landed. The async [_load] then must NOT assign the older cached map over
+  /// it — before (nightly 2026-12-05) a manager's live layout that arrived
+  /// while prefs were still resolving was replaced on screen by the stale
+  /// local cache, while disk held the new one, until the next snapshot.
+  bool _touched = false;
+
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key);
-      if (raw == null) return;
+      if (raw == null || _touched) return;
       final map = jsonDecode(raw) as Map<String, dynamic>;
       state = {
         for (final e in map.entries)
@@ -121,6 +138,7 @@ class ScreenSectionsNotifier extends StateNotifier<Map<String, ScreenLayout>> {
   /// loop back to the server. Decoding is tolerant: a malformed doc is ignored,
   /// leaving the last-good layout in force (never blanks the app).
   void adoptRemote(String encoded) {
+    _touched = true;
     try {
       if (encoded.isEmpty) {
         state = const {};
@@ -139,6 +157,7 @@ class ScreenSectionsNotifier extends StateNotifier<Map<String, ScreenLayout>> {
   ScreenLayout _of(String screen) => state[screen] ?? const ScreenLayout();
 
   void _set(String screen, ScreenLayout layout) {
+    _touched = true;
     final next = {...state};
     if (layout.isEmpty) {
       next.remove(screen);
@@ -254,9 +273,15 @@ final screenSectionsProvider =
   (_) => ScreenSectionsNotifier(
     // Inject the shared-doc publisher only in an armed+Firebase build; every
     // define-less / test / non-owner build gets a null hook ⇒ byte-identical.
+    // The hook is OWNER-GATED at call time: the reorder screen is open to every
+    // contractor, and a non-owner publish is denied by the rules — whose revert
+    // snapshot would then silently undo that user's own edit via adoptRemote.
     publish: canPublishScreenSections
-        ? (encoded) => publishScreenSections(
-            const FirestoreScreenSectionsDocPort(), encoded)
+        ? ownerGatedPublish(
+            screenSectionsAuthEmail,
+            (encoded) => publishScreenSections(
+                const FirestoreScreenSectionsDocPort(), encoded),
+          )
         : null,
   ),
 );

@@ -23,7 +23,9 @@
 // null publisher ⇒ this file is unreachable ⇒ byte-identical to today.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import 'package:buildsmart/data/board_accounts_local.dart' show isOwnerEmail;
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:firebase_core/firebase_core.dart' show Firebase;
 import 'package:flutter/foundation.dart' show debugPrint;
 
@@ -104,11 +106,10 @@ class FirestoreScreenSectionsDocPort implements ScreenSectionsDocPort {
 Future<bool> publishScreenSections(
     ScreenSectionsDocPort port, String json) async {
   try {
-    if (json.isEmpty) {
-      await port.remove();
-    } else {
-      await port.write(json);
-    }
+    // A reset is written as an EXPLICIT `json: ''` (not a doc delete): the live
+    // lane treats an absent doc as "nothing published" and ignores it, so only
+    // this marker broadcasts "back to defaults" to every client.
+    await port.write(json);
     return true;
   } on Object catch (e) {
     // Best-effort: a non-owner (permission-denied) or offline write must never
@@ -117,3 +118,26 @@ Future<bool> publishScreenSections(
     return false;
   }
 }
+
+/// The signed-in Firebase account's email (the owner check's input), or null
+/// when signed out / Firebase is not up. Never throws.
+String? screenSectionsAuthEmail() {
+  try {
+    return FirebaseAuth.instance.currentUser?.email;
+  } on Object catch (_) {
+    return null;
+  }
+}
+
+/// Wraps [publish] so it fires ONLY while [email] resolves to an owner account.
+/// Evaluated per call (auth can change after the notifier is built). A non-owner
+/// edit stays local — it never round-trips through a rules-denied write whose
+/// revert snapshot would undo it.
+Future<void> Function(String encoded) ownerGatedPublish(
+  String? Function() email,
+  Future<void> Function(String encoded) publish,
+) =>
+    (encoded) async {
+      if (!isOwnerEmail(email())) return;
+      await publish(encoded);
+    };

@@ -516,6 +516,14 @@ List<String> rolesFromClaims(Map<String, dynamic>? claims) {
   return const [];
 }
 
+/// The bootstrap `admin: true` boolean claim (functions/README — first admin;
+/// firestore.rules `isAdmin()`). It is NOT a persona, so [rolesFromClaims]
+/// filters it out of [AuthSnapshot.roles]; surfaces that must mirror the
+/// server's admin gate (e.g. the role-request inbox) read this instead. Only a
+/// literal `true` counts — the rules compare `== true`. Pure → unit-testable.
+bool isAdminFromClaims(Map<String, dynamic>? claims) =>
+    claims != null && claims['admin'] == true;
+
 /// Parse the org membership out of a custom-claims map (stage-3.3 St2): the
 /// `orgId` string claim, trimmed — null when absent/blank. Inert until an
 /// admin runs setOrg (no consumer flips behavior; ORG_SCOPED_QUERIES lands
@@ -550,6 +558,7 @@ class AuthSnapshot {
     this.roles = const [],
     this.orgId,
     this.employerId,
+    this.isAdmin = false,
     this.loaded = false,
   });
 
@@ -572,6 +581,10 @@ class AuthSnapshot {
   /// `boardSessionFromAuthSnapshot` reads it into a worker session's employerId
   /// so worker-HR reads can prove "the reader is this worker's employer".
   final String? employerId;
+
+  /// The bootstrap `admin: true` claim ([isAdminFromClaims]). Kept apart from
+  /// [roles] (admin is not a persona), false when signed out / Firebase-free.
+  final bool isAdmin;
 
   /// The `_loaded` guard (§S1 DoD): true once the FIRST auth event has fully
   /// resolved (user + claims) — or immediately when there is no gateway
@@ -712,11 +725,13 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
     var roles = const <String>[];
     String? orgId; // stage-3.3 St2 — carried alongside roles, inert downstream
     String? employerId; // worker→employer link (setEmployer claim)
+    var isAdmin = false; // bootstrap `admin: true` claim (not a persona)
     try {
       final claims = await _gateway!.idTokenClaims();
       roles = rolesFromClaims(claims);
       orgId = orgIdFromClaims(claims);
       employerId = employerIdFromClaims(claims);
+      isAdmin = isAdminFromClaims(claims);
     } on Object catch (e) {
       // Claims failure (offline token refresh, etc.) — roles stay empty
       // (signed-out role behavior), never thrown into the UI.
@@ -728,6 +743,7 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
       roles: roles,
       orgId: orgId,
       employerId: employerId,
+      isAdmin: isAdmin,
       loaded: true,
     );
   }
@@ -818,9 +834,9 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// re-apply the role, so a user whose role was just (re)assigned server-side
   /// sees it WITHOUT a re-login. A no-op when signed-out / gateway-less. Same
   /// generation guard as [_onAuthEvent]: a slow refresh can never clobber a
-  /// newer auth event or resurrect a signed-out user. Additive — no live
-  /// surface calls it yet (a gated "refresh my role" action wires it under
-  /// kUserSystem), so with the flag OFF it is uncalled and tree-shakes out.
+  /// newer auth event or resurrect a signed-out user. Called on every tap of
+  /// the role chip (home_shell), so the snapshot it builds must carry every
+  /// claim-derived field `_onAuthEvent` does (roles, orgId, employerId).
   Future<void> reloadRole() async {
     final g = _gateway;
     final user = state.user;
@@ -828,16 +844,27 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
     final gen = ++_gen;
     List<String> roles;
     String? orgId; // stage-3.3 St2 — re-read with roles so a refresh keeps it
+    String? employerId; // re-read too — a refresh must not drop the link
+    bool isAdmin;
     try {
       final claims = await g.idTokenClaims(forceRefresh: true);
       roles = rolesFromClaims(claims);
       orgId = orgIdFromClaims(claims);
+      employerId = employerIdFromClaims(claims);
+      isAdmin = isAdminFromClaims(claims);
     } on Object catch (e) {
       debugPrint('AuthStateNotifier: reloadRole claims failed (kept): $e');
       return;
     }
     if (!mounted || gen != _gen) return;
-    state = AuthSnapshot(user: user, roles: roles, orgId: orgId, loaded: true);
+    state = AuthSnapshot(
+      user: user,
+      roles: roles,
+      orgId: orgId,
+      employerId: employerId,
+      isAdmin: isAdmin,
+      loaded: true,
+    );
   }
 
   /// The S1.7/S1.8 local wipe: identity-coupled state only (user profile +
@@ -922,7 +949,7 @@ final filteredFirestoreProvider = Provider<FirestoreRest?>((ref) {
 
 /// S1.4 — the current user + server roles + `_loaded` guard. Without Firebase
 /// (tests / sandbox): born loaded + signed-out → zero regression.
-final authStateProvider =
+final StateNotifierProvider<AuthStateNotifier, AuthSnapshot> authStateProvider =
     StateNotifierProvider<AuthStateNotifier, AuthSnapshot>((ref) {
   return AuthStateNotifier(
     ref.watch(authGatewayProvider),

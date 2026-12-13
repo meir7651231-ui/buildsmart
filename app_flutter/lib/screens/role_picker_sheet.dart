@@ -8,6 +8,7 @@ import 'package:buildsmart/state/auth_state.dart';
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/dial_state.dart';
 import 'package:buildsmart/state/org_gates.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -110,17 +111,17 @@ class _RolePickerCard extends ConsumerWidget {
           CfgText(
             'role_picker_sheet.t01',
             'מי אתה?',
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w900,
               fontSize: 20,
-              color: BsTokens.inkLight,
+              color: bsInk(context),
             ),
           ),
           const SizedBox(height: 2),
           CfgText(
             'role_picker_sheet.t02',
             'בחר תפקיד כדי להיכנס',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+            style: TextStyle(color: bsMuted(context), fontSize: 13),
           ),
           const SizedBox(height: BsTokens.space3),
           for (final p in kPersonas)
@@ -141,7 +142,11 @@ class _RoleRow extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: BsTokens.space2),
       child: Material(
-        color: const Color(0xFFF5F5F7),
+        // Light: the original #F5F5F7 row tile (byte-identical). Dark: the M3
+        // container tone — a fixed light tile under theme ink was 1.06:1.
+        color: Theme.of(context).brightness == Brightness.dark
+            ? Theme.of(context).colorScheme.surfaceContainerHighest
+            : const Color(0xFFF5F5F7),
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -149,12 +154,13 @@ class _RoleRow extends ConsumerWidget {
             if (persona.id == 'contractor') {
               // Contractor IS the main app (HomeShell) — clear any persona.
               ref.read(activePersonaProvider.notifier).state = null;
-              Navigator.of(context).pop();
+              // Back to the main app: close the picker AND any role board it
+              // was opened from (e.g. worker profile → 'החלפת תפקיד').
+              _closeToRoot(context);
               return;
             }
             if (persona.id == 'worker') {
               // Worker is a full role-app (same shell as the main app), not a dial.
-              Navigator.of(context).pop();
               _pushBoard(context, BoardRole.worker,
                   (_) => const WorkerAppScreen());
               return;
@@ -162,21 +168,18 @@ class _RoleRow extends ConsumerWidget {
             if (persona.id == 'manager') {
               // Manager is a full role-app (the מרכז השליטה dashboard SHELL),
               // not a BS-dial drill — mirror the worker→WorkerAppScreen pattern.
-              Navigator.of(context).pop();
               _pushBoard(context, BoardRole.manager,
                   (_) => const ManagerDashboardScreen());
               return;
             }
             if (persona.id == 'store') {
               // Supplier store — full role-app (4 tabs), not a dial (T9).
-              Navigator.of(context).pop();
               _pushBoard(context, BoardRole.store,
                   (_) => const StoreDashboardScreen());
               return;
             }
             if (persona.id == 'courier') {
               // Courier — full role-app (delivery list), not a dial (T9).
-              Navigator.of(context).pop();
               _pushBoard(context, BoardRole.courier,
                   (_) => const CourierDashboardScreen());
               return;
@@ -211,16 +214,16 @@ class _RoleRow extends ConsumerWidget {
                     children: [
                       Text(
                         persona.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                         ),
                       ),
                       Text(
                         kPersonaDesc[persona.id] ?? '',
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12.5,
                         ),
                       ),
@@ -249,11 +252,42 @@ void _pushBoard(
   BoardRole role,
   WidgetBuilder boardBuilder,
 ) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => _BoardGateRoute(role: role, boardBuilder: boardBuilder),
-    ),
+  // Replace (not stack) any board the picker was opened from: close the
+  // picker and any board below it, then push the new board.
+  final route = MaterialPageRoute<void>(
+    builder: (_) => _BoardGateRoute(role: role, boardBuilder: boardBuilder),
   );
+  _openBoards.add(route);
+  route.popped.whenComplete(() => _openBoards.remove(route));
+  _closeToRoot(context).push(route);
+}
+
+/// Role-board routes this picker pushed that are still on the stack (oldest
+/// first). Lets a role switch close the board it was opened from WITHOUT
+/// touching ordinary main-app screens (profile form, catalog...) that are not
+/// boards.
+final List<Route<void>> _openBoards = [];
+
+/// Closes the picker and — only when it was opened from inside a role board —
+/// that board plus anything above it (e.g. the worker profile screen), so a
+/// role switch never leaves the previous board underneath. With no board open
+/// (opened from the main app, e.g. ProfileScreen) it pops ONLY the picker, so
+/// an ordinary screen and its unsaved form stay put.
+/// Returns the navigator for a follow-up push.
+NavigatorState _closeToRoot(BuildContext context) {
+  final nav = Navigator.of(context);
+  final lowest = _openBoards.where((r) => r.isActive).firstOrNull;
+  if (lowest == null) {
+    nav.pop();
+    return nav;
+  }
+  var passedBoard = false;
+  nav.popUntil((r) {
+    if (passedBoard || r.isFirst) return true;
+    if (r == lowest) passedBoard = true;
+    return false; // pop it (picker / screens above the board / the board)
+  });
+  return nav;
 }
 
 /// The gate route of a role board: while there is no matching [BoardSession]

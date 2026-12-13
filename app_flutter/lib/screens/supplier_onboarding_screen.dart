@@ -16,7 +16,8 @@
 import 'package:buildsmart/data/repositories/supplier_onboarding.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show FilteringTextInputFormatter;
+import 'package:flutter/services.dart'
+    show FilteringTextInputFormatter, TextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The submit seam — given a validated [SupplierDraft], writes the catalog product +
@@ -159,7 +160,7 @@ class _SupplierOnboardingState extends ConsumerState<SupplierOnboardingScreen> {
                 _field('ברקוד', _barcode, number: true),
                 Row(
                   children: [
-                    Expanded(child: _field('מחיר (₪)', _price, number: true)),
+                    Expanded(child: _field('מחיר (₪)', _price, money: true)),
                     const SizedBox(width: 12),
                     Expanded(child: _field('מלאי', _stock, number: true)),
                   ],
@@ -253,14 +254,32 @@ class _SupplierOnboardingState extends ConsumerState<SupplierOnboardingScreen> {
     );
   }
 
-  Widget _field(String label, TextEditingController c, {bool number = false}) {
+  /// [number] — whole numbers only (stock, barcode).
+  /// [money] — a shekel price: digits + ONE decimal point + up to 2 agorot digits
+  /// ("12.90"). A digits-only filter here silently dropped the point, turning
+  /// ₪12.90 into ₪1,290 (100× the intended price).
+  Widget _field(
+    String label,
+    TextEditingController c, {
+    bool number = false,
+    bool money = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
         controller: c,
-        keyboardType: number ? TextInputType.number : TextInputType.text,
+        keyboardType:
+            money
+                ? const TextInputType.numberWithOptions(decimal: true)
+                : number
+                ? TextInputType.number
+                : TextInputType.text,
         inputFormatters:
-            number ? [FilteringTextInputFormatter.digitsOnly] : null,
+            money
+                ? [_kMoneyFormatter]
+                : number
+                ? [FilteringTextInputFormatter.digitsOnly]
+                : null,
         onChanged: (_) => setState(() {}), // keep the facet preview live
         style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
         decoration: InputDecoration(
@@ -277,3 +296,10 @@ class _SupplierOnboardingState extends ConsumerState<SupplierOnboardingScreen> {
     );
   }
 }
+
+/// Accepts an edit only when the whole field stays a valid price prefix
+/// (`""`, `"12"`, `"12."`, `"12.9"`, `"12.90"`); otherwise keeps the previous value.
+final _kMoneyFormatter = TextInputFormatter.withFunction(
+  (oldValue, newValue) =>
+      RegExp(r'^\d*\.?\d{0,2}$').hasMatch(newValue.text) ? newValue : oldValue,
+);

@@ -27,6 +27,10 @@
 //   • the cache is BORN with [buildTasksSeed] (app non-empty before snapshot 1);
 //   • a FIRST snapshot that arrives EMPTY (fresh Firestore) → [pushCacheToRemote]
 //     seeds the backend from that seed (the five §6 tasks appear server-side).
+// LIVE-EMPTY RULE: the two bullets above are the demo / tests /
+// `SEED_FRESH_BACKEND` path only. On a LIVE server without that opt-in
+// (`useFirebaseBackend && !kSeedFreshBackend`) the cache is born EMPTY — demo
+// tasks are never shown to, or written by (approve/reject), a real user.
 //
 // DORMANT until the Wave-T3 wiring increment binds it: no provider consumes this
 // yet, so `kUserDataServer` OFF/ON are both byte-identical (the engine stays the
@@ -49,27 +53,62 @@ class FirebaseTasksRepository extends FirestoreCachedRepo<TaskItem> {
   /// Constructs the repo over the `tasks` collection. The real Firestore instance
   /// is resolved LAZILY by [FirestoreCollectionSource] (never here), so
   /// construction does not require Firebase to be initialised. Pass [source] in
-  /// tests to drive the cache with a fake.
-  FirebaseTasksRepository({RemoteCollectionSource? source})
-      : super(source ?? FirestoreCollectionSource('tasks'));
+  /// tests to drive the cache with a fake. [live] / [seedFresh] are the
+  /// demo-seed seam (null = the real flags [useFirebaseBackend] /
+  /// [kSeedFreshBackend]); tests inject them. See [seed].
+  FirebaseTasksRepository({
+    RemoteCollectionSource? source,
+    bool? live,
+    bool? seedFresh,
+  })  : _live = live ?? useFirebaseBackend,
+        _seedFresh = seedFresh ?? kSeedFreshBackend,
+        super(source ?? FirestoreCollectionSource('tasks'));
+
+  /// Whether this repo runs against the real server / the dev seed opt-in.
+  /// Initialised BEFORE super(...): the base constructor body reads [seed].
+  final bool _live;
+  final bool _seedFresh;
 
   // ── base contract: seed · mapping · ordering · fresh-backend hook ───────────
 
-  /// The cache is born with the five verbatim §6 seeds so the app is non-empty
-  /// before the first snapshot — identical genesis to the local engine.
+  /// On a LIVE server (not the dev seed opt-in) the genesis is EMPTY — demo
+  /// tasks must never be shown to, or written by (approve/reject), a real user.
+  /// Demo / tests / `SEED_FRESH_BACKEND` are unchanged: the cache is born with
+  /// the five verbatim §6 seeds so the app is non-empty before the first
+  /// snapshot — identical genesis to the local engine.
   @override
-  List<TaskItem> get seed => buildTasksSeed();
+  List<TaskItem> get seed =>
+      _live && !_seedFresh ? const <TaskItem>[] : buildTasksSeed();
 
   /// doc-id = the int task id as a string (e.g. `'3'`). Runtime ids are `max+1`.
   @override
   String idOf(TaskItem value) => value.id.toString();
 
+  /// The fields a task can CLEAR during its lifecycle, with their cleared value
+  /// (as `TaskItem.tryFromJson` decodes it). The source writes with MERGE
+  /// (`SetOptions(merge: true)` / REST updateMask), where an OMITTED key means
+  /// "keep the server's old value" — so the model's write-when-non-empty
+  /// `toJson` could never clear one of these on the server: unticking the last
+  /// step, or a reject (photo + completedAt → null), was silently undone by the
+  /// next snapshot. They are therefore ALWAYS written.
+  static const Map<String, Object?> _clearedFields = <String, Object?>{
+    'photo': null,
+    'note': '',
+    'startedAt': null,
+    'completedAt': null,
+    'doneSteps': <int>[],
+    'scheduledStart': null,
+    'location': '',
+    'severity': '',
+  };
+
   /// `TaskItem` → Firestore doc: the model's own `toJson` MINUS `id` (the id is
-  /// the doc-id, not a field). Field-economy (write-when-non-empty/non-default)
-  /// is inherited from `toJson`, so a seed/demo task's doc is byte-identical to
-  /// its SharedPreferences overlay entry.
+  /// the doc-id, not a field), over the explicit [_clearedFields] defaults so a
+  /// cleared field reaches the server through the merge write. Every other
+  /// field keeps `toJson`'s write-when-non-empty economy.
   @override
-  Map<String, dynamic> toDoc(TaskItem t) => t.toJson()..remove('id');
+  Map<String, dynamic> toDoc(TaskItem t) =>
+      <String, dynamic>{..._clearedFields, ...t.toJson()}..remove('id');
 
   /// Firestore doc → `TaskItem`: inject the parsed doc-id as `id` and defer to the
   /// model's defensive `tryFromJson`. A non-numeric doc-id or a structurally-bad
@@ -97,7 +136,9 @@ class FirebaseTasksRepository extends FirestoreCachedRepo<TaskItem> {
       List<TaskItem>.of(items)..sort((a, b) => a.id.compareTo(b.id));
 
   /// Fresh backend (first snapshot empty) → seed the remote from the local seed
-  /// the cache was born with, so the five §6 tasks exist server-side.
+  /// the cache was born with, so the five §6 tasks exist server-side (demo /
+  /// tests / `SEED_FRESH_BACKEND`). On a LIVE server the cache is born empty
+  /// (see [seed]), so this pushes nothing.
   @override
   void onFirstSnapshotEmpty() => pushCacheToRemote();
 

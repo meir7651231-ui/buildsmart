@@ -951,7 +951,6 @@ class _NumberRow extends StatelessWidget {
     required this.max,
     required this.suffix,
     required this.onChanged,
-    this.step = 1,
   });
 
   final String label;
@@ -959,7 +958,7 @@ class _NumberRow extends StatelessWidget {
   final int min;
   final int max;
   final String suffix;
-  final int step;
+  static const int step = 1;
   final ValueChanged<int> onChanged;
 
   @override

@@ -1,5 +1,47 @@
 # WIRING CONTRACT — app_flutter
 
+## #search-screen-nav — 🔎 תוצאת-חיפוש מסוג "מסך" מנווטת · ספקים ומותגים חזר לחיים — 2026-12-06
+הממצא הנדחה מ-v6.88 ("dead-code search-nav: SearchType.screen לא-מנווט → Suppliers/Brand יתומים") אומת מול הקוד החי ותוקן.
+- **`catalog_screen.dart`:** הטיפול בלחיצה על `_DiveEntryTile` חולץ ל-`openSearchEntry(ref, context, entry)` (top-level · נבדק ללא דגל `kGlobalSearch`). תוצאה מסוג `SearchType.screen` שיש לה `KbDestination` באותה תווית → מנקה את שאילתת-הצלילה (כמו `_GlobalDiveTile`) ומנווטת. אין יעד תואם → נשאר הצמצום הקודם. משפטי (תנאי שימוש/פרטיות) — ללא שינוי.
+- **`keyboard_destinations.dart`:** יעד חדש `ספקים ומותגים` → `SuppliersScreen.route()` (מילות-מפתח: ספקים · מותגים · ליפסקי…). מגודר `!kProfileEmptyCatalog` — אותו שער של `kbSuppliersNodes` (קונכייה נקייה ⇒ אין קטלוג ⇒ אין מותג). כך `SuppliersScreen` ו-`LipskeyBrandScreen` נגישים שוב (קודם — אפס נקודות-כניסה).
+- **בדיקות:** `test/screens/search_screen_nav_test.dart` (4): מסך-ספקים מנווט + מנקה שאילתה + ליפסקי ברקן נפתח משם · מסך ללא יעד עדיין מצמצם · קטגוריה מצמצמת. `stage_clean_empty_test` — `keyboard_destinations.dart` נרשם במודע ב-`kCatalogGateConsumers`.
+- **dark-mode (screen-reviewer · חוסם < 7):** המסך שחזר להיות נגיש צבע טקסט קבוע-בהיר (`inkLight`/`black38`) ⇒ כותרת ושם-הספק כמעט בלתי-נראים בכהה (`textContrastGuideline` נכשל). `SuppliersScreen` + `_DiveEntryTile` + טקסט-ריק/מפריד של שתי תצוגות-הצלילה → `colorScheme.onSurface`/`outlineVariant`. אומת: ניגודיות + גודל-מטרה + תוויות עוברים בבהיר ובכהה.
+- **שינוי-התנהגות גלוי:** גם תוצאות-מסך אחרות שיש להן יעד בשם זהה (בית · חנות · התראות · שיחות · הסל שלי · ההזמנות שלי · שירותים · תכנון חיבור · עדכונים) מנווטות עכשיו במקום רק לצמצם.
+## #pod-quota-rollback — 📸 תמונת-מסירה שנכשלה על מכסה כבר לא חוסמת את הבאות · rollback לרשומה בלבד — 2026-12-06
+הממצא הנדחה מ-v6.88 ("engine-concurrency: capturePod-rollback") אומת ותוקן.
+- **הרעלת-cache (MED · חי):** `SharedPreferences.setString` כותב ל-cache בזיכרון **לפני** הכתיבה לפלטפורמה ולא מבטל בכישלון. בווב, תמונה שנדחתה על מכסת-localStorage נשארה ב-`bs.pod-photos.v1` שבזיכרון ⇒ כל צילום-מסירה הבא (ו-`clear`) קידד מחדש את המפה הגדולה ונכשל — עד רענון. **תיקון:** `_mirrorPodPhoto` שומר את הערך האחרון-התקין ומשחזר אותו (`_restorePodPhotosCache`) בכל כישלון (false או חריגה).
+- **rollback רחב מדי (LOW):** `capturePod`/`captureSignature` שחזרו את **כל המפה** מלפני ה-await ⇒ מחקו מוטציות שנחתו בזמן הכתיבה (pickLine/stampCourier בהזמנה אחרת). **תיקון:** `_rollbackRecord(id, prev)` — מחזיר רק את הרשומה של אותה הזמנה.
+- **בדיקות:** 3 חדשות ב-`persona_fulfillment_test` מול חנות-prefs אמיתית שדוחה כתיבה (`_QuotaStore`): צילום-שני מצליח אחרי כישלון-מכסה · מוטציה מקבילה בהזמנה אחרת שורדת · חתימה שנכשלה לא מוחקת את התמונה. 2 מתוכן **אדומות על הקוד הישן** (אומת). 26/26.
+- **dev_dependency:** `shared_preferences_platform_interface` (כבר ב-lockfile כתלות-עקיפה, אותה גרסה 2.4.1 — אין הורדה חדשה) — דרוש כדי להזריק חנות שנכשלת ולבדוק את ה-cache האמיתי.
+## #screen-sections-sync-hardening — 🛡️ סנכרון ניהול-מסך: לא מוחק פריסות · לא קורס · לא מבטל עריכת לא-בעלים — 2026-12-06
+אודיט של bc36aec (#screen-sections-live-sync). הכל מאחורי `SCREEN_SECTIONS_LIVE` (כבוי ⇒ זהה-בייטים) — אבל כל אחד מהבאים היה יורה ברגע ההדלקה:
+- **(HIGH) מסמך חסר = מחיקה:** `snapshots()` ממפה מסמך/שדה חסר ל-null, והנתיב החי הפך אותו ל-`adoptRemote('')` ⇒ כשהמנהל עוד לא פרסם, או במכשיר offline עם cache ריק (exists=false), **כל הפריסות השמורות נמחקו** אצל כולם. **תיקון:** `adoptScreenSectionsSnapshot` (חדש · טהור · נבדק) מדלג על null. איפוס מכוון נכתב עכשיו כ-`json: ''` מפורש (`publishScreenSections` → `write('')` במקום `delete`), וזה הסימן היחיד שמנקה.
+- **(HIGH) לא-בעלים:** "סידור מסך הבית" פתוח לכל קבלן ⇒ עריכה ניסתה לפרסם, הכללים דחו, וה-snapshot המתקן ביטל בשקט את העריכה של המשתמש. **תיקון:** `ownerGatedPublish(screenSectionsAuthEmail, …)` — הפרסום יוצא רק כשהחשבון המחובר הוא בעלים (`isOwnerEmail`), נבדק בכל קריאה.
+- **(MED) מסמך פגום מפיל מסך:** `.cast<String>()` עצל עבר את ה-try ב-`adoptRemote` וזרק TypeError בתוך build (`orderedIds`). **תיקון:** `whereType<String>()` מיידי ל-order/hidden/labels — ערכים לא-מחרוזתיים נזרקים.
+- **לא תוקן · החלטה פתוחה:** פרסום של המנהל מחליף את **כל** המפה אצל כל לקוח ⇒ גם פריסות אישיות (`home`, `kbd:home`) של משתמשים נדרסות. צריך להחליט: לצמצם את המסמך המשותף למסכים שבשליטת-מנהל, או למזג מעל מפתחות אישיים.
+- **מרוץ `_load` מול snapshot ראשון — מטופל ב-#137 (לא כאן):** בלי prefs "חמים" זה לא משתחזר, אבל כשספק קודם כבר נגע ב-SharedPreferences (הסדר באפליקציה) — כן. PR #137 מוסיף latch `_touched`; שני ה-PRs נוגעים בשורות סמוכות ב-`screen_sections.dart` (מיזוג קל).
+- **בדיקות:** +4 ב-`screen_sections_test` (snapshot חסר לא מוחק · מסמך פגום לא קורס · שער-בעלים · איפוס = "" מפורש). 16/16 · 80 בכל הבדיקות הקשורות.
+## #server-clear-fields — 🧹 שדה שנוקה מגיע לשרת (משימות · לוגו-חנות) — 2026-12-08
+המקור כותב ב-**merge** (`SetOptions(merge: true)` / REST updateMask): מפתח ש**הושמט** מהכתיבה = "השאר את הערך הישן בשרת". `toJson` של `TaskItem`/`StoreProfile` כותב רק-כשלא-ריק ⇒ ניקוי שדה לא הגיע לשרת לעולם, וה-snapshot הבא החזיר אותו.
+- **`tasks_firebase.dart` · `toDoc`:** השדות הניתנים-לניקוי (`photo` · `note` · `startedAt` · `completedAt` · `doneSteps` · `scheduledStart` · `location` · `severity`) נכתבים **תמיד** (ערך-מנוקה מפורש מתחת ל-`toJson`). קודם: ביטול-סימון של השלב האחרון חזר להיות מסומן; דחיית-משימה השאירה את צילום-ההוכחה ואת חותמת-הסיום (והשעון קפא). `toJson` המקומי (SharedPreferences) **לא השתנה**.
+- **`store_profile_repository.dart` · `save`:** `logo` נכתב תמיד (null כשהוסר) ⇒ "הסר לוגו" נשמר אחרי טעינה-מחדש.
+- **Rules:** אין בדיקת-טיפוס על השדות האלה ב-`tasks`/`storeProfiles` ⇒ אין שינוי-כללים. מסלול מקומי/דמו: זהה-בייטים.
+- **🔑 בדיקות:** `tasks_firebase_test` (+3) · `store_profile_repository_test` (+1) — מול fake שממזג כמו השרת; 4 אדומות על הקוד הישן.
+## #fittings-off-table-od — 🧊 עמוד-התלת-ממד בגלריית-הכרטיס לא קורס על OD מחוץ-לטבלה — 2026-12-08
+`base()` מחזיר `F = NaN` ל-OD שאינו ב-`kDepth`, ו-`r1(NaN)` זורק `RangeError`. כל שכבות-ה-"null ⇒ fallback" (M1) קראו ל-`generate` בלי לבדוק ⇒ `ProductLine3D` קרס בעמוד-התלת-ממד של הכרטיס הפנימי (`INTERNAL_CARD=true` חי) ל-**520 מוצרי-קטלוג** ש-`runElementFor` הקליד ל-OD לא-בטבלה (למשל `92317062` · odOf=29).
+- **`engine/fitting_dims.dart`:** `hasEngineDims(family, od, {od2})` — מקור-אמת-יחיד: OD ב-`kDepth` (מצרה: שני הקטרים · ברך-מחותכת: תמיד).
+- **נשאל לפני `generate`:** `elementMeshesFor` · `layoutDeltaFor` · `buildableSpecFor` · `envelopeFor` · `cutDeductionFor` ⇒ `null` (כפי שהתיעוד שלהם הבטיח).
+- **`_galleryThreeDRoute` (full_internal_card) · `routeFromProducts` (line_planner):** מוצר שהמנוע לא יכול לגזור לו מידות ⇒ רצף ריק ⇒ הגלריה מציגה את ה-emoji (ה-fallback הקיים) במקום מסך-שגיאה. `runElementFor` (זריעת-רשת-הסודוקו) **לא הוצר** — הרשת אינה צריכה מידות, ו-`assembleRoute` מדלג בעצמו.
+- **🔑 בדיקות:** `test/fittings/off_table_od_test.dart` (20) — כולל סריקת כל `kCatalogProducts`. analyze 0.
+- **לא טופל (שורש נפרד):** `odOf` קורא OD שגוי משמות-תבריג (29/34/43/37/13) — המוצרים האלה מקבלים עכשיו emoji במקום 3D; תיקון ה-typing עצמו = פרוסה נפרדת.
+## #ai-hub-search-handoff — 🎙️📷 דיבור / ברקוד במרכז-ה-AI מגיעים לחיפוש החי — 2026-12-08
+אריחי **🎙️ דיבור** ו-**📷 ברקוד** (כשהקוד אינו מק"ט מוכר) כתבו ל-`searchQueryProvider` — שריד של סרגל-החיפוש שנמחק, **שאף widget לא קורא**. התוצאה: המרכז נסגר, המשתמש נחת על מסך-הבית הרגיל והתמליל/הקוד אבד.
+- **`ai_hub_screen.dart` · `pushHubSearchQuery(ref, query)` (חדש):** כותב ל-`keyboardDiveQueryProvider` (השאילתה החיה שגוף-הקטלוג ולוח-החיפוש-הגלובלי צופים בה) · פותח את המקלדת (`keyboardOverlayOpenProvider` — ידית-הסגירה שלה היא המקום היחיד שמנקה את השאילתה, אחרת התוצאות נשארות בלי דרך-יציאה) · `mainTabProvider = 0`. מקצץ רווחים; תמליל ריק = no-op.
+- `_runVoice` + `_runBarcode` קוראים ל-helper. מק"ט מוכר ממשיך לפתוח את גיליון-המוצר ישירות (ללא שינוי).
+- **מגבלה ידועה:** שדה-המקלדת נפתח ריק (אין seam לזריעת ה-controller) — ההקשה הראשונה מתחילה חיפוש חדש; זהה ל-`_DiveEntryTile` הקיים.
+- **מצבים (screen-reviewer):** חיווי "🎙️ מקשיב…" בזמן ההאזנה · הודעה גלויה כשההאזנה נכשלת (קודם: האריח נראה מת) · תמליל/ברקוד קצר מ-2 תווים → הודעה במקום נחיתה ריקה · `ref` לא נקרא אחרי שהמרכז נסגר באמצע האזנה.
+- **נגישות/רספונסיביות (screen-reviewer):** טקסט המרכז (`aiAppBar`·`AiMdHead`·`AiFinTile`·כרטיסי-התוצאה) theme-aware דרך `_ink`/`_muted` — בהיר זהה-בייטים, כהה = `inkDark`/`mutedDark` (קודם ~1:1 על `cardDark`) · גובה-אריח = max(יחס-1.45 הישן, צורך-הטקסט לפי text-scale) + `FittedBox(scaleDown)` ⇒ אין overflow ב-320px / טקסט-מוגדל · `Semantics(button)` לכל אריח.
+- **🔑 בדיקות:** `test/ai_hub_search_handoff_test.dart` (4) · `test/ai_hub_screen_layout_test.dart` (6 — 320px · scale 1.3/1.5 · dark · light זהה · semantics). `searchQueryProvider` עצמו נשאר (ה-harness ב-`behavior.dart` עדיין נוגע בו) — מחיקתו = ניקוי נפרד.
 ## #account-data-wipe — 🚪 התנתקות מנקה את כל נתוני המשתמש מהמכשיר — 2026-12-13
 הבאג (לילה 2026-12-13, החלטה 4): אחרי התנתקות, מי שנכנס אחריך באותו מכשיר ראה את הפרויקטים של הקודם (כולל הסל שבכל פרויקט), את «רשימות שמורות» ואת החיפושים האחרונים. ניקוי S1.7 איפס רק פרופיל + persona; כ-60 מפתחות `bs.*.v1` של נתוני-משתמש גלובליים למכשיר, וה-stores שכבר טענו אותם החזיקו אותם גם בזיכרון.
 - **`state/account_data_wipe.dart` (חדש):** `kAccountDataPrefsKeys` (נמחקים, כולל וריאנטים `base::uid` / `base.<suffix>`) מול `kDevicePrefsKeys` (נשמרים: theme, הגדרות קטלוג/מסך, דגלים, org/studio config, נעילת-גישה, דגלי-הפעלה-ראשונה). `wipeAccountDataPrefs` (אחסון) + `invalidateAccountDataProviders` (זיכרון) + `wipeAccountData` שמריץ את שניהם בסדר הנכון (אחסון קודם) ולעולם לא זורק.
@@ -465,6 +507,9 @@ inert. analyze 0 · role_chip_state 8/8 · role_request 15/15 (owner-clear) · p
 
 ## #fake-sweep-courier-supplier — גידור צי/דירוגים/זמינות + שורות "יתחבר עם השרת" — 2026-07-20
 `screens/courier_portal_tab.dart`: זמינות-דמו מגודרת בתוך השורה (סוג-רכב+מחיר נשארים תמיד) · `kFleet` מגודר `if(!kHideUnderConstruction) ...[]` (הטירים שומרים על הגיליון לא-ריק) · הערת-מפה :219 נוסחה בלי "בדמו". `screens/persona_portal.dart`: `kSupplierRatings`+`kFleet` מגודרים **יחד-עם-התווית** + `else` שורת "…חי יתחבר עם חיבור השרת" (במקום גיליון-ריק). אין מקור-חי (kFleet=supplier_data.dart:225 · kSupplierRatings:274 · availability const) → גידור, לא חיווט. ב-review אפל: לא-מזויף ולא-ריק. הנחיה-2 (שליח+ספק). 0 שינויי-בדיקה (t9_supplier_personas + apple_readiness_hide_pass ירוקים). persona_portal.dart:257-269 (zones/sla/bulk = config סטטי) — לא בהיקף. גארדים: `persona_portal.dart:::דירוגי ספקים חיים יתווספו` + `:::ניהול צי חי יתחבר`.
+
+## #rewards-load-race — יתרת BuildCoins לא נדרסת בפעולה הראשונה של הסשן — 2026-11-13
+`state/rewards_state.dart`: ה-overlay השמור (`{coins, claimedChallengeIds}`) נטען בעצלות מה-constructor. פעולת-מטבעות שרצה לפני סיום הטעינה (למשל `awardCoins` של שליח במסירה הראשונה — אז זו הקריאה הראשונה ל-`rewardsProvider`) גרמה לטעינה לוותר (`_userTouched`), והיתרה נכתבה מחדש מה-seed: 440 שמורים + 20 הפכו ל-360, ואתגרים שנתבעו חזרו. עכשיו הפעולה נרשמת כ-delta ו-`_applyOverlay` מרכיב אותה על היתרה השמורה; `_persist` ממתין לסיום הטעינה. ה-API נשאר סינכרוני. חל על נתיב ה-prefs ועל נתיב השרת (`rewards/{uid}`). בדיקה: `test/rewards_load_race_test.dart`.
 
 ## #fake-sweep-rewards — תווית "(דמו)" ללוח-מובילים · תגים · קוד-הזמנה — 2026-07-20
 `screens/rewards_hub_screen.dart`: 3 שורות `_ServerNote` (Text רגיל — אין CfgText/רישום) מתחת לראש כל אחד — לוח-המובילים :209 (הדירוג חי אך המתחרים const-דמו) · תגים ירוקים :247 (earned קבועים, אין tracker) · קוד-הזמנה :346 (`BUILD-7K29` משותף מוצג כ"שלך"). תווית-בלבד; ערכי ה-const לא-נגעו (`t3_ghi` נועל values/lengths). מנומק ב-`legal_texts.dart:42` (מסכי-דמו מסומנים בכוונה). הנחיה-2 (פרוסת-תגמולים). `site_hub_screen.dart` (48KB, seed לא-מסומן) — נדחה לפרויקט-נפרד. גארד: `rewards_hub_screen.dart:::דירוג חי מהשרת`.
@@ -2381,6 +2426,9 @@ grep `cloud_firestore|FirebaseFirestore|FirestoreCachedRepo|FirestoreCollectionS
 - **S7.2** `src/r2.ts` — callable `getUploadUrl({kind,contentType,fileName?})`: presigned-**PUT** (10 דק׳) דרך aws-sdk v3 (`@aws-sdk/client-s3`+`s3-request-presigner`) מול `https://<account>.r2.cloudflarestorage.com`. `kind` ∈ pod|before-after · contentType ∈ image/* whitelist · המפתח **בבעלות-שרת** `{kind}/{uid}/{ts}-{sanitized}` (אין traversal/דריסה). **אפס creds בקוד**: `R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY` ב-Secret Manager (`firebase functions:secrets:set`) · `R2_ACCOUNT_ID`/`R2_BUCKET` ב-`.env` params (v2 — מחליף את `functions:config:set r2.*` ה-v1 שהוצא-משירות; README). חסר-קונפיג → `failed-precondition` ברור.
 - **תיקון-תשתית אגבי:** ה-root `.gitignore` מתעלם מכל `package.json`/`package-lock.json` (כלל-לגאסי) — `functions/.gitignore` מחזיר אותם (`!package.json`/`!package-lock.json`) כדי ש-CI/deploy יראו את מניפסט-התלויות; נוסף גם ignore ל-`.env*` (param-values מקומיים).
 - Gate: `npm install` ירוק (רשת זמינה; aws-sdk v3 הותקן) · `npx tsc --noEmit` **0 errors** · `npm run selftest` — **53/53 PASS** offline (hash/credit מול probe-אמת של Dart VM · שרשרת-stages · מטריצת-תפקידים מלאה) · `node lib/index.js` נטען ומייצא את כל 7 הפונקציות (setRole + 6 חדשות). פריסה: console/CI בלבד (Blaze + `"functions":{"source":"functions"}` ב-`firebase.json` — README).
+
+### #push-tap-opens-chat — הקשה על התראת-צ'אט פותחת את השיחה גם כשהאפליקציה כבר רצה — 2026-11-13
+`screens/chats_screen.dart` · `state/push_routing.dart` · `main.dart`. ה-`ChatsScreen` של הקבלן חי תמיד ב-`IndexedStack` של ה-home shell. הוא חיפש את ה-thread שהתראה החנתה (`pendingPushThreadProvider`) רק בקריאה חד-פעמית בתוך `build`, ושום דבר לא בנה אותו מחדש כשה-id הוחנה. למשתמש מחובר (הקשה חמה · cold launch שה-`getInitialMessage` שלו חוזר אחרי הפריים הראשון · פתיחת web עם `?thread=`) ההקשה פתחה את האפליקציה בלי שיחה, והשיחה נפתחה מעצמה בגלילה הבאה. עכשיו המסך גם מאזין (`ref.listen`) וגם לוקח ערך שחיכה לפני ה-mount (`initState` → אחרי הפריים); הכתיבה ל-provider כבר לא בתוך `build`. בנוסף `takeLaunchThread` נועל את קריאת `?thread=` לפעם אחת לכל הפעלה — בלי זה כל שינוי הגדרות היה פותח שוב את אותה שיחה. רק ה-`ChatsScreen` העליון צורך את ה-id (לוח-תפקיד שפתוח מעל ה-shell פותח את השיחה בפרסונה שלו, לא כקבלן); שיחה שעוד לא נטענה למנוע ממתינה עד 8 שניות לרשימת השיחות ואז מסתיימת ב-toast "השיחה לא נמצאה" ולא בשקט; התראה שנייה לשיחה שכבר פתוחה לא עורמת דף כפול; כשמודול chat כבוי ה-id נשאר לצרכן הקיים ב-`UpdatesScreen`. כשלוח עובד/שליח/חנות מכסה את ה-shell ורשימת השיחות שלו לא פתוחה, רשימת הקבלן שמתחת משאירה את ה-id מוחנה: רשימת הלוח לוקחת אותו כשהיא נפתחת, והקבלן לוקח אותו כשהוא חוזר להיות למעלה. דפי שיחה פתוחים נרשמים ב-`_ChatPageState._openThreads` (גם שיחה שנפתחה מהשורה לא נערמת פעמיים), ושיחה ממתינה מבוטלת בשקט אם המשתמש פתח בינתיים שיחה אחרת. בדיקה: `test/push_tap_opens_chat_test.dart`.
 
 ### #server-S6 — FCM push (צד-client): token עוקב-זהות + handlers + toast · Phase C — 2026-06-10
 - שכבת-ה-push של server-connect (S6.1–S6.2 + ה-hook ל-S6.3): רישום-token ל-`users/{uid}.fcmToken` שעוקב אחרי ה-auth · handlers ל-foreground/background/tap · payload עברי (שה-Functions של S8.3 מלחינים) עולה כ-toast. SSOT: `SPEC-server-connect-MICRO` §S6 + `knowledge/firestore-schema.md` (`users/{uid}.fcmToken`). **push הוא additive**: בלי Firebase (כל הסוויטה / הסנדבוקס) השכבה אינרטית לחלוטין — אפס prompt, אפס fetch, אפס writes.
@@ -4453,3 +4501,65 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #darkmode-ink — טקסט theme-aware · פיילוט 10 קבצים (2026-11-19)
+**הבאג:** גלים 1–16 המירו משטחים ל-theme אך השאירו טקסט `BsTokens.inkLight`/`mutedLight` קבוע ⇒ במצב כהה
+#1A1A1A על #1F1A13 (~1:1) — כותרות AppBar בלתי-נראות (אומת בצילום). **התיקון:** `bsInk(context)` / `bsMuted(context)`
+ב-`lib/theme/app_theme.dart` (light מחזיר בדיוק את ה-token הישן ⇒ byte-identical; dark → inkDark/mutedDark).
+הוחל על alt/quote_polish/adapter/paired/credit_explain · coming_soon · daily_report · manager_screens_sheet ·
+`AiOffState` (`widgets/ai_result_states.dart`) + גל-משטחים ל-reject_reason · business_summary (bgLight/cardLight→theme).
+quote_polish: באר #F6F7F9 → scaffold בכהה. **a11y-light:** הערת "⚙️ …מנתוני…" (11px) הייתה `mutedDark` גם בבהיר
+(2.49:1, נכשל AA) → `bsMuted` (כהה ללא שינוי). **גארד:** `test/dark_mode_ink_test.dart` (20) — מרנדר כל מסך
+בכהה+בהיר, אוסר ink-בהיר-בלבד בכהה ומחשב ניגודיות WCAG ≥4.5 של כל טקסט ink מול הרקע האטום הקרוב. אטלס 49→45.
+
+**המשך (2026-11-19, אחרי סקירה בלתי-תלויה):** `AiFailedState` — "משהו השתבש" היה `dangerDark` קבוע (2.93:1 על bgDark) →
+`bsDangerText(context)` (light=dangerDark זהה · dark=`BsTokens.dangerOnDark` #F87171, 6.9:1). באר quote_polish בכהה →
+`colorScheme.surface` (נבדל מהעמוד). הגארד הורחב ל-52: 8 מסכי-AI × {תוצאה, כשל} × {כהה, בהיר} עם gateway מזויף
+(בלעדיו רק שלב "AI כבוי" מרונדר). הערה: reject_reason/business_summary בבהיר — רקע bgLight #FAFAFA → scaffold #FAF8F5 (כמו 8 האחרים).
+
+### #darkmode-ink-w2 — גל 2 · 17 קבצים (2026-11-20)
+**הוחל `bsInk`/`bsMuted`** ב-manager_copilot (בועת-בעלים על brand נשארת inkLight) · studio_screen + top_bar + 5 panes
+(find_replace/history/inspector/theme/tree; `_rowWidget` קיבל `BuildContext`) · consent_modal · role_picker_sheet ·
+regression_panel · audit · catalog_config · lipskey_products (מצב-ריק). **משטחים שהפכו brightness-aware (בהיר byte-identical):**
+שורות role_picker (#F5F5F7 → surfaceContainerHighest בכהה; היה 1.06:1) · פס-המסך בעץ-הסטודיו (surfaceMid → container בכהה).
+chip "אין שינויים" → `onSurfaceVariant` (היה 4.43:1 בבהיר / 2.15:1 בכהה). audit — כותרת-ריק #334155 → bsInk. **גארד:** קבוצת `_wave2`
+ב-`dark_mode_ink_test.dart` (16; סה"כ 68) — WCAG בלבד; על הקוד הישן 9/16 נכשלים (כל 8 בכהה + studio בבהיר).
+**המשך גל 2 (2026-11-20, אחרי סקירה בלתי-תלויה):** `_confirmDiscard` — `bsMuted(sheetCtx)` (לא ה-context החיצוני). הגארד 68→80:
+copilot ללא-tap (מסך-הפתיחה) · Studio: מפקח (בחירה מוזרקת) · מצא-והחלף (טיוטה מוזרקת דרך `editDraft` + שאילתה → שורות-תוצאה) ·
+גרסאות · sheet פרסום · sheet ביטול (`studioCanEditProvider`=true — הבעלים). כל מקרה מאמת שהגיע ליעד (`_mustSee`), כולל
+role_picker/consent. directives_ordering תוקן ב-theme_pane + בטסט.
+
+### #darkmode-ink-w3 — גל 3 · 8 מסכים בתנועה-גבוהה (2026-11-20)
+`bsInk`/`bsMuted` ב-notifications · chats (+ארכיון) · profile (`_ink` ברמת-קובץ → `bsInk(context)`) · ai_assistant (בועת-משתמש על brand
+נשארת inkLight) · ai_finder · suppliers · lipskey_brand · legal (`_segment` קיבל `BuildContext`). **🔴 באג-פרודקשן בבהיר:** תפריט
+לחיצה-ארוכה בהתראות היה `color: #1E1E1E` קבוע + ink כהה ⇒ "סמן כנקרא" ~1:1 **גם בבהיר** → `colorScheme.surface` + `bsInk`, "מחק"
+→ `bsDangerText` (redAccent-על-לבן היה 3.2:1). legal: segment לא-נבחר → `onSurfaceVariant` (4.43:1 בבהיר); ℹ️ בקופסת-ההערה
+הבהירה → `warnText`. **גארד:** `_wave3` (20; סה"כ 100), Heebo אמיתי נטען (Ahem הרחב יצר overflow-פנטום); טקסט-אימוג'י-בלבד מוחרג
+מבדיקת-הניגודיות (גליף צבעוני). על הקוד הישן 12/20 נכשלים — כולל `notifications_menu light`.
+**המשך גל 3 (2026-11-20, אחרי סקירה):** הגארד 100→106 — דף-שיחה (`_ChatPage`, הוכחה: hint "הודעה") · תוצאות ai_finder (`initialQuery`, חיפוש-מילולי) ·
+לשונית-פרטיות ב-legal. הערת-doc יתומה של `_ink` הוסרה מ-profile. **פער-כיסוי מתועד:** דיאלוג מחיקת-חשבון מוצג רק למשתמש-אמיתי מחובר
+(`auth.user.isRealUser`) — לא מרונדר בטסט; יושב על `AlertDialog` (theme surface), אומת בקריאת-קוד.
+### #nightly-2026-12-09 — לולאה סגורה שמתחילה ונגמרת באותו מוצר לא קורסת (2026-12-09)
+**באג:** `buildInstallation(loop:true)` מוסיף את מחברי-רגל-החזרה ב-`back.sublist(1, back.length-1)`; `findShortestPath` מחזיר `[from]` כשהקצוות זהים → בשרשרת A→B→A זה `sublist(1,0)` = RangeError בתוך «⚡ צור רשימת קנייה» (הכפתור נראה מת). **תיקון:** מסלול של פחות מ-3 צמתים לא מוסיף דבר (הטבעת כבר סגורה). טסט: `install_engine_loop_same_ends_test` (5; נכשל בלי התיקון).
+### #nightly-2026-12-09 — איתור משתמש לפי טלפון לא תלוי במקפים/רווחים/‎+972 (2026-12-09)
+**באג:** `UsersLookup.uidByPhone` השווה את `users/{uid}.phone` לשאילתה תו-בתו; ה-welcome flow שומר את הטלפון כפי שהוקלד («050-123 4567») → מנהל שמקליד 0501234567 בגיליון שיוך-התפקיד קיבל «לא נמצא משתמש», וכפתור הצ'אט-ללקוח נפל ל-fallback. **תיקון:** שני הצדדים עוברים `normalizePhone`; שאילתה בלי ספרות לא תואמת אף פעם; טלפון שמור שאינו String מדולג. טסט: `users_lookup_phone_shape_test` (8).
+### #live-orders-seed — שרת חי לא נולד עם 4 הזמנות-דמו (2026-12-10)
+**באג:** `FirebaseOrdersRepository` נולד עם `kOrdersEngineSeed` (BS-1039..1042) גם בשרת החי; למאזין לא-מסונן (מנהל) על אוסף `orders` ריק הן נשארו על המסך, ו«קדם»/claim כתבו הזמנת-דמו לאוסף האמיתי. **תיקון:** `seed` ריק כש-`useFirebaseBackend && !kSeedFreshBackend` (`data/repositories/orders_firebase.dart`; seam-טסט `live`/`seedFresh`). בניית-דמו ו-SEED_FRESH_BACKEND ללא שינוי. טסט: `test/live_orders_no_demo_seed_test.dart` (7).
+### #project-quote-unpriced — הצעת-מחיר לפרויקט: פריט בלי מחיר = «מחיר לפי ספק», לא ‎~₪0 (2026-12-10)
+**באג:** `projectQuoteText` הדפיס `~₪0` לפריט בלי מחיר ידוע (קטגוריה לא-מתומחרת / מותג בלי מק״ט) והשמיט אותו מהסה״כ בלי לציין. **תיקון:** שורה «מחיר לפי ספק», והסה״כ מציין כמה פריטים לא נכללו; סכומים עם פסיק-אלפים (`state/card_projects.dart`). טסט: `test/card_projects_test.dart` (+4).
+### #android-back-drill — «חזרה» של המערכת עולה רמה אחת במקום לסגור את האפליקציה (2026-12-10)
+**באג:** ה-drill של הקטלוג / העץ-החכם / המחלקות הוא providers ולא routes — ל-Navigator לא היה מה לסגור, ו«חזרה» של אנדרואיד (כפתור/מחווה) מתוך drill סגר את האפליקציה. **תיקון:** `ShellBackScope` (`screens/shell_back_scope.dart`) עוטף את ה-`IndexedStack` ב-`home_shell.dart` ב-`PopScope`: בטאב הגלוי בלבד (בית/מחלקות) — facet אחרון → רמת-עץ → קטגוריית עץ-חכם → «כל המוצרים» → סגירת מחלקה; ברמה העליונה היציאה כרגיל. לא חוסם כשהמקלדת פתוחה (היא מטפלת ב-BACK), במצב-היכרות, או כשפאנל החיפוש-הגלובלי מכסה. אפס שינוי פיקסלים. טסט: `test/screens/shell_back_scope_test.dart` (11).
+### #nightly-2026-12-11-courier-ship-notes — כתובת-המסירה והערות-לשליח מגיעות לשליח ולחנות (2026-12-11)
+**באג:** הקופה שומרת `shipTo`/`notes` על ה-`Order` (ומסנכרנת לשרת), אבל ההיטל לחנות/לשליח (`SysOrder` ב-`_toSysOrder`) השמיט אותם — השליח ראה רק את שם-הפרויקט. **תיקון (קריאה-בלבד, בלי שינוי ב-Firestore/rules):** `SysOrder.shipTo/notes` (ברירת-מחדל `''`) + היטל ב-`sys_orders.dart` + `widgets/order_ship_notes.dart` (🏠 כתובת למסירה · 📝 הערות לשליח; דיו theme-aware; FSI/PDI לטקסט-חופשי; הזמנה בלי אף אחד מהם → `SizedBox.shrink`). מוצג ב: כרטיס-משלוח ו-detail sheet של השליח · POD sheet · שני כרטיסי-ההזמנה בדשבורד-החנות (2 שורות) · תעודת-הליקוט (מלא). טסט: `test/order_ship_notes_reach_courier_test.dart`.
+### #nightly-2026-12-11-barcode-appbar — סורק-הברקוד: כותרת ו-✕ קריאים, השדה הידני מעל המקלדת (2026-12-11)
+**באג:** ה-AppBar של הסורק שחור-קבוע בלי `foregroundColor` ⇒ ב-theme הבהיר הכותרת וכפתור ה-✕ (היציאה היחידה) ירשו דיו כהה על שחור. **תיקון:** `foregroundColor: Colors.white`. **בעקבות `/screen-reviewer`:** tooltip «סגור» ל-✕ · שורת-ההקלדה הידנית (`bottomNavigationBar`) מרופדת ב-`viewInsets.bottom` (Scaffold לא מרים אותה מעל המקלדת) · הכוונת עברה ל-`MobileScanner.overlayBuilder` (רק על תמונה חיה, לא על הודעת-השגיאה; מתכווצת במסך צר) · «מפעיל מצלמה…» בזמן הטעינה · הפניה לשדה-הידני מתחת להודעת-השגיאה · `focusedBorder` · כפתור-החיפוש הוא `IconButton.filled` עם tooltip. טסט: `test/barcode_scanner_appbar_contrast_test.dart`.
+### #nightly-2026-12-11-task-idle-promote — משימה לעובד פנוי מתחילה ולא נתקעת «בתור» (2026-12-11)
+**באג:** `createTask` יצר תמיד `pending`, והקידום היחיד ל-`active` היה ה-auto-advance בתוך `submitForReview` של אותו עובד — לעובד בלי משימה נוכחית אין מה להגיש, אז המשימה (וגם ליקוי שהוקצה) נשארה «בתור» לתמיד. **תיקון (`state/tasks_engine.dart`):** `_promoteIfIdle` אחרי `createTask` ואחרי `assignTask` — אם לעובד אין `active`/`rejected`, המשימה הראשונה שלו בתור עוברת ל-`active` (+ פעמון). היצירה נשארת `pending` והקידום הוא כתיבה שנייה (ה-rules מתירים למעסיק ליצור רק `pending`; הפעמון בשרת נשען על עדכון pending→active). משימה בלי uid על שרת חי (ליקוי «לא-משויך») לא מקודמת. **באג שני שתוקן באותה הזדמנות:** ה-auto-advance זיהה עובד לפי האינדקס בלבד — בשרת כל העובדים האמיתיים חולקים אינדקס 0, אז קודמה משימה של עובד אחר; עכשיו `_sameWorker` (uid כשיש, אחרת אינדקס בין משימות בלי uid). טסט: `test/task_idle_worker_promote_test.dart`.
+### #live-stock-customers-seed — stock/customers נולדים ריקים בשרת חי (2026-12-12)
+**תיקון:** ב-live (`useFirebaseBackend && !kSeedFreshBackend`) ה-`seed` של `FirebaseStockRepository`/`FirebaseCustomersRepository` ריק — אין יותר 11 שורות מלאי דמו (STK-00..10) / 4 לקוחות דמו למשתמש אמיתי, ו-`move()` לא כותב שורת דמו לאוסף האמיתי. דמו/טסטים/`SEED_FRESH_BACKEND` ללא שינוי. seam לכל repo (`live`/`seedFresh`), בלי לגעת ב-`firestore_cached_repo.dart`. טסטים: `live_stock_no_demo_seed_test` + `live_customers_no_demo_seed_test`.
+### #rest-poll-keep-last — כשל-חולף ב-polling של REST לא מרוקן צרכנים (2026-12-12)
+`EdgeRestCollectionSource.snapshots()`: כשל-חולף (רשת/5xx/גוף-פגום) אחרי קריאה טובה ⇒ לא נפלט כלום (הזמנות/צ׳אט/מילון שומרים תמונה אחרונה); ריק רק לפני קריאה טובה ראשונה או ב-401/403. בקר מפורש במקום async* ⇒ ביטול עוצר דגימה גם בזמן כשל. `edge_poll_keeps_last_good_test` 15/15.
+### #live-finance-tasks-seed — אישורי-רכש ומשימות נולדים ריקים בשרת חי (2026-12-13)
+**תיקון:** ב-live (`useFirebaseBackend && !kSeedFreshBackend`) ה-`seed` של `_ApprovalsCacheRepo` (`finance_firebase.dart`) ושל `FirebaseTasksRepository` (`tasks_firebase.dart`) ריק — אין יותר 2 בקשות-רכש דמו (AP-201/AP-202) ב«אישורי רכש» לכל משתמש אמיתי, אין 5 משימות-דמו למנהל על אוסף `tasks` ריק, ו-`decide()`/`approve()` לא כותבים שורת דמו לאוסף האמיתי. דמו/טסטים/`SEED_FRESH_BACKEND` ללא שינוי. אותו seam כמו #150/#156 (`live`/`seedFresh`), בלי לגעת ב-`firestore_cached_repo.dart`. טסטים: `live_finance_approvals_no_demo_seed_test` + `live_tasks_no_demo_seed_test`.
+### #ai-budget-insight — תובנת «ניצול תקציב» מהתקציב האמיתי (2026-12-13)
+**תיקון:** `computeAnalyticsInsights` קיבל `budgetTotal`/`budgetSpent` (ברירת-מחדל = זרעי-הדמו, לטסטים של לוגיקה טהורה). `ai_hub_screen` (`_Analytics`, ומשם גם «סיכום עסקי») ו-`ai_assistant_screen` (`summarizeOrders`/`checkBudget`) מעבירים את `budgetProvider` — התקציב ש«תקציב הפרויקט» עורך. לפני: תמיד «66% · נותרו ₪5,160 מתוך ₪15,000» מהקבועים `kBudgetTotal`/`kBudgetSpent`, גם למשתמש חי בלי תקציב. עכשיו: בלי תקציב (total ≤ 0) אין שורת 📊 (העוזר עונה «(אין נתוני תקציב.)»), וחריגה נכתבת «חריגה של … מעל …» במקום «נותרו ‎-₪…». טסט: `ai_budget_insight_live_test`.

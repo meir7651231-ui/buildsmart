@@ -456,7 +456,7 @@ class FulfillmentNotifier extends StateNotifier<Map<String, Fulfillment>> {
     String dataUrl, {
     String? courierUser,
   }) async {
-    final before = state;
+    final prev = state[id];
     final next = {
       ...state,
       id: of(id).copyWith(podPhoto: dataUrl, courierUser: courierUser),
@@ -467,7 +467,7 @@ class FulfillmentNotifier extends StateNotifier<Map<String, Fulfillment>> {
     super.state = next;
     final ok = await _persist();
     if (!ok) {
-      if (mounted) super.state = before;
+      if (mounted) _rollbackRecord(id, prev);
       return false; // no _mirrorPodPhoto on a failed side-car write
     }
     // The side-map is the ONLY home of the photo bytes — the rollback
@@ -475,7 +475,7 @@ class FulfillmentNotifier extends StateNotifier<Map<String, Fulfillment>> {
     final mirrored = await _mirrorPodPhoto(id, dataUrl);
     if (!mirrored) {
       if (mounted) {
-        super.state = before;
+        _rollbackRecord(id, prev);
         // The compact side-car row already landed — re-persist the rolled-
         // back state (best-effort) so a reload never shows podCaptured=true
         // with no photo behind it.
@@ -499,11 +499,13 @@ class FulfillmentNotifier extends StateNotifier<Map<String, Fulfillment>> {
   /// the write actually landed.
   Future<bool> _mirrorPodPhoto(String id, String dataUrl) async {
     if (!persist) return true; // tests: in-memory only, nothing can fail
+    SharedPreferences? prefs;
+    String? raw;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      prefs = await SharedPreferences.getInstance();
       Map<String, dynamic> map;
       try {
-        final raw = prefs.getString(_kPodPhotosKey);
+        raw = prefs.getString(_kPodPhotosKey);
         map = raw == null || raw.isEmpty
             ? <String, dynamic>{}
             : jsonDecode(raw) as Map<String, dynamic>;
@@ -512,9 +514,33 @@ class FulfillmentNotifier extends StateNotifier<Map<String, Fulfillment>> {
         map = <String, dynamic>{};
       }
       map[id] = dataUrl;
-      return await prefs.setString(_kPodPhotosKey, jsonEncode(map));
+      final ok = await prefs.setString(_kPodPhotosKey, jsonEncode(map));
+      if (!ok) await _restorePodPhotosCache(prefs, raw);
+      return ok;
     } on Object catch (_) {
-      return false; // quota exceeded / platform failure — nothing persisted
+      // quota exceeded / platform failure — nothing persisted
+      if (prefs != null) await _restorePodPhotosCache(prefs, raw);
+      return false;
+    }
+  }
+
+  /// SharedPreferences writes its in-memory cache BEFORE the platform write and
+  /// never reverts it on failure. Left alone, a quota-rejected photo stays in
+  /// the cached `bs.pod-photos.v1`, so every later capture/cleanup re-encodes
+  /// the oversized map and fails too — one failed capture would block all POD
+  /// captures until reload. Put the last-good value back (best-effort).
+  Future<void> _restorePodPhotosCache(
+    SharedPreferences prefs,
+    String? raw,
+  ) async {
+    try {
+      if (raw == null) {
+        await prefs.remove(_kPodPhotosKey);
+      } else {
+        await prefs.setString(_kPodPhotosKey, raw);
+      }
+    } on Object catch (_) {
+      // best-effort — the capture already reports failure
     }
   }
 
@@ -532,7 +558,7 @@ class FulfillmentNotifier extends StateNotifier<Map<String, Fulfillment>> {
   /// in-memory state is rolled back and false returned, so the caller must NOT
   /// toast success on false (it says "החתימה לא נשמרה" instead).
   Future<bool> captureSignature(String id, String dataUrl) async {
-    final before = state;
+    final prev = state[id];
     // Equivalence to the `set state` override minus its auto-persist, so the
     // single awaited _persist below is the only write (same shape as capturePod).
     _loaded = true;
@@ -541,8 +567,18 @@ class FulfillmentNotifier extends StateNotifier<Map<String, Fulfillment>> {
       id: of(id).copyWith(podSignature: dataUrl),
     };
     final ok = await _persist();
-    if (!ok && mounted) super.state = before; // roll back a faked success
+    if (!ok && mounted) _rollbackRecord(id, prev); // roll back a faked success
     return ok;
+  }
+
+  /// Rolls back ONLY [id]'s record to [prev] (absent ⇒ removed). Restoring the
+  /// whole pre-await snapshot would also erase unrelated mutations that landed
+  /// while the write was in flight (a pickLine / stampCourier on another order,
+  /// a signature on the same sheet) — the rollback contract is per-capture.
+  void _rollbackRecord(String id, Fulfillment? prev) {
+    super.state = prev == null
+        ? ({...state}..remove(id))
+        : {...state, id: prev};
   }
 
   void clear(String id) {

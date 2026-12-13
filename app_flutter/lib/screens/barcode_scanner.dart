@@ -52,96 +52,150 @@ class _BarcodeScannerState extends State<BarcodeScanner> {
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
+        // The bar is FIXED black (camera chrome), so its title and ✕ must be
+        // fixed white: without this they inherit the theme's onSurface — dark
+        // ink on black in the light theme, i.e. an invisible close button.
+        foregroundColor: Colors.white,
         title: CfgText('barcode_scanner.scan_title', 'סריקת ברקוד'),
         leading: IconButton(
           icon: const Icon(Icons.close),
+          tooltip: 'סגור',
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          MobileScanner(
-            controller: _ctl,
-            onDetect: _onDetect,
-            errorBuilder: (context, error, child) =>
-                cameraPermissionErrorView(context),
-          ),
-          // Centered reticle.
-          Center(
+      body: MobileScanner(
+        controller: _ctl,
+        onDetect: _onDetect,
+        // Camera still starting → say so, instead of a bare black screen.
+        // (Static text, not a spinner: an endless animation would hang every
+        // `pumpAndSettle` that opens the scanner where no camera ever starts.)
+        placeholderBuilder:
+            (context, child) => const ColoredBox(
+              color: Colors.black,
+              child: Center(
+                // The camera may never start (a pending permission prompt, no
+                // plugin) — so point at the manual field here too.
+                child: Text(
+                  'מפעיל מצלמה…\nאפשר גם להקליד את המק"ט בשדה שלמטה',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white70, fontSize: 13.5),
+                ),
+              ),
+            ),
+        // Camera unavailable → the message, plus a pointer to the manual field
+        // (the way forward on desktop web / denied permission).
+        errorBuilder:
+            (context, error, child) => Column(
+              children: [
+                Expanded(child: cameraPermissionErrorView(context)),
+                const Padding(
+                  padding: EdgeInsets.all(BsTokens.space4),
+                  child: Text(
+                    'אפשר גם להקליד את המק"ט בשדה שלמטה',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white70, fontSize: 13.5),
+                  ),
+                ),
+              ],
+            ),
+        // Centered reticle — an OVERLAY of the live feed only, so it is never
+        // drawn across the loading or the error message. Scales down
+        // on a narrow screen.
+        overlayBuilder: (context, constraints) {
+          // 3:2 frame, ≤240 wide, and never taller than 80% of a short body
+          // (landscape / keyboard open).
+          final w = [
+            240.0,
+            constraints.maxWidth * 0.75,
+            constraints.maxHeight * 0.8 * 1.5,
+          ].reduce((a, b) => a < b ? a : b);
+          return Center(
             child: Container(
-              width: 240,
-              height: 160,
+              width: w,
+              height: w * 2 / 3,
               decoration: BoxDecoration(
                 border: Border.all(color: BsTokens.brand, width: 3),
                 borderRadius: BorderRadius.circular(BsTokens.radiusCard),
               ),
             ),
-          ),
-        ],
+          );
+        },
       ),
       // #1 — ALWAYS-visible manual fallback bar (it lives outside the
       // MobileScanner subtree, so it stays reachable when `errorBuilder`
       // shows `cameraPermissionErrorView` — denied permission / no camera /
       // desktop web). Typing a מק"ט pops through the same path as a scan.
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          color: Colors.black,
-          padding: const EdgeInsets.fromLTRB(
-            BsTokens.space3,
-            BsTokens.space2,
-            BsTokens.space3,
-            BsTokens.space3,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _manualCtl,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _submitManual(),
-                  decoration: InputDecoration(
-                    hintText: 'הקלד מק"ט ידנית',
-                    hintStyle: const TextStyle(
-                      color: Colors.white60,
-                      fontSize: 13.5,
-                    ),
-                    isDense: true,
-                    filled: true,
-                    fillColor: Colors.white10,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: BsTokens.space3,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius:
-                          BorderRadius.circular(BsTokens.radiusPill),
-                      borderSide: BorderSide.none,
+      // A Scaffold does NOT lift its bottomNavigationBar above the keyboard
+      // (only the body resizes) — pad by the keyboard inset, or the field is
+      // typed into blind.
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SafeArea(
+          child: Container(
+            color: Colors.black,
+            padding: const EdgeInsets.fromLTRB(
+              BsTokens.space3,
+              BsTokens.space2,
+              BsTokens.space3,
+              BsTokens.space3,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _manualCtl,
+                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _submitManual(),
+                    decoration: InputDecoration(
+                      hintText: 'הקלד מק"ט ידנית',
+                      hintStyle: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 13.5,
+                      ),
+                      isDense: true,
+                      filled: true,
+                      fillColor: Colors.white10,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: BsTokens.space3,
+                        vertical: 14,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          BsTokens.radiusPill,
+                        ),
+                        borderSide: BorderSide.none,
+                      ),
+                      // Visible keyboard-focus indicator on the black bar.
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(
+                          BsTokens.radiusPill,
+                        ),
+                        borderSide: const BorderSide(
+                          color: Colors.white,
+                          width: 1.5,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: BsTokens.space2),
-              // ≥48dp confirm — same pop as a scanned code.
-              Semantics(
-                button: true,
-                label: 'חפש לפי מק"ט',
-                child: Material(
-                  color: BsTokens.brand,
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: _submitManual,
-                    child: const SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Icon(Icons.check, color: Colors.white),
-                    ),
+                const SizedBox(width: BsTokens.space2),
+                // ≥48dp confirm — same pop as a scanned code.
+                // One button node, with a tooltip (= its screen-reader label).
+                IconButton.filled(
+                  onPressed: _submitManual,
+                  tooltip: 'חפש לפי מק"ט',
+                  icon: const Icon(Icons.search),
+                  style: IconButton.styleFrom(
+                    backgroundColor: BsTokens.brand,
+                    foregroundColor: Colors.white,
+                    fixedSize: const Size(48, 48),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

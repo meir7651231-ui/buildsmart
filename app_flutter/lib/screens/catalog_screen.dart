@@ -18,6 +18,8 @@ import 'package:buildsmart/data/repositories/claude_functions.dart'
 import 'package:buildsmart/data/line_score.dart';
 import 'package:buildsmart/data/score_band.dart';
 import 'package:buildsmart/data/lipskey_catalog.dart';
+import 'package:buildsmart/screens/_size_norm.dart'
+    show chipLabelDirection, inchLabelMm, prettyInch;
 import 'package:buildsmart/data/lipskey_verified_connections.dart';
 import 'package:buildsmart/data/related_info.dart';
 import 'package:buildsmart/data/search_index.dart';
@@ -68,6 +70,8 @@ import 'package:buildsmart/screens/lipskey_product_sheet.dart';
 import 'package:buildsmart/screens/lipskey_products_screen.dart' hide AttrKind;
 import 'package:buildsmart/screens/finder_screen.dart';
 import 'package:buildsmart/screens/install_studio_screen.dart';
+import 'package:buildsmart/screens/keyboard_destinations.dart'
+    show kbDestinationByLabel;
 import 'package:buildsmart/screens/legal_screen.dart';
 import 'package:buildsmart/state/app_profile.dart' show kProfileEmptyCatalog;
 import 'package:buildsmart/state/card_detail_mode.dart';
@@ -170,15 +174,57 @@ const String _kHebrewPrefixes = 'משהוכלב';
 /// keep working: they are whole space-delimited words, matched by the prefix arm.
 bool _tokenHitHe(String hay, String token) {
   if (token.isEmpty) return false;
+  // A singular that ends in a word-FINAL letter ("סיפון", "אטם", "מסעף") is not
+  // a prefix of its own plural ("סיפונים", "אטמים", "מסעפים"): inside a word the
+  // letter takes its regular shape. Also try the regular-shape stem, but only
+  // against a LONGER word, so the stem never stands in for a bare word.
+  final stem = _openFinal(token);
   for (final w in hay.split(_wsSplit)) {
-    if (w.startsWith(token)) return true;
-    if (w.length > token.length &&
-        _kHebrewPrefixes.contains(w[0]) &&
-        w.substring(1).startsWith(token)) {
+    if (_wordHit(w, token)) return true;
+    if (stem != null && w.length > token.length && _wordHit(w, stem)) {
       return true;
     }
   }
   return false;
+}
+
+/// [token] starts word [w], directly or past one Hebrew clitic prefix.
+bool _wordHit(String w, String token) {
+  if (w.startsWith(token)) return true;
+  return w.length > token.length &&
+      _kHebrewPrefixes.contains(w[0]) &&
+      w.substring(1).startsWith(token);
+}
+
+/// Word-final Hebrew letter → its regular (mid-word) form.
+const Map<String, String> _kFinalToRegular = {
+  'ך': 'כ',
+  'ם': 'מ',
+  'ן': 'נ',
+  'ף': 'פ',
+  'ץ': 'צ',
+};
+
+/// [token] with its trailing final letter opened to the regular form, or null
+/// when it does not end in one. Tokens shorter than 3 letters are left alone:
+/// a 2-letter stem ("גנ" from "גן") would prefix far too many unrelated words.
+String? _openFinal(String token) {
+  if (token.length < 3) return null;
+  final r = _kFinalToRegular[token[token.length - 1]];
+  return r == null ? null : '${token.substring(0, token.length - 1)}$r';
+}
+
+/// A synonym value is either one word (matched like a query token) or a
+/// multi-word catalogue PHRASE ("אסלות וכיורים" — a category name). A phrase
+/// can never be the prefix of a single word, so it used to never match at all;
+/// it now has to appear in [hay] as consecutive words starting on a word
+/// boundary.
+bool _aliasHitHe(String hay, String alias) {
+  final a = alias.trim();
+  if (a.isEmpty) return false;
+  if (!a.contains(_wsSplit)) return _tokenHitHe(hay, a);
+  final words = a.split(_wsSplit).join(' ');
+  return ' ${hay.split(_wsSplit).join(' ')}'.contains(' $words');
 }
 
 /// Forgiving product match for the search bar: a non-technical user types plain
@@ -210,7 +256,7 @@ bool catalogProductMatchesQuery(LipskeyCatalogProduct p, String rawQuery,
     if (_tokenHitHe(hay, t)) return true;
     final alts = kSearchSynonyms[t];
     return alts != null &&
-        alts.any((a) => _tokenHitHe(hay, _normForSearch(a)));
+        alts.any((a) => _aliasHitHe(hay, _normForSearch(a)));
   }
 
   return requireAll ? tokens.every(hit) : tokens.any(hit);
@@ -260,6 +306,28 @@ int searchRelevance(LipskeyCatalogProduct p, String rawQuery) {
     }
   }
   return score;
+}
+
+/// Sorts [items] DESCENDING by [primary], ties broken DESCENDING by
+/// [secondary] (when given) — computing each key ONCE per item instead of on
+/// every comparison. The search ranking used to call [searchRelevance] (string
+/// normalisation + synonym scans) inside the comparator, i.e. ~2·n·log n times
+/// per keystroke on a pool of up to the whole catalog. The comparator sees the
+/// exact same key values as before, so the resulting order is identical.
+List<T> sortedByScoreDesc<T>(
+  Iterable<T> items,
+  int Function(T) primary, {
+  int Function(T)? secondary,
+}) {
+  final keyed = [
+    for (final it in items)
+      (it: it, p: primary(it), s: secondary == null ? 0 : secondary(it)),
+  ]..sort((a, b) {
+      final byP = b.p.compareTo(a.p);
+      if (byP != 0 || secondary == null) return byP;
+      return b.s.compareTo(a.s);
+    });
+  return [for (final k in keyed) k.it];
 }
 
 /// As-you-type word completion (Benzi #6): completes the word currently being
@@ -481,22 +549,17 @@ final diveResultsProvider = Provider<List<LipskeyCatalogProduct>>((ref) {
                 }
               }
               final mates = contextCompatibleSkus(ctx);
-              return [...filtered]..sort((a, b) {
-                final byRel = searchRelevance(b, query)
-                    .compareTo(searchRelevance(a, query));
-                if (byRel != 0) return byRel;
-                return (nameAffinity(b, query) +
-                        productProminence(b) +
-                        matesBoost(b, mates) +
-                        jobBoost(b, jobSkus))
-                    .compareTo(nameAffinity(a, query) +
-                        productProminence(a) +
-                        matesBoost(a, mates) +
-                        jobBoost(a, jobSkus));
-              });
+              return sortedByScoreDesc(
+                filtered,
+                (p) => searchRelevance(p, query),
+                secondary: (p) =>
+                    nameAffinity(p, query) +
+                    productProminence(p) +
+                    matesBoost(p, mates) +
+                    jobBoost(p, jobSkus),
+              );
             })()
-          : ([...filtered]..sort((a, b) =>
-              searchRelevance(b, query).compareTo(searchRelevance(a, query)))))
+          : sortedByScoreDesc(filtered, (p) => searchRelevance(p, query)))
       : sortCatalogProducts(filtered, sort);
   return ordered.take(40).toList();
 });
@@ -1484,12 +1547,12 @@ class _DiveResultsView extends ConsumerWidget {
         : kVisibleSearchIndex.where((e) => e.matches(query)).take(4).toList();
 
     if (products.isEmpty && entries.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(BsTokens.space4),
+          padding: const EdgeInsets.all(BsTokens.space4),
           child: CfgText('catalog_screen.t14', 
             'אין תוצאות תואמות',
-            style: TextStyle(color: BsTokens.mutedLight),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
         ),
       );
@@ -1498,15 +1561,15 @@ class _DiveResultsView extends ConsumerWidget {
       children: <Widget>[
         for (final e in entries) _DiveEntryTile(entry: e),
         if (entries.isNotEmpty)
-          const Divider(height: 1, color: Color(0xFFF5F5F5)),
+          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
         Expanded(
           child: products.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(BsTokens.space4),
+                    padding: const EdgeInsets.all(BsTokens.space4),
                     child: CfgText('catalog_screen.t15', 
                       'אין מוצרים תואמים',
-                      style: TextStyle(color: BsTokens.mutedLight),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 )
@@ -1553,12 +1616,12 @@ class GlobalSearchResultsView extends ConsumerWidget {
         : const <SearchResult>[];
 
     if (products.isEmpty && entries.isEmpty && extras.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(BsTokens.space4),
+          padding: const EdgeInsets.all(BsTokens.space4),
           child: CfgText('catalog_screen.t16', 
             'אין תוצאות תואמות',
-            style: TextStyle(color: BsTokens.mutedLight),
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
           ),
         ),
       );
@@ -1568,15 +1631,15 @@ class GlobalSearchResultsView extends ConsumerWidget {
         for (final e in entries) _DiveEntryTile(entry: e),
         for (final r in extras) _GlobalDiveTile(result: r),
         if (entries.isNotEmpty || extras.isNotEmpty)
-          const Divider(height: 1, color: Color(0xFFF5F5F5)),
+          Divider(height: 1, color: Theme.of(context).colorScheme.outlineVariant),
         Expanded(
           child: products.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(BsTokens.space4),
+                    padding: const EdgeInsets.all(BsTokens.space4),
                     child: CfgText('catalog_screen.t17', 
                       'אין מוצרים תואמים',
-                      style: TextStyle(color: BsTokens.mutedLight),
+                      style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7)),
                     ),
                   ),
                 )
@@ -1668,6 +1731,38 @@ class _GlobalDiveTile extends ConsumerWidget {
 /// navigates to its screen; every other entry NARROWS the dive to its title (the
 /// dive's [keyboardDiveQueryProvider], the analogue of the old search bar setting
 /// [searchQueryProvider]).
+/// Tap handler for a non-product search hit ([_DiveEntryTile]). Legal titles
+/// open [LegalScreen]; a [SearchType.screen] hit with a same-label verified
+/// destination navigates there; anything else narrows the live dive to the hit.
+/// Top-level so the routing is testable without the [kGlobalSearch] panel.
+void openSearchEntry(WidgetRef ref, BuildContext context, SearchEntry entry) {
+  if (entry.title == 'תנאי שימוש' || entry.title == 'מדיניות פרטיות') {
+    Navigator.of(context).push(
+      LegalScreen.route(
+        initialTab: entry.title == 'תנאי שימוש'
+            ? LegalTab.terms
+            : LegalTab.privacy,
+      ),
+    );
+    return;
+  }
+  // A screen hit NAVIGATES when a verified destination of the same label
+  // exists (STATUS v6.88 deferred "SearchType.screen לא-מנווט"). Clear the
+  // dive query first, mirroring _GlobalDiveTile. Screens without a
+  // same-named destination keep the narrowing fallback below.
+  if (entry.type == SearchType.screen) {
+    final dest = kbDestinationByLabel(entry.title);
+    if (dest != null) {
+      ref.read(keyboardDiveQueryProvider.notifier).state = '';
+      dest.run(ref, context);
+      return;
+    }
+  }
+  // Narrow the LIVE dive to this hit (the dive-query analogue of the old
+  // search bar's searchQueryProvider = entry.title).
+  ref.read(keyboardDiveQueryProvider.notifier).state = entry.title;
+}
+
 class _DiveEntryTile extends ConsumerWidget {
   const _DiveEntryTile({required this.entry});
 
@@ -1675,17 +1770,21 @@ class _DiveEntryTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Theme-aware ink: the hard-coded light inks read near-invisible on the
+    // dark surface (same fix as the dark-mode waves).
+    final cs = Theme.of(context).colorScheme;
+    final muted = cs.onSurface.withValues(alpha: 0.6);
     return ListTile(
       dense: true,
       leading: Text(entry.emoji, style: const TextStyle(fontSize: 20)),
       title: Text(
         entry.title,
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+        style: TextStyle(color: cs.onSurface, fontSize: 14),
       ),
       subtitle: entry.breadcrumb.isNotEmpty
           ? Text(
               entry.breadcrumb,
-              style: const TextStyle(color: Color(0xFF666666), fontSize: 11),
+              style: TextStyle(color: muted, fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             )
@@ -1698,28 +1797,14 @@ class _DiveEntryTile extends ConsumerWidget {
         ),
         child: Text(
           entry.typeLabel,
-          style: const TextStyle(
-            color: Color(0xFF888888),
+          style: TextStyle(
+            color: muted,
             fontSize: 10,
             fontWeight: FontWeight.w500,
           ),
         ),
       ),
-      onTap: () {
-        if (entry.title == 'תנאי שימוש' || entry.title == 'מדיניות פרטיות') {
-          Navigator.of(context).push(
-            LegalScreen.route(
-              initialTab: entry.title == 'תנאי שימוש'
-                  ? LegalTab.terms
-                  : LegalTab.privacy,
-            ),
-          );
-          return;
-        }
-        // Narrow the LIVE dive to this hit (the dive-query analogue of the old
-        // search bar's searchQueryProvider = entry.title).
-        ref.read(keyboardDiveQueryProvider.notifier).state = entry.title;
-      },
+      onTap: () => openSearchEntry(ref, context, entry),
     );
   }
 }
@@ -7136,17 +7221,7 @@ class _MaterialDiameterBrowser extends ConsumerWidget {
     final active = ref.watch(variantsActiveSubGroupProvider);
     final selected = ref.watch(variantsSizeDiameterProvider);
 
-    // Build material → (atom → count) for products in size families.
-    final perMat = <String, Map<String, int>>{};
-    for (final fam in familiesByKind(AttrKind.size)) {
-      for (final p in fam.products) {
-        final mat = productMaterial(p);
-        final byAtom = perMat.putIfAbsent(mat, () => <String, int>{});
-        for (final a in sizeDiameterAtoms(variantValue(p, AttrKind.size))) {
-          byAtom[a] = (byAtom[a] ?? 0) + 1;
-        }
-      }
-    }
+    final perMat = _diameterAtomsPerMaterial();
     final materials = perMat.entries.toList()
       ..sort((a, b) {
         final ta = a.value.values.fold<int>(0, (s, v) => s + v);
@@ -7188,9 +7263,12 @@ class _MaterialDiameterBrowser extends ConsumerWidget {
           const SizedBox(height: 6),
           () {
             // L13-A: hoist sort once — used for both .length and item access.
+            // Sort keys computed once per atom, not per comparison.
+            final keyOf = {
+              for (final a in perMat[active]!.keys) a: _diameterSortKey(a),
+            };
             final sorted = perMat[active]!.entries.toList()
-              ..sort((a, b) =>
-                  _diameterSortKey(a.key).compareTo(_diameterSortKey(b.key)));
+              ..sort((a, b) => keyOf[a.key]!.compareTo(keyOf[b.key]!));
             return Wrap(
               spacing: 0,
               runSpacing: 4,
@@ -7212,7 +7290,9 @@ class _MaterialDiameterBrowser extends ConsumerWidget {
                     return Padding(
                       padding: const EdgeInsetsDirectional.only(start: 4),
                       child: _FacetChip(
-                        label: e.key,
+                        // Display-only fold (P9/P12): the key stays the raw
+                        // atom ('11/2"'), the chip reads like the cards ('1½"').
+                        label: prettyInch(e.key),
                         count: e.value,
                         isSelected: selected.contains(key),
                         onTap: () => toggleAtom(active, e.key),
@@ -7378,7 +7458,48 @@ List<List<(String value, int count)>> _patternSubGroups() {
   return [for (final k in keys) by[k]!];
 }
 
+// material → (atom → count) for products in size families. The catalog is
+// static, so this is built once per families list (allVariantFamilies() is
+// itself cached) instead of re-running the regex scan on every chip toggle.
+List<VariantFamily>? _perMatSrc;
+Map<String, Map<String, int>> _perMatCache = const {};
+
+Map<String, Map<String, int>> _diameterAtomsPerMaterial() {
+  final all = allVariantFamilies();
+  if (identical(all, _perMatSrc)) return _perMatCache;
+  final perMat = <String, Map<String, int>>{};
+  for (final fam in all) {
+    if (fam.kind != AttrKind.size) continue;
+    for (final p in fam.products) {
+      final mat = productMaterial(p);
+      final byAtom = perMat.putIfAbsent(mat, () => <String, int>{});
+      for (final a in sizeDiameterAtoms(variantValue(p, AttrKind.size))) {
+        byAtom[a] = (byAtom[a] ?? 0) + 1;
+      }
+    }
+  }
+  _perMatSrc = all;
+  return _perMatCache = perMat;
+}
+
+/// Test seam for the diameter-chip sort order.
+@visibleForTesting
+double diameterSortKey(String atom) => _diameterSortKey(atom);
+
 double _diameterSortKey(String atom) {
+  // Inch atoms by their real bore in mm ('11/2"' is 1½" = 38.1, not 11), so
+  // ½ ¾ 1 1¼ 1½ … 8" 10" sort in size order on the same scale as mm / DN
+  // atoms. Atoms are ASCII (see _normAtom): [whole]num/den" or whole".
+  final inchMm = inchLabelMm(prettyInch(atom));
+  if (inchMm != null) return inchMm;
+  final frac = RegExp(r'^(\d*?)(\d)/(\d)["״]$').firstMatch(atom);
+  if (frac != null) {
+    final whole = int.tryParse(frac.group(1)!) ?? 0;
+    final den = int.parse(frac.group(3)!);
+    if (den > 0) return (whole + int.parse(frac.group(2)!) / den) * 25.4;
+  }
+  final wholeInch = RegExp(r'^(\d+(?:\.\d+)?)["״]$').firstMatch(atom);
+  if (wholeInch != null) return double.parse(wholeInch.group(1)!) * 25.4;
   final m = RegExp(r'\d+(?:\.\d+)?').firstMatch(atom);
   if (m == null) return 9999;
   return double.tryParse(m.group(0)!) ?? 9999;
@@ -7427,23 +7548,37 @@ class _FacetChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0x22FF7A18) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isSelected ? BsTokens.brand : cs.outline.withOpacity(0.25), width: 1),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(label, style: TextStyle(color: isSelected ? const Color(0xFFCC6614) : cs.onSurface.withOpacity(0.8), fontWeight: FontWeight.w600, fontSize: 11)),
-            const SizedBox(width: 3),
-            Text('$count', style: TextStyle(color: cs.onSurface.withOpacity(0.45), fontWeight: FontWeight.w600, fontSize: 9)),
-          ],
+    // a11y: one button node "label, count" with its selected state; 32px min
+    // height (was ~20px); count at 0.65 opacity (0.45 was below AA).
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      label: '$label, $count',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 32),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isSelected ? const Color(0x22FF7A18) : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: isSelected ? BsTokens.brand : cs.outline.withOpacity(0.25), width: 1),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Digit labels (1½", DN50, 16×20) render LTR so the inch mark
+                // doesn't jump to the wrong side inside the RTL row.
+                Text(label, textDirection: chipLabelDirection(label), style: TextStyle(color: isSelected ? const Color(0xFFCC6614) : cs.onSurface.withOpacity(0.8), fontWeight: FontWeight.w600, fontSize: 11)),
+                const SizedBox(width: 3),
+                Text('$count', style: TextStyle(color: cs.onSurface.withOpacity(0.65), fontWeight: FontWeight.w600, fontSize: 9)),
+              ],
+            ),
+          ),
         ),
       ),
     );

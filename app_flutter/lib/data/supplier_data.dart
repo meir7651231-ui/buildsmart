@@ -63,6 +63,8 @@ class SysOrder {
     required this.haul,
     required this.lines,
     this.customerPhone = '',
+    this.shipTo = '',
+    this.notes = '',
   });
 
   final String id;
@@ -81,6 +83,13 @@ class SysOrder {
   /// contractor. Additive + default ''; seed orders carry none → no buttons.
   final String customerPhone;
 
+  /// The buyer's delivery address + notes-for-the-courier, projected from the
+  /// engine `Order` (checkout captures both). Additive + default ''; seed /
+  /// legacy orders carry none → the card shows nothing extra. READ-ONLY for the
+  /// store/courier (their writes are limited to stage + their own uid).
+  final String shipTo;
+  final String notes;
+
   SysOrder copyWith({OrderStage? stage}) => SysOrder(
     id: id,
     who: who,
@@ -91,6 +100,8 @@ class SysOrder {
     haul: haul,
     lines: lines,
     customerPhone: customerPhone,
+    shipTo: shipTo,
+    notes: notes,
   );
 }
 

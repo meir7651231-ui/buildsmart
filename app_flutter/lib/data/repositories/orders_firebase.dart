@@ -22,7 +22,9 @@
 //   • `setStage`   → manager god-step, ignores unknown stage / unknown id / no-op.
 //
 // SEED CONTRACT (offline-first, fresh-backend-safe):
-//   • the cache is BORN with `kOrdersEngineSeed` (app non-empty before snapshot 1);
+//   • the cache is BORN with `kOrdersEngineSeed` (app non-empty before snapshot 1)
+//     on the demo build / SEED_FRESH_BACKEND; a LIVE backend is born honest-empty
+//     (no demo order on screen ⇒ none can be advanced/claimed into real `orders`);
 //   • a FIRST snapshot that arrives EMPTY (fresh Firestore) → `pushCacheToRemote`
 //     seeds the backend from that seed (the four legacy orders appear server-side);
 //   • `resetToSeed` → `replaceAll(seed)`.
@@ -34,6 +36,8 @@
 // the 6 parallel S3 repos copy.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import 'package:buildsmart/data/repositories/backend.dart'
+    show kSeedFreshBackend, useFirebaseBackend;
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart';
 import 'package:buildsmart/data/repositories/orders_repository.dart';
 import 'package:buildsmart/logic/manager_dashboard.dart' show kManagerOrderFlow;
@@ -47,16 +51,35 @@ class FirebaseOrdersRepository extends FirestoreCachedRepo<Order>
   /// instance is resolved LAZILY by [FirestoreCollectionSource] (never here), so
   /// construction does not require Firebase to be initialised. Pass [source] in
   /// tests to drive the cache with a fake.
-  FirebaseOrdersRepository({RemoteCollectionSource? source})
-      : super(source ?? FirestoreCollectionSource('orders'));
+  ///
+  /// [live] / [seedFresh] are TEST SEAMS only (same idiom as `seedCatalog` in
+  /// `authored_products_firebase.dart`): they default to [useFirebaseBackend] /
+  /// [kSeedFreshBackend] and let a test drive the live-backend [seed] branch
+  /// without initialising Firebase or a dart-define.
+  ///
+  /// The base constructor BODY reads [seed] (the cache is born from it); Dart
+  /// runs this initializer list BEFORE that body, so both fields are set in time.
+  FirebaseOrdersRepository({
+    RemoteCollectionSource? source,
+    bool? live,
+    bool? seedFresh,
+  })  : _live = live ?? useFirebaseBackend,
+        _seedFresh = seedFresh ?? kSeedFreshBackend,
+        super(source ?? FirestoreCollectionSource('orders'));
+
+  final bool _live;
+  final bool _seedFresh;
 
   // ── base contract: seed · mapping · ordering · fresh-backend hook ───────────
 
-  /// The cache is born with the four seed orders (lifted from `kManagerOrderSeed`
-  /// via `kOrdersEngineSeed`) so the app is non-empty before the first snapshot —
-  /// identical genesis to the local engine.
+  /// A LIVE backend is born honest-empty: no demo order is ever shown, so none
+  /// can be advanced/claimed (`upsert`) into the real `orders` collection. The
+  /// demo build / SEED_FRESH_BACKEND keep the four seed orders (lifted from
+  /// `kManagerOrderSeed` via `kOrdersEngineSeed`) so the app is non-empty before
+  /// the first snapshot — identical genesis to the local engine.
   @override
-  List<Order> get seed => kOrdersEngineSeed;
+  List<Order> get seed =>
+      (_live && !_seedFresh) ? const <Order>[] : kOrdersEngineSeed;
 
   /// doc-id = `order.id` (e.g. `BS-1042`).
   @override
@@ -85,12 +108,33 @@ class FirebaseOrdersRepository extends FirestoreCachedRepo<Order>
         // only when non-empty so the seed + every pre-A4 doc round-trips
         // unchanged (mirrors `contractorUid`). The `set(merge:true)` write path
         // never clears them either.
-        if (o.storeUid.isNotEmpty) 'storeUid': o.storeUid,
-        if (o.courierUid.isNotEmpty) 'courierUid': o.courierUid,
+        //
+        // POOL VISIBILITY: the store/courier scoped listens (`ordersScopeFor`)
+        // find un-claimed orders with `storeUid == ''` / `courierUid == ''`,
+        // and a Firestore equality filter NEVER matches a MISSING field. An
+        // order born without these keys was therefore invisible to every store
+        // and courier pool (the rules read it via `.get(f, '')`, the query did
+        // not). So while an order sits at the flow head ('new') — its create,
+        // before any party can have claimed it — the empty claim fields are
+        // written explicitly. Later stages keep the omit-when-empty shape, so
+        // a store/courier advance diff stays `{stage[, own claim]}` (rules
+        // `storeStageOrClaimOnly`/`courierStageOrClaimOnly`).
+        if (o.storeUid.isNotEmpty)
+          'storeUid': o.storeUid
+        else if (o.stage == kManagerOrderFlow.first)
+          'storeUid': '',
+        if (o.courierUid.isNotEmpty)
+          'courierUid': o.courierUid
+        else if (o.stage == kManagerOrderFlow.first)
+          'courierUid': '',
         // The placer's phone for the order card's 📞/💬 — written only when
         // non-empty so the seed + every legacy doc round-trips unchanged.
         if (o.customerPhone.isNotEmpty) 'customerPhone': o.customerPhone,
         if (o.customerEmail.isNotEmpty) 'customerEmail': o.customerEmail,
+        // The delivery part of `sum` (invoice VAT excludes it) — only when > 0,
+        // so pickup / seed / legacy docs round-trip unchanged. Set at CREATE
+        // only; a stage advance re-sends the same value (no affected key).
+        if (o.deliveryFee > 0) 'deliveryFee': o.deliveryFee,
       };
 
   /// Firestore doc → `Order`. Inverse of [toDoc]: the doc-id becomes `id`,
@@ -122,6 +166,10 @@ class FirebaseOrdersRepository extends FirestoreCachedRepo<Order>
       storeUid: (j['storeUid'] as String?) ?? '',
       courierUid: (j['courierUid'] as String?) ?? '',
       customerPhone: (j['customerPhone'] as String?) ?? '',
+      deliveryFee: (j['deliveryFee'] as num?)?.toInt() ?? 0,
+      // Nightly 2026-11-27 — toDoc writes it; the inverse must read it back or
+      // every snapshot (and the engine's prefs write-behind) drops the buyer email.
+      customerEmail: (j['customerEmail'] as String?) ?? '',
     );
   }
 
@@ -207,6 +255,7 @@ class FirebaseOrdersRepository extends FirestoreCachedRepo<Order>
     String orgId = '',
     String customerPhone = '',
     String customerEmail = '',
+    int deliveryFee = 0,
   }) {
     final order = Order(
       id: id ?? _nextId(),
@@ -223,6 +272,7 @@ class FirebaseOrdersRepository extends FirestoreCachedRepo<Order>
       orgId: orgId,
       customerPhone: customerPhone,
       customerEmail: customerEmail,
+      deliveryFee: deliveryFee,
     );
     upsert(order); // optimistic prepend + background set
     return order;

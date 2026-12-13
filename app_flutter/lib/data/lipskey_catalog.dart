@@ -1,6 +1,10 @@
 // Auto-generated — do not edit manually.
 // Source: scripts/extract_lipskey.py + scripts/lipskey_catalog.json
 
+/// A pack / pallet quantity usable as a cart multiplier: the value when > 0,
+/// otherwise null ("no such unit").
+int? positiveQtyOrNull(int? q) => (q != null && q > 0) ? q : null;
+
 class LipskeyCatalogProduct {
   final String sku;
   final String nameHe;
@@ -214,11 +218,19 @@ class LipskeyCatalogProduct {
             variant: colorVariant,
           );
 
+  /// [qtyPack] only when it is a usable multiplier (> 0). A 0 / negative pack
+  /// size (a bad CSV cell / authored doc) is treated as "no pack unit" — it used
+  /// to divide-by-zero in the products row and zero/negate the cart quantity.
+  int? get packQty => positiveQtyOrNull(qtyPack);
+
+  /// [qtyPallet] only when it is a usable multiplier (> 0) — see [packQty].
+  int? get palletQty => positiveQtyOrNull(qtyPallet);
+
   /// Structured sale-units: בודד=1, ארגז=qtyPack, משטח=qtyPallet (צעד 76).
   Map<String, int> get saleUnits => {
         'בודד': 1,
-        if (qtyPack != null) 'ארגז': qtyPack!,
-        if (qtyPallet != null) 'משטח': qtyPallet!,
+        if (packQty != null) 'ארגז': packQty!,
+        if (palletQty != null) 'משטח': palletQty!,
       };
 
   /// Stable id across catalog editions — brand-namespaced SKU (צעד 79).

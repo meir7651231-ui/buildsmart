@@ -26,6 +26,7 @@ import 'package:buildsmart/data/repositories/tasks_firebase.dart';
 import 'package:buildsmart/state/orders_engine.dart';
 import 'package:buildsmart/state/rewards_state.dart';
 import 'package:buildsmart/state/worker_notifs.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -338,6 +339,70 @@ const String kTaskRejectNoteSideMapKey = 'bs.task-reject-note.v1';
 /// task. A fixed demo tariff — the real per-task value comes with the server.
 const int kTaskApprovalCoins = 20;
 
+/// The AUTHORED fields of a seed task that differ from the verbatim [seed]
+/// (empty when unedited, or for a runtime task with no seed counterpart —
+/// those persist as full records under [kTasksRuntimeKey]).
+Map<String, Object> _authoredDiff(TaskItem t, TaskItem? seed) {
+  if (seed == null) return const {};
+  return {
+    if (t.name != seed.name) 'name': t.name,
+    if (t.detail != seed.detail) 'detail': t.detail,
+    if (t.days != seed.days) 'days': t.days,
+    if (!listEquals(t.steps, seed.steps)) 'steps': t.steps,
+    if (t.worker != seed.worker) 'worker': t.worker,
+  };
+}
+
+/// Re-apply a persisted [_authoredDiff] onto seed [t] (defensive decode: a
+/// missing / wrong-typed key keeps the seed value, so pre-fix payloads load
+/// unchanged). Built directly because [TaskItem.copyWith] does not expose the
+/// authored fields — the [TasksNotifier.editTask] idiom.
+TaskItem _withAuthoredOverlay(Map<dynamic, dynamic> o, TaskItem t) {
+  final steps = o['steps'];
+  return TaskItem(
+    id: t.id,
+    name: o['name'] is String ? o['name'] as String : t.name,
+    detail: o['detail'] is String ? o['detail'] as String : t.detail,
+    worker: o['worker'] is num ? (o['worker'] as num).toInt() : t.worker,
+    status: t.status,
+    days: o['days'] is num ? (o['days'] as num).toInt() : t.days,
+    steps: steps is List ? [for (final s in steps) if (s is String) s] : t.steps,
+    photo: t.photo,
+    note: t.note,
+    startedAt: t.startedAt,
+    completedAt: t.completedAt,
+    doneSteps: t.doneSteps,
+    orderId: t.orderId,
+    employerId: t.employerId,
+    assignedWorkerUid: t.assignedWorkerUid,
+    createdBy: t.createdBy,
+    scheduledStart: t.scheduledStart,
+    kind: t.kind,
+    location: t.location,
+    severity: t.severity,
+  );
+}
+
+/// The id for a new task. LOCAL (no server repo): `max(ids)+1` (or 1), the
+/// verbatim device-only sequence. SHARED (TASKS_SERVER — the id IS the global
+/// Firestore doc-id `tasks/{id}`): the engine only holds the caller's
+/// uid-SCOPED slice, so a scoped `max+1` collided with another party's task —
+/// every contractor with no tasks yet minted `tasks/1`; the `set(merge:true)`
+/// then hit someone else's doc, the rules denied it as an update, the guarded
+/// write swallowed the error and the new task vanished on the next snapshot
+/// (same for a worker's proposal). So shared ids are the creation millisecond
+/// (globally unique in practice, still ascending/chronological, exact in a
+/// JS double) — never below `max+1`, so two creates in one ms stay distinct.
+int nextTaskId(Iterable<int> ids, {required bool shared, required int nowMs}) {
+  var maxId = 0;
+  for (final id in ids) {
+    if (id > maxId) maxId = id;
+  }
+  final next = maxId + 1;
+  if (!shared) return next;
+  return nowMs > next ? nowMs : next;
+}
+
 class TasksNotifier extends StateNotifier<List<TaskItem>> {
   TasksNotifier({this.persist = true, Ref? ref})
       : _ref = ref,
@@ -377,7 +442,7 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
         super.state = [
           for (final t in _seedTasks())
             if (m['${t.id}'] is Map)
-              t.copyWith(
+              _withAuthoredOverlay(m['${t.id}'] as Map, t).copyWith(
                 status: (m['${t.id}'] as Map)['status'] as String?,
                 photo: (m['${t.id}'] as Map)['photo'] as String?,
                 note: (m['${t.id}'] as Map)['note'] as String?,
@@ -456,11 +521,19 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     if (!persist) return;
     try {
       final prefs = await SharedPreferences.getInstance();
+      final seeds = {for (final t in _seedTasks()) t.id: t};
       await prefs.setString(
         kTasksScreenKey,
         jsonEncode({
           for (final t in state)
             '${t.id}': {
+              // ✏️ Nightly 2026-11-27 — a contractor's editTask/assignTask on a
+              // SEED task (name/detail/days/steps/worker) was memory-only: the
+              // overlay never carried these and seed ids are excluded from the
+              // runtime full-record key, so F5 reverted the edit. Written
+              // WRITE-WHEN-DIFFERENT from the seed ⇒ an unedited seed's payload
+              // stays byte-identical.
+              ..._authoredDiff(t, seeds[t.id]),
               'status': t.status,
               'photo': t.photo,
               'note': t.note,
@@ -497,14 +570,21 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
       );
       // Wave A1 — persist RUNTIME tasks (non-seed ids) as FULL records so they
       // survive a restart; the overlay above only re-derives the const seeds.
-      final seedIds = {for (final t in kPersonaTasks) t.id};
-      await prefs.setString(
-        kTasksRuntimeKey,
-        jsonEncode([
-          for (final t in state)
-            if (!seedIds.contains(t.id)) t.toJson(),
-        ]),
-      );
+      // LOCAL PATH ONLY: while a server repo is bound, `state` IS the server
+      // snapshot (for a manager the whole org's tasks) — the server is the
+      // store, and this unscoped device key outlives the session: after
+      // sign-out (repo → null) the rebuilt local engine restored the previous
+      // person's tasks from it (nightly 2026-11-29). Never write it bound.
+      if (_remote == null) {
+        final seedIds = {for (final t in kPersonaTasks) t.id};
+        await prefs.setString(
+          kTasksRuntimeKey,
+          jsonEncode([
+            for (final t in state)
+              if (!seedIds.contains(t.id)) t.toJson(),
+          ]),
+        );
+      }
       // ⏱️ #85ו: mirror the clock stamps into the bs.task-clock.v1 side-map
       // for the read-only consumer (worker_reports_tab.dart). Tasks with no
       // stamp are omitted — an empty/missing entry IS the honest "no
@@ -635,8 +715,11 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
       ),
     );
     // auto-advance: promote the same worker's next queued task.
+    // Same worker = same uid when the task carries one (on the server every real
+    // worker shares the 0 index, so an index-only match promoted ANOTHER
+    // worker's queued task and left this worker's own queue stuck).
     final next = state
-        .where((x) => x.worker == t.worker && x.status == 'pending')
+        .where((x) => _sameWorker(t, x) && x.status == 'pending')
         .toList();
     if (next.isNotEmpty) {
       _patch(next.first.id, (x) => x.copyWith(status: 'active'));
@@ -743,8 +826,18 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
   // public `state` setter (which persists) exactly like the existing mutators.
   // ───────────────────────────────────────────────────────────────────────
 
+  /// The id for a newly created/proposed task — [nextTaskId] over the live list,
+  /// in SHARED mode while a server repo is bound (doc-id = `tasks/{id}`).
+  int _nextId() => nextTaskId(
+        state.map((t) => t.id),
+        shared: _remote != null,
+        nowMs: DateTime.now().millisecondsSinceEpoch,
+      );
+
   /// CONTRACTOR "משימה חדשה" — mint a fresh task and append it to the live list.
-  /// The id is `max(existing ids)+1` (1 on an empty list); the initial status is
+  /// The id is `max(existing ids)+1` (1 on an empty list) on the local path, a
+  /// globally-unique creation-ms id while a server repo is bound
+  /// ([nextTaskId]); the initial status is
   /// the seed's not-yet-started bucket (`'pending'`, matching the [kPersonaTasks]
   /// queued seeds). [employerId]/[assignedWorkerUid] are stamped
   /// WRITE-WHEN-NON-EMPTY (the uid economy — empty leaves the field '' so the
@@ -763,8 +856,7 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     String location = '',
     String severity = '',
   }) {
-    final id =
-        state.isEmpty ? 1 : (state.map((t) => t.id).reduce((a, b) => a > b ? a : b) + 1);
+    final id = _nextId();
     final emp = employerId.trim();
     final uid = assignedWorkerUid.trim();
     _commit(
@@ -790,7 +882,55 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
         severity: severity,
       ),
     );
+    // A task minted for a worker who has NOTHING on their plate must not sit
+    // «בתור» forever — see [_promoteIfIdle].
+    _promoteIfIdle(id);
     return id;
+  }
+
+  /// Is [x] addressed to the same worker as [t]? The uid when [t] carries one,
+  /// else the demo int index among uid-less tasks.
+  static bool _sameWorker(TaskItem t, TaskItem x) =>
+      t.assignedWorkerUid.isNotEmpty
+          ? x.assignedWorkerUid == t.assignedWorkerUid
+          : x.assignedWorkerUid.isEmpty && x.worker == t.worker;
+
+  /// Start a queued task when its worker is idle. A queued (`'pending'`) task
+  /// only ever became `'active'` as the auto-advance inside [submitForReview] —
+  /// i.e. when THAT worker submitted a current task. A worker with no current
+  /// task (`active`/`rejected`) has nothing to submit, so a task the contractor
+  /// created for (or reassigned to) them stayed queued forever and the worker
+  /// could neither start nor submit it. Called right after such a write.
+  ///
+  /// Identity is the uid when the task carries one, else the demo int index
+  /// among uid-less tasks — on the server every real worker shares index 0, so
+  /// an int-only match would conflate them. A uid-less task on a BOUND repo is
+  /// unassigned (a contractor-opened defect "starts unassigned") → left queued
+  /// until it is assigned. The worker's EARLIEST queued task is the one promoted
+  /// (same order as the auto-advance), which also releases a task stuck by this
+  /// bug before the fix. The create stays `'pending'` and the promotion is a
+  /// separate write on purpose: `firestore.rules` only lets an employer CREATE
+  /// with `status == 'pending'`, and the worker's server bell
+  /// (`functions/src/taskNotifs.ts`) keys on the pending→active UPDATE.
+  void _promoteIfIdle(int id) {
+    final t = _byId(id);
+    if (t == null || t.status != 'pending') return;
+    final uid = t.assignedWorkerUid;
+    if (uid.isEmpty && _remote != null) return;
+    final mine = state.where((x) => _sameWorker(t, x)).toList();
+    if (mine.any((x) => x.status == 'active' || x.status == 'rejected')) return;
+    final next = mine.firstWhere((x) => x.status == 'pending');
+    _patch(next.id, (x) => x.copyWith(status: 'active'));
+    // The local bell is keyed by the DEMO index → usernames. A uid-addressed
+    // task carries the 0 default index, so it would ring demo worker 0 on the
+    // contractor's own device; the real worker's bell is the server function.
+    if (next.assignedWorkerUid.isNotEmpty) return;
+    _ref?.read(workerNotifsProvider.notifier).addForWorker(
+          next.worker,
+          emoji: '📋',
+          title: 'משימה חדשה הוקצתה',
+          body: next.name,
+        );
   }
 
   // ───────────────────────────────────────────────────────────────────────
@@ -823,8 +963,7 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     String location = '',
     String severity = '',
   }) {
-    final id =
-        state.isEmpty ? 1 : (state.map((t) => t.id).reduce((a, b) => a > b ? a : b) + 1);
+    final id = _nextId();
     final emp = employerId.trim();
     final uid = assignedWorkerUid.trim();
     _commit(
@@ -955,6 +1094,17 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
   /// caller can move the demo index, stamp the uid, or both.
   void assignTask(int id, {int? worker, String? assignedWorkerUid}) {
     final uid = assignedWorkerUid?.trim();
+    // The worker LOSING the task: if it was their current one they are now
+    // idle, so their own queue must advance too (checked after the patch).
+    final before = _byId(id);
+    final vacated = before == null
+        ? null
+        : state
+            .where((x) =>
+                x.id != id &&
+                x.status == 'pending' &&
+                _sameWorker(before, x))
+            .firstOrNull;
     _patch(
       id,
       (t) => TaskItem(
@@ -986,6 +1136,9 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
         severity: t.severity,
       ),
     );
+    // A queued task handed to an idle worker starts — see [_promoteIfIdle].
+    _promoteIfIdle(id);
+    if (vacated != null) _promoteIfIdle(vacated.id);
   }
 
   /// SERVER-SWAP seam (Wave T1): bind the engine to the live Firestore-backed
@@ -1004,8 +1157,19 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
     if (identical(_remote, repo)) return; // same repo — no-op
     _remote?.removeListener(_refreshFromRemote);
     _remote = repo;
+    // Server mode owns the tasks: drop any full-record runtime copy a bound
+    // session left on the device before the guard in [_persist] existed, so a
+    // later unbound engine (sign-out / store / courier) can't restore it.
+    if (persist) _dropRuntimeCopy();
     repo.addListener(_refreshFromRemote);
     _refreshFromRemote();
+  }
+
+  Future<void> _dropRuntimeCopy() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(kTasksRuntimeKey);
+    } on Object catch (_) {}
   }
 
   /// Wave T3 — rebuild engine state from the bound remote's SYNC snapshot

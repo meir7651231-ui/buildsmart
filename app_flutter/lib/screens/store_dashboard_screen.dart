@@ -40,6 +40,7 @@ import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/contact_actions.dart';
 import 'package:buildsmart/widgets/help_target.dart';
+import 'package:buildsmart/widgets/order_ship_notes.dart';
 import 'package:buildsmart/widgets/photo_viewer.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -1502,6 +1503,10 @@ class _SupplierSettingsScreenState
     final current =
         ref.read(storeProfileProvider)[session.username] ??
         const StoreProfile();
+    // Captured BEFORE the await: if the user leaves the screen while the
+    // profile save is in flight, `ref` is disposed and a post-await
+    // `ref.read` would throw — the typed hours would be silently lost.
+    final hoursNotifier = ref.read(supplierSettingsProvider.notifier);
     // ONE awaited commit (F-18) — the store rolls back and returns false on
     // a persist failure (web localStorage quota), so '✓' is never faked.
     final ok = await ref
@@ -1518,9 +1523,7 @@ class _SupplierSettingsScreenState
         );
     // Legacy hours seam — a tiny string, committed once (not per keystroke);
     // the legacy notifier persists best-effort behind its own try/catch.
-    ref
-        .read(supplierSettingsProvider.notifier)
-        .update((s) => s.copyWith(hours: _hours.trim()));
+    hoursNotifier.update((s) => s.copyWith(hours: _hours.trim()));
     if (!mounted) return;
     setState(() => _saving = false);
     showToast(
@@ -2613,6 +2616,12 @@ class _StoreOrderCard extends StatelessWidget {
                 // 📞/💬 — call / WhatsApp the contractor who placed the order
                 // (hidden when the order carries no phone — seed/legacy).
                 ContactActions(phone: order.customerPhone, compact: true),
+                // 🏠/📝 — delivery address + the buyer's notes (hidden if none).
+                OrderShipNotes(
+                  shipTo: order.shipTo,
+                  notes: order.notes,
+                  compact: true,
+                ),
                 const SizedBox(height: 2),
                 const CfgText(
                   'store_dashboard_screen.t11',
@@ -2799,6 +2808,12 @@ class _DeliveredCard extends StatelessWidget {
                 ),
                 // 📞/💬 — call / WhatsApp the contractor (hidden when no phone).
                 ContactActions(phone: order.customerPhone, compact: true),
+                // 🏠/📝 — delivery address + the buyer's notes (hidden if none).
+                OrderShipNotes(
+                  shipTo: order.shipTo,
+                  notes: order.notes,
+                  compact: true,
+                ),
                 const SizedBox(height: 2),
                 Text(
                   '${order.items} פריטים · ${fMoney(order.sum)} · הקש לתעודת ליקוט',

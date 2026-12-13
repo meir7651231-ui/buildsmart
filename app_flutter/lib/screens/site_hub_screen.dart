@@ -56,9 +56,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ═════════════════════════════════════════════════════════════════════════════
 const Color _kBrand = BsTokens.brand; // W0: was teal 0xFF1F6F6B
 const Color _kBrandDark = BsTokens.brandDark; // W0: was teal 0xFF155350
-const Color _kAmberDeep = Color(0xFFB07400); // --amber-deep (risk-m)
-const Color _kRiskH = Color(0xFFC0531F); // risk-h text
-const Color _kRiskX = Color(0xFFB62A2A); // risk-x text
 const Color _kOk = Color(0xFF1F8A4C); // --ok (ready / clocked-in)
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -224,11 +221,10 @@ class _MdHead extends StatelessWidget {
   }
 }
 
-/// `.ca-card` container (white card, optional amber overdue border).
+/// `.ca-card` container (white card, neutral border).
 class _CaCard extends StatelessWidget {
-  const _CaCard({required this.child, this.overdue = false});
+  const _CaCard({required this.child});
   final Widget child;
-  final bool overdue;
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +235,7 @@ class _CaCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border.all(
-          color: overdue ? const Color(0xFFF2A516) : const Color(0xFFE6E6E6),
+          color: const Color(0xFFE6E6E6),
         ),
         borderRadius: BorderRadius.circular(12),
       ),

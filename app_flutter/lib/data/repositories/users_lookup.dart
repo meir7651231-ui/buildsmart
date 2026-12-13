@@ -44,6 +44,7 @@
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/edge/edge_collection_source.dart';
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart';
+import 'package:buildsmart/logic/input_validators.dart' show normalizePhone;
 import 'package:buildsmart/state/auth_state.dart' show filteredFirestoreProvider;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,15 +116,20 @@ class UsersLookup {
   /// `phone` equals [phone] — or null when no such user exists (or no backend).
   ///
   /// When [role] is supplied, the match must ALSO carry that `role` (e.g.
-  /// "the STORE at this phone", not a same-phone courier). [phone] is matched
-  /// verbatim against the stored `phone` field, so callers must pass it in the
-  /// SAME shape the welcome flow mirrors it (the on-device `profile.contact`).
+  /// "the STORE at this phone", not a same-phone courier). [phone] and the
+  /// stored `phone` field are BOTH compared through [normalizePhone], so
+  /// separators (spaces, dashes) and a `+972` prefix do not matter. A [phone]
+  /// with no digits never matches; a non-String stored phone is ignored.
   /// On multiple matches the FIRST in document order wins (deterministic enough
   /// for a directory whose phones are expected unique per role).
   Future<String?> uidByPhone(String phone, {String? role}) async {
-    if (phone.isEmpty) return null;
+    final wanted = normalizePhone(phone);
+    if (wanted.isEmpty) return null;
     for (final doc in await _readAll()) {
-      if (doc.data[kUsersPhoneField] == phone && _roleMatches(doc, role)) {
+      final stored = doc.data[kUsersPhoneField];
+      if (stored is String &&
+          normalizePhone(stored) == wanted &&
+          _roleMatches(doc, role)) {
         return doc.id;
       }
     }

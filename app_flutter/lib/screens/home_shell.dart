@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:buildsmart/data/repositories/backend.dart'
     show kIntelLive, kUserSystem, useFirebaseBackend;
 import 'package:buildsmart/features/global_search/global_search.dart'
     show kGlobalSearch;
 import 'package:buildsmart/config/app_brand.dart' show AppBrand;
+import 'package:buildsmart/logic/money_format.dart';
 import 'package:buildsmart/logic/system_division.dart';
 import 'package:buildsmart/screens/ai_hub_screen.dart';
 import 'package:buildsmart/screens/camera_sheet.dart';
@@ -20,6 +22,7 @@ import 'package:buildsmart/screens/onboarding_screen.dart';
 import 'package:buildsmart/screens/profile_screen.dart';
 import 'package:buildsmart/screens/role_picker_sheet.dart';
 import 'package:buildsmart/screens/role_request_sheet.dart';
+import 'package:buildsmart/screens/shell_back_scope.dart';
 import 'package:buildsmart/screens/store_screen.dart';
 import 'package:buildsmart/screens/store_settings_screen.dart';
 import 'package:buildsmart/screens/updates_screen.dart';
@@ -156,14 +159,19 @@ class HomeShell extends ConsumerWidget {
       appBar: const _HomeAppBar(),
       body: Stack(
         children: [
-          IndexedStack(
-            index: tabIndex,
-            children: const [
-              CatalogScreen(), // 0 · בית — smart-home landing (#32) + catalog
-              DepartmentsScreen(), // 1 · מחלקות
-              UpdatesScreen(), // 2 · עדכונים — התראות + שיחות merged
-              StoreScreen(), // 3 · חנות
-            ],
+          // System BACK (Android hardware/gesture, browser Back) steps OUT of the
+          // visible tab's in-tab drill one level at a time instead of closing
+          // the app — the drills are providers, not routes (shell_back_scope).
+          ShellBackScope(
+            child: IndexedStack(
+              index: tabIndex,
+              children: const [
+                CatalogScreen(), // 0 · בית — smart-home landing (#32) + catalog
+                DepartmentsScreen(), // 1 · מחלקות
+                UpdatesScreen(), // 2 · עדכונים — התראות + שיחות merged
+                StoreScreen(), // 3 · חנות
+              ],
+            ),
           ),
           // U1.5.2 → superseded: the "ממתין לאישור" top strip was REMOVED at the
           // owner's request ("ללא באנר"). The account/registration state now lives
@@ -366,6 +374,14 @@ class _HelpModeOverlay extends ConsumerWidget {
   }
 }
 
+/// Screen-reader name of the floating cart button: what it does + how many
+/// items are in the cart (Hebrew singular for one item). Pure → tested.
+String cartFabSemanticsLabel(int count) {
+  if (count <= 0) return 'פתיחת הסל';
+  if (count == 1) return 'פתיחת הסל · פריט אחד';
+  return 'פתיחת הסל · $count פריטים';
+}
+
 /// Floating cart button — visible whenever the cart has items (and we're not
 /// already on the store tab). Tapping jumps to the store.
 ///
@@ -423,35 +439,43 @@ class CartFab extends ConsumerWidget {
       shape: const CircleBorder(
         side: BorderSide(color: Colors.white, width: 2),
       ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          Icon(Icons.shopping_cart, color: bsOnAccent(context), size: 26),
-          if (count > 0)
-            Positioned(
-              top: -10,
-              right: -12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                constraints: const BoxConstraints(minWidth: 18),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: BsTokens.brand, width: 1.5),
-                ),
-                child: Text(
-                  '$count',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: BsTokens.brand,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+      // A11y: the icon has no label and the badge alone made screen readers
+      // announce just "3, button". Give the button a real name (+ item count)
+      // and hide the raw badge digits from semantics so they aren't read twice.
+      child: Semantics(
+        label: cartFabSemanticsLabel(count),
+        child: ExcludeSemantics(
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Icon(Icons.shopping_cart, color: bsOnAccent(context), size: 26),
+              if (count > 0)
+                Positioned(
+                  top: -10,
+                  right: -12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    constraints: const BoxConstraints(minWidth: 18),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: BsTokens.brand, width: 1.5),
+                    ),
+                    child: Text(
+                      '$count',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: BsTokens.brand,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
 
@@ -573,7 +597,7 @@ class _CartChatBubble extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '₪${line.total}',
+                      formatNis(line.total),
                       style: const TextStyle(
                         color: BsTokens.brand,
                         fontSize: 13,
@@ -665,8 +689,11 @@ class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
     // Registered user's first name → chip beside the logo (guest/demo → none).
     // .select the two fields used, so an unrelated profile edit (address /
     // profession / businessId / contact) doesn't rebuild the whole app bar.
-    final profile = ref.watch(userProfileProvider
-        .select((p) => (registered: p.registered, name: p.name)));
+    final profile = ref.watch(
+      userProfileProvider.select(
+        (p) => (registered: p.registered, name: p.name),
+      ),
+    );
     final firstName =
         profile.registered && profile.name.trim().isNotEmpty
             ? profile.name.trim().split(RegExp(r'\s+')).first
@@ -686,88 +713,143 @@ class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // #31 — explains the logo's real job: it opens the role
-                    // picker. (Help mode intercepts the tap; the ancestor
-                    // InkWell still runs showRolePicker outside help mode.)
-                    const HelpTarget(
-                      title: 'החלפת לוח / זהות',
-                      body:
-                          'לחיצה על הלוגו פותחת את בורר התפקידים — מעבר בין '
-                          'לוח קבלן · מנהל · חנות · שליח · עובד. כך עוברים בין '
-                          'סוגי המשתמשים באפליקציה.',
-                      child: CfgText(
-                        'home.topbar.brand',
-                        // stage-5: profile-aware wordmark (default byte-identical
-                        // 'BuildSmart'; Studio overrides still win at runtime).
-                        AppBrand.name,
-                        style: TextStyle(
-                          color: BsTokens.brand,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 22,
-                        ),
-                      ),
-                    ),
-                    if (firstName.isNotEmpty) ...[
-                      const SizedBox(width: BsTokens.space2),
-                      // The name chip is its OWN tap target → opens a read-only
-                      // profile CARD (the editor is one tap further, behind
-                      // 'ערוך פרופיל'). This inner GestureDetector wins taps on
-                      // the chip; the outer InkWell still handles the logo/version
-                      // (showRolePicker). HitTestBehavior.opaque so the whole chip
-                      // area (incl. padding) is hot.
-                      Semantics(
-                        button: true,
-                        label: 'הפרופיל שלי',
-                        child: Tooltip(
-                          message: 'הפרופיל שלי',
-                          // #31 — the chip explains itself in help mode (opens
-                          // the read-only profile card); the GestureDetector's
-                          // real onTap still fires outside help mode.
-                          child: HelpTarget(
-                            title: 'הפרופיל שלי',
-                            body:
-                                'פותח כרטיס פרופיל לקריאה — שם · מקצוע · '
-                                'כתובת · ח.פ. · איש קשר; ומשם "ערוך פרופיל" '
-                                'לעריכה מלאה.',
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => showProfileCard(context),
-                              // ≥48dp tap target around the small pill (a11y),
-                              // without enlarging the visible chip.
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  minHeight: 48,
-                                ),
-                                child: Center(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFFFF0E3),
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text(
-                                      firstName,
-                                      style: const TextStyle(
-                                        color: BsTokens.brandDark,
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ),
+                LayoutBuilder(
+                  builder: (context, rc) {
+                    final titleMax = rc.maxWidth;
+                    return Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // #31 — explains the logo's real job: it opens the role
+                        // picker. (Help mode intercepts the tap; the ancestor
+                        // InkWell still runs showRolePicker outside help mode.)
+                        // ≤360px phones: the logo + name chip + up to 4 action
+                        // icons overflowed the bar (68px at 320). The logo keeps
+                        // its natural size whenever it fits and only scales DOWN
+                        // when it alone is wider than the title slot.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth:
+                                // the 8px gap before the name chip is part of
+                                // the row too — reserve it, or the bar overflows
+                                // by exactly that gap at 320–360px.
+                                firstName.isNotEmpty
+                                    ? math.max(0, titleMax - BsTokens.space2)
+                                    : titleMax,
+                          ),
+                          child: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: AlignmentDirectional.centerStart,
+                            child: HelpTarget(
+                              title: 'החלפת לוח / זהות',
+                              body:
+                                  'לחיצה על הלוגו פותחת את בורר התפקידים — מעבר בין '
+                                  'לוח קבלן · מנהל · חנות · שליח · עובד. כך עוברים בין '
+                                  'סוגי המשתמשים באפליקציה.',
+                              child: CfgText(
+                                'home.topbar.brand',
+                                // stage-5: profile-aware wordmark (default byte-identical
+                                // 'BuildSmart'; Studio overrides still win at runtime).
+                                AppBrand.name,
+                                style: TextStyle(
+                                  color: BsTokens.brand,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 22,
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ],
+                        if (firstName.isNotEmpty) ...[
+                          const SizedBox(width: BsTokens.space2),
+                          // The chip takes only the space LEFT after the logo;
+                          // too narrow for a readable pill (<56px) ⇒ it steps
+                          // aside (the profile stays reachable from ⚙️ הגדרות)
+                          // instead of squeezing to a sliver or overflowing.
+                          Flexible(
+                            child: LayoutBuilder(
+                              builder:
+                                  (context, c) =>
+                                      c.maxWidth < 56
+                                          ? const SizedBox.shrink()
+                                          :
+                                          // The name chip is its OWN tap target → opens a read-only
+                                          // profile CARD (the editor is one tap further, behind
+                                          // 'ערוך פרופיל'). This inner GestureDetector wins taps on
+                                          // the chip; the outer InkWell still handles the logo/version
+                                          // (showRolePicker). HitTestBehavior.opaque so the whole chip
+                                          // area (incl. padding) is hot.
+                                          Semantics(
+                                            button: true,
+                                            label: 'הפרופיל שלי',
+                                            child: Tooltip(
+                                              message: 'הפרופיל שלי',
+                                              // #31 — the chip explains itself in help mode (opens
+                                              // the read-only profile card); the GestureDetector's
+                                              // real onTap still fires outside help mode.
+                                              child: HelpTarget(
+                                                title: 'הפרופיל שלי',
+                                                body:
+                                                    'פותח כרטיס פרופיל לקריאה — שם · מקצוע · '
+                                                    'כתובת · ח.פ. · איש קשר; ומשם "ערוך פרופיל" '
+                                                    'לעריכה מלאה.',
+                                                child: GestureDetector(
+                                                  behavior:
+                                                      HitTestBehavior.opaque,
+                                                  onTap:
+                                                      () => showProfileCard(
+                                                        context,
+                                                      ),
+                                                  // ≥48dp tap target around the small pill (a11y),
+                                                  // without enlarging the visible chip.
+                                                  child: ConstrainedBox(
+                                                    constraints:
+                                                        const BoxConstraints(
+                                                          minHeight: 48,
+                                                        ),
+                                                    child: Center(
+                                                      child: Container(
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 12,
+                                                              vertical: 4,
+                                                            ),
+                                                        decoration: BoxDecoration(
+                                                          color: const Color(
+                                                            0xFFFFF0E3,
+                                                          ),
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                999,
+                                                              ),
+                                                        ),
+                                                        child: Text(
+                                                          firstName,
+                                                          maxLines: 1,
+                                                          overflow:
+                                                              TextOverflow
+                                                                  .ellipsis,
+                                                          style: const TextStyle(
+                                                            color:
+                                                                BsTokens
+                                                                    .brandDark,
+                                                            fontWeight:
+                                                                FontWeight.w800,
+                                                            fontSize: 13,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
                 ),
                 // Registration / role status chip — UNDER the logo, where the
                 // version sits. Replaces the removed "ממתין לאישור" banner. Only
