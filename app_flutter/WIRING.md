@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #ai-budget-insight — תובנת «ניצול תקציב» מהתקציב האמיתי (2026-12-13)
+**תיקון:** `computeAnalyticsInsights` קיבל `budgetTotal`/`budgetSpent` (ברירת-מחדל = זרעי-הדמו, לטסטים של לוגיקה טהורה). `ai_hub_screen` (`_Analytics`, ומשם גם «סיכום עסקי») ו-`ai_assistant_screen` (`summarizeOrders`/`checkBudget`) מעבירים את `budgetProvider` — התקציב ש«תקציב הפרויקט» עורך. לפני: תמיד «66% · נותרו ₪5,160 מתוך ₪15,000» מהקבועים `kBudgetTotal`/`kBudgetSpent`, גם למשתמש חי בלי תקציב. עכשיו: בלי תקציב (total ≤ 0) אין שורת 📊 (העוזר עונה «(אין נתוני תקציב.)»), וחריגה נכתבת «חריגה של … מעל …» במקום «נותרו ‎-₪…». טסט: `ai_budget_insight_live_test`.

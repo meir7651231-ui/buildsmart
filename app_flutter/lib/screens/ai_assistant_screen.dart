@@ -28,6 +28,7 @@ import 'package:buildsmart/logic/ai_hub_logic.dart'
 import 'package:buildsmart/logic/assistant_intent.dart';
 import 'package:buildsmart/screens/ai_finder_screen.dart'
     show productsInCategory;
+import 'package:buildsmart/screens/budget_screen.dart' show budgetProvider;
 import 'package:buildsmart/screens/describe_to_cart_screen.dart'
     show matchRecipe, resolvedKitProducts;
 import 'package:buildsmart/state/orders_engine.dart' show ordersEngineProvider;
@@ -164,8 +165,12 @@ class _AiAssistantState extends ConsumerState<AiAssistantScreen> {
             user: false,
             text: '$head\n$label · ${products.length} מוצרים\n$lines');
       case AssistantAction.summarizeOrders:
-        final insights =
-            computeAnalyticsInsights(ref.read(ordersEngineProvider));
+        final budgetState = ref.read(budgetProvider);
+        final insights = computeAnalyticsInsights(
+          ref.read(ordersEngineProvider),
+          budgetTotal: budgetState.total,
+          budgetSpent: budgetState.spent,
+        );
         final rows = [
           for (final it in insights)
             if (it.ic != '📊') '${it.ic} ${it.title}',
@@ -175,8 +180,12 @@ class _AiAssistantState extends ConsumerState<AiAssistantScreen> {
             user: false,
             text: rows.isEmpty ? '$head\n(אין הזמנות עדיין.)' : '$head\n$rows');
       case AssistantAction.checkBudget:
-        final insights =
-            computeAnalyticsInsights(ref.read(ordersEngineProvider));
+        final budgetState = ref.read(budgetProvider);
+        final insights = computeAnalyticsInsights(
+          ref.read(ordersEngineProvider),
+          budgetTotal: budgetState.total,
+          budgetSpent: budgetState.spent,
+        );
         final budget = insights.where((it) => it.ic == '📊').toList();
         final head = intent.say.isNotEmpty ? intent.say : '📊 התקציב:';
         return AssistantTurn(
