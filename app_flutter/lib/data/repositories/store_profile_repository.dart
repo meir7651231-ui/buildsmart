@@ -58,8 +58,13 @@ class StoreProfileRepository {
   /// `{ …StoreProfile.toJson, updatedAt }`. The JSON keys match the legacy
   /// bs.supplier-settings.v1 payload (name/bid/phone/address/logo); `updatedAt`
   /// is a client ms-epoch stamp, ignored by [StoreProfile.fromJson] on decode.
+  ///
+  /// `logo` is ALWAYS written (null when removed): the write is a MERGE, where
+  /// an omitted key keeps the server's old value — so `toJson`'s
+  /// write-when-non-null would make "remove logo" reappear on the next load.
   Future<void> save(StoreProfile profile) {
     return _source.set(uid, <String, dynamic>{
+      'logo': null,
       ...profile.toJson(),
       'updatedAt': DateTime.now().millisecondsSinceEpoch,
     });
