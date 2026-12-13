@@ -9,6 +9,8 @@
 
 import 'package:buildsmart/data/lipskey_catalog.dart';
 import 'package:buildsmart/features/fittings/engine/catalog_map.dart';
+import 'package:buildsmart/features/fittings/engine/fitting_dims.dart'
+    show hasEngineDims;
 import 'package:buildsmart/features/fittings/engine/models.dart';
 import 'package:buildsmart/logic/install_engine.dart' show findShortestPath;
 import 'package:flutter/foundation.dart' show immutable, listEquals;
@@ -64,10 +66,13 @@ List<RunElement> routeFromProducts(List<LipskeyCatalogProduct> products) {
     if (family == null) continue;
     final od = odOf(p);
     if (od == null) continue;
+    final od2 = od2Of(p);
+    // OD מחוץ-לטבלת-המנוע → אין גוף לרנדר; מדולג כמו מוצר-לא-מנוע (M1).
+    if (!hasEngineDims(label, od, od2: od2)) continue;
     final dir = (family == Family.elbow90 || family == Family.elbow45)
         ? Dir.up
         : Dir.right;
-    out.add(RunElement(family, od, dir: dir, od2: od2Of(p)));
+    out.add(RunElement(family, od, dir: dir, od2: od2));
   }
   return out;
 }

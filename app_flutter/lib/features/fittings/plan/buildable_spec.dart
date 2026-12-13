@@ -79,6 +79,7 @@ BuildableSpec? buildableSpecFor(
   bool? threadMale,
 }) {
   if (!_kSpecFamilies.contains(family)) return null;
+  if (!hasEngineDims(family, od, od2: od2)) return null; // OD מחוץ-לטבלה (M1)
   final dims = generate(family, od, od2: od2);
   final ends = family == 'מתאם תבריג'
       ? ppRThreadAdapterEnds(od, threadInch: threadInch, male: threadMale)

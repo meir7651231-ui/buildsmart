@@ -58,6 +58,7 @@ const Set<String> _kLayoutFamilies = {
 /// `elemMeshes` ב-`gen3d.html`. משפחה-לא-מוכרת → `null` (M1 · fallback-לתמונה).
 LayoutDelta? layoutDeltaFor(String family, int od, {int? od2}) {
   if (!_kLayoutFamilies.contains(family)) return null;
+  if (!hasEngineDims(family, od, od2: od2)) return null; // OD מחוץ-לטבלה → דילוג
   final g = generate(family, od, od2: od2);
   switch (family) {
     case 'מצמד':
