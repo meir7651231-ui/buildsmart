@@ -22,6 +22,10 @@ class SuppliersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Theme-aware ink (dark-mode waves): the hard-coded inkLight/black38 read
+    // near-invisible on the dark surface once this screen became reachable.
+    final cs = Theme.of(context).colorScheme;
+    final muted = cs.onSurface.withValues(alpha: 0.6);
     final Widget body = Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -60,9 +64,9 @@ class SuppliersScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'ספקים ומותגים יופיעו כשקטלוג החברה ייטען',
-                      style: TextStyle(color: Colors.black38, fontSize: 12),
+                      style: TextStyle(color: muted, fontSize: 12),
                     ),
                     const SizedBox(height: 12),
                     // Owner-approved import flow: opens the CSV template +
@@ -112,6 +116,8 @@ class _SupplierTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final muted = cs.onSurface.withValues(alpha: 0.6);
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -121,7 +127,7 @@ class _SupplierTile extends StatelessWidget {
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: const Color(0xFFEEEEEE),
+            color: cs.outlineVariant,
             width: 0.5,
           ),
         ),
@@ -153,15 +159,15 @@ class _SupplierTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(
-                      color: Colors.black38,
+                    style: TextStyle(
+                      color: muted,
                       fontSize: 12,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_left, color: Colors.black38, size: 22),
+            Icon(Icons.chevron_left, color: muted, size: 22),
           ],
         ),
       ),

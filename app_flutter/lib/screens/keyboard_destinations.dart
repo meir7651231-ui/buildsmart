@@ -98,7 +98,9 @@ import 'package:buildsmart/screens/store_screen.dart'
     show StoreSection, storeSectionProvider;
 import 'package:buildsmart/screens/updates_screen.dart'
     show updatesSubTabProvider;
-import 'package:buildsmart/state/app_profile.dart' show kProfileRawShell;
+import 'package:buildsmart/screens/suppliers_screen.dart' show SuppliersScreen;
+import 'package:buildsmart/state/app_profile.dart'
+    show kProfileEmptyCatalog, kProfileRawShell;
 import 'package:buildsmart/state/dial_state.dart' show mainTabProvider;
 import 'package:buildsmart/widgets/smart_input/keyboard/bs_keyboard.dart'
     show KbTool;
@@ -413,6 +415,18 @@ List<KbDestination> kbDestinations() => _kbDestinationsCache ??= <KbDestination>
         // matching the other section destinations.
         run: (ref, context) => _openCatalogSection(ref, 'תכנון חיבור'),
       ),
+      // ספקים ומותגים — SuppliersScreen had NO entry point (STATUS v6.88 deferred
+      // "dead-code search-nav": the screen + LipskeyBrandScreen were orphaned).
+      // Hidden on the clean shell, same gate as kbSuppliersNodes (no catalog ⇒
+      // no brand). The label matches search_index's SearchType.screen entry so
+      // the catalog dive tile resolves it via kbDestinationByLabel.
+      if (!kProfileEmptyCatalog)
+        KbDestination(
+          label: 'ספקים ומותגים',
+          keywords: const ['ספקים', 'מותגים', 'ספק', 'מותג', 'ליפסקי', 'suppliers'],
+          run: (ref, context) =>
+              Navigator.of(context).push(SuppliersScreen.route()),
+        ),
       KbDestination(
         label: 'חיפושים אחרונים',
         keywords: const ['חיפושים אחרונים', 'היסטוריית חיפוש', 'recent searches'],
