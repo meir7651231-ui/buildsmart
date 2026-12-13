@@ -45,6 +45,7 @@ import 'package:buildsmart/state/worker_notifs.dart';
 import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
+import 'package:buildsmart/widgets/order_ship_notes.dart';
 import 'package:buildsmart/widgets/signature_pad.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -156,6 +157,8 @@ class PersonaPodSheet extends ConsumerWidget {
                 fontSize: 13.5,
               ),
             ),
+            // 🏠/📝 — confirm the drop-off address + notes before the POD.
+            OrderShipNotes(shipTo: order.shipTo, notes: order.notes),
             const SizedBox(height: BsTokens.space3),
 
             // Signature status pill (proto `נחתם ✓`/`ממתין`).
