@@ -56,8 +56,17 @@ class SavedProject {
 
 class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
   SavedProjectsNotifier([this._repo]) : super(const []) {
-    _load();
+    // A failed load must never wedge the mutators awaiting it.
+    _ready = _load().catchError((Object _) {});
   }
+
+  /// The constructor's load. Every mutator awaits it FIRST: Dart runs an async
+  /// body synchronously up to its first await, so on a cold provider the
+  /// constructor's `_load()` is already parked on prefs / the server read when
+  /// the first `save` lands. Without this wait the mutation flipped the
+  /// `_loaded` latch, the load then dropped the stored list, and `_persist`
+  /// wrote "just the new item" over everything saved (nightly 2026-11-29).
+  late final Future<void> _ready;
 
   /// The server store for the saved projects (`savedProjects/{uid}`) when
   /// USER_DATA_SERVER is on for a real signed-in user; null (the default) ⇒ the
@@ -148,6 +157,7 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
     required Set<String> accessories,
     List<String> branchSkus = const [],
   }) async {
+    await _ready; // never mutate before the stored list is in
     final p = SavedProject(
       id: '${DateTime.now().microsecondsSinceEpoch}-${_seq++}',
       name: name,
@@ -163,11 +173,13 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
   }
 
   Future<void> remove(String id) async {
+    await _ready; // never mutate before the stored list is in
     state = state.where((p) => p.id != id).toList();
     await _persist();
   }
 
   Future<void> rename(String id, String newName) async {
+    await _ready; // never mutate before the stored list is in
     state = [
       for (final p in state)
         if (p.id == id)

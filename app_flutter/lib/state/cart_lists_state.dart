@@ -67,8 +67,16 @@ class CartList {
 
 class CartListsNotifier extends StateNotifier<List<CartList>> {
   CartListsNotifier() : super([]) {
-    _load();
+    _ready = _load();
   }
+
+  /// The constructor's load. Every mutator awaits it FIRST: Dart runs an async
+  /// body synchronously up to its first await, so on a cold provider the
+  /// constructor's `_load()` is already parked on prefs / the server read when
+  /// the first `save` lands. Without this wait the mutation flipped the
+  /// `_loaded` latch, the load then dropped the stored list, and `_persist`
+  /// wrote "just the new item" over everything saved (nightly 2026-11-29).
+  late final Future<void> _ready;
 
   /// True once any mutation has been applied (or _load completes).
   /// Guards against _load clobbering a mutation that arrived before prefs.
@@ -120,6 +128,7 @@ class CartListsNotifier extends StateNotifier<List<CartList>> {
   }
 
   Future<void> saveCart(String name, List<CartItem> items) async {
+    await _ready; // never mutate before the stored list is in
     final newList = CartList(
       id: '${DateTime.now().microsecondsSinceEpoch}-${_seq++}',
       name: name,
@@ -131,11 +140,13 @@ class CartListsNotifier extends StateNotifier<List<CartList>> {
   }
 
   Future<void> deleteList(String id) async {
+    await _ready; // never mutate before the stored list is in
     state = state.where((list) => list.id != id).toList();
     await _persist();
   }
 
   Future<void> clearAllLists() async {
+    await _ready; // never mutate before the stored list is in
     state = [];
     await _persist();
   }
