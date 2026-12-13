@@ -21,7 +21,8 @@ void main() {
       expect(t.assignedWorkerUid, 'wrk-9');
       expect(t.employerId, 'emp-1');
       expect(t.worker, 0); // the demo index is NOT the addressing on the server
-      expect(t.status, 'pending');
+      // wrk-9 has no current task → the new task starts (not stuck «בתור»).
+      expect(t.status, 'active');
       expect(t.createdBy, 'contractor');
     });
 
