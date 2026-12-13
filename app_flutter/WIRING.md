@@ -1,5 +1,13 @@
 # WIRING CONTRACT — app_flutter
 
+## #account-data-wipe — 🚪 התנתקות מנקה את כל נתוני המשתמש מהמכשיר — 2026-12-13
+הבאג (לילה 2026-12-13, החלטה 4): אחרי התנתקות, מי שנכנס אחריך באותו מכשיר ראה את הפרויקטים של הקודם (כולל הסל שבכל פרויקט), את «רשימות שמורות» ואת החיפושים האחרונים. ניקוי S1.7 איפס רק פרופיל + persona; כ-60 מפתחות `bs.*.v1` של נתוני-משתמש גלובליים למכשיר, וה-stores שכבר טענו אותם החזיקו אותם גם בזיכרון.
+- **`state/account_data_wipe.dart` (חדש):** `kAccountDataPrefsKeys` (נמחקים, כולל וריאנטים `base::uid` / `base.<suffix>`) מול `kDevicePrefsKeys` (נשמרים: theme, הגדרות קטלוג/מסך, דגלים, org/studio config, נעילת-גישה, דגלי-הפעלה-ראשונה). `wipeAccountDataPrefs` (אחסון) + `invalidateAccountDataProviders` (זיכרון) + `wipeAccountData` שמריץ את שניהם בסדר הנכון (אחסון קודם) ולעולם לא זורק.
+- **`state/auth_state.dart`:** hook חדש `onAccountDataCleared`, מחווט ל-`wipeAccountData`. רץ ב-`signOut()`, ב-`deleteAccount()` מוצלח, ובמעבר-stream **ממשתמש אמיתי** ל-uid אחר או ל-null (ממתין לניקוי לפני שהמשתמש הבא נוחת). hook שני `onRealUserLanded` → `claimDeviceData`: המכשיר זוכר את בעלי-הנתונים (`bs.data-owner.v1`); משתמש אמיתי שנוחת על מכשיר של uid אחר מנקה קודם (סשן שהסתיים כשהאפליקציה הייתה סגורה). אורח אנונימי שנכנס לחשבון, או שמתנתק, שומר את מה שבנה. סשן משוחזר / אותו uid / מחיקה שנכשלה — לא מוחקים כלום.
+- **ratchet:** `test/account_data_wipe_test.dart` סורק את `lib/` — כל מפתח `bs.*` חייב להיות מסווג באחת משתי הרשימות. store חדש לא יכול לפתוח את הדליפה מחדש בשקט.
+- **מחיר ידוע:** נתונים שאין להם גיבוי בשרת (למשל רשימות שמורות) לא יחכו למשתמש שחוזר. חלופה עתידית: מפתח לפי uid (`scopedPrefsKey`).
+- מחליף את #100 (ניקוי הסל בלבד) — הסל ו-`cartQtysProvider` כלולים כאן.
+
 ## #screen-sections-live-sync — 🖥️ ניהול-מסך מגיע לכל המשתמשים · סנכרון-שרת חי (בעלים-מפרסם · מגודר) — 2026-08-23
 "ניהול מסכים" (`screen_sections.dart`) שמר עד היום **מקומית בלבד** (SharedPreferences `bs.screen-sections.v1`) ⇒ סידור/הסתרה/שינוי-שם של סקציות מסך שהמנהל עשה **השפיע רק על המכשיר שלו**. הפרוסה מחווטת סנכרון-שרת חי במירור-מדויק של org-config-live המוכח: המנהל עורך → מפרסם ל**מסמך-שרת אחד ניתן-לכתיבה-ע"י-הבעלים** (`screenSectionsLive/current`), וכל קליינט קורא אותו **חי** ⇒ הפריסה שהמנהל בחר פעילה אצל כולם. **זה מה שסוגר את "ניהול מסך משפיע רק עליי".**
 - **`screen_sections_sink_firebase.dart` (חדש):** seam `ScreenSectionsDocPort` (read/write/remove/snapshots · Firebase-free-testable) + adapter Firestore lazy + `publishScreenSections` (ריק→remove · best-effort · **לעולם לא זורק**). דגלים+getters: `kScreenSectionsLive` (`SCREEN_SECTIONS_LIVE`) · `useScreenSectionsLive`/`canPublishScreenSections` = `kScreenSectionsLive && Firebase.apps.isNotEmpty`.
