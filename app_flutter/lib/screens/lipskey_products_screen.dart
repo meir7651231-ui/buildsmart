@@ -904,8 +904,8 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
 
   int get _unitMult => switch (_unit) {
         _Unit.single => 1,
-        _Unit.pack => p.qtyPack ?? 1,
-        _Unit.pallet => p.qtyPallet ?? 1,
+        _Unit.pack => p.packQty ?? 1,
+        _Unit.pallet => p.palletQty ?? 1,
       };
 
   SmartCartLine _cartLine(int qty) => SmartCartLine(
@@ -1585,6 +1585,8 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
         button: true,
         selected: sel,
         enabled: enabled,
+        label: 'יחידת מכירה: $label',
+        excludeSemantics: true,
         child: GestureDetector(
         onTap: enabled ? () => _switchUnit(u) : null,
         child: Container(
@@ -1612,8 +1614,8 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
         mainAxisSize: MainAxisSize.min,
         children: [
           opt('בודד', _Unit.single, enabled: true),
-          opt('ארגז', _Unit.pack, enabled: p.qtyPack != null),
-          opt('משטח', _Unit.pallet, enabled: p.qtyPallet != null),
+          opt('ארגז', _Unit.pack, enabled: p.packQty != null),
+          opt('משטח', _Unit.pallet, enabled: p.palletQty != null),
         ],
       ),
     );
