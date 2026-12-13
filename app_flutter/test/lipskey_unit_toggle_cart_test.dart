@@ -121,6 +121,8 @@ void main() {
         label: 'יחידת מכירה: ארגז',
         isButton: true,
         isSelected: true,
+        // Flutter 3.44 marks a node that sets `selected` with hasSelectedState.
+        hasSelectedState: true,
         isEnabled: true,
         hasEnabledState: true,
         hasTapAction: true,
