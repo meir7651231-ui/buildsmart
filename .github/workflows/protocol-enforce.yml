@@ -113,4 +113,7 @@ jobs:
 
       - name: Gate 8 — Android release build (לקח בנצי — debug מדלג על permission enforcement)
         working-directory: app_flutter
-        run: flutter build appbundle --release --no-pub
+        # בלי --no-pub: מ-Flutter 3.44 רק `flutter build` עם pub מייצר מחדש את
+        # GeneratedPluginRegistrant למצב release (בלי plugins של dev_dependencies,
+        # כמו integration_test). עם --no-pub נשאר הרישום מ-`pub get` ו-javac נכשל.
+        run: flutter build appbundle --release
