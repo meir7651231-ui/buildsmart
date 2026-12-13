@@ -4534,3 +4534,5 @@ role_picker/consent. directives_ordering תוקן ב-theme_pane + בטסט.
 (`auth.user.isRealUser`) — לא מרונדר בטסט; יושב על `AlertDialog` (theme surface), אומת בקריאת-קוד.
 ### #nightly-2026-12-09 — לולאה סגורה שמתחילה ונגמרת באותו מוצר לא קורסת (2026-12-09)
 **באג:** `buildInstallation(loop:true)` מוסיף את מחברי-רגל-החזרה ב-`back.sublist(1, back.length-1)`; `findShortestPath` מחזיר `[from]` כשהקצוות זהים → בשרשרת A→B→A זה `sublist(1,0)` = RangeError בתוך «⚡ צור רשימת קנייה» (הכפתור נראה מת). **תיקון:** מסלול של פחות מ-3 צמתים לא מוסיף דבר (הטבעת כבר סגורה). טסט: `install_engine_loop_same_ends_test` (5; נכשל בלי התיקון).
+### #nightly-2026-12-09 — איתור משתמש לפי טלפון לא תלוי במקפים/רווחים/‎+972 (2026-12-09)
+**באג:** `UsersLookup.uidByPhone` השווה את `users/{uid}.phone` לשאילתה תו-בתו; ה-welcome flow שומר את הטלפון כפי שהוקלד («050-123 4567») → מנהל שמקליד 0501234567 בגיליון שיוך-התפקיד קיבל «לא נמצא משתמש», וכפתור הצ'אט-ללקוח נפל ל-fallback. **תיקון:** שני הצדדים עוברים `normalizePhone`; שאילתה בלי ספרות לא תואמת אף פעם; טלפון שמור שאינו String מדולג. טסט: `users_lookup_phone_shape_test` (8).
