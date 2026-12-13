@@ -4445,3 +4445,6 @@ increment-2 (tasks cross-party) התגלה **כבר בנוי** (3-role providers
 
 ### #darkmode-wave16 — 8 files theme-aware (2026-08-23)
 **גל 16:** 16 משטחים ב-alt_explain(2)·quote_polish(2)·coming_soon(2)·adapter_explain(2)·paired_explain(2)·daily_report(2)·credit_explain(2)·manager_screens(2) → theme. analyze 0 · אטלס 65→49. מצטבר dark-mode 659→49 (610 תוקנו).
+
+### #live-finance-tasks-seed — אישורי-רכש ומשימות נולדים ריקים בשרת חי (2026-12-13)
+**תיקון:** ב-live (`useFirebaseBackend && !kSeedFreshBackend`) ה-`seed` של `_ApprovalsCacheRepo` (`finance_firebase.dart`) ושל `FirebaseTasksRepository` (`tasks_firebase.dart`) ריק — אין יותר 2 בקשות-רכש דמו (AP-201/AP-202) ב«אישורי רכש» לכל משתמש אמיתי, אין 5 משימות-דמו למנהל על אוסף `tasks` ריק, ו-`decide()`/`approve()` לא כותבים שורת דמו לאוסף האמיתי. דמו/טסטים/`SEED_FRESH_BACKEND` ללא שינוי. אותו seam כמו #150/#156 (`live`/`seedFresh`), בלי לגעת ב-`firestore_cached_repo.dart`. טסטים: `live_finance_approvals_no_demo_seed_test` + `live_tasks_no_demo_seed_test`.
