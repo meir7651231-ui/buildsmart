@@ -14,7 +14,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:buildsmart/state/screen_sections.dart'
-    show screenSectionsProvider;
+    show ScreenSectionsNotifier, screenSectionsProvider;
 import 'package:buildsmart/state/screen_sections_sink_firebase.dart'
     show
         FirestoreScreenSectionsDocPort,
@@ -37,18 +37,30 @@ final screenSectionsLiveProvider = Provider<void>((ref) {
   if (!useScreenSectionsLive) return; // flag off / no Firebase ⇒ byte-identical
   final port = ref.watch(screenSectionsDocPortProvider);
   final sub = port.snapshots().listen(
-    (encoded) {
-      try {
-        ref
-            .read(screenSectionsProvider.notifier)
-            .adoptRemote(encoded ?? '');
-      } on Object catch (e) {
-        // A hiccup must never blank the layout — the last adopted map stands.
-        debugPrint('screenSectionsLive adopt (ignored): $e');
-      }
-    },
+    (encoded) => adoptScreenSectionsSnapshot(
+        ref.read(screenSectionsProvider.notifier), encoded),
     onError: (Object e) =>
         debugPrint('screenSectionsLive stream (ignored): $e'),
   );
   ref.onDispose(sub.cancel);
 });
+
+/// Feeds ONE live snapshot into [notifier]. Pure + Firebase-free so the rule is
+/// testable without arming the lane.
+///
+/// null = the doc/field is ABSENT: the manager never published, or an offline
+/// device's empty cache emitted exists=false. That is "no shared layout", NOT
+/// "reset" — adopting it as '' would wipe every client's saved layout. Only an
+/// explicit `json: ''` (publishScreenSections of a reset) clears.
+void adoptScreenSectionsSnapshot(
+  ScreenSectionsNotifier notifier,
+  String? encoded,
+) {
+  if (encoded == null) return;
+  try {
+    notifier.adoptRemote(encoded);
+  } on Object catch (e) {
+    // A hiccup must never blank the layout — the last adopted map stands.
+    debugPrint('screenSectionsLive adopt (ignored): $e');
+  }
+}
