@@ -48,7 +48,8 @@ import 'package:buildsmart/data/edge/rest_auth.dart';
 import 'package:buildsmart/data/personas.dart';
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/data/repositories/firestore_cached_repo.dart';
-import 'package:buildsmart/state/account_data_wipe.dart' show wipeAccountData;
+import 'package:buildsmart/state/account_data_wipe.dart'
+    show claimDeviceData, wipeAccountData;
 import 'package:buildsmart/state/dial_state.dart';
 import 'package:buildsmart/state/user_profile.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -595,9 +596,11 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
     AuthGateway? gateway, {
     void Function()? onIdentityCleared,
     Future<void> Function()? onAccountDataCleared,
+    Future<void> Function(String uid)? onRealUserLanded,
   })  : _gateway = gateway,
         _onIdentityCleared = onIdentityCleared,
         _onAccountDataCleared = onAccountDataCleared,
+        _onRealUserLanded = onRealUserLanded,
         super(
           gateway == null
               ? const AuthSnapshot(loaded: true)
@@ -637,6 +640,11 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// stores holding them. Runs when a REAL user leaves: explicit sign-out,
   /// account deletion, or the auth stream moving away from a real user.
   final Future<void> Function()? _onAccountDataCleared;
+
+  /// Device-owner check — wired to `claimDeviceData`: a real user landing on a
+  /// device whose data belongs to ANOTHER real uid wipes it first (covers a
+  /// session that ended while the app was closed, which no transition shows).
+  final Future<void> Function(String uid)? _onRealUserLanded;
 
   StreamSubscription<AuthUser?>? _sub;
 
@@ -679,9 +687,20 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
       // rebuilt from wiped storage. An anonymous GUEST becoming a real user is
       // not a departure — the guest keeps what they built (same person).
       if (previous.isRealUser) {
+        // Show "signed out" while the wipe runs, so nothing (e.g. a
+        // reloadRole tap) can re-land the departed user in the meantime.
+        state = const AuthSnapshot(loaded: true);
         await _clearAccountData();
         if (!mounted || gen != _gen) return; // a newer event took over
       }
+    }
+    if (user != null && user.isRealUser) {
+      try {
+        await _onRealUserLanded?.call(user.uid);
+      } on Object catch (e) {
+        debugPrint('AuthStateNotifier: device-owner check failed: $e');
+      }
+      if (!mounted || gen != _gen) return;
     }
     if (user == null) {
       state = const AuthSnapshot(loaded: true);
@@ -760,9 +779,12 @@ class AuthStateNotifier extends StateNotifier<AuthSnapshot> {
   /// never thrown.
   Future<void> signOut() async {
     _gen++; // kill any in-flight claims apply
+    final leaving = state.user;
     state = const AuthSnapshot(loaded: true);
     _clearIdentityCache();
-    await _clearAccountData();
+    // An anonymous guest signing out keeps what they built (same rule as a
+    // guest signing in); anyone else's data leaves the device with them.
+    if (!(leaving?.isAnonymous ?? false)) await _clearAccountData();
     try {
       await _gateway?.signOut();
     } on Object catch (e) {
@@ -913,6 +935,7 @@ final authStateProvider =
     // Everything else one person leaves on a shared device (projects, saved
     // cart lists, recent searches, …) — storage + in-memory stores.
     onAccountDataCleared: () => wipeAccountData(ref),
+    onRealUserLanded: (uid) => claimDeviceData(ref, uid),
   );
 });
 

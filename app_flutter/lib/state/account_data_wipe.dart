@@ -28,9 +28,12 @@
 // scans the sources and fails on a new unclassified key, so a future store
 // can't silently reopen this leak.
 //
-// When it runs (wired in auth_state): explicit sign-out, account deletion, and
-// an auth-stream switch AWAY from a real (non-anonymous) user. An anonymous
-// guest who signs in keeps what they built as a guest.
+// When it runs (wired in auth_state): explicit sign-out of a real user,
+// account deletion, an auth-stream switch AWAY from a real (non-anonymous)
+// user, and — the case a live transition can't see — a real user landing on a
+// device whose data belongs to a DIFFERENT real user ([kDataOwnerKey]: e.g. the
+// previous session ended while the app was closed). An anonymous guest who
+// signs in keeps what they built as a guest.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import 'package:buildsmart/screens/chats_screen.dart'
@@ -39,12 +42,14 @@ import 'package:buildsmart/screens/chats_screen.dart'
         chatHistoryClearedProvider,
         chatLastReadProvider,
         chatMutedIdsProvider,
+        updatesChatOpenProvider,
         updatesChatSearchProvider;
 import 'package:buildsmart/screens/courier_reports_tab.dart'
     show courierClockProvider, podPhotosProvider;
 import 'package:buildsmart/screens/notifications_screen.dart'
     show
         notifDismissedIdsProvider,
+        notifExpandedGroupsProvider,
         notifFollowedIdsProvider,
         notifReadIdsProvider,
         notifSearchQueryProvider;
@@ -53,10 +58,13 @@ import 'package:buildsmart/screens/store_dashboard_screen.dart'
 import 'package:buildsmart/screens/store_screen.dart'
     show
         cartDeliveryProvider,
+        cartNotesProvider,
+        cartPaymentProvider,
         cartProjectProvider,
         cartQtysProvider,
         shipToProvider,
         storeFavoritesProvider,
+        storeOrderOpenProvider,
         storeProjectsProvider,
         storeSearchQueryProvider;
 import 'package:buildsmart/screens/worker_reports_tab.dart'
@@ -78,6 +86,8 @@ import 'package:buildsmart/state/courier_profile_store.dart'
 import 'package:buildsmart/state/customers_store.dart'
     show savedCustomersProvider;
 import 'package:buildsmart/state/draft_quote.dart' show draftQuoteProvider;
+import 'package:buildsmart/state/finance_hub_state.dart'
+    show approvalQueueProvider, auditTrailProvider, penaltyLedgerProvider;
 import 'package:buildsmart/state/material_requests_engine.dart'
     show materialRequestsProvider;
 import 'package:buildsmart/state/offline_cache.dart' show offlineCacheProvider;
@@ -97,6 +107,12 @@ import 'package:buildsmart/state/rewards_state.dart' show rewardsProvider;
 import 'package:buildsmart/state/saved_configs.dart' show savedConfigsProvider;
 import 'package:buildsmart/state/saved_projects.dart' show savedProjectsProvider;
 import 'package:buildsmart/state/share_log.dart' show shareLogProvider;
+import 'package:buildsmart/state/site_hub_state.dart'
+    show
+        siteAttendanceProvider,
+        siteDiaryProvider,
+        siteInspectionsProvider,
+        siteSnagsProvider;
 import 'package:buildsmart/state/smart_cart.dart' show smartCartProvider;
 import 'package:buildsmart/state/smart_input_usage.dart'
     show smartInputUsageProvider;
@@ -105,6 +121,8 @@ import 'package:buildsmart/state/smart_project_engine.dart'
 import 'package:buildsmart/state/stage_progress.dart' show stageProgressProvider;
 import 'package:buildsmart/state/store_profile_store.dart'
     show storeCertsProvider, storeProfileProvider;
+import 'package:buildsmart/state/store_settings.dart'
+    show storeSettingsProvider;
 import 'package:buildsmart/state/store_stock.dart'
     show storeOosProvider, storeProductsProvider;
 import 'package:buildsmart/state/sys_chat.dart' show chatEngineProvider;
@@ -136,10 +154,10 @@ const Set<String> kAccountDataPrefsKeys = {
   'bs.profile.v1', // also reset by the S1.7 identity hook
   'bs.board-auth.v1', // who is logged into which role board
   // ── projects (the reported leak) ─────────────────────────────────────────
-  'bs.projects.v1',
+  'bs.projects.v1', // incl. the cart saved inside each project
   'bs.card-projects.v1',
   'bs.saved_projects.v1',
-  'bs.store-projects.v1', // incl. the cart saved inside each project
+  'bs.store-projects.v1',
   'bs.smart-project.v1',
   'bs.stage-progress.v1',
   // ── cart, quotes, orders ─────────────────────────────────────────────────
@@ -148,6 +166,7 @@ const Set<String> kAccountDataPrefsKeys = {
   'bs.draft-quotes.v1',
   'bs.orders.v1',
   'bs.offline-orders.v1', // must never replay under the NEXT user's identity
+  'bs.store-settings.v1', // default address, business name/id, credit limit
   // ── search + browsing history ────────────────────────────────────────────
   'bs.recent-searches.v1',
   'bs.recently-viewed.v1',
@@ -205,7 +224,13 @@ const Set<String> kAccountDataPrefsKeys = {
   'bs.store-products.v1',
   'bs.store-oos.v1',
   'bs.supplier-settings.v1',
+  kDataOwnerKey,
 };
+
+/// The uid of the real user whose data is on this device right now. Written
+/// when a real user lands; wiped with the rest. A real user landing on a
+/// device owned by a DIFFERENT uid triggers the wipe first ([claimDeviceData]).
+const String kDataOwnerKey = 'bs.data-owner.v1';
 
 /// SharedPreferences keys that describe the DEVICE, not the person — kept on
 /// sign-out. Listed explicitly so the ratchet test can tell "kept on purpose"
@@ -220,7 +245,6 @@ const Set<String> kDevicePrefsKeys = {
   'bs.project-mode.v1',
   'bs.chat-settings.v1',
   'bs.notif-settings.v1',
-  'bs.store-settings.v1',
   'bs.feature-flags.v1',
   'bs.ab-experiments.v1',
   'bs.org-config.v1',
@@ -272,6 +296,10 @@ void invalidateAccountDataProviders(Ref ref) {
     ..invalidate(smartCartProvider)
     ..invalidate(cartQtysProvider)
     ..invalidate(cartDeliveryProvider)
+    ..invalidate(cartNotesProvider)
+    ..invalidate(cartPaymentProvider)
+    ..invalidate(storeOrderOpenProvider)
+    ..invalidate(storeSettingsProvider)
     ..invalidate(cartProjectProvider)
     ..invalidate(shipToProvider)
     ..invalidate(cartListsProvider)
@@ -298,6 +326,14 @@ void invalidateAccountDataProviders(Ref ref) {
     ..invalidate(materialRequestsProvider)
     ..invalidate(vacationRequestsProvider)
     ..invalidate(requiredDocsPolicyProvider)
+    // site + finance hubs (typed entries, in memory only)
+    ..invalidate(siteDiaryProvider)
+    ..invalidate(siteSnagsProvider)
+    ..invalidate(siteInspectionsProvider)
+    ..invalidate(siteAttendanceProvider)
+    ..invalidate(approvalQueueProvider)
+    ..invalidate(auditTrailProvider)
+    ..invalidate(penaltyLedgerProvider)
     // chat + notifications
     ..invalidate(chatEngineProvider)
     ..invalidate(chatArchivedIdsProvider)
@@ -305,10 +341,12 @@ void invalidateAccountDataProviders(Ref ref) {
     ..invalidate(chatLastReadProvider)
     ..invalidate(chatMutedIdsProvider)
     ..invalidate(updatesChatSearchProvider)
+    ..invalidate(updatesChatOpenProvider)
     ..invalidate(notifDismissedIdsProvider)
     ..invalidate(notifFollowedIdsProvider)
     ..invalidate(notifReadIdsProvider)
     ..invalidate(notifSearchQueryProvider)
+    ..invalidate(notifExpandedGroupsProvider)
     ..invalidate(workerNotifsProvider)
     // rewards + sharing
     ..invalidate(rewardsProvider)
@@ -353,5 +391,23 @@ Future<void> wipeAccountData(Ref ref) async {
     invalidateAccountDataProviders(ref);
   } on Object catch (e) {
     debugPrint('account wipe: provider reset failed: $e');
+  }
+}
+
+/// A real user [uid] has landed. If the device's data belongs to a DIFFERENT
+/// real user (the previous session ended where no transition was seen — app
+/// closed, token revoked, account deleted elsewhere), wipe it first; then
+/// record [uid] as the owner. No owner on record (fresh device / after a wipe /
+/// first run of this build) ⇒ nothing to wipe. Never throws.
+Future<void> claimDeviceData(Ref ref, String uid) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final owner = prefs.getString(kDataOwnerKey);
+    if (owner != null && owner.isNotEmpty && owner != uid) {
+      await wipeAccountData(ref);
+    }
+    await prefs.setString(kDataOwnerKey, uid);
+  } on Object catch (e) {
+    debugPrint('account wipe: owner check failed: $e');
   }
 }

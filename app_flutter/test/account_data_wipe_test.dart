@@ -9,6 +9,8 @@
 //     variants) and keeps device preferences;
 //   • sign-out / account deletion / a stream switch away from a REAL user wipe
 //     storage AND the already-loaded in-memory stores;
+//   • a real user landing on a device whose data belongs to ANOTHER real user
+//     (session ended while the app was closed) wipes first;
 //   • a guest signing in, a restored session on launch, the same uid again and
 //     a FAILED deletion wipe nothing.
 
@@ -149,6 +151,7 @@ void main() {
       expect(kAccountDataPrefsKeys.intersection(kDevicePrefsKeys), isEmpty);
       final inLib = keysInLib();
       final stale = {...kAccountDataPrefsKeys, ...kDevicePrefsKeys}
+          .where((k) => k != kDataOwnerKey) // defined in the wipe module itself
           .where((k) => !inLib.contains(k))
           .toList();
       expect(stale, isEmpty, reason: 'listed keys that no code uses anymore');
@@ -191,8 +194,11 @@ void main() {
 
     /// Alice's device, with Alice already signed in and the three reported
     /// stores LOADED into memory (as they are after she used the app).
-    Future<void> aliceUsedTheApp({AuthUser who = _alice}) async {
-      SharedPreferences.setMockInitialValues(_aliceDevice());
+    Future<void> aliceUsedTheApp({
+      AuthUser who = _alice,
+      Map<String, Object> extra = const {},
+    }) async {
+      SharedPreferences.setMockInitialValues({..._aliceDevice(), ...extra});
       gw = _FakeGateway()..current = who;
       c = ProviderContainer(
         overrides: [authGatewayProvider.overrideWithValue(gw)],
@@ -220,8 +226,14 @@ void main() {
           reason: 'nor her saved cart lists');
       expect(c.read(recentSearchesProvider), isEmpty,
           reason: 'nor her recent searches');
-      expect(prefs.getKeys().where(isAccountDataPrefsKey), isEmpty,
+      expect(
+          prefs
+              .getKeys()
+              .where((k) => k != kDataOwnerKey)
+              .where(isAccountDataPrefsKey),
+          isEmpty,
           reason: 'and nothing of hers is left on disk for a restart');
+      expect(prefs.getString(kDataOwnerKey), isNot('uid-alice'));
       expect(prefs.getString('bs.settings.v1'), '{"theme":"dark"}',
           reason: 'device preferences survive');
     }
@@ -281,6 +293,41 @@ void main() {
       expect(c.read(cartListsProvider).map((l) => l.name), [_aliceList]);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('bs.projects.v1'), isNotNull);
+    });
+
+    test('Alice\'s session ended while the app was closed: Bob still starts clean',
+        () async {
+      // App relaunches as the anonymous catalog guest; Alice's data is still
+      // on disk and her uid is the recorded owner. No live transition from
+      // Alice is ever seen — the owner check is what catches it.
+      await aliceUsedTheApp(
+        who: _guest,
+        extra: const {kDataOwnerKey: 'uid-alice'},
+      );
+
+      gw.emit(_bob);
+      await pumpEventQueue();
+
+      expect(c.read(authStateProvider).user?.uid, 'uid-bob');
+      final prefs = await SharedPreferences.getInstance();
+      expect(c.read(recentSearchesProvider), isEmpty);
+      expect(c.read(cartListsProvider), isEmpty);
+      expect(prefs.getString('bs.projects.v1'), isNull);
+      expect(prefs.getString(kDataOwnerKey), 'uid-bob',
+          reason: 'Bob is now the recorded owner');
+    });
+
+    test('Alice coming back to her own device keeps her data', () async {
+      await aliceUsedTheApp(
+        who: _guest,
+        extra: const {kDataOwnerKey: 'uid-alice'},
+      );
+
+      gw.emit(_alice);
+      await pumpEventQueue();
+
+      expect(c.read(recentSearchesProvider), [_aliceSearch]);
+      expect(c.read(cartListsProvider).map((l) => l.name), [_aliceList]);
     });
 
     test('a restored session and the same uid again wipe nothing', () async {
