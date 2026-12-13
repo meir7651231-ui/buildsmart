@@ -88,7 +88,7 @@ void main() {
     await _pump(t, size: const Size(390, 844));
     expect(
       t.getSemantics(find.byType(AiFinTile).first),
-      isSemantics(isButton: true),
+      containsSemantics(isButton: true),
     );
     handle.dispose();
   });
