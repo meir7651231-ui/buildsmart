@@ -79,11 +79,18 @@ class ScreenSectionsNotifier extends StateNotifier<Map<String, ScreenLayout>> {
 
   static const _key = 'bs.screen-sections.v1';
 
+  /// Latch: a live snapshot ([adoptRemote]) or a local edit ([_set]) already
+  /// landed. The async [_load] then must NOT assign the older cached map over
+  /// it — before (nightly 2026-12-05) a manager's live layout that arrived
+  /// while prefs were still resolving was replaced on screen by the stale
+  /// local cache, while disk held the new one, until the next snapshot.
+  bool _touched = false;
+
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key);
-      if (raw == null) return;
+      if (raw == null || _touched) return;
       final map = jsonDecode(raw) as Map<String, dynamic>;
       state = {
         for (final e in map.entries)
@@ -121,6 +128,7 @@ class ScreenSectionsNotifier extends StateNotifier<Map<String, ScreenLayout>> {
   /// loop back to the server. Decoding is tolerant: a malformed doc is ignored,
   /// leaving the last-good layout in force (never blanks the app).
   void adoptRemote(String encoded) {
+    _touched = true;
     try {
       if (encoded.isEmpty) {
         state = const {};
@@ -139,6 +147,7 @@ class ScreenSectionsNotifier extends StateNotifier<Map<String, ScreenLayout>> {
   ScreenLayout _of(String screen) => state[screen] ?? const ScreenLayout();
 
   void _set(String screen, ScreenLayout layout) {
+    _touched = true;
     final next = {...state};
     if (layout.isEmpty) {
       next.remove(screen);
