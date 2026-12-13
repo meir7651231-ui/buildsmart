@@ -988,16 +988,3 @@ void main() {
     });
   });
 }
-
-/// Thousands-grouped integer — mirrors the screen's private `_grouped` (the
-/// legacy `toLocaleString()` for ₪ sums) so the M4 credit-line assertions can
-/// build the exact expected string.
-String _grp(int n) {
-  final s = n.abs().toString();
-  final buf = StringBuffer();
-  for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
-    buf.write(s[i]);
-  }
-  return n < 0 ? '-$buf' : buf.toString();
-}

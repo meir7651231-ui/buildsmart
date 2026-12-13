@@ -72,6 +72,8 @@ void main() {
     final fake = await pump(t, _FakeGateway(reply: 'יש 4 הזמנות פתוחות'));
     await t.tap(find.text(kChip));
     await drain(t);
+    expect(fake.calls, hasLength(1),
+        reason: 'one tap → exactly one gateway call');
     expect(find.text('יש 4 הזמנות פתוחות'), findsOneWidget);
     expect(find.text(kChip), findsOneWidget,
         reason: 'the tapped question echoes as the owner bubble');
