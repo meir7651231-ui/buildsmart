@@ -4532,3 +4532,5 @@ role_picker/consent. directives_ordering תוקן ב-theme_pane + בטסט.
 **המשך גל 3 (2026-11-20, אחרי סקירה):** הגארד 100→106 — דף-שיחה (`_ChatPage`, הוכחה: hint "הודעה") · תוצאות ai_finder (`initialQuery`, חיפוש-מילולי) ·
 לשונית-פרטיות ב-legal. הערת-doc יתומה של `_ink` הוסרה מ-profile. **פער-כיסוי מתועד:** דיאלוג מחיקת-חשבון מוצג רק למשתמש-אמיתי מחובר
 (`auth.user.isRealUser`) — לא מרונדר בטסט; יושב על `AlertDialog` (theme surface), אומת בקריאת-קוד.
+### #nightly-2026-12-09 — לולאה סגורה שמתחילה ונגמרת באותו מוצר לא קורסת (2026-12-09)
+**באג:** `buildInstallation(loop:true)` מוסיף את מחברי-רגל-החזרה ב-`back.sublist(1, back.length-1)`; `findShortestPath` מחזיר `[from]` כשהקצוות זהים → בשרשרת A→B→A זה `sublist(1,0)` = RangeError בתוך «⚡ צור רשימת קנייה» (הכפתור נראה מת). **תיקון:** מסלול של פחות מ-3 צמתים לא מוסיף דבר (הטבעת כבר סגורה). טסט: `install_engine_loop_same_ends_test` (5; נכשל בלי התיקון).
