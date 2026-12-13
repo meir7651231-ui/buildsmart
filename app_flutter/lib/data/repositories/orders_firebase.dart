@@ -85,8 +85,25 @@ class FirebaseOrdersRepository extends FirestoreCachedRepo<Order>
         // only when non-empty so the seed + every pre-A4 doc round-trips
         // unchanged (mirrors `contractorUid`). The `set(merge:true)` write path
         // never clears them either.
-        if (o.storeUid.isNotEmpty) 'storeUid': o.storeUid,
-        if (o.courierUid.isNotEmpty) 'courierUid': o.courierUid,
+        //
+        // POOL VISIBILITY: the store/courier scoped listens (`ordersScopeFor`)
+        // find un-claimed orders with `storeUid == ''` / `courierUid == ''`,
+        // and a Firestore equality filter NEVER matches a MISSING field. An
+        // order born without these keys was therefore invisible to every store
+        // and courier pool (the rules read it via `.get(f, '')`, the query did
+        // not). So while an order sits at the flow head ('new') — its create,
+        // before any party can have claimed it — the empty claim fields are
+        // written explicitly. Later stages keep the omit-when-empty shape, so
+        // a store/courier advance diff stays `{stage[, own claim]}` (rules
+        // `storeStageOrClaimOnly`/`courierStageOrClaimOnly`).
+        if (o.storeUid.isNotEmpty)
+          'storeUid': o.storeUid
+        else if (o.stage == kManagerOrderFlow.first)
+          'storeUid': '',
+        if (o.courierUid.isNotEmpty)
+          'courierUid': o.courierUid
+        else if (o.stage == kManagerOrderFlow.first)
+          'courierUid': '',
         // The placer's phone for the order card's 📞/💬 — written only when
         // non-empty so the seed + every legacy doc round-trips unchanged.
         if (o.customerPhone.isNotEmpty) 'customerPhone': o.customerPhone,
