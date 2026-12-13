@@ -130,7 +130,9 @@ class _ApprovalsCacheRepo extends FirestoreCachedRepo<FinanceApproval> {
   }
 
   /// Fresh backend (first snapshot empty) → seed the remote from the local seed
-  /// the cache was born with, so the two seed requests exist server-side.
+  /// the cache was born with, so the two seed requests exist server-side (demo
+  /// / tests / `SEED_FRESH_BACKEND`). On a LIVE server the cache is born empty
+  /// (see [seed]), so this pushes nothing.
   @override
   void onFirstSnapshotEmpty() => pushCacheToRemote();
 }
