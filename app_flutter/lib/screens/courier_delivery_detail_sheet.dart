@@ -501,7 +501,8 @@ class _CourierDeliveryDetailSheetState
             );
       }
     }
-    if (!context.mounted) return;
+    // State.context throws once unmounted, so check the State's own flag.
+    if (!mounted) return;
     showToast(context, 'המשלוח ${order.id} עודכן — מסונכרן עם החנות והמנהל ✓');
   }
 
