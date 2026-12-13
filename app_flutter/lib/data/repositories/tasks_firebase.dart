@@ -27,6 +27,10 @@
 //   • the cache is BORN with [buildTasksSeed] (app non-empty before snapshot 1);
 //   • a FIRST snapshot that arrives EMPTY (fresh Firestore) → [pushCacheToRemote]
 //     seeds the backend from that seed (the five §6 tasks appear server-side).
+// LIVE-EMPTY RULE: the two bullets above are the demo / tests /
+// `SEED_FRESH_BACKEND` path only. On a LIVE server without that opt-in
+// (`useFirebaseBackend && !kSeedFreshBackend`) the cache is born EMPTY — demo
+// tasks are never shown to, or written by (approve/reject), a real user.
 //
 // DORMANT until the Wave-T3 wiring increment binds it: no provider consumes this
 // yet, so `kUserDataServer` OFF/ON are both byte-identical (the engine stays the
@@ -49,16 +53,32 @@ class FirebaseTasksRepository extends FirestoreCachedRepo<TaskItem> {
   /// Constructs the repo over the `tasks` collection. The real Firestore instance
   /// is resolved LAZILY by [FirestoreCollectionSource] (never here), so
   /// construction does not require Firebase to be initialised. Pass [source] in
-  /// tests to drive the cache with a fake.
-  FirebaseTasksRepository({RemoteCollectionSource? source})
-      : super(source ?? FirestoreCollectionSource('tasks'));
+  /// tests to drive the cache with a fake. [live] / [seedFresh] are the
+  /// demo-seed seam (null = the real flags [useFirebaseBackend] /
+  /// [kSeedFreshBackend]); tests inject them. See [seed].
+  FirebaseTasksRepository({
+    RemoteCollectionSource? source,
+    bool? live,
+    bool? seedFresh,
+  })  : _live = live ?? useFirebaseBackend,
+        _seedFresh = seedFresh ?? kSeedFreshBackend,
+        super(source ?? FirestoreCollectionSource('tasks'));
+
+  /// Whether this repo runs against the real server / the dev seed opt-in.
+  /// Initialised BEFORE super(...): the base constructor body reads [seed].
+  final bool _live;
+  final bool _seedFresh;
 
   // ── base contract: seed · mapping · ordering · fresh-backend hook ───────────
 
-  /// The cache is born with the five verbatim §6 seeds so the app is non-empty
-  /// before the first snapshot — identical genesis to the local engine.
+  /// On a LIVE server (not the dev seed opt-in) the genesis is EMPTY — demo
+  /// tasks must never be shown to, or written by (approve/reject), a real user.
+  /// Demo / tests / `SEED_FRESH_BACKEND` are unchanged: the cache is born with
+  /// the five verbatim §6 seeds so the app is non-empty before the first
+  /// snapshot — identical genesis to the local engine.
   @override
-  List<TaskItem> get seed => buildTasksSeed();
+  List<TaskItem> get seed =>
+      _live && !_seedFresh ? const <TaskItem>[] : buildTasksSeed();
 
   /// doc-id = the int task id as a string (e.g. `'3'`). Runtime ids are `max+1`.
   @override
@@ -116,7 +136,9 @@ class FirebaseTasksRepository extends FirestoreCachedRepo<TaskItem> {
       List<TaskItem>.of(items)..sort((a, b) => a.id.compareTo(b.id));
 
   /// Fresh backend (first snapshot empty) → seed the remote from the local seed
-  /// the cache was born with, so the five §6 tasks exist server-side.
+  /// the cache was born with, so the five §6 tasks exist server-side (demo /
+  /// tests / `SEED_FRESH_BACKEND`). On a LIVE server the cache is born empty
+  /// (see [seed]), so this pushes nothing.
   @override
   void onFirstSnapshotEmpty() => pushCacheToRemote();
 
