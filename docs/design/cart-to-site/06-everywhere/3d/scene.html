@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>תעודת משלוח · תלת-ממד</title>
+<style>
+@font-face{font-family:Heebo;src:url(Heebo.ttf);font-weight:100 900}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#120e0b}
+canvas{display:block}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(110% 95% at 55% 50%,transparent 52%,rgba(6,4,3,.78))}
+#grain{position:absolute;inset:0;pointer-events:none;background:url(grain.png);opacity:.05;mix-blend-mode:overlay}
+#title{position:absolute;right:120px;top:50%;transform:translateY(-50%);color:#f4ede1;font-family:Heebo;text-align:right;opacity:0}
+#title h1{margin:0;font-size:132px;font-weight:900;letter-spacing:-3px;line-height:1}
+#title p{margin:22px 0 0;font-size:38px;font-weight:500;color:#dacfbf}
+#title b{display:block;margin-top:40px;font-size:40px;font-weight:900;color:#f4ede1}#title b span{color:#f0915a}
+</style></head><body>
+<div id="vig"></div><div id="grain"></div>
+<div id="title"><h1>תעודת משלוח</h1><p>מסמך אחד. מהסל ועד החתימה באתר.</p><b>Build<span>Smart</span></b></div>
+<script type="module">
+import * as THREE from './three.module.js';
+const W=1920,H=1080;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setPixelRatio(1);
+R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#1a130d');S.fog=new THREE.Fog('#1a130d',5,12);
+const cam=new THREE.PerspectiveCamera(28,W/H,.05,50);
+// light: low warm sun from the right, cool sky fill, faint rim
+const sun=new THREE.DirectionalLight('#ffcb92',3.9);sun.position.set(6.2,1.35,1.9);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.5,far:20});sun.shadow.bias=-.0004;sun.shadow.radius=9;sun.shadow.blurSamples=20;S.add(sun);
+S.add(new THREE.HemisphereLight('#aab6d6','#2a1d12',.42));
+const rim=new THREE.DirectionalLight('#7f9bd0',.35);rim.position.set(-4,2.5,-3);S.add(rim);
+const TL=new THREE.TextureLoader();const tex=u=>{const t=TL.load(u);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const grain=TL.load('grain.png');grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(3,3);
+function woodTex(base,dark,seed){const c=document.createElement('canvas');c.width=c.height=2048;const x=c.getContext('2d');let sd=seed;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ x.fillStyle=base;x.fillRect(0,0,2048,2048);
+ for(let i=0;i<420;i++){const y0=r()*2048,a=.04+r()*.1,w=1+r()*3,f=.002+r()*.004,ph=r()*6;x.strokeStyle=`rgba(${dark},${a})`;x.lineWidth=w;x.beginPath();for(let X=0;X<=2048;X+=16){const Y=y0+Math.sin(X*f+ph)*18+Math.sin(X*f*3.1+ph)*5;X?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}
+ for(let k=0;k<5;k++){const cx=r()*2048,cy=r()*2048;for(let j=0;j<14;j++){x.strokeStyle=`rgba(${dark},${.08+j*.01})`;x.lineWidth=2;x.beginPath();x.ellipse(cx,cy,10+j*9,4+j*3.2,0,0,6.3);x.stroke()}}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+const wood=woodTex('#5a3f2a','30,18,10',11);wood.repeat.set(2.2,2.2);
+// ground: a raw-wood table, matte (paper is the only light object in the frame)
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({map:wood,color:'#b59a82',roughness:.82,metalness:0,bumpMap:wood,bumpScale:.8}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;S.add(ground);
+// paper sheets: A5 proportion, dense grids so they can curl like paper
+const PW=1.48,PH=2.1;
+function sheet(map,back,lift=1){const g=new THREE.PlaneGeometry(PW,PH,72,96);{const A=g.attributes.position.array;for(let i=0;i<A.length;i+=3){const u=(A[i]+PW/2)/PW,v=(A[i+1]+PH/2)/PH;A[i+2]=lift*(.010*Math.pow(1-u,3)*Math.pow(v,2)+.004*Math.sin(Math.PI*u)*.5)}g.computeVertexNormals()}const m=new THREE.MeshStandardMaterial({map,roughness:.88,metalness:0,side:THREE.FrontSide,bumpMap:grain,bumpScale:.25});
+ const mb=new THREE.MeshStandardMaterial({color:back,roughness:.9,side:THREE.BackSide,emissive:back,emissiveIntensity:.32});const grp=new THREE.Group();
+ const a=new THREE.Mesh(g,m),b2=new THREE.Mesh(g,mb);[a,b2].forEach(x=>{x.castShadow=true;x.receiveShadow=true;grp.add(x)});grp.userData={g,base:g.attributes.position.array.slice()};return grp}
+function contact(){const c=document.createElement('canvas');c.width=256;c.height=360;const x=c.getContext('2d');const g=x.createRadialGradient(128,180,40,128,180,200);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,360);const t=new THREE.CanvasTexture(c);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(PW*1.25,PH*1.2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.001;S.add(m);return m}
+const orig=sheet(tex('sheet.png'),'#efe7d6'),yel=sheet(tex('copyY.png'),'#eadb93'),pnk=sheet(tex('copyP.png'),'#e6c3c6');
+const cs=contact();cs.position.set(-.03,.001,.03);
+[[pnk,.004,-.07,.06,-.035],[yel,.008,-.035,.03,-.018],[orig,.012,0,0,0]].forEach(([o,y,x,z,r])=>{o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.rotation.z=r;o.userData.home={x,y,z,r};S.add(o)});
+// paper curl: lift from one long edge, rolling around a cylinder of radius CR that sweeps across the sheet
+function curl(o,p,fromLeft){const g=o.userData.g,A=g.attributes.position.array,B=o.userData.base,CR=.22,f=p*(PW+CR*Math.PI);
+ for(let i=0;i<A.length;i+=3){const x=B[i],y=B[i+1];const d=fromLeft?(x+PW/2):(PW/2-x);let nx=x,nz=0;
+  if(d<f){const th=Math.min((f-d)/CR,Math.PI*.92);const arc=f-d;const along=th<Math.PI*.92?CR*Math.sin(th):CR*Math.sin(Math.PI*.92)+(arc-CR*Math.PI*.92)*Math.cos(Math.PI*.92)*-1;
+   const lift=th<Math.PI*.92?CR*(1-Math.cos(th)):CR*(1-Math.cos(Math.PI*.92))+(arc-CR*Math.PI*.92)*Math.sin(Math.PI*.92);
+   const edge=fromLeft?-PW/2+f:PW/2-f;nx=fromLeft?edge-along:edge+along;nz=lift}
+  A[i]=nx;A[i+1]=y;A[i+2]=nz+B[i+2]}
+ g.attributes.position.needsUpdate=true;g.computeVertexNormals()}
+// rubber stamp: rubber pad, wooden block, lathe-turned handle, brass ring
+const stamp=new THREE.Group();
+const swood=woodTex('#8a6142','40,22,10',5);swood.repeat.set(1,1);const pad=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.035,64),new THREE.MeshStandardMaterial({color:'#2a1512',roughness:.95}));pad.position.y=.0175;
+const block=new THREE.Mesh(new THREE.CylinderGeometry(.225,.235,.12,64),new THREE.MeshStandardMaterial({map:swood,roughness:.78,bumpMap:swood,bumpScale:.5}));block.position.y=.035+.06;
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.228,.01,16,80),new THREE.MeshStandardMaterial({color:'#8c7a5a',metalness:.6,roughness:.55}));ring.rotation.x=Math.PI/2;ring.position.y=.15;
+const prof=[[0,0],[.075,0],[.07,.1],[.05,.22],[.055,.34],[.105,.44],[.118,.51],[.09,.58],[0,.61]].map(([x,y])=>new THREE.Vector2(x,y));
+const handle=new THREE.Mesh(new THREE.LatheGeometry(prof,64),new THREE.MeshStandardMaterial({map:swood,color:'#6b4a33',roughness:.7}));handle.position.y=.155;
+[pad,block,ring,handle].forEach(m=>{m.castShadow=true;m.receiveShadow=true;stamp.add(m)});S.add(stamp);const SK=.56;
+// the ink decal lands exactly where the "signed" stamp belongs on the real document
+const D=await (await fetch('decal.json')).json();
+const ink=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:tex('decal.png'),transparent:true,opacity:0,roughness:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+const dS=D.s*PW*1.08;ink.scale.set(dS,dS,1);ink.rotation.x=-Math.PI/2;ink.rotation.z=.14;ink.position.set((D.u-.5)*PW,.0135,(D.v-.5)*PH);ink.receiveShadow=true;S.add(ink);
+const SX=ink.position.x,SZ=ink.position.z;
+// timeline helpers
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),E=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,seg=(t,a,b)=>E(cl((t-a)/(b-a))),L=(a,b,k)=>a+(b-a)*k;
+const KEYS=[[0,[2.6,1.15,2.9],[0,0,.15]],[2.6,[2.0,1.25,2.6],[0,0,.1]],[6,[1.9,1.55,2.4],[0,0,0]],[8.2,[1.1,1.15,1.75],[SX*.6,0,SZ*.7]],[10.8,[1.25,1.35,1.9],[SX*.5,0,SZ*.6]],[13.4,[1.0,5.3,1.0],[1.0,0,.05]]];
+function camAt(t){let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const [t0,p0,l0]=KEYS[i],[t1,p1,l1]=KEYS[i+1];const k=E(cl((t-t0)/(t1-t0)));
+ cam.position.set(L(p0[0],p1[0],k),L(p0[1],p1[1],k),L(p0[2],p1[2],k));cam.lookAt(L(l0[0],l1[0],k),L(l0[1],l1[1],k),L(l0[2],l1[2],k))}
+window.SND=[];const ev=new Set();const once=(k,t,name)=>{if(!ev.has(k)){ev.add(k);SND.push([t,name])}};
+window.renderAt=t=>{camAt(t);if(t>8.7&&t<9.0){const k=(1-(t-8.7)/.3)*.006;cam.position.x+=Math.sin(t*170)*k;cam.position.y+=Math.cos(t*130)*k}
+ // yellow copy: curl from the left edge, then lift away to the left
+ const yp=seg(t,2.6,4.9);curl(yel,yp*.8,true);if(t>2.6)once('y',2.6,'paper');
+ const yo=seg(t,4.6,6.2),h=yel.userData.home;yel.position.set(h.x-2.6*yo,h.y+1.4*yo,h.z-.6*yo);yel.rotation.z=h.r+.5*yo;if(t>4.6)once('yw',4.6,'whoosh');
+ const pp=seg(t,4.0,6.4);curl(pnk,pp*.8,false);if(t>4.0)once('p',4.0,'paper');
+ const po=seg(t,6.0,7.6),q=pnk.userData.home;pnk.position.set(q.x+2.7*po,q.y+1.3*po,q.z-.4*po);pnk.rotation.z=q.r-.45*po;if(t>6)once('pw',6.0,'whoosh');
+ yel.visible=yo<.999;pnk.visible=po<.999;
+ // stamp: in from above, press with squash, ink appears at contact, lift and leave
+ const sIn=seg(t,7.6,8.7),press=cl((t-8.7)/.18),up=seg(t,9.6,10.6);
+ const y=L(1.6,.0135,sIn)-(t>8.7&&t<9.15?0:0)+L(0,1.8,up);const sq=t>8.7&&t<8.9?1-.12*Math.sin(Math.PI*press):1;
+ stamp.position.set(SX+L(.9,0,sIn)+L(0,-.5,up),y,SZ+L(-.4,0,sIn)+L(0,.3,up));stamp.scale.set(SK*(1+(1-sq)*.4),SK*sq,SK*(1+(1-sq)*.4));stamp.rotation.y=L(-.6,.14,sIn);stamp.rotation.z=L(.35,0,sIn)+L(0,-.4,up);
+ stamp.visible=t>7.4&&up<.999;cs.visible=true;if(t>8.7)once('st',8.7,'stamp');
+ ink.material.opacity=cl((t-8.75)/.12)*.95;
+ // title
+ document.getElementById('title').style.opacity=cl((t-13.0)/1.0);
+ R.render(S,cam)};
+window.T_END=16;
+await new Promise(r=>setTimeout(r,800));renderAt(0);window.ready3d=true;
+</script></body></html>

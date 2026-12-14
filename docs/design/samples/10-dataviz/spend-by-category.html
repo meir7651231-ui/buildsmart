@@ -1,0 +1,10 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>dataviz</title><link rel="stylesheet" href="../_shared/bs.css"><style>body{padding:20px;width:760px}</style></head><body>
+<h1 style="margin:0;font-size:24px">חומרי שלד = 46% מההוצאה ברבעון</h1><p class="muted" style="margin:4px 0 14px">הוצאה לפי קטגוריה, פרויקט "רמת גן 12", ₪ אלפים · Q4</p>
+<div id="bars" style="display:grid;gap:10px"></div>
+<h2 style="font-size:18px;margin:22px 0 6px">הזמנות בשבוע · מגמה עולה</h2><svg id="ln" width="720" height="220" style="direction:ltr" role="img" aria-label="הזמנות לשבוע, 12 שבועות"></svg>
+<script>{const d=[["שלד ובנייה",184],["אינסטלציה",92],["חשמל",61],["גמר וריצוף",48],["כלים וציוד",15]];const M=184;
+document.getElementById('bars').innerHTML=d.map(([n,v],i)=>`<div style="display:grid;grid-template-columns:110px 1fr 60px;gap:10px;align-items:center"><span>${n}</span><div style="height:26px;border-radius:0 4px 4px 0;background:${i?'#B8AE9F':'#D65A0E'};width:${v/M*100}%"></div><b style="font-variant-numeric:tabular-nums">₪${v}K</b></div>`).join('');
+const y=[14,18,17,22,21,26,29,27,33,35,38,41],W=720,H=220,P=30,s=document.getElementById('ln');const X=i=>W-P-i*(W-2*P)/11,Y=v=>H-P-v/45*(H-2*P);
+let g='';for(const t of [0,15,30,45])g+=`<line x1="${P}" x2="${W-P}" y1="${Y(t)}" y2="${Y(t)}" stroke="#E9E2D9"/><text x="${W-4}" y="${Y(t)+4}" font-size="12" text-anchor="end" fill="#6E655B">${t}</text>`;
+g+=`<polyline fill="none" stroke="#D65A0E" stroke-width="2.5" points="${y.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;g+=y.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#D65A0E" stroke="#fff" stroke-width="2"/>`).join('');
+g+=`<text x="${X(11)+4}" y="${Y(41)-12}" font-size="14" font-weight="700" text-anchor="start">שבוע 12: 41 הזמנות</text>`;for(let i=0;i<12;i+=2)g+=`<text x="${X(i)}" y="${H-8}" font-size="12" text-anchor="middle" fill="#6E655B">ש${i+1}</text>`;s.innerHTML=g;}</script></body></html>

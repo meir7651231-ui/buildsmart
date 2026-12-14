@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>כפתורים · שורות · מושן</title>
+<style>
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-hebrew-900-normal.woff2);font-weight:900;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Frank;src:url(frank-ruhl-libre-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-400-normal.woff2);font-weight:400;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-500-normal.woff2);font-weight:500;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-hebrew-700-normal.woff2);font-weight:700;unicode-range:U+0590-05FF,U+20AA}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(ibm-plex-sans-hebrew-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:PlexMono;src:url(ibm-plex-mono-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-00FF,U+00D7}
+@font-face{font-family:PlexMono;src:url(ibm-plex-mono-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Hand;src:url(gveret-levin-hebrew-400-normal.woff2);unicode-range:U+0590-05FF}
+:root{--ink:#1c1813;--muted:#5c5246;--rule:#cfc2ab;--brand:#e2621a;--brandDeep:#a8440c;--brandInk:#b8480b;--sup:#1d4aa0;--paper:#f7f2e7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1e1a16;color:#f4ede1;font-family:Plex;padding:56px 64px;width:2000px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.k{font-size:22px;color:#f0915a;font-weight:700}
+h1{font-family:Frank;font-size:76px;font-weight:900;line-height:1;margin-top:6px}
+h2{font-family:Frank;font-size:48px;font-weight:900;margin:56px 0 6px}
+.lead{font-size:24px;color:#d6cab8;margin-top:10px;max-width:1500px;line-height:1.4}
+.row{display:flex;gap:36px;margin-top:24px;align-items:flex-start}
+.card{width:430px;background:var(--paper);color:#1c1813;font-family:Plex;border-radius:8px;padding:22px 22px 24px;position:relative;box-shadow:0 20px 40px -14px rgba(0,0,0,.6)}
+.card .t{font:700 22px Plex;color:#f4ede1;margin-top:16px}
+.cap{width:430px}.cap>span{display:block;font-size:17px;color:#cdbfac;line-height:1.45;margin-top:4px}
+.lbl{font:500 12.5px Plex;color:var(--muted);margin-bottom:10px}
+/* buttons */
+.b1{height:62px;border-radius:16px;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 19px Plex}
+.b1g{height:62px;border-radius:16px;border:2.5px solid var(--ink);display:grid;place-items:center;font:700 17px Plex;padding:0 14px}
+.b2{height:66px;border-radius:14px;background:linear-gradient(#f07a35,#e2621a);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:700 20px Plex;box-shadow:0 5px 0 var(--brandDeep),0 9px 16px rgba(120,50,10,.35),inset 0 1px 0 rgba(255,255,255,.35);position:relative}
+.b2.down{transform:translateY(4px);box-shadow:0 1px 0 var(--brandDeep),0 3px 6px rgba(120,50,10,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+.link{font:500 16px Plex;text-decoration:underline;text-underline-offset:4px;color:var(--ink);text-align:center;margin-top:14px;min-height:48px;display:grid;place-items:center}
+.b3{width:132px;height:132px;border-radius:50%;margin:0 auto;position:relative;display:grid;place-items:center}
+.b3 .face{width:104px;height:104px;border-radius:50%;background:var(--brand);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 18px Plex;box-shadow:0 4px 0 var(--brandDeep),inset 0 0 0 4px rgba(255,255,255,.25),inset 0 0 0 7px var(--brand),inset 0 0 0 9px rgba(255,255,255,.5)}
+.b3 svg{position:absolute;inset:0}
+.b4{height:70px;border-radius:35px;background:#efe6d6;box-shadow:inset 0 2px 4px rgba(60,40,20,.25);position:relative;overflow:hidden}
+.b4 .ink{position:absolute;top:50%;right:34px;height:4px;border-radius:2px;background:#1b2340;transform:translateY(-50%)}
+.b4 .knob{position:absolute;top:5px;width:60px;height:60px;border-radius:50%;background:var(--brand);box-shadow:0 4px 10px rgba(120,50,10,.4);display:grid;place-items:center}
+.b4 .tx{position:absolute;inset:0;display:grid;place-items:center;font:700 18px Plex;color:var(--muted)}
+/* rows */
+.r{display:flex;align-items:center;gap:10px;min-height:52px}
+.nm{flex:1;font:700 17px Frank,Plex;line-height:1.15;color:#1c1813}.nm small{display:block;font:500 12.5px PlexMono,Plex,Plex;color:var(--sup)}
+.q{font:400 19px PlexMono,Plex,Plex;min-width:38px;text-align:center}.p{font:500 16px PlexMono,Plex,Plex;min-width:82px;text-align:left}
+.sup{color:var(--sup)}
+.r1{border-bottom:1.5px dashed var(--rule)}
+.led{border-collapse:collapse;width:100%}
+.led td{border-bottom:1px solid #d9ccb5;padding:9px 6px;vertical-align:middle}
+.led td+td{border-right:1px solid #d9ccb5}
+.led tr:nth-child(even) td{background:rgba(160,130,90,.06)}
+.led .n{font:500 12px PlexMono,Plex,Plex;color:var(--muted);width:22px;text-align:center}
+.led tfoot td{border-top:1.5px solid var(--ink);border-bottom:4px double var(--ink);font-weight:700}
+.rec .r{min-height:46px}.rec .lead2{flex:1;border-bottom:2px dotted #b9ab92;margin:0 8px;transform:translateY(5px)}
+.car .r{border-bottom:1px solid #e3d8c5}.car .mut{opacity:.55}
+.swash{background:linear-gradient(transparent 58%,rgba(29,74,160,.18) 58%);padding:0 3px;border-radius:2px}
+</style></head><body>
+<div class="k">BuildSmart · מסך אישור מחיר · אחרי הטיפוגרפיה</div><h1>כפתורים, שורות, מושן</h1>
+<div class="lead">כל שכבה עם ארבע אפשרויות על אותו מסך. הראשונה בכל שכבה היא מה שיש היום. המושן מוצג בסרטון נפרד.</div>
+
+<h2>כפתור הפעולה · "אשר ₪1,690"</h2>
+<div class="row">
+ <div class="cap"><div class="card"><div class="lbl">היום</div><div style="display:flex;gap:10px"><div class="b1" style="flex:1">אשר ₪1,690</div><div class="b1g">בקש שינוי</div></div></div><div class="t" style="font:700 22px Plex;margin-top:14px">1 · שטוח</div><span>כתום שטוח ומסגרת. נקי, אבל שני הכפתורים מתחרים, ואין תחושה של רגע.</span></div>
+ <div class="cap"><div class="card"><div class="lbl">במנוחה · לחוץ</div><div class="b2"><span class="ltr">₪1,690</span> אשר</div><div class="b2 down" style="margin-top:18px"><span class="ltr">₪1,690</span> אשר</div><div class="link">בקש שינוי מהספק</div></div><div style="font:700 22px Plex;margin-top:14px">2 · מקש פיזי</div><span>כפתור עם עובי. בלחיצה הוא שוקע 4px, כמו מקש אמיתי, ומרגישים שלחצת גם בכפפה. "בקש שינוי" יורד לקישור ולא מתחרה.</span></div>
+ <div class="cap"><div class="card"><div class="lbl">החזקה · הטבעת מתמלאת</div><div class="b3"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="62" fill="none" stroke="#e8dcc6" stroke-width="6"/><circle cx="66" cy="66" r="62" fill="none" stroke="#1c1813" stroke-width="6" stroke-linecap="round" stroke-dasharray="389.6" stroke-dashoffset="150" transform="rotate(-90 66 66) scale(-1,1) translate(-132,0)"/></svg><div class="face"><span>אשר</span><span class="ltr" style="font:500 15px PlexMono,Plex">₪1,690</span></div></div><div class="link">בקש שינוי מהספק</div></div><div style="font:700 22px Plex;margin-top:14px">3 · חותמת</div><span>הכפתור הוא חותמת עגולה. מחזיקים, הטבעת מתמלאת, ובסוף החותמת "אושרה" נוחתת על התעודה. אי אפשר לאשר בטעות.</span></div>
+ <div class="cap"><div class="card"><div class="lbl">גוררים את העט לאורך הקו</div><div class="b4"><div class="ink" style="width:30%;right:30px"></div><div class="knob" style="right:calc(30% + 2px)"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 22 L7 15 L18 4 L22 8 L11 19 Z" fill="#fff"/><path d="M4 22 L7 15 L11 19 Z" fill="#1c1813"/></svg></div><div style="position:absolute;left:22px;top:50%;transform:translateY(-50%);font:700 16px Plex;color:#5c5246">← החלק · <span class="ltr" style="font:500 16px PlexMono,Plex">₪1,690</span></div></div><div class="link">בקש שינוי מהספק</div></div><div style="font:700 22px Plex;margin-top:14px">4 · חתימה בהחלקה</div><span>מחליקים עט לאורך הקו, והוא משאיר קו דיו, כמו לחתום על תעודה. ברור, מכוון, ונוח עם אגודל.</span></div>
+</div>
+
+<h2>שורות הפריטים</h2>
+<div class="row">
+ <div class="cap"><div class="card"><div class="lbl">היום</div>
+  <div class="r r1"><div class="nm">סיפון לכיור רחצה<small class="ltr" style="text-align:right">₪32 × 3</small></div><span class="q">3</span><span class="p sup ltr">₪96</span></div>
+  <div class="r r1"><div class="nm">בלוק 20 ס״מ<small class="ltr" style="text-align:right">₪9.50 × 120</small></div><span class="q">120</span><span class="p sup ltr">₪1,140</span></div>
+  <div class="r r1"><div class="nm">ברז לכיור</div><span class="q">1</span><span class="p ltr">₪289</span></div>
+  <div class="r"><div class="nm">מנוף לקומה 4</div><span class="q"></span><span class="p sup ltr">₪120</span></div></div>
+  <div style="font:700 22px Plex;margin-top:14px">1 · קווים מקווקווים</div><span>רשימה. עובד, אבל זה לא נראה כמו תעודה.</span></div>
+ <div class="cap"><div class="card"><div class="lbl">ספר חשבונות</div>
+  <table class="led"><tbody>
+   <tr><td class="n">1</td><td><div class="nm">סיפון לכיור רחצה<small class="ltr" style="text-align:right">₪32 × 3</small></div></td><td class="q">3</td><td class="p sup ltr">₪96</td></tr>
+   <tr><td class="n">2</td><td><div class="nm">בלוק 20 ס״מ<small class="ltr" style="text-align:right">₪9.50 × 120</small></div></td><td class="q">120</td><td class="p sup ltr">₪1,140</td></tr>
+   <tr><td class="n">3</td><td><div class="nm">ברז לכיור</div></td><td class="q">1</td><td class="p ltr">₪289</td></tr>
+   <tr><td class="n">4</td><td><div class="nm">מנוף לקומה 4</div></td><td class="q">—</td><td class="p sup ltr">₪120</td></tr></tbody>
+   <tfoot><tr><td></td><td style="font:700 15px Plex">סה״כ</td><td></td><td class="p ltr">₪1,690</td></tr></tfoot></table></div>
+  <div style="font:700 22px Plex;margin-top:14px">2 · ספר חשבונות</div><span>מספור שורות, קווי עמודה דקים, שורות לסירוגין, וקו כפול מתחת לסה״כ, כמו בהנהלת חשבונות. נראה כמו התעודה המודפסת.</span></div>
+ <div class="cap"><div class="card rec"><div class="lbl">קבלה</div>
+  <div class="r"><div style="font:700 17px Frank">סיפון לכיור רחצה <span style="font:400 14px PlexMono,Plex,Plex;color:var(--muted)">×3</span></div><span class="lead2"></span><span class="p sup ltr" style="min-width:0">₪96</span></div>
+  <div class="r"><div style="font:700 17px Frank">בלוק 20 ס״מ <span style="font:400 14px PlexMono,Plex,Plex;color:var(--muted)">×120</span></div><span class="lead2"></span><span class="p sup ltr" style="min-width:0">₪1,140</span></div>
+  <div class="r"><div style="font:700 17px Frank">ברז לכיור <span style="font:400 14px PlexMono,Plex,Plex;color:var(--muted)">×1</span></div><span class="lead2"></span><span class="p ltr" style="min-width:0">₪289</span></div>
+  <div class="r"><div style="font:700 17px Frank">מנוף לקומה 4</div><span class="lead2"></span><span class="p sup ltr" style="min-width:0">₪120</span></div></div>
+  <div style="font:700 22px Plex;margin-top:14px">3 · קבלה עם נקודות</div><span>שם ומחיר מחוברים בשורת נקודות, כמו בקבלה. דחוס ואלגנטי, והעין עוברת ישר מהפריט למחיר.</span></div>
+ <div class="cap"><div class="card car"><div class="lbl">רק מה שהספק שינה בולט</div>
+  <div class="r"><div class="nm"><span class="swash">סיפון לכיור רחצה</span><small class="ltr" style="text-align:right">₪32 × 3</small></div><span class="q">3</span><span class="p sup ltr"><span class="swash">₪96</span></span></div>
+  <div class="r"><div class="nm"><span class="swash">בלוק 20 ס״מ</span><small class="ltr" style="text-align:right">₪9.50 × 120</small></div><span class="q">120</span><span class="p sup ltr"><span class="swash">₪1,140</span></span></div>
+  <div class="r mut"><div class="nm">ברז לכיור<small style="color:var(--muted);font:500 12px Plex">כמו בטיוטה</small></div><span class="q">1</span><span class="p ltr">₪289</span></div>
+  <div class="r" style="border:0"><div class="nm"><span class="swash">מנוף לקומה 4</span></div><span class="q"></span><span class="p sup ltr"><span class="swash">₪120</span></span></div></div>
+  <div style="font:700 22px Plex;margin-top:14px">4 · סימון קופי</div><span>השורות שהספק תמחר מקבלות פס כחול כמו מרקר על העתק, ומה שלא השתנה נחלש. רואים מיד מה חדש.</span></div>
+</div>
+<script>document.fonts.ready.then(()=>window.done=true)</script>
+</body></html>

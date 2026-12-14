@@ -1,0 +1,34 @@
+:root{
+  --c-brand:#F26B1D;
+  --c-brand-strong:#D65A0E;
+  --c-bg:#FAFAFA;
+  --c-card:#FFFFFF;
+  --c-ink:#1A1A1A;
+  --c-muted:#6E655B;
+  --c-divider:#E9E2D9;
+  --c-success:#1F9D57;
+  --c-danger:#CE3A32;
+  --c-warning-text:#B45309;
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:20px;
+  --radius-pill:999px;
+}
+[data-theme=dark]{
+  --c-brand:#F26B1D;
+  --c-brand-strong:#F7843D;
+  --c-bg:#141009;
+  --c-card:#1F1A13;
+  --c-ink:#F4EEE4;
+  --c-muted:#A89E90;
+  --c-divider:#2E271D;
+  --c-success:#34C779;
+  --c-danger:#F06A62;
+  --c-warning-text:#F2A516;
+}

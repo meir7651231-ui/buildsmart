@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Heebo;src:url(Heebo.ttf);font-weight:100 900}
+@font-face{font-family:Mono;src:url(Mono.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo;background:#d9d4cc;padding:40px;display:flex;flex-direction:column;gap:56px}
+.row{display:flex;gap:36px;align-items:flex-start}
+.lab{width:300px;flex:none;padding-top:20px}
+.lab h2{font-size:40px;font-weight:900;line-height:1}
+.lab p{font-size:17px;line-height:1.5;margin-top:12px;color:#3b342c}
+.lab .k{font-size:13px;letter-spacing:.12em;color:#8a7f72;font-weight:700}
+.ph{width:390px;height:844px;flex:none;position:relative;overflow:hidden;border-radius:44px;box-shadow:0 30px 60px -20px rgba(40,25,10,.45),0 0 0 10px #1a1612}
+.cap{font-size:14px;color:#5a5148;text-align:center;margin-top:16px;font-weight:600}
+.num{font-family:Mono;direction:ltr;unicode-bidi:isolate}
+.sb{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 28px;font-size:15px;font-weight:700}
+
+/* ============ A — התעודה ============ */
+.A{background:#2a241d;color:#1d1914}
+.A .sb{color:#efe6d8}
+.A .paper{position:absolute;inset:56px 14px 0 14px;background:#f6f0e4;border-radius:6px 6px 0 0;
+  background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(120,100,70,.07) 31px 32px);}
+.A .perf{position:absolute;left:0;right:0;height:14px;background:radial-gradient(circle at 7px 7px,#2a241d 4.5px,transparent 5px) 0 0/18px 14px repeat-x}
+.A .hd{padding:22px 22px 10px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1d1914}
+.A .hd h1{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1}
+.A .hd .sub{font-size:13px;color:#6b5f50;margin-top:6px;font-weight:600}
+.A .no{font-family:Mono;font-size:13px;text-align:left;color:#6b5f50;line-height:1.5}
+.A .to{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #1d1914}
+.A .to div{padding:10px 22px 10px;border-left:1px solid #1d1914}
+.A .to div:last-child{border-left:0}
+.A .fl{font-size:11px;font-weight:800;letter-spacing:.1em;color:#8a7c69}
+.A .fv{font-size:17px;font-weight:800;margin-top:2px}
+.A .fv.blue,.A .blue{color:#1f4fa8}
+.A table{width:100%;border-collapse:collapse;margin-top:4px}
+.A td{padding:13px 0;border-bottom:1px dashed #b9ab94;font-size:17px;font-weight:700;vertical-align:middle}
+.A td.q{font-family:Mono;font-size:22px;width:64px;text-align:center}
+.A td.p{text-align:left;font-family:Mono;font-size:15px;width:92px}
+.A .lines{padding:0 22px}
+.A .tbd{font-family:Heebo;font-size:13px;font-weight:800;color:#1f4fa8;border:1.5px dashed #1f4fa8;padding:3px 8px;border-radius:4px;display:inline-block}
+.A .em{font-size:24px;width:40px}
+.A .sum{padding:14px 22px;display:flex;justify-content:space-between;align-items:baseline}
+.A .sum .t{font-size:15px;font-weight:800}
+.A .sum .v{font-family:Mono;font-size:26px}
+.A .sum .v small{font-family:Heebo;font-size:13px;color:#1f4fa8;font-weight:800;margin-left:6px}
+.A .stamp{position:absolute;width:150px;height:150px;border:5px solid #e05f17;border-radius:50%;color:#e05f17;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);font-weight:900;opacity:.92;mix-blend-mode:multiply;box-shadow:inset 0 0 0 3px #f6f0e4,inset 0 0 0 6px #e05f17}
+.A .stamp b{font-size:24px;line-height:1}
+.A .stamp i{font-style:normal;font-family:Mono;font-size:13px;margin-top:6px}
+.A .hold{position:absolute;bottom:26px;left:22px;right:22px;height:72px;border-radius:14px;background:#1d1914;color:#f6f0e4;display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px;font-weight:900;overflow:hidden}
+.A .hold .fill{position:absolute;inset:0;width:38%;background:#e05f17}
+.A .hold span{position:relative}
+.A .hold em{position:relative;font-style:normal;font-size:13px;opacity:.8;font-weight:700}
+.A .chk{display:inline-flex;width:30px;height:30px;border:2.5px solid #1d1914;border-radius:6px;align-items:center;justify-content:center;font-size:18px}
+.A .chk.ok{background:#1d1914;color:#f6f0e4}
+.A .chk.miss{border-color:#c2331f;color:#c2331f}
+.A .sig{margin:14px 22px;height:110px;border:1.5px solid #1d1914;border-radius:8px;position:relative}
+.A .sig svg{position:absolute;inset:0}
+.A .photo{margin:12px 22px 0;height:120px;border-radius:8px;background:linear-gradient(160deg,#9b8e7a,#5e5446);position:relative;overflow:hidden}
+.A .rail{padding:12px 22px;display:flex;gap:6px}
+.A .rail div{flex:1;height:6px;border-radius:3px;background:#d6cbb8}
+.A .rail div.on{background:#1d1914}
+.A .rail div.now{background:#e05f17}
+
+/* ============ B — המשאית ============ */
+.B{background:#12100d;color:#f3ece1}
+.B .sb{color:#f3ece1}
+.B .top{padding:10px 22px 0}
+.B .site{font-size:13px;font-weight:800;letter-spacing:.14em;color:#f28a3e}
+.B h1{font-size:30px;font-weight:900;line-height:1.05;margin-top:4px}
+.B .truck{margin:18px 10px 0;height:200px;position:relative}
+.B .meta{display:flex;gap:8px;padding:0 22px;margin-top:6px}
+.B .pill{border:1.5px solid #3a332a;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;color:#cfc4b4}
+.B .pill.hot{border-color:#f26b1d;color:#f26b1d}
+.B .list{margin:14px 14px 0;background:#1d1914;border-radius:18px;padding:4px 16px}
+.B .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #2c261f}
+.B .it:last-child{border:0}
+.B .sw{width:14px;height:34px;border-radius:4px}
+.B .nm{flex:1;font-size:16px;font-weight:800}
+.B .nm small{display:block;font-size:12px;color:#9c917f;font-weight:600}
+.B .qq{font-family:Mono;font-size:22px}
+.B .pp{font-family:Mono;font-size:13px;color:#9c917f;width:70px;text-align:left}
+.B .cta{position:absolute;bottom:24px;left:14px;right:14px;height:74px;border-radius:20px;background:#f26b1d;color:#12100d;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-weight:900;font-size:21px}
+.B .cta .num{font-size:22px}
+.B .road{margin:10px 22px 0;height:120px;position:relative}
+.B .eta{font-family:Mono;font-size:64px;line-height:1;padding:0 22px;margin-top:8px;letter-spacing:-2px}
+.B .eta small{font-family:Heebo;font-size:16px;letter-spacing:0;color:#9c917f;font-weight:700}
+.B .row2{display:flex;gap:10px;padding:0 14px;margin-top:14px}
+.B .tile{flex:1;background:#1d1914;border-radius:16px;padding:14px}
+.B .tile b{display:block;font-size:12px;letter-spacing:.1em;color:#9c917f}
+.B .tile span{display:block;font-size:17px;font-weight:800;margin-top:4px}
+.B .share{margin:14px;border-radius:18px;border:1.5px dashed #f26b1d;padding:14px 16px;display:flex;align-items:center;gap:12px}
+
+/* ============ C — הקומה ============ */
+.C{background:#f3f1ec;color:#16202b}
+.C .sb{color:#16202b}
+.C .sec{position:absolute;top:44px;bottom:0;right:0;width:118px;border-left:1.5px solid #16202b;background:
+ repeating-linear-gradient(0deg,transparent 0 69px,#16202b 69px 70px)}
+.C .fln{position:absolute;right:8px;font-family:Mono;font-size:12px;color:#5a6672}
+.C .me{position:absolute;right:0;width:118px;height:70px;background:#f26b1d;color:#fff;display:flex;flex-direction:column;justify-content:center;padding-right:12px;font-weight:900}
+.C .me small{font-size:11px;font-weight:700;opacity:.9}
+.C .main{position:absolute;top:44px;bottom:0;left:0;right:118px;padding:16px 18px}
+.C h1{font-size:26px;font-weight:900;line-height:1.05}
+.C .sub{font-size:13px;color:#5a6672;font-weight:700;margin-top:6px}
+.C .card{background:#fff;border-radius:14px;margin-top:12px;padding:12px 14px;box-shadow:0 1px 0 #d8d3c8}
+.C .ln{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ece8e0;font-weight:800;font-size:15px}
+.C .ln:last-child{border:0}
+.C .ln .num{font-size:18px}
+.C .ln em{font-style:normal;font-size:12px;color:#2563c9;font-weight:800}
+.C .drop{margin-top:12px;font-size:12px;font-weight:800;letter-spacing:.1em;color:#5a6672}
+.C .opts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.C .opt{border:1.5px solid #c9c3b6;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.C .opt.on{border-color:#16202b;background:#16202b;color:#fff}
+.C .cta{position:absolute;bottom:22px;left:18px;right:18px;height:66px;border-radius:16px;background:#f26b1d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px}
+.C .tl{margin-top:14px;position:relative;padding-right:22px}
+.C .tl:before{content:"";position:absolute;right:6px;top:6px;bottom:6px;width:2px;background:#c9c3b6}
+.C .st{position:relative;padding:8px 0;font-weight:800;font-size:15px}
+.C .st:before{content:"";position:absolute;right:-21px;top:13px;width:12px;height:12px;border-radius:50%;background:#c9c3b6}
+.C .st.d:before{background:#16202b}
+.C .st.n:before{background:#f26b1d;box-shadow:0 0 0 6px rgba(242,107,29,.2)}
+.C .st small{display:block;font-size:12px;color:#5a6672;font-weight:700}
+.C .lift{position:absolute;width:20px;height:20px;border-radius:4px;background:#16202b;right:49px}
+</style></head><body>
+
+<!-- ======================= A ======================= -->
+<div class="row">
+ <div class="lab"><div class="k">כיוון A</div><h2>התעודה</h2>
+ <p>תעודת משלוח אמיתית, מנייר, שחיה בטלפון. הקבלן כותב בשחור. מה שהספק ממלא נכתב <b style="color:#1f4fa8">בכחול</b>. כל שלב נחתם בחותמת כתומה. זה אותו דף מהסל ועד החתימה באתר.</p>
+ <p>שליחה = החזקה שמטביעה חותמת. מחיר לא ידוע = "הספק ימלא", אף פעם לא ₪0.</p></div>
+
+ <div><div class="ph A"><div class="sb"><span class="num">06:41</span><span>●●● 5G</span></div>
+  <div class="paper">
+   <div class="hd"><div><h1>תעודת משלוח</h1><div class="sub">טיוטה · עוד לא נשלחה</div></div><div class="no">№ —<br>08.12.26</div></div>
+   <div class="to"><div><div class="fl">אל אתר</div><div class="fv">מגדל הרצליה</div></div><div><div class="fl">קומה · שער</div><div class="fv">4 · שער צפוני</div></div></div>
+   <div class="to"><div><div class="fl">מקבל באתר</div><div class="fv">יוסי · <span class="num" style="font-size:14px">052-...18</span></div></div><div><div class="fl">פריקה</div><div class="fv">מנוף · עד הקומה</div></div></div>
+   <div class="lines"><table>
+    <tr><td class="em">🌀</td><td>סיפון לכיור רחצה<div style="font-size:12px;color:#7a6d5b;font-weight:600">סיפון אמריקאי 1¼" לבן</div></td><td class="q">3</td><td class="p"><span class="tbd">הספק ימלא</span></td></tr>
+    <tr><td class="em">🧱</td><td>בלוק 20 ס״מ<div style="font-size:12px;color:#7a6d5b;font-weight:600">משטח אחד · 120 יח׳</div></td><td class="q">120</td><td class="p"><span class="tbd">הספק ימלא</span></td></tr>
+    <tr><td class="em">🚰</td><td>ברז לכיור<div style="font-size:12px;color:#7a6d5b;font-weight:600">ברזים וכיורים</div></td><td class="q">1</td><td class="p">₪ 289</td></tr>
+   </table></div>
+   <div class="sum"><span class="t">משלוח · יום-יומיים</span><span class="v">₪ 45</span></div>
+   <div class="sum" style="border-top:2px solid #1d1914"><span class="t">סה״כ ידוע עד עכשיו</span><span class="v">₪ 334<small>+ 2 שורות בהצעה</small></span></div>
+   <div class="hold"><div class="fill"></div><span>החזק כדי לשלוח</span><em>· הספק יחזיר מחיר</em></div>
+  </div></div><div class="cap">1 · הסל = טיוטת תעודה</div></div>
+
+ <div><div class="ph A"><div class="sb"><span class="num">07:25</span><span>●●● 5G</span></div>
+  <div class="paper">
+   <div class="hd"><div><h1>תעודת משלוח</h1><div class="sub blue">הספק אישר · ח.ש. חומרי בניין</div></div><div class="no">№ 24-0871<br>08.12.26</div></div>
+   <div class="rail"><div class="on"></div><div class="on"></div><div class="now"></div><div></div></div>
+   <div style="padding:0 22px;display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#6b5f50"><span>נשלחה</span><span>אושרה</span><span style="color:#e05f17">בדרך</span><span>נחתמה</span></div>
+   <div class="lines"><table>
+    <tr><td class="em">🌀</td><td>סיפון לכיור רחצה</td><td class="q">3</td><td class="p blue">₪ 96</td></tr>
+    <tr><td class="em">🧱</td><td>בלוק 20 ס״מ</td><td class="q">120</td><td class="p blue">₪ 1,140</td></tr>
+    <tr><td class="em">🚰</td><td>ברז לכיור</td><td class="q">1</td><td class="p">₪ 289</td></tr>
+   </table></div>
+   <div class="sum"><span class="t">משלוח + מנוף</span><span class="v blue">₪ 165</span></div>
+   <div class="sum" style="border-top:2px solid #1d1914"><span class="t">סה״כ כולל מע״מ</span><span class="v">₪ 1,690</span></div>
+   <div style="margin:6px 22px;padding:12px 14px;background:#ebe2d1;border-radius:10px;font-weight:800;font-size:15px;display:flex;justify-content:space-between"><span>🚚 מגיע</span><span class="num">09:40–10:10</span></div>
+   <div style="margin:0 22px;padding:12px 14px;border:1.5px dashed #1d1914;border-radius:10px;font-weight:800;font-size:14px">📲 לינק נשלח ליוסי (מקבל באתר)</div>
+   <div class="stamp" style="top:44px;left:30px"><b>אושר</b><i>07:22</i></div>
+  </div></div><div class="cap">2 · הספק מילא בכחול, ושעת ההגעה ידועה</div></div>
+
+ <div><div class="ph A"><div class="sb"><span class="num">09:52</span><span>●○○ LTE</span></div>
+  <div class="paper">
+   <div class="hd"><div><h1>קבלה באתר</h1><div class="sub">יוסי · קומה 4 · שער צפוני</div></div><div class="no">№ 24-0871</div></div>
+   <div class="photo"><div style="position:absolute;bottom:8px;right:10px;color:#fff;font-size:12px;font-weight:800">📍 מגדל הרצליה · 09:51</div></div>
+   <div class="lines"><table>
+    <tr><td class="em">🌀</td><td>סיפון לכיור רחצה</td><td class="q">3</td><td style="width:40px"><span class="chk ok">✓</span></td></tr>
+    <tr><td class="em">🧱</td><td>בלוק 20 ס״מ <div style="font-size:12px;color:#c2331f;font-weight:800">הגיעו 108 · חסרים 12</div></td><td class="q" style="color:#c2331f">108</td><td><span class="chk miss">!</span></td></tr>
+    <tr><td class="em">🚰</td><td>ברז לכיור</td><td class="q">1</td><td><span class="chk ok">✓</span></td></tr>
+   </table></div>
+   <div class="sig"><svg viewBox="0 0 320 110"><path d="M30 70c20-40 40-40 45-10s15 25 35-10 30-20 30 5 25 10 45-25 30 0 40 20 30-10 50-5" fill="none" stroke="#1d1914" stroke-width="3" stroke-linecap="round"/></svg><div style="position:absolute;bottom:6px;right:10px;font-size:11px;color:#8a7c69;font-weight:800">חתימת המקבל</div></div>
+   <div class="stamp" style="bottom:20px;left:24px;width:136px;height:136px"><b>נחתם</b><i>09:52 · חסר 12</i></div>
+  </div></div><div class="cap">3 · תמונה, ספירה, חתימה. החוסר נרשם לתביעה</div></div>
+</div>
+
+<!-- ======================= B ======================= -->
+<div class="row">
+ <div class="lab"><div class="k">כיוון B</div><h2>המשאית</h2>
+ <p>הסל הוא ארגז המשאית. כל מוצר נכנס אליו כמשטח או כקרטון, והאפליקציה מסיקה ממה שבארגז איזה רכב צריך (טנדר או משאית מנוף) וכמה זה ישקול. אחרי השליחה המשאית יוצאת לדרך, ושעת ההגעה היא הגיבור של המסך.</p></div>
+
+ <div><div class="ph B"><div class="sb"><span class="num">06:41</span><span>●●● 5G</span></div>
+  <div class="top"><div class="site">מגדל הרצליה · קומה 4</div><h1>3 פריטים בארגז</h1></div>
+  <svg class="truck" viewBox="0 0 370 200" width="370" height="200">
+   <defs><linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2a241d"/><stop offset="1" stop-color="#1a1612"/></linearGradient></defs>
+   <rect x="16" y="168" width="338" height="2" fill="#3a332a"/>
+   <!-- bed -->
+   <rect x="20" y="70" width="250" height="86" rx="6" fill="url(#bg)" stroke="#4a4136" stroke-width="2"/>
+   <rect x="34" y="96" width="74" height="58" rx="3" fill="#c9b79a"/><rect x="34" y="96" width="74" height="10" fill="#a8946f"/>
+   <text x="71" y="134" font-size="13" font-weight="900" text-anchor="middle" fill="#3b2f1f" font-family="Heebo">בלוק ×120</text>
+   <rect x="116" y="124" width="40" height="30" rx="3" fill="#f26b1d"/><text x="136" y="144" font-size="11" font-weight="900" text-anchor="middle" fill="#12100d" font-family="Heebo">סיפון×3</text>
+   <rect x="162" y="132" width="26" height="22" rx="3" fill="#5aa9e6"/>
+   <rect x="196" y="100" width="66" height="54" rx="4" fill="none" stroke="#3a332a" stroke-dasharray="5 4"/><text x="229" y="131" font-size="11" font-weight="800" text-anchor="middle" fill="#6d6253" font-family="Heebo">מקום פנוי</text>
+   <!-- crane -->
+   <rect x="262" y="30" width="8" height="42" fill="#f26b1d"/><path d="M266 32 L210 20" stroke="#f26b1d" stroke-width="6" stroke-linecap="round"/><path d="M212 21 v26" stroke="#9c917f" stroke-width="2"/>
+   <!-- cab -->
+   <path d="M276 88 h46 l26 30 v38 h-72z" fill="#2a241d" stroke="#4a4136" stroke-width="2"/><rect x="290" y="96" width="30" height="22" rx="3" fill="#3d5a73"/>
+   <circle cx="70" cy="160" r="17" fill="#0b0a08" stroke="#4a4136" stroke-width="5"/><circle cx="200" cy="160" r="17" fill="#0b0a08" stroke="#4a4136" stroke-width="5"/><circle cx="314" cy="160" r="17" fill="#0b0a08" stroke="#4a4136" stroke-width="5"/>
+  </svg>
+  <div class="meta"><span class="pill hot">משאית מנוף · נדרש</span><span class="pill">~1.6 טון</span><span class="pill">יום-יומיים</span></div>
+  <div class="list">
+   <div class="it"><div class="sw" style="background:#c9b79a"></div><div class="nm">בלוק 20 ס״מ<small>משטח אחד</small></div><div class="qq num">120</div><div class="pp">בהצעה</div></div>
+   <div class="it"><div class="sw" style="background:#f26b1d"></div><div class="nm">סיפון לכיור רחצה<small>1¼" לבן</small></div><div class="qq num">3</div><div class="pp">בהצעה</div></div>
+   <div class="it"><div class="sw" style="background:#5aa9e6"></div><div class="nm">ברז לכיור<small>ברזים וכיורים</small></div><div class="qq num">1</div><div class="pp">₪289</div></div>
+  </div>
+  <div class="cta"><span>שלח לספק להצעה</span><span class="num">₪334+</span></div>
+ </div><div class="cap">1 · הארגז מתמלא, והרכב נבחר לבד</div></div>
+
+ <div><div class="ph B"><div class="sb"><span class="num">09:18</span><span>●●● 5G</span></div>
+  <div class="top"><div class="site">הזמנה 24-0871 · בדרך</div></div>
+  <div class="eta num">22<small> דק׳ · מגיע 09:40</small></div>
+  <svg class="road" viewBox="0 0 346 120" width="346" height="120">
+   <path d="M10 90 C 90 90, 110 30, 190 40 S 300 80, 336 30" fill="none" stroke="#3a332a" stroke-width="10" stroke-linecap="round"/>
+   <path d="M10 90 C 90 90, 110 30, 190 40" fill="none" stroke="#f26b1d" stroke-width="10" stroke-linecap="round"/>
+   <circle cx="190" cy="40" r="13" fill="#f26b1d"/><text x="190" y="45" text-anchor="middle" font-size="13">🚚</text>
+   <rect x="322" y="10" width="22" height="22" rx="4" fill="#f3ece1"/><text x="333" y="26" text-anchor="middle" font-size="12">🏗</text>
+  </svg>
+  <div class="row2"><div class="tile"><b>נהג</b><span>מוחמד · מנוף 12 מ׳</span></div><div class="tile"><b>שער</b><span>צפוני · רח׳ המדע</span></div></div>
+  <div class="row2"><div class="tile"><b>סה״כ סופי</b><span class="num">₪1,690</span></div><div class="tile"><b>מקבל</b><span>יוסי · פתח לינק</span></div></div>
+  <div class="share"><span style="font-size:26px">📲</span><div style="font-weight:800;font-size:15px">הלינק אצל יוסי<br><span style="font-size:12px;color:#9c917f">הוא יקבל, יספור ויחתום, גם בלי האפליקציה</span></div></div>
+ </div><div class="cap">2 · זמן ההגעה הוא הגיבור</div></div>
+
+ <div><div class="ph B"><div class="sb"><span class="num">09:52</span><span>●○○ LTE</span></div>
+  <div class="top"><div class="site">קבלה · קומה 4</div><h1>מה ירד מהמשאית?</h1></div>
+  <div class="list" style="margin-top:16px">
+   <div class="it"><div class="sw" style="background:#c9b79a"></div><div class="nm">בלוק 20 ס״מ<small style="color:#ff7a5c">הוזמנו 120</small></div><div style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;border-radius:12px;background:#2c261f;display:grid;place-items:center;font-size:22px">−</span><span class="qq num" style="color:#ff7a5c">108</span><span style="width:40px;height:40px;border-radius:12px;background:#2c261f;display:grid;place-items:center;font-size:22px">+</span></div></div>
+   <div class="it"><div class="sw" style="background:#f26b1d"></div><div class="nm">סיפון לכיור רחצה</div><div class="qq num" style="color:#5ad28a">3 ✓</div></div>
+   <div class="it"><div class="sw" style="background:#5aa9e6"></div><div class="nm">ברז לכיור</div><div class="qq num" style="color:#5ad28a">1 ✓</div></div>
+  </div>
+  <div class="row2"><div class="tile" style="height:120px;background:linear-gradient(160deg,#5e5446,#2d271f);position:relative"><b>📷 איפה הונח</b><span style="position:absolute;bottom:10px;font-size:12px;color:#cfc4b4">ליד המעלית · 09:51</span></div><div class="tile" style="height:120px"><b>✍ חתימה</b><svg viewBox="0 0 140 70" width="140" height="70"><path d="M10 50c12-30 25-30 28-6s10 18 22-8 18-14 18 4 16 6 28-18" fill="none" stroke="#f3ece1" stroke-width="3" stroke-linecap="round"/></svg></div></div>
+  <div class="cta" style="background:#f3ece1"><span>אשר קבלה · חסר 12</span><span>←</span></div>
+ </div><div class="cap">3 · סופרים מול מה שהוזמן</div></div>
+</div>
+
+<!-- ======================= C ======================= -->
+<div class="row">
+ <div class="lab"><div class="k">כיוון C</div><h2>הקומה</h2>
+ <p>האתר הוא הגיבור: חתך של הבניין בצד המסך, והקומה שלך דולקת. ההזמנה "עולה" בבניין, מהשער, דרך המנוף, ועד הקומה. השלבים מסודרים לאורך גובה הבניין. השפה החזותית היא של שרטוט, שקט ומדויק.</p></div>
+
+ <div><div class="ph C"><div class="sb"><span class="num">06:41</span><span>●●● 5G</span></div>
+  <div class="sec"><div class="fln" style="top:20px">7</div><div class="fln" style="top:90px">6</div><div class="fln" style="top:160px">5</div><div class="me" style="top:210px">קומה 4<small>אתה כאן</small></div><div class="fln" style="top:300px">3</div><div class="fln" style="top:370px">2</div><div class="fln" style="top:440px">1</div><div class="fln" style="top:510px">ק</div><div class="lift" style="top:520px"></div></div>
+  <div class="main"><h1>אל קומה 4</h1><div class="sub">מגדל הרצליה · שער צפוני</div>
+   <div class="card"><div class="ln"><span>🌀 סיפון לכיור ×3</span><em>בהצעה</em></div><div class="ln"><span>🧱 בלוק 20 ×120</span><em>בהצעה</em></div><div class="ln"><span>🚰 ברז לכיור ×1</span><span class="num">₪289</span></div></div>
+   <div class="drop">איך זה עולה</div>
+   <div class="opts"><div class="opt on"><span>מנוף עד הקומה</span><span class="num">₪120</span></div><div class="opt"><span>פריקה בשער</span><span class="num">₪45</span></div><div class="opt"><span>איסוף עצמי</span><span>חינם</span></div></div>
+  </div>
+  <div class="cta">שלח לספק · ₪409+</div>
+ </div><div class="cap">1 · היעד הוא קומה, לא כתובת</div></div>
+
+ <div><div class="ph C"><div class="sb"><span class="num">09:18</span><span>●●● 5G</span></div>
+  <div class="sec"><div class="fln" style="top:20px">7</div><div class="fln" style="top:90px">6</div><div class="fln" style="top:160px">5</div><div class="me" style="top:210px;background:#16202b">קומה 4<small>יעד</small></div><div class="fln" style="top:300px">3</div><div class="fln" style="top:370px">2</div><div class="fln" style="top:440px">1</div><div class="me" style="top:490px;height:60px">🚚 בדרך<small>22 דק׳</small></div></div>
+  <div class="main"><h1>הזמנה 24-0871</h1><div class="sub">ח.ש. חומרי בניין · סה״כ ₪1,690</div>
+   <div class="tl">
+    <div class="st d">נשלחה<small>06:43</small></div>
+    <div class="st d">הספק אישר מחירים<small>07:22 · ₪1,690</small></div>
+    <div class="st n">בדרך לשער הצפוני<small>מגיע 09:40 · מוחמד</small></div>
+    <div class="st">מנוף לקומה 4</div>
+    <div class="st">קבלה וחתימה<small>יוסי · קיבל לינק</small></div>
+   </div>
+  </div>
+ </div><div class="cap">2 · השלבים בגובה הבניין</div></div>
+
+ <div><div class="ph C"><div class="sb"><span class="num">09:52</span><span>●○○ LTE</span></div>
+  <div class="sec"><div class="fln" style="top:20px">7</div><div class="fln" style="top:90px">6</div><div class="fln" style="top:160px">5</div><div class="me" style="top:210px;background:#1f9d57">קומה 4<small>הגיע</small></div><div class="fln" style="top:300px">3</div></div>
+  <div class="main"><h1>קבלה</h1><div class="sub">סמן מה הגיע</div>
+   <div class="card"><div class="ln"><span>🌀 סיפון ×3</span><span style="color:#1f9d57">✓</span></div><div class="ln"><span>🧱 בלוק ×120</span><span style="color:#ce3a32">108 · חסר 12</span></div><div class="ln"><span>🚰 ברז ×1</span><span style="color:#1f9d57">✓</span></div></div>
+   <div class="card" style="height:110px;background:linear-gradient(160deg,#9aa3ab,#5d6670)"></div>
+   <div class="card" style="height:90px"><svg viewBox="0 0 200 60" width="200" height="60"><path d="M10 40c12-26 25-26 28-6s10 16 22-8 18-12 18 4 16 6 28-18" fill="none" stroke="#16202b" stroke-width="3" stroke-linecap="round"/></svg></div>
+  </div>
+  <div class="cta" style="background:#16202b">חתום וסגור</div>
+ </div><div class="cap">3 · הקומה נצבעת בירוק</div></div>
+</div>
+</body></html>

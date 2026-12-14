@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:3060,height:1000},deviceScaleFactor:1});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:8844/touch.html');await p.waitForFunction('window.done===true',null,{timeout:20000});await p.waitForTimeout(600);
+await p.screenshot({path:__dirname+'/touch_full.png',fullPage:true});
+const rows=await p.$$('.row');for(let i=0;i<rows.length;i++)await rows[i].screenshot({path:__dirname+'/touch_r'+i+'.png'});
+const og=await p.$('#ogBig');await og.screenshot({path:__dirname+'/og_card.png'});
+const html=await p.evaluate(()=>{const css=[...document.querySelectorAll('style')].map(x=>x.outerHTML).join('');const defs=document.querySelector('body>svg').outerHTML;const el=document.getElementById('pdf').cloneNode(true);el.style.boxShadow='none';el.style.borderRadius='0';return '<!doctype html><html dir=rtl lang=he><head><meta charset=utf-8>'+css+'<style>@page{size:148mm 210mm;margin:0}body{padding:0!important;margin:0;width:auto!important;background:#f7f2e7!important}</style></head><body>'+defs+el.outerHTML+'</body></html>'});
+const q=await b.newPage();await q.goto('http://127.0.0.1:8844/touch.html');await q.setContent(html.replace('<head>','<head><base href="http://127.0.0.1:8844/">'));await q.waitForTimeout(800);
+await q.pdf({path:__dirname+'/teuda-24-0871.pdf',width:'148mm',height:'210mm',printBackground:true});
+console.log(errs.join('|')||'ok');await b.close()})();

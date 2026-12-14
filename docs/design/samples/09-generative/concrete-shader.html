@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0}</style></head><body><canvas id="c" width="900" height="500"></canvas>
+<script id="fs" type="x-shader/x-fragment">precision highp float;uniform vec2 R;uniform float T;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int k=0;k<6;k++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
+void main(){vec2 uv=gl_FragCoord.xy/R;vec2 p=uv*vec2(R.x/R.y,1.)*6.;
+float c=fbm(p)*.55+fbm(p*4.+3.)*.25;vec3 col=mix(vec3(.55,.53,.5),vec3(.82,.8,.76),c);
+float pores=smoothstep(.72,.75,n(p*18.));col-=pores*.12;
+float sweep=smoothstep(.0,.9,1.-abs(uv.y-.5-.25*sin(uv.x*3.+T))*3.);col=mix(col,vec3(.949,.42,.114),sweep*.55);
+gl_FragColor=vec4(col,1.);}</script>
+<script>const c=document.getElementById('c'),g=c.getContext('webgl',{preserveDrawingBuffer:true});
+const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw g.getShaderInfoLog(x);return x};
+const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,document.getElementById('fs').textContent));g.linkProgram(pr);g.useProgram(pr);
+const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const l=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);
+g.uniform2f(g.getUniformLocation(pr,'R'),900,500);g.uniform1f(g.getUniformLocation(pr,'T'),1.2);g.drawArrays(g.TRIANGLE_STRIP,0,4);window.done=1;</script></body></html>

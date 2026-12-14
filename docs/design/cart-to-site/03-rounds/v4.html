@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Heebo;src:url(Heebo.ttf);font-weight:100 900}
+@font-face{font-family:Mono;src:url(Mono.ttf)}
+:root{
+ --paper:#f7f2e7;--well:#efe8dc;--ink:#1c1813;--muted:#5c5246;--rule:#cfc2ab;--edge:#8c7d68;
+ --brand:#e2621a;--brandInk:#b8480b;--brandWash:#fde9db;
+ --sup:#1d4aa0;--ok:#0f6b3a;--warn:#8a5a00;--warnWash:#fff1c9;--bad:#b42a1c;--desk:#2b251e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Heebo;background:#e4ded4;padding:40px;display:flex;flex-direction:column;gap:50px;color:var(--ink)}
+.row{display:flex;gap:34px;align-items:flex-start}
+.ph{width:390px;height:844px;flex:none;position:relative;overflow:hidden;border-radius:46px;background:var(--desk);box-shadow:0 30px 60px -20px rgba(40,25,10,.45),0 0 0 10px #15120e}
+.cap{font-size:15px;color:#4a4137;text-align:center;margin-top:16px;font-weight:700;width:390px}
+.num{font-family:Mono;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.sb{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:15px;font-weight:700;color:#efe6d8}
+.sheet{position:absolute;top:54px;left:12px;right:12px;bottom:0;background:var(--paper);border-radius:10px 10px 0 0;display:flex;flex-direction:column}
+.hd{padding:16px 20px 11px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid var(--ink)}
+.hd h1{white-space:nowrap;font-size:27px;font-weight:900;letter-spacing:-.4px;line-height:1}
+.state{font-size:14px;font-weight:800;margin-top:7px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.state .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.idb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.no{font-family:Mono;font-size:14px;color:var(--muted)}
+.seal{border:2.5px solid currentColor;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:900;transform:rotate(-4deg)}
+.body{flex:1;overflow:hidden;padding:0 20px}
+.sec{font-size:13px;font-weight:900;color:var(--muted);letter-spacing:.04em;margin:12px 0 4px}
+.fl{font-size:13px;font-weight:800;color:var(--muted)}
+.fv{font-size:16px;font-weight:800;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;grid-template-columns:1fr 1fr;border-bottom:1.5px solid var(--ink)}
+.grid>div{padding:9px 0;position:relative;min-height:56px;padding-left:22px!important}
+.grid>div:nth-child(odd){padding-left:12px;border-left:1px solid var(--rule)}
+.grid>div:nth-child(even){padding-right:12px}
+.grid>div:nth-child(n+3){border-top:1px solid var(--rule)}
+.chev{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--muted);font-weight:900}
+.grid>div:nth-child(even) .chev{left:0}
+.ln{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1.5px dashed var(--rule);min-height:60px}
+.ln .em{font-size:23px;width:30px;text-align:center}
+.ln .nm{flex:1;font-size:16px;font-weight:800;line-height:1.15}
+.ln .nm small{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:2px}
+.ln .q{font-family:Mono;font-size:20px;min-width:42px;text-align:center}
+.ln .p{font-family:Mono;font-size:16px;min-width:84px;text-align:left}
+.sup{color:var(--sup)}
+.tbd{font-family:Heebo;font-size:13px;font-weight:800;color:var(--warn);border:1.5px dashed var(--warn);background:var(--warnWash);padding:4px 8px;border-radius:6px;white-space:nowrap}
+.dock{padding:12px 20px 28px;border-top:2.5px solid var(--ink);background:var(--paper)}
+.tot{display:flex;justify-content:space-between;align-items:baseline}
+.tot .t{font-size:16px;font-weight:900}
+.tot .v{font-family:Mono;font-size:28px}
+.tot2{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:var(--muted);margin-top:2px}
+.cta{margin-top:12px;height:62px;border-radius:16px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:900;position:relative;overflow:hidden}
+.cta .fill{position:absolute;inset:0 0 0 auto;width:0;background:rgba(0,0,0,.28)}
+.cta span{position:relative}
+.cta.half{margin-top:0;flex:1}
+.ghost{height:62px;border-radius:16px;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;padding:0 16px;white-space:nowrap}
+.pair{display:flex;gap:10px;margin-top:12px}
+.hint{text-wrap:balance;text-align:center;font-size:13px;font-weight:700;color:var(--muted);margin-top:8px}
+.well{background:var(--well);border-radius:12px;padding:10px 12px;margin-top:10px}
+.well .r{display:flex;justify-content:space-between;font-size:15px;font-weight:800;padding:3px 0}
+.well .r small{font-size:13px;color:var(--muted)}
+/* inputs */
+.sw{display:flex;background:var(--well);border-radius:14px;padding:4px;margin-top:12px}
+.sw div{flex:1;height:50px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:var(--muted)}
+.sw div.on{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--edge),0 0 0 1.5px var(--ink)}
+.field{display:flex;align-items:center;justify-content:space-between;min-height:58px;border-bottom:1.5px solid var(--rule);gap:10px}
+.field .fv{font-size:17px}
+.field .ed{font-size:14px;font-weight:900;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:48px;display:flex;align-items:center}
+.opts{display:flex;gap:8px;margin-top:6px}
+.opt{flex:1;min-height:56px;border:2px solid var(--edge);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:transparent;position:relative}
+.opt small{font-family:Mono;font-size:13px;color:var(--muted)}
+.opt.on{border-color:var(--brand);background:var(--brandWash);box-shadow:inset 0 0 0 1px var(--brand)}
+.opt.on:after{content:"✓";position:absolute;top:50%;right:9px;transform:translateY(-50%);font-size:17px;font-weight:900;color:var(--brandInk)}
+/* eta */
+.eta b{font-size:64px;font-weight:900;line-height:.95;letter-spacing:-1px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:block}
+.est{font-size:12px;font-weight:900;color:var(--muted);border:1.5px solid var(--muted);border-radius:6px;padding:0 6px}
+.route{height:62px;margin-top:8px;position:relative}
+.tl{position:relative;padding:2px 26px 0 0;margin-top:4px}
+.tl:before{content:"";position:absolute;right:8px;top:14px;bottom:16px;width:2.5px;background:var(--rule)}
+.st{position:relative;padding:5px 0;font-weight:800;font-size:15px;display:flex;justify-content:space-between}
+.st:before{content:"";position:absolute;right:-24px;top:9px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:2.5px solid var(--edge)}
+.st.d:before{background:var(--ink);border-color:var(--ink)}
+.st.n:before{background:var(--brand);border-color:var(--brand);box-shadow:0 0 0 6px rgba(226,98,26,.22)}
+.st .num{font-size:14px;color:var(--muted)}
+.st.f{color:var(--muted)}
+.link{margin-top:10px;border:2px solid var(--edge);border-radius:12px;padding:10px 12px}
+.link b{font-size:15px}
+.link small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.link .acts{display:flex;gap:8px;margin-top:8px}
+.btn2{flex:1;min-height:48px;border-radius:10px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+/* receipt */
+.chrome{position:absolute;top:46px;left:0;right:0;height:40px;background:#3a332a;display:flex;align-items:center;justify-content:center}
+.chrome div{background:#524a3f;color:#e9e0d1;border-radius:9px;height:28px;width:300px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700}
+.from{font-size:13px;font-weight:800;color:var(--muted);padding:8px 20px 0}
+.allok{margin-top:10px;min-height:56px;border-radius:14px;border:2.5px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:17px}
+.step{display:flex;align-items:center;gap:6px}
+.step i{font-style:normal;width:50px;height:50px;border-radius:12px;border:2px solid var(--edge);display:grid;place-items:center;font-size:24px;font-weight:900}
+.step .num{font-size:22px;min-width:46px;text-align:center}
+.chips{display:flex;gap:6px;padding:0 0 10px 0}
+.chips div{min-height:48px;padding:0 12px;border-radius:10px;border:2px solid var(--edge);display:flex;align-items:center;font-weight:800;font-size:14px}
+.chips div.on{border-color:var(--bad);color:var(--bad);background:#fbe9e5}
+.chips div.cam{border-style:dashed}
+.off{display:flex;align-items:center;gap:8px;background:var(--warnWash);border:1.5px solid #b98a12;color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;margin-top:10px}
+.photo{height:92px;border-radius:12px;position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.6)),repeating-linear-gradient(90deg,#b9a98d 0 54px,#a8977a 54px 56px),linear-gradient(#8f8370,#6d6352)}
+.photo:after{content:"";position:absolute;left:24px;right:140px;top:18px;height:44px;background:repeating-linear-gradient(0deg,#cbbda3 0 14px,#a69779 14px 16px);border-radius:3px;box-shadow:0 8px 14px rgba(0,0,0,.35)}
+.photo .ov{position:absolute;bottom:7px;right:10px;left:10px;color:#fff;font-size:12px;font-weight:800;display:flex;justify-content:space-between;z-index:2}
+.sigs{display:flex;gap:8px;margin-top:10px}
+.sigs div{flex:1;border:2px solid var(--edge);border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;min-height:56px}
+.sigs div b{display:block;font-size:15px}
+.choice{display:flex;gap:8px;margin-top:6px}
+.choice div{flex:1;min-height:66px;border:2px solid var(--edge);border-radius:12px;padding:8px 10px;font-weight:900;font-size:16px;position:relative}
+.choice div small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.choice div .num{font-size:15px}
+.choice div.on{border-color:var(--brand);background:var(--brandWash);box-shadow:inset 0 0 0 1px var(--brand)}
+.choice div.on:after{content:"✓";position:absolute;top:8px;left:10px;font-size:17px;font-weight:900;color:var(--brandInk)}
+.follow{margin-top:10px;border:2px dashed var(--warn);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;color:var(--warn)}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:var(--warn);background:var(--warnWash);border-radius:999px;padding:3px 10px}
+.lab{width:300px;flex:none;padding-top:20px}
+.lab h2{font-size:38px;font-weight:900;line-height:1}
+.lab p{font-size:16px;line-height:1.55;margin-top:12px;color:#3b342c}
+.lab .k{font-size:13px;letter-spacing:.12em;color:#7d7266;font-weight:800}
+.key{display:flex;gap:8px;align-items:center;margin-top:9px;font-size:14px;font-weight:700}
+.key i{width:18px;height:18px;border-radius:4px;display:inline-block}
+</style></head><body>
+
+<div class="row">
+ <div class="lab"><div class="k">סבב 4 · נעול</div><h2>תעודת משלוח</h2>
+  <p>דף אחד מהסל ועד החתימה. כל צבע אומר דבר אחד בלבד:</p>
+  <div class="key"><i style="background:#1c1813"></i>מה שהקבלן כתב</div>
+  <div class="key"><i style="background:#1d4aa0"></i>מה שהספק כתב (רק ערכים)</div>
+  <div class="key"><i style="background:#e2621a"></i>הפעולה הבאה · בחירה</div>
+  <div class="key"><i style="background:#0f6b3a"></i>תקין · נחתם בלי פערים</div>
+  <div class="key"><i style="background:#e0a10f"></i>ממתין · בטיפול</div>
+  <div class="key"><i style="background:#b42a1c"></i>חוסר · זיכוי</div>
+ </div>
+
+ <!-- 1 -->
+ <div><div class="ph"><div class="sb"><span class="num">06:41</span><span>5G</span></div>
+ <div class="sheet">
+  <div class="hd"><div><h1>תעודת משלוח</h1><div class="state"><span class="dot"></span>טיוטה · עוד לא נשלחה</div></div><div class="idb"><span class="no">№ —</span></div></div>
+  <div class="body">
+   <div class="grid">
+    <div><div class="fl">אתר</div><div class="fv">מגדל הרצליה</div><span class="chev">‹</span></div>
+    <div><div class="fl">קומה · שער</div><div class="fv">4 · צפוני</div><span class="chev">‹</span></div>
+    <div><div class="fl">מקבל באתר</div><div class="fv">יוסי כהן</div><div class="num" style="font-size:12px;color:var(--muted);text-align:right">052-741-2218</div><span class="chev">‹</span></div>
+    <div><div class="fl">משלוח</div><div class="fv">יום-יומיים</div><span class="chev">‹</span></div>
+   </div>
+   <div class="ln"><span class="em">🌀</span><div class="nm">סיפון לכיור רחצה<small>1¼" · לבן</small></div><span class="q">3</span><span class="p"><span class="tbd">הספק ימלא</span></span></div>
+   <div class="ln"><span class="em">🧱</span><div class="nm">בלוק 20 ס״מ<small>משטח אחד · 120 יח׳</small></div><span class="q">120</span><span class="p"><span class="tbd">הספק ימלא</span></span></div>
+   <div class="ln"><span class="em">🚰</span><div class="nm">ברז לכיור</div><span class="q">1</span><span class="p">₪289</span></div>
+   <div class="ln"><span class="em">🏗️</span><div class="nm">מנוף לקומה 4</div><span class="q"></span><span class="p"><span class="tbd">הספק ימלא</span></span></div>
+   <div class="ln" style="border:0"><span class="em">📦</span><div class="nm">משלוח · יום-יומיים</div><span class="p">₪45</span></div>
+  </div>
+  <div class="dock">
+   <div class="tot"><span class="t">ידוע עד עכשיו</span><span class="v num">₪334</span></div>
+   <div class="tot2"><span>+ 3 שורות שהספק ימלא</span><span>כולל מע״מ 18%</span></div>
+   <div class="cta"><span>החזק לשליחה לספק</span></div>
+   <div class="hint">או הקש לשליחה עם מסך אישור · משלמים רק אחרי אישור</div>
+  </div>
+ </div></div><div class="cap">1 · הסל הוא טיוטת תעודה. מה שלא ידוע, כתוב שלא ידוע</div></div>
+
+ <!-- 2 -->
+ <div><div class="ph"><div class="sb"><span class="num">06:42</span><span>5G</span></div>
+ <div class="sheet">
+  <div class="hd"><div><h1>תעודת משלוח</h1><div class="state"><span class="dot"></span>יעד · מולא מהפרויקט</div></div><div class="idb"><span class="no">№ —</span></div></div>
+  <div class="body">
+   <div class="sw"><div class="on">משלוח לאתר</div><div>איסוף עצמי</div></div>
+   <div class="field"><div><div class="fl">אתר</div><div class="fv">מגדל הרצליה · רח׳ הנדיב 12</div></div><span class="ed">שנה</span></div>
+   <div class="field"><div><div class="fl">קומה · שער</div><div class="fv">קומה 4 · שער צפוני</div></div><span class="ed">שנה</span></div>
+   <div class="field"><div><div class="fl">מקבל באתר · יקבל לינק</div><div class="fv">יוסי כהן · <span class="num">052-741-2218</span></div></div><span class="ed">שנה</span></div>
+   <div class="sec">איך פורקים</div>
+   <div class="opts"><div class="opt on">מנוף</div><div class="opt">מלגזה</div><div class="opt">ידני</div></div>
+   <div class="sec">מתי</div>
+   <div class="opts"><div class="opt">תוך 4 שעות<small>₪120</small></div><div class="opt on">יום-יומיים<small>₪45</small></div></div>
+   <div class="field" style="margin-top:6px"><div><div class="fl">הערה לנהג</div><div class="fv">כניסה מרח׳ המדע, מנוף ליד המעלית</div></div><span class="ed">שנה</span></div><div class="well" style="font-size:14px;font-weight:700;color:var(--muted)">המנוף יתומחר ע״י הספק, ויופיע לפני שתאשר.</div>
+  </div>
+  <div class="dock"><div class="cta" style="margin-top:0"><span>שמור בתעודה</span></div></div>
+ </div></div><div class="cap">2 · היעד הוא שדות, לא חלון קופץ. איסוף עצמי מסתיר את כולם</div></div>
+
+ <!-- 3 -->
+ <div><div class="ph"><div class="sb"><span class="num">07:22</span><span>5G</span></div>
+ <div class="sheet">
+  <div class="hd"><div><h1>תעודת משלוח</h1><div class="state" style="color:var(--brandInk)"><span class="dot"></span>הספק מילא · מחכה לאישור שלך</div></div><div class="idb"><span class="no">№ 24-0871</span><span class="seal sup">הצעה</span></div></div>
+  <div class="body">
+   <div class="ln"><span class="em">🌀</span><div class="nm">סיפון לכיור רחצה<small class="sup num" style="text-align:right">₪32 × 3</small></div><span class="q">3</span><span class="p sup">₪96</span></div>
+   <div class="ln"><span class="em">🧱</span><div class="nm">בלוק 20 ס״מ<small class="sup num" style="text-align:right">₪9.50 × 120</small></div><span class="q">120</span><span class="p sup">₪1,140</span></div>
+   <div class="ln"><span class="em">🚰</span><div class="nm">ברז לכיור</div><span class="q">1</span><span class="p">₪289</span></div>
+   <div class="ln"><span class="em">🏗️</span><div class="nm">מנוף לקומה 4</div><span class="q"></span><span class="p sup">₪120</span></div>
+   <div class="ln" style="border:0"><span class="em">📦</span><div class="nm">משלוח · יום-יומיים</div><span class="p">₪45</span></div>
+   <div class="well"><div class="r"><span>הספק תמחר 3 שורות</span><span class="num sup">+₪1,356</span></div><div class="r"><small>ח.ש. חומרי בניין · שום שורה לא נוספה</small></div></div>
+  </div>
+  <div class="dock">
+   <div class="tot"><span class="t">סה״כ לאישור</span><span class="v num">₪1,690</span></div>
+   <div class="tot2"><span>אשראי ספק · שוטף +30</span><span>כולל מע״מ 18%</span></div>
+   <div class="pair"><div class="cta half"><span>אשר ₪1,690</span></div><div class="ghost">בקש שינוי</div></div>
+   <div class="hint">בלי אישור שלך המשאית לא יוצאת</div>
+  </div>
+ </div></div><div class="cap">3 · רק הספק כותב בכחול. אישור או בקשת שינוי, שניהם גלויים</div></div>
+</div>
+
+<div class="row">
+ <div class="lab"><div class="k">סבב 4 · המשך</div><h2>בדרך, וקבלה</h2>
+  <p>הקבלה נעשית בצד של יוסי, שפותח את הלינק בדפדפן ולא צריך אפליקציה. הכל נשמר במכשיר עם שעה ומיקום, ונשלח כשחוזרת קליטה.</p>
+  <p>חוסר לא סוגר את ההזמנה. הוא פותח השלמה גלויה או זיכוי, והסכום מתעדכן לפי הבחירה.</p></div>
+
+ <!-- 4 -->
+ <div><div class="ph"><div class="sb"><span class="num">09:18</span><span>5G</span></div>
+ <div class="sheet">
+  <div class="hd"><div><h1>תעודת משלוח</h1><div class="state" style="color:var(--brandInk)"><span class="dot"></span>בדרך לאתר</div></div><div class="idb"><span class="no">№ 24-0871</span><span class="seal" style="color:var(--ok)">אושרה ₪1,690</span></div></div>
+  <div class="body">
+   <div class="eta" style="margin-top:12px"><div class="fl">מגיע לשער הצפוני</div><b>09:40</b><div style="font-size:15px;font-weight:800;margin-top:4px"><span class="est">משוער</span> עוד 22 דק׳ · לפי זמן היציאה</div></div>
+   <svg class="route" viewBox="0 0 346 62" width="346" height="62">
+    <line x1="14" y1="34" x2="332" y2="34" stroke="#cfc2ab" stroke-width="6" stroke-linecap="round"/>
+    <line x1="160" y1="34" x2="332" y2="34" stroke="#e2621a" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="332" cy="34" r="7" fill="#1c1813"/><text x="332" y="58" font-size="13" font-weight="800" text-anchor="middle" fill="#5c5246" font-family="Heebo">ח.ש.</text>
+    <rect x="140" y="18" width="40" height="32" rx="8" fill="#e2621a"/><text x="160" y="40" font-size="17" text-anchor="middle">🚚</text>
+    <rect x="2" y="22" width="24" height="24" rx="5" fill="#1c1813"/><text x="14" y="39" font-size="12" text-anchor="middle" fill="#fff" font-weight="900" font-family="Heebo">4</text><text x="14" y="60" font-size="13" font-weight="800" text-anchor="middle" fill="#5c5246" font-family="Heebo">אתר</text>
+   </svg>
+   <div class="tl">
+    <div class="st d"><span>נשלחה לספק</span><span class="num">06:43</span></div>
+    <div class="st d"><span>הספק תמחר</span><span class="num">07:22</span></div>
+    <div class="st d"><span>אישרת ₪1,690</span><span class="num">07:25</span></div>
+    <div class="st d"><span>הועמס · מוחמד, משאית מנוף</span><span class="num">08:55</span></div>
+    <div class="st n"><span>בדרך לשער הצפוני</span><span class="num">09:02</span></div>
+    <div class="st f"><span>קבלה · קומה 4</span><span></span></div>
+   </div>
+   <div class="link"><b>הלינק אצל יוסי כהן</b><small>נפתח 09:05 · יספור ויחתום בלי אפליקציה</small><div class="acts"><div class="btn2">שלח שוב</div><div class="btn2">אני אקבל במקומו</div></div></div>
+  </div>
+  <div class="dock" style="padding-top:10px"><div class="cta" style="margin-top:0"><span>התקשר למוחמד</span></div></div>
+ </div></div><div class="cap">4 · השעה גדולה, תמיד עם מקור. המסלול זורם מימין לשמאל</div></div>
+
+ <!-- 5 -->
+ <div><div class="ph"><div class="sb"><span class="num">09:52</span><span>LTE ·</span></div>
+ <div class="chrome"><div>🔒 קישור מאובטח · תעודה <span class="num">24-0871</span></div></div>
+ <div class="sheet" style="top:92px">
+  <div class="hd"><div><h1>תעודת משלוח</h1><div class="state" style="color:var(--brandInk)"><span class="dot"></span>קבלה · מה ירד מהמשאית?</div></div><div class="idb"><span class="no">№ 24-0871</span></div></div>
+  <div class="from">נשלח אליך ע״י אבי לוי · BuildSmart</div>
+  <div class="body">
+   <div class="off">⏺ אין קליטה · נשמר במכשיר, יישלח לבד</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;font-weight:800"><span style="color:var(--bad)">פער בשורה אחת</span><span style="min-height:48px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px">אפס ספירה</span></div>
+   <div class="ln"><span class="em">🌀</span><div class="nm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">סיפון לכיור רחצה<small>הוזמנו 3</small></div><div class="step"><i>−</i><span class="num">3</span><i>+</i></div></div>
+   <div class="ln" style="border:0;padding-bottom:4px"><span class="em">🧱</span><div class="nm">בלוק 20 ס״מ<small>הוזמנו 120</small><small style="color:var(--bad)">חסרים 12</small></div><div class="step"><i>−</i><span class="num" style="color:var(--bad)">108</span><i>+</i></div></div>
+   <div class="chips"><div class="on">חסר</div><div>פגום</div><div>לא נכון</div><div class="cam">📷 צלם</div></div>
+   <div class="ln"><span class="em">🚰</span><div class="nm">ברז לכיור<small>הוזמן 1</small></div><div class="step"><i>−</i><span class="num">1</span><i>+</i></div></div>
+   <div class="photo" style="margin-top:8px"><div class="ov"><span>📍 מגדל הרצליה · 09:51</span><span>ליד המעלית</span></div></div>
+  </div>
+  <div class="dock" style="padding-top:10px"><div class="cta" style="margin-top:0"><span>לחתימה · חסרים 12</span></div><div class="hint">בשלב הבא חותמים המקבל והנהג. אם הנהג מסרב, זה נרשם</div></div>
+ </div></div><div class="cap">5 · בצד המקבל: לינק בדפדפן. "הכל הגיע" מתחלף ב"אפס ספירה" כשיש פער</div></div>
+
+ <!-- 6 -->
+ <div><div class="ph"><div class="sb"><span class="num">09:54</span><span>LTE ·</span></div>
+ <div class="sheet">
+  <div class="hd"><div><h1>תעודת משלוח</h1><div class="state" style="color:var(--warn)"><span class="dot"></span>נחתמה · חוסר בטיפול</div></div><div class="idb"><span class="no">№ 24-0871</span><span class="sync" style="white-space:nowrap">⟳ 3 ממתינות לקליטה</span></div></div>
+  <div class="body">
+   <div class="sigs"><div><b>✍ יוסי כהן</b>מקבל · <span class="num">09:53</span></div><div><b>✍ מוחמד</b>נהג · אישר חוסר 12</div></div>
+   <div class="sec" style="margin-top:14px">מה עושים עם 12 הבלוקים?</div>
+   <div class="choice"><div class="on">השלמה<small>במשלוח הבא · חינם</small></div><div>זיכוי<small class="num">₪114</small></div></div>
+   <div class="follow"><span>השלמה <span class="num">24-0871/1</span> · פתוחה</span><span style="white-space:nowrap">12 בלוקים ‹</span></div><div class="photo" style="margin-top:10px;height:76px"><div class="ov"><span>📍 מגדל הרצליה · 09:51 · 3 תמונות</span><span>הוכחת מסירה</span></div></div>
+   <div class="well" style="margin-top:12px"><div class="r"><span>סכום ההזמנה</span><span class="num">₪1,690</span></div><div class="r"><span>יחויב עם ההשלמה</span><span class="num" style="color:var(--warn)">₪114</span></div></div>
+  </div>
+  <div class="dock">
+   <div class="tot"><span class="t">לחיוב · שוטף +30</span><span class="v num">₪1,576</span></div>
+   <div class="tot2"><span>₪114 יחויבו עם ההשלמה</span><span>כולל מע״מ 18%</span></div>
+   <div class="cta"><span>סגור ושמור בפרויקט</span></div>
+  </div>
+ </div></div><div class="cap">6 · חוסר פותח השלמה גלויה, ולא סוגר את ההזמנה</div></div>
+</div>
+</body></html>
