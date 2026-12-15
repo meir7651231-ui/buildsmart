@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:buildsmart/config/app_brand.dart';
 import 'package:buildsmart/data/repositories/backend.dart';
 import 'package:buildsmart/screens/home_shell.dart';
-import 'package:buildsmart/state/app_profile.dart'
-    show kProfileEmptyCatalog, kProfileRawShell;
 import 'package:buildsmart/screens/profession_screen.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
+import 'package:buildsmart/state/app_profile.dart'
+    show kProfileEmptyCatalog, kProfileRawShell;
 import 'package:buildsmart/state/auth_state.dart';
 import 'package:buildsmart/state/catalog_settings.dart';
 import 'package:buildsmart/state/help_mode.dart';
@@ -220,7 +220,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final showHelp = !widget.isTour;
     final helpMode = showHelp && ref.watch(helpModeProvider);
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      // Light: the original bgLight (#FAFAFA, byte-identical — the theme
+      // scaffold is #FAF8F5). Dark: the theme scaffold.
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? Theme.of(context).scaffoldBackgroundColor
+          : BsTokens.bgLight,
       body: Column(
         children: [
           if (helpMode) const HelpModeBanner(),

@@ -12,34 +12,35 @@ import 'dart:math' as math;
 import 'package:buildsmart/data/repositories/claude_functions.dart';
 import 'package:buildsmart/features/catalog_config/catalog_config_screen.dart';
 import 'package:buildsmart/screens/adapter_explain_screen.dart';
-import 'package:buildsmart/screens/login_sheet.dart';
-import 'package:buildsmart/screens/onboarding_screen.dart';
-import 'package:buildsmart/screens/profession_screen.dart';
-import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/screens/ai_assistant_screen.dart';
 import 'package:buildsmart/screens/ai_finder_screen.dart';
-import 'package:buildsmart/screens/chats_screen.dart';
-import 'package:buildsmart/screens/legal_screen.dart';
-import 'package:buildsmart/screens/lipskey_brand_screen.dart';
-import 'package:buildsmart/screens/notifications_screen.dart';
-import 'package:buildsmart/screens/profile_screen.dart';
-import 'package:buildsmart/screens/suppliers_screen.dart';
 import 'package:buildsmart/screens/alt_explain_screen.dart';
 import 'package:buildsmart/screens/audit_screen.dart';
 import 'package:buildsmart/screens/business_summary_screen.dart';
+import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/coming_soon_screen.dart';
 import 'package:buildsmart/screens/consent_modal.dart';
 import 'package:buildsmart/screens/credit_explain_screen.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart';
+import 'package:buildsmart/screens/legal_screen.dart';
+import 'package:buildsmart/screens/lipskey_brand_screen.dart';
 import 'package:buildsmart/screens/lipskey_products_screen.dart';
+import 'package:buildsmart/screens/login_sheet.dart';
 import 'package:buildsmart/screens/manager_copilot_screen.dart';
 import 'package:buildsmart/screens/manager_screens_sheet.dart';
+import 'package:buildsmart/screens/notifications_screen.dart';
+import 'package:buildsmart/screens/onboarding_screen.dart';
 import 'package:buildsmart/screens/paired_explain_screen.dart';
+import 'package:buildsmart/screens/profession_screen.dart';
+import 'package:buildsmart/screens/profile_screen.dart';
 import 'package:buildsmart/screens/quote_polish_screen.dart';
 import 'package:buildsmart/screens/regression_panel_screen.dart';
 import 'package:buildsmart/screens/reject_reason_screen.dart';
 import 'package:buildsmart/screens/role_picker_sheet.dart';
 import 'package:buildsmart/screens/studio/studio_screen.dart';
+import 'package:buildsmart/screens/suppliers_screen.dart';
+import 'package:buildsmart/screens/welcome_screen.dart';
+import 'package:buildsmart/state/board_auth.dart' show BoardRole;
 import 'package:buildsmart/state/studio/config_store.dart'
     show configStoreProvider;
 import 'package:buildsmart/state/studio/edit_mode.dart'
@@ -86,13 +87,17 @@ double _contrast(Color a, Color b) {
 /// Material — Scaffold & AppBar are Materials), else the theme scaffold color.
 Color _backdrop(Element e) {
   Color? found;
+  var belowField = false;
   e.visitAncestorElements((a) {
     final w = a.widget;
     Color? c;
     if (w is ColoredBox) c = w.color;
     // A filled TextField paints its fill inside InputDecorator (a
     // CustomPainter, not a DecoratedBox) — read it from the decoration.
-    if (w is InputDecorator && (w.decoration.filled ?? false)) {
+    // Helper / error / counter text paints BELOW the filled box (on the
+    // surface behind it), inside InputDecorator's private _HelperError.
+    if (w.runtimeType.toString() == '_HelperError') belowField = true;
+    if (w is InputDecorator && (w.decoration.filled ?? false) && !belowField) {
       c = w.decoration.fillColor;
     }
     if (w is DecoratedBox && w.decoration is BoxDecoration) {
@@ -384,6 +389,12 @@ final _wave4 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>
       await _settle(t, 3);
     },
     'משה כהן',
+  ),
+  // Role-gate mode (a board's login gate) — its own converted title/subtitle.
+  'welcome_manager': (
+    const WelcomeScreen(boardRole: BoardRole.manager),
+    null,
+    'כניסת מנהל המערכת',
   ),
   'profession': (const ProfessionScreen(), null, null),
   'onboarding': (const OnboardingScreen(), null, null),

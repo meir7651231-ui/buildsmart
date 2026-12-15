@@ -4570,3 +4570,5 @@ role_picker/consent. directives_ordering תוקן ב-theme_pane + בטסט.
 משטחים: onboarding scaffold bgLight → theme · login sheet cardLight → surface. **גארד:** `_wave4` (12; סה"כ 118) + שני חורים
 שנסגרו בגארד עצמו: (1) רקע TextField (InputDecorator צובע ב-CustomPainter) נקרא מה-decoration; (2) טקסט מוקלד (EditableText,
 לא RichText) נבדק גם הוא. על הקוד הישן welcome/welcome_typed/profession נכשלים בכהה.
+**המשך גל 4 (2026-12-15, אחרי סקירה):** onboarding בבהיר חזר ל-bgLight #FAFAFA (byte-identical; כהה → scaffold). הגארד: טקסט עזרה/שגיאה
+של שדה (`_HelperError`, מצויר מתחת לקופסה) לא נמדד מול ה-fill; נוסף מקרה כניסת-מנהל (`WelcomeScreen(boardRole: manager)`). סה"כ 120.
