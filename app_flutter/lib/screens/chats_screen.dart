@@ -1312,7 +1312,11 @@ class _ThreadList extends ConsumerWidget {
       itemCount: threads.length,
       separatorBuilder:
           (_, __) =>
-              const Divider(height: 1, indent: 76, color: Color(0xFFF5F5F5)),
+              Divider(
+                height: 1,
+                indent: 76,
+                color: bsHairline(context, const Color(0xFFF5F5F5)),
+              ),
       itemBuilder: (context, i) => _DismissibleThread(view: threads[i]),
     );
   }
@@ -1435,7 +1439,7 @@ class _ThreadRow extends ConsumerWidget {
                     color:
                         thread.isBot
                             ? BsTokens.brand.withValues(alpha: 0.15)
-                            : const Color(0xFFF5F5F5),
+                            : bsFill(context, const Color(0xFFF5F5F5)),
                     shape: BoxShape.circle,
                     border:
                         missed
@@ -2976,7 +2980,7 @@ class _ArchivedRow extends ConsumerWidget {
           color:
               thread.isBot
                   ? BsTokens.brand.withValues(alpha: 0.15)
-                  : const Color(0xFFF5F5F5),
+                  : bsFill(context, const Color(0xFFF5F5F5)),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,

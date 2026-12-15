@@ -4572,3 +4572,14 @@ role_picker/consent. directives_ordering תוקן ב-theme_pane + בטסט.
 לא RichText) נבדק גם הוא. על הקוד הישן welcome/welcome_typed/profession נכשלים בכהה.
 **המשך גל 4 (2026-12-15, אחרי סקירה):** onboarding בבהיר חזר ל-bgLight #FAFAFA (byte-identical; כהה → scaffold). הגארד: טקסט עזרה/שגיאה
 של שדה (`_HelperError`, מצויר מתחת לקופסה) לא נמדד מול ה-fill; נוסף מקרה כניסת-מנהל (`WelcomeScreen(boardRole: manager)`). סה"כ 120.
+
+### #darkmode-ink-w5 — המעטפת + 4 הטאבים (2026-12-15)
+helpers חדשים ב-`app_theme.dart`: `bsPick(ctx, light, dark)` · `bsHairline(ctx, light)` · `bsFill(ctx, light)` — בבהיר מחזירים בדיוק את הצבע הקיים.
+home_shell: תפריטי ⋮ (PopupMenu לבן קבוע → surface), אייקוני AppBar `black54` (חיפוש/מצלמה, 1.22:1 בכהה) → `bsPick`, קווי-הפרדה → `bsHairline`,
+ink → `bsInk/bsMuted`. updates: סרגל התראות/שיחות לבן → surface. notifications/chats: עיגולי-אווטאר #F5F5F5 → `bsFill`, קווים → `bsHairline`.
+store_screen: ink (41) + קווים + אייקוני-אריחים black54 + chip #595959 → מותאמי-מצב. **גארד:** `_wave5` (12; סה"כ 132) — מגיע לטאב בלחיצה על הסרגל
+התחתון כמו משתמש; נוספה בדיקת **ניגודיות אייקונים** (WCAG 1.4.11, 3:1) + mock ל-path_provider. על הקוד הישן 6/6 מקרי-הכהה נכשלים.
+**המשך גל 5 (2026-12-15, אחרי סקירה):** 🔴 נתפס לפני commit — בורר-המשלוח בסל (`_DeliveryCard`) נשאר על לבן קבוע בעוד התווית הומרה ⇒
+1.15:1 בכהה → `colorScheme.surface` (#FFFFFF בבהיר, זהה). תוויות-הסיכום בצ'קאאוט (`black54`) וצעדי-ציר-ההזמנה העתידיים (`black38`) → `bsPick`.
+קו-ההפרדה בסרגל-העדכונים #EDEDED → `bsHairline`. **גארד (134):** מקרה סל אמיתי (הוספה לסל מהבית → חנות → סל); הוכחת מעבר-טאב דרך
+`mainTabProvider` והוכחת פתיחת-תפריט; צבעים שקופים (black54…) מעורבבים מעל הרקע לפני חישוב הניגודיות.

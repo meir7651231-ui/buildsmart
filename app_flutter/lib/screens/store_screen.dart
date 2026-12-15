@@ -800,7 +800,9 @@ class _Pill extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: active ? bsOnAccent(context) : const Color(0xFF595959),
+              color: active
+                  ? bsOnAccent(context)
+                  : bsPick(context, const Color(0xFF595959), BsTokens.mutedDark),
               fontSize: 13,
               fontWeight: active ? FontWeight.w600 : FontWeight.w400,
             ),
@@ -926,7 +928,11 @@ class _QuickAction extends StatelessWidget {
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: Colors.black54, size: 28),
+                child: Icon(
+                  icon,
+                  color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+                  size: 28,
+                ),
               ),
               if (badge > 0)
                 Container(
@@ -952,7 +958,7 @@ class _QuickAction extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
       ),
@@ -1059,8 +1065,8 @@ class _SichaSheet extends StatelessWidget {
                   ),
                   title: Text(
                     c.name,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 15,
                     ),
                   ),
@@ -1113,8 +1119,8 @@ class _SheetScaffold extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Text(
               '$emoji $title',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -1140,7 +1146,7 @@ class _SheetTile extends StatelessWidget {
       leading: Text(emoji, style: const TextStyle(fontSize: 22)),
       title: Text(
         label,
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 15),
+        style: TextStyle(color: bsInk(context), fontSize: 15),
       ),
       onTap:
           onTap ??
@@ -1320,7 +1326,7 @@ class _AllList extends ConsumerWidget {
       itemCount: items.length,
       separatorBuilder:
           (_, __) =>
-              const Divider(height: 1, indent: 76, color: Color(0xFFF5F5F5)),
+              Divider(height: 1, indent: 76, color: bsHairline(context, const Color(0xFFF5F5F5))),
       itemBuilder: (context, i) {
         final item = items[i];
         final svcIdx = _kServiceByEmoji[item.emoji];
@@ -1401,8 +1407,8 @@ class _GridHubCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   item.title,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1550,8 +1556,8 @@ class _StoreRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.title,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1764,14 +1770,14 @@ class _CartViewState extends ConsumerState<_CartView> {
           padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: const [
+            children: [
               Text('🛒', style: TextStyle(fontSize: 52)),
               SizedBox(height: 12),
               CfgText(
                 'shop.emptycart.title',
                 'הסל ריק',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1851,10 +1857,13 @@ class _ProjectSelector extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CfgText(
+        CfgText(
           'store_screen.proj_assign_title',
           '🏗️ שיוך לפרויקט',
-          style: TextStyle(color: Colors.black54, fontSize: 12),
+          style: TextStyle(
+                      color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+                      fontSize: 12,
+                    ),
         ),
         const SizedBox(height: 6),
         SingleChildScrollView(
@@ -1907,16 +1916,16 @@ class _ProjectSelector extends ConsumerWidget {
       builder:
           (ctx) => AlertDialog(
             backgroundColor: Theme.of(ctx).colorScheme.surface,
-            title: const CfgText(
+            title: CfgText(
               'store_screen.proj_add_dialog_title',
               'הוספת פרויקט',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
             // APP-KEYBOARD-ONLY — add-project dialog (root-overlay keyboard).
             content: BsKeyboardField(
               controller: controller,
               autofocus: true,
-              style: const TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
               decoration: const InputDecoration(hintText: 'שם הפרויקט'),
             ),
             actions: [
@@ -1982,7 +1991,9 @@ class _ProjectChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: active ? bsOnAccent(context) : const Color(0xFF595959),
+            color: active
+                  ? bsOnAccent(context)
+                  : bsPick(context, const Color(0xFF595959), BsTokens.mutedDark),
             fontSize: 13,
             fontWeight: active ? FontWeight.w600 : FontWeight.w400,
           ),
@@ -2031,8 +2042,8 @@ class _SmartCartRow extends ConsumerWidget {
                   children: [
                     Text(
                       '${line.productName} × ${line.productQty}',
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -2093,7 +2104,7 @@ class _SmartCartRow extends ConsumerWidget {
           ),
           if (line.accessories.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const Divider(height: 1, color: Color(0xFFF5F5F5)),
+            Divider(height: 1, color: bsHairline(context, const Color(0xFFF5F5F5))),
             const SizedBox(height: 6),
             for (final a in line.accessories)
               Padding(
@@ -2105,8 +2116,8 @@ class _SmartCartRow extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         '${a.name} × ${a.qty}',
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12,
                         ),
                       ),
@@ -2176,8 +2187,8 @@ class _SmartQtyStepper extends StatelessWidget {
             child: Text(
               '$qty',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),
@@ -2207,8 +2218,8 @@ class _SupplierHeader extends StatelessWidget {
               '🏪 $name',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -2267,8 +2278,8 @@ class _CartItemRow extends ConsumerWidget {
                   children: [
                     Text(
                       item.name,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -2328,8 +2339,8 @@ class _CartItemRow extends ConsumerWidget {
                       width: 44,
                       child: Text(
                         '$qty',
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),
@@ -2343,8 +2354,8 @@ class _CartItemRow extends ConsumerWidget {
               const SizedBox(width: 16),
               Text(
                 _price(lineTotal),
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
@@ -2426,13 +2437,13 @@ void openShipToSheet(BuildContext context, WidgetRef ref) {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const CfgText(
+              CfgText(
                 'store_screen.shipto_title',
                 'לאן לשלוח?',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                 ),
               ),
               const SizedBox(height: 6),
@@ -2511,10 +2522,13 @@ class _DeliverySelector extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CfgText(
+        CfgText(
           'shop.delivery.title',
           '🚚 אפשרויות משלוח',
-          style: TextStyle(color: Colors.black54, fontSize: 12),
+          style: TextStyle(
+                      color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+                      fontSize: 12,
+                    ),
         ),
         const SizedBox(height: 8),
         Row(
@@ -2560,7 +2574,9 @@ class _DeliveryCard extends StatelessWidget {
           color:
               active
                   ? BsTokens.brand.withValues(alpha: 0.12)
-                  : const Color(0xFFFFFFFF),
+                  // surface == #FFFFFF in light (identical); dark card in dark
+                  // — a fixed white card under the theme ink was ~1.1:1.
+                  : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: active ? BsTokens.brand : const Color(0xFF333333),
@@ -2573,7 +2589,7 @@ class _DeliveryCard extends StatelessWidget {
             Text(
               option.label,
               style: TextStyle(
-                color: active ? BsTokens.brand : BsTokens.inkLight,
+                color: active ? BsTokens.brand : bsInk(context),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -2685,9 +2701,9 @@ class _SummaryCard extends StatelessWidget {
             label: 'משלוח',
             value: deliveryFee == 0 ? 'חינם' : _price(deliveryFee),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(color: Color(0xFFF5F5F5), height: 1),
+            child: Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
           ),
           _SummaryLine(label: 'סה"כ לתשלום', value: _price(total), bold: true),
         ],
@@ -2711,8 +2727,8 @@ class _SummaryLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final style =
         bold
-            ? const TextStyle(
-              color: BsTokens.inkLight,
+            ? TextStyle(
+              color: bsInk(context),
               fontSize: 15,
               fontWeight: FontWeight.w800,
             )
@@ -2750,10 +2766,13 @@ class _PaymentSelector extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CfgText(
+        CfgText(
           'shop.payment.title',
           '💳 אמצעי תשלום',
-          style: TextStyle(color: Colors.black54, fontSize: 12),
+          style: TextStyle(
+                      color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+                      fontSize: 12,
+                    ),
         ),
         const SizedBox(height: 8),
         SingleChildScrollView(
@@ -2809,7 +2828,9 @@ class _PaymentChip extends StatelessWidget {
             Text(
               option.label,
               style: TextStyle(
-                color: active ? bsOnAccent(context) : const Color(0xFF595959),
+                color: active
+                  ? bsOnAccent(context)
+                  : bsPick(context, const Color(0xFF595959), BsTokens.mutedDark),
                 fontSize: 13,
                 fontWeight: active ? FontWeight.w600 : FontWeight.w400,
               ),
@@ -2888,10 +2909,10 @@ class _CheckoutButtonState extends ConsumerState<_CheckoutButton> {
           builder:
               (ctx) => AlertDialog(
                 backgroundColor: Theme.of(ctx).colorScheme.surface,
-                title: const CfgText(
+                title: CfgText(
                   'store_screen.large_order_title',
                   'אישור הזמנה גדולה',
-                  style: TextStyle(color: BsTokens.inkLight),
+                  style: TextStyle(color: bsInk(context)),
                 ),
                 content: Text(
                   'סכום ההזמנה ${_price(widget.total)} חורג מהסף שהגדרת '
@@ -3009,11 +3030,11 @@ class _CheckoutSheetState extends ConsumerState<_CheckoutSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            const CfgText(
+            CfgText(
               'shop.checkout.title',
               'סיכום הזמנה',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -3028,34 +3049,40 @@ class _CheckoutSheetState extends ConsumerState<_CheckoutSheet> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CfgText(
+                  CfgText(
                     'store_screen.checkout_project_label',
                     'פרויקט',
-                    style: TextStyle(color: Colors.black54, fontSize: 12),
+                    style: TextStyle(
+                      color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+                      fontSize: 12,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     project,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 14,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Divider(color: Color(0xFFEEEEEE), height: 1),
+                  Divider(color: bsHairline(context, const Color(0xFFEEEEEE)), height: 1),
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const CfgText(
+                      CfgText(
                         'store_screen.checkout_delivery_label',
                         '📦 משלוח',
-                        style: TextStyle(color: Colors.black54, fontSize: 12),
+                        style: TextStyle(
+                      color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+                      fontSize: 12,
+                    ),
                       ),
                       Text(
                         deliveryLabel,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 13,
                         ),
                       ),
@@ -3065,39 +3092,42 @@ class _CheckoutSheetState extends ConsumerState<_CheckoutSheet> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const CfgText(
+                      CfgText(
                         'store_screen.checkout_payment_label',
                         '💳 תשלום',
-                        style: TextStyle(color: Colors.black54, fontSize: 12),
+                        style: TextStyle(
+                      color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+                      fontSize: 12,
+                    ),
                       ),
                       Text(
                         paymentLabel,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 13,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Divider(color: Color(0xFFEEEEEE), height: 1),
+                  Divider(color: bsHairline(context, const Color(0xFFEEEEEE)), height: 1),
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const CfgText(
+                      CfgText(
                         'store_screen.checkout_total_label',
                         'סה"כ לתשלום',
                         style: TextStyle(
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         _price(widget.total),
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
@@ -3295,16 +3325,16 @@ class _CartActionsRow extends ConsumerWidget {
       builder:
           (context) => AlertDialog(
             backgroundColor: Theme.of(context).colorScheme.surface,
-            title: const CfgText(
+            title: CfgText(
               'store_screen.save_list_title',
               'שמור סל כרשימה',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
             // APP-KEYBOARD-ONLY — save-cart-as-list dialog; the keyboard docks
             // in the root overlay (a dialog has no bottom bar of its own).
             content: BsKeyboardField(
               controller: controller,
-              style: const TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
               decoration: InputDecoration(
                 hintText: 'שם הרשימה',
                 hintStyle: const TextStyle(color: Color(0xFF666666)),
@@ -3428,20 +3458,20 @@ class _CartActionsRow extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Align(
+                    Align(
                       alignment: Alignment.centerRight,
                       child: CfgText(
                         'store_screen.saved_lists_title',
                         '🔖 רשימות שמורות',
                         style: TextStyle(
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Divider(color: Color(0xFFF5F5F5), height: 1),
+                    Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
                     if (lists.isEmpty)
                       const Padding(
                         padding: EdgeInsets.symmetric(vertical: 28),
@@ -3468,8 +3498,8 @@ class _CartActionsRow extends ConsumerWidget {
                                 ),
                                 title: Text(
                                   list.name,
-                                  style: const TextStyle(
-                                    color: BsTokens.inkLight,
+                                  style: TextStyle(
+                                    color: bsInk(context),
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -3677,7 +3707,7 @@ class _ServicesGrid extends ConsumerWidget {
       itemCount: services.length,
       separatorBuilder:
           (_, __) =>
-              const Divider(height: 1, indent: 76, color: Color(0xFFF5F5F5)),
+              Divider(height: 1, indent: 76, color: bsHairline(context, const Color(0xFFF5F5F5))),
       itemBuilder: (context, i) {
         final idx = _kServiceByEmoji[services[i].emoji] ?? i;
         return _StoreRow(
@@ -3773,8 +3803,8 @@ class _ServiceSheet extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Text(
               '${svc.emoji} ${svc.title}',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -3789,7 +3819,7 @@ class _ServiceSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFFF5F5F5), height: 1),
+          Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
           ...rows.map(
             (r) => ListTile(
               leading: Text(
@@ -3811,8 +3841,8 @@ class _ServiceSheet extends StatelessWidget {
                       ? null
                       : Text(
                         r.sub,
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12,
                         ),
                       ),
@@ -3977,7 +4007,7 @@ class _OrdersList extends ConsumerWidget {
       itemCount: orders.length,
       separatorBuilder:
           (_, __) =>
-              const Divider(height: 1, indent: 76, color: Color(0xFFF5F5F5)),
+              Divider(height: 1, indent: 76, color: bsHairline(context, const Color(0xFFF5F5F5))),
       itemBuilder: (context, i) => _OrderRow(order: orders[i]),
     );
   }
@@ -4004,11 +4034,11 @@ class _OrdersHidden extends ConsumerWidget {
                 children: [
                   const Text('🔒', style: TextStyle(fontSize: 48)),
                   const SizedBox(height: 12),
-                  const CfgText(
+                  CfgText(
                     'shop.orders.hidden',
                     'היסטוריית הרכישות מוסתרת',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
                     ),
@@ -4084,8 +4114,8 @@ class _OrderRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           order.id,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
@@ -4200,8 +4230,8 @@ class _OrderSheet extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     'הזמנה ${order.id}',
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                     ),
@@ -4274,7 +4304,7 @@ class _OrderSheet extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 12),
-            const Divider(color: Color(0xFFF5F5F5), height: 1),
+            Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
             if (lines.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
@@ -4299,8 +4329,8 @@ class _OrderSheet extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           line.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 14,
                           ),
                         ),
@@ -4315,8 +4345,8 @@ class _OrderSheet extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Text(
                         _price(line.price),
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -4325,7 +4355,7 @@ class _OrderSheet extends ConsumerWidget {
                   ),
                 ),
               ),
-            const Divider(color: Color(0xFFF5F5F5), height: 1),
+            Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
             const SizedBox(height: 12),
             if (lines.isNotEmpty) ...[
               Row(
@@ -4357,19 +4387,19 @@ class _OrderSheet extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const CfgText(
+                CfgText(
                   'store_screen.order_total',
                   'סה"כ',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   order.total,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                   ),
@@ -4377,13 +4407,13 @@ class _OrderSheet extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 20),
-            const Align(
+            Align(
               alignment: Alignment.centerRight,
               child: CfgText(
                 'shop.tracking.title',
                 '🚛 מעקב הזמנה',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                 ),
@@ -4471,7 +4501,9 @@ class _OrderTimeline extends StatelessWidget {
                 _steps[i].$2,
                 style: TextStyle(
                   fontSize: 11,
-                  color: i <= cur ? BsTokens.inkLight : Colors.black38,
+                  color: i <= cur
+                      ? bsInk(context)
+                      : bsPick(context, Colors.black38, BsTokens.mutedDark),
                   fontWeight: i == cur ? FontWeight.w800 : FontWeight.w400,
                 ),
               ),

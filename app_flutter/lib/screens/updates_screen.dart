@@ -3,6 +3,7 @@ import 'package:buildsmart/screens/notifications_screen.dart';
 import 'package:buildsmart/state/org_gates.dart';
 import 'package:buildsmart/state/push_routing.dart'
     show afterThisFrame, consumePendingThread, pendingPushThreadProvider;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/toast.dart' show showGlobalToast;
 import 'package:flutter/material.dart';
@@ -49,7 +50,11 @@ class UpdatesScreen extends ConsumerWidget {
         children: [
           if (chatOn) ...[
             _UpdatesToggle(active: sub),
-            const Divider(height: 1, thickness: 1, color: Color(0xFFEDEDED)),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: bsHairline(context, const Color(0xFFEDEDED)),
+            ),
           ],
           Expanded(
             child: IndexedStack(
@@ -111,7 +116,7 @@ class _UpdatesToggle extends ConsumerWidget {
     }
 
     return Material(
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       child: Row(
         children: [
           seg(0, Icons.notifications_outlined, 'התראות'),

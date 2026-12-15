@@ -2283,3 +2283,7 @@
 ## #darkmode-ink-w4 (2026-12-15)
 - **mutation-verify:** `fillColor` של welcome חזר ל-`const #F5F5F7` → בתחילה **לא נתפס** (חור-גארד: טקסט מוקלד לא נבדק; רקע InputDecorator לא זוהה)
   → הגארד תוקן → RED (`welcome_typed dark`: typed "משה כהן" 1.18:1) → שחזור → GREEN 118/118. `stash -- lib` → RED 3 (welcome · welcome_typed · profession בכהה).
+
+## #darkmode-ink-w5 (2026-12-15)
+- **mutation-verify:** `stash -- lib` → קבוצת w5: RED 6/6 (כל טאב בכהה) → `stash pop` → GREEN 132/132.
+- **mutation-verify (המשך גל 5):** `_DeliveryCard` fill חזר ל-`const #FFFFFF` → RED (`shell_store_cart dark`: "4 שעות"/"איסוף עצמי" 1.15:1) → שחזור → GREEN 134/134.

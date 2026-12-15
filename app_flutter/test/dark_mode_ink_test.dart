@@ -7,6 +7,7 @@
 //
 // This pumps each fixed screen under the DARK theme and asserts no rendered text
 // still carries the light-only ink, and that light mode still does (no drift).
+import 'dart:io' show Directory;
 import 'dart:math' as math;
 
 import 'package:buildsmart/data/repositories/claude_functions.dart';
@@ -22,6 +23,7 @@ import 'package:buildsmart/screens/coming_soon_screen.dart';
 import 'package:buildsmart/screens/consent_modal.dart';
 import 'package:buildsmart/screens/credit_explain_screen.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart';
+import 'package:buildsmart/screens/home_shell.dart';
 import 'package:buildsmart/screens/legal_screen.dart';
 import 'package:buildsmart/screens/lipskey_brand_screen.dart';
 import 'package:buildsmart/screens/lipskey_products_screen.dart';
@@ -41,6 +43,7 @@ import 'package:buildsmart/screens/studio/studio_screen.dart';
 import 'package:buildsmart/screens/suppliers_screen.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/state/board_auth.dart' show BoardRole;
+import 'package:buildsmart/state/dial_state.dart' show mainTabProvider;
 import 'package:buildsmart/state/studio/config_store.dart'
     show configStoreProvider;
 import 'package:buildsmart/state/studio/edit_mode.dart'
@@ -52,7 +55,7 @@ import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart'
-    show FontLoader, TextInputAction, rootBundle;
+    show FontLoader, MethodChannel, TextInputAction, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,7 +81,11 @@ double _lum(Color c) {
   return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
 }
 
-double _contrast(Color a, Color b) {
+/// Contrast of [fg] as actually SEEN over [bg] — a translucent fg (black54…)
+/// is alpha-blended onto the backdrop first.
+double _contrast(Color fg, Color bg) {
+  final a = fg.a < 1 ? Color.alphaBlend(fg, bg) : fg;
+  final b = bg;
   final la = _lum(a), lb = _lum(b);
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }
@@ -163,6 +170,26 @@ List<String> _lowContrastInk(WidgetTester t) {
     final k = _contrast(c, _backdrop(e));
     if (k < 4.5) {
       bad.add('typed "${w.controller.text}" ${k.toStringAsFixed(2)}:1');
+    }
+  }
+  return bad;
+}
+
+/// Icons are graphics: WCAG 1.4.11 asks 3:1 against their backdrop. Judges
+/// icons painted in an ink-family / black-alpha colour (the light-only greys).
+List<String> _lowContrastIcons(WidgetTester t) {
+  final judged = <Color>{
+    BsTokens.inkLight, BsTokens.mutedLight, BsTokens.inkDark, BsTokens.mutedDark,
+    Colors.black, Colors.black87, Colors.black54, Colors.black45, Colors.black38,
+  };
+  final bad = <String>[];
+  for (final e in find.byType(Icon).evaluate()) {
+    final w = e.widget as Icon;
+    final c = w.color;
+    if (c == null || !judged.contains(c) || w.icon == null) continue;
+    final k = _contrast(c, _backdrop(e));
+    if (k < 3) {
+      bad.add('icon 0x${w.icon!.codePoint.toRadixString(16)} ${k.toStringAsFixed(2)}:1 <- ${e.debugGetCreatorChain(9)} on ${_backdrop(e)}');
     }
   }
   return bad;
@@ -418,11 +445,64 @@ final _wave4 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>
   ),
 };
 
+/// Wave 5 (#darkmode-ink-w5): the main shell + its 4 tabs (בית · מחלקות ·
+/// עדכונים · חנות) + the per-tab ⋮ menu.
+/// Reaches a shell tab the way a user does — a tap on its bottom-nav label.
+Future<void> Function(WidgetTester) _tab(String label, {bool menu = false}) =>
+    (t) async {
+      const tabs = ['בית', 'מחלקות', 'עדכונים', 'חנות'];
+      if (label != 'בית') {
+        await t.tap(find.text(label).last);
+        await _settle(t);
+      }
+      // proof the tap really switched tabs (a missed tap only warns).
+      expect(
+          ProviderScope.containerOf(t.element(find.byType(HomeShell)))
+              .read(mainTabProvider),
+          tabs.indexOf(label),
+          reason: 'tab "$label" must actually be active');
+      if (menu) {
+        await t.tap(find.byIcon(Icons.more_vert).first);
+        await _settle(t);
+        expect(find.byWidgetPredicate((w) => w is PopupMenuItem), findsWidgets,
+            reason: 'the ⋮ menu must actually be open');
+      }
+    };
+
+final _wave5 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>{
+  'shell_home': (const HomeShell(), _tab('בית'), null),
+  'shell_departments': (const HomeShell(), _tab('מחלקות'), null),
+  'shell_updates': (const HomeShell(), _tab('עדכונים'), 'התראות'),
+  'shell_store': (const HomeShell(), _tab('חנות'), null),
+  'shell_store_menu': (const HomeShell(), _tab('חנות', menu: true), null),
+  'shell_home_menu': (const HomeShell(), _tab('בית', menu: true), null),
+  // Store → the cart pill: project / delivery selectors + checkout summary.
+  'shell_store_cart': (
+    const HomeShell(),
+    (t) async {
+      // a real item first (the cart body only renders with lines) — the home
+      // tab's product card "הוסף לסל", exactly as a user adds one.
+      await t.tap(find.text('הוסף לסל').first);
+      await _settle(t);
+      await _tab('חנות')(t);
+      await t.tap(find.textContaining('הסל').first);
+      await _settle(t);
+    },
+    'איסוף עצמי',
+  ),
+};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
   // phantom RenderFlex overflows that production never hits.
   setUpAll(() async {
+    // cached_network_image (via the shell) asks path_provider for a cache dir.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => Directory.systemTemp.path,
+    );
     final loader = FontLoader('Heebo');
     for (final p in const [
       'assets/fonts/Heebo-Regular.ttf',
@@ -605,6 +685,25 @@ void main() {
             reason: '$name rendered no ink text — the check would be vacuous');
         expect(_lowContrastInk(t), isEmpty,
             reason: '$name: ink text below WCAG AA 4.5:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, act, must)) in _wave5.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w5 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        await _pump(t, home, dark: dark, size: const Size(780, 1690));
+        await _settle(t, 3);
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
       });
     }
   }

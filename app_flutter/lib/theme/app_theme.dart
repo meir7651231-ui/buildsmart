@@ -153,3 +153,20 @@ Color bsDangerText(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
         ? BsTokens.dangerOnDark
         : BsTokens.dangerDark;
+
+/// Brightness switch for a fixed colour that only suits the LIGHT theme:
+/// returns [light] EXACTLY in light mode (byte-identical) and [dark] in dark.
+Color bsPick(BuildContext context, Color light, Color dark) =>
+    Theme.of(context).brightness == Brightness.dark ? dark : light;
+
+/// A hairline/divider tint fixed for light (#F5F5F5 · #EEEEEE …) — that light
+/// hex reads as a bright white rule on the dark surfaces.
+Color bsHairline(BuildContext context, Color light) =>
+    bsPick(context, light, const Color(0x1FFFFFFF));
+
+/// A soft light fill (avatar disc, chip, well) — the M3 container tone in dark.
+Color bsFill(BuildContext context, Color light) => bsPick(
+      context,
+      light,
+      Theme.of(context).colorScheme.surfaceContainerHighest,
+    );
