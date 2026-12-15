@@ -2279,3 +2279,7 @@
 ## #darkmode-ink-w3 (2026-11-20)
 - **mutation-verify:** `git stash -- lib` → קבוצת w3: RED 12/20 (10 מסכים בכהה + תפריט-ההתראות בבהיר + legal בבהיר) → `stash pop` → GREEN 100/100.
 - **mutation-verify (המשך, 2026-11-20):** שם-השיחה ב-`_ChatPage` + כותרת-תוצאות ai_finder → `BsTokens.inkLight` → RED (`chats_page dark`, `ai_finder_results dark`) → שחזור → GREEN 106/106.
+
+## #darkmode-ink-w4 (2026-12-15)
+- **mutation-verify:** `fillColor` של welcome חזר ל-`const #F5F5F7` → בתחילה **לא נתפס** (חור-גארד: טקסט מוקלד לא נבדק; רקע InputDecorator לא זוהה)
+  → הגארד תוקן → RED (`welcome_typed dark`: typed "משה כהן" 1.18:1) → שחזור → GREEN 118/118. `stash -- lib` → RED 3 (welcome · welcome_typed · profession בכהה).

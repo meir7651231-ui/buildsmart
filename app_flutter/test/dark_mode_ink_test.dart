@@ -12,6 +12,10 @@ import 'dart:math' as math;
 import 'package:buildsmart/data/repositories/claude_functions.dart';
 import 'package:buildsmart/features/catalog_config/catalog_config_screen.dart';
 import 'package:buildsmart/screens/adapter_explain_screen.dart';
+import 'package:buildsmart/screens/login_sheet.dart';
+import 'package:buildsmart/screens/onboarding_screen.dart';
+import 'package:buildsmart/screens/profession_screen.dart';
+import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/screens/ai_assistant_screen.dart';
 import 'package:buildsmart/screens/ai_finder_screen.dart';
 import 'package:buildsmart/screens/chats_screen.dart';
@@ -86,6 +90,11 @@ Color _backdrop(Element e) {
     final w = a.widget;
     Color? c;
     if (w is ColoredBox) c = w.color;
+    // A filled TextField paints its fill inside InputDecorator (a
+    // CustomPainter, not a DecoratedBox) — read it from the decoration.
+    if (w is InputDecorator && (w.decoration.filled ?? false)) {
+      c = w.decoration.fillColor;
+    }
     if (w is DecoratedBox && w.decoration is BoxDecoration) {
       c = (w.decoration as BoxDecoration).color;
     }
@@ -101,12 +110,22 @@ Color _backdrop(Element e) {
   return found ?? Theme.of(e).scaffoldBackgroundColor;
 }
 
+/// The colours a TextField paints typed text in (theme bodyLarge / onSurface,
+/// both themes) — so typed input on a fixed fill is judged too.
+final _themeInputInks = <Color>{
+  for (final th in [AppTheme.light(), AppTheme.dark()]) ...[
+    if (th.textTheme.bodyLarge?.color != null) th.textTheme.bodyLarge!.color!,
+    th.colorScheme.onSurface,
+  ],
+};
+
 final _hasLetters = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
 /// Every ink-family text (the class this regression is about) must clear WCAG AA.
 List<String> _lowContrastInk(WidgetTester t) {
   final ink = <Color>{
     BsTokens.inkLight, BsTokens.mutedLight, BsTokens.inkDark, BsTokens.mutedDark,
+    ..._themeInputInks,
     BsTokens.dangerDark, BsTokens.dangerOnDark,
   };
   final bad = <String>[];
@@ -128,6 +147,18 @@ List<String> _lowContrastInk(WidgetTester t) {
       if (s is TextSpan) s.children?.forEach(v);
     }
     v(r.text);
+  }
+  // Typed input paints through EditableText (RenderEditable), not RichText —
+  // judge its style colour against the field's fill too.
+  for (final e in find.byType(EditableText).evaluate()) {
+    final w = e.widget as EditableText;
+    final c = w.style.color;
+    if (c == null || !ink.contains(c)) continue;
+    if (!_hasLetters.hasMatch(w.controller.text)) continue;
+    final k = _contrast(c, _backdrop(e));
+    if (k < 4.5) {
+      bad.add('typed "${w.controller.text}" ${k.toStringAsFixed(2)}:1');
+    }
   }
   return bad;
 }
@@ -342,6 +373,40 @@ final _wave3 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>
       (const LegalScreen(initialTab: LegalTab.privacy), null, null),
 };
 
+/// Wave 4 (#darkmode-ink-w4): the ENTRY flow — the first screens every user
+/// sees (welcome/register → profession → onboarding slides · login sheet).
+final _wave4 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>{
+  'welcome': (const WelcomeScreen(), null, 'רישום ראשוני'),
+  'welcome_typed': (
+    const WelcomeScreen(),
+    (t) async {
+      await t.enterText(find.byType(TextField).first, 'משה כהן');
+      await _settle(t, 3);
+    },
+    'משה כהן',
+  ),
+  'profession': (const ProfessionScreen(), null, null),
+  'onboarding': (const OnboardingScreen(), null, null),
+  'login_sheet': (
+    _Opener((c, _) => showLoginSheet(c)),
+    (t) async {
+      await t.tap(find.text('open'));
+      await _settle(t);
+    },
+    null,
+  ),
+  'login_sheet_typed': (
+    _Opener((c, _) => showLoginSheet(c)),
+    (t) async {
+      await t.tap(find.text('open'));
+      await _settle(t);
+      await t.enterText(find.byType(TextField).first, '0501234567');
+      await _settle(t, 3);
+    },
+    '0501234567',
+  ),
+};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
@@ -490,6 +555,30 @@ void main() {
           claudeGatewayProvider
               .overrideWith((ref) => _FakeGateway(fail: false)),
         ]);
+        await _settle(t, 3);
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        expect(
+            _paintedTextColors(t).intersection({
+              BsTokens.inkLight, BsTokens.mutedLight,
+              BsTokens.inkDark, BsTokens.mutedDark,
+            }),
+            isNotEmpty,
+            reason: '$name rendered no ink text — the check would be vacuous');
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, act, must)) in _wave4.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w4 $name ${dark ? 'dark' : 'light'} — ink clears AA',
+          (t) async {
+        await _pump(t, home, dark: dark, size: const Size(780, 1800));
         await _settle(t, 3);
         if (act != null) await act(t);
         if (must != null) {

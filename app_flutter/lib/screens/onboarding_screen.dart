@@ -11,6 +11,7 @@ import 'package:buildsmart/state/auth_state.dart';
 import 'package:buildsmart/state/catalog_settings.dart';
 import 'package:buildsmart/state/help_mode.dart';
 import 'package:buildsmart/state/onboarding_gate.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/help_target.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -219,7 +220,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final showHelp = !widget.isTour;
     final helpMode = showHelp && ref.watch(helpModeProvider);
     return Scaffold(
-      backgroundColor: BsTokens.bgLight,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
           if (helpMode) const HelpModeBanner(),
@@ -239,7 +240,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       child: CfgText(
                         'onboarding_screen.skip',
                         'דלג',
-                        style: TextStyle(color: BsTokens.mutedLight),
+                        style: TextStyle(color: bsMuted(context)),
                       ),
                     ),
                   ),
@@ -346,20 +347,20 @@ class _SlideView extends StatelessWidget {
           Text(
             slide.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: BsTokens.inkLight,
+              color: bsInk(context),
             ),
           ),
           const SizedBox(height: BsTokens.space3),
           Text(
             slide.body,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               height: 1.5,
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
             ),
           ),
         ],

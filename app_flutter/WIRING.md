@@ -4563,3 +4563,10 @@ role_picker/consent. directives_ordering תוקן ב-theme_pane + בטסט.
 **תיקון:** ב-live (`useFirebaseBackend && !kSeedFreshBackend`) ה-`seed` של `_ApprovalsCacheRepo` (`finance_firebase.dart`) ושל `FirebaseTasksRepository` (`tasks_firebase.dart`) ריק — אין יותר 2 בקשות-רכש דמו (AP-201/AP-202) ב«אישורי רכש» לכל משתמש אמיתי, אין 5 משימות-דמו למנהל על אוסף `tasks` ריק, ו-`decide()`/`approve()` לא כותבים שורת דמו לאוסף האמיתי. דמו/טסטים/`SEED_FRESH_BACKEND` ללא שינוי. אותו seam כמו #150/#156 (`live`/`seedFresh`), בלי לגעת ב-`firestore_cached_repo.dart`. טסטים: `live_finance_approvals_no_demo_seed_test` + `live_tasks_no_demo_seed_test`.
 ### #ai-budget-insight — תובנת «ניצול תקציב» מהתקציב האמיתי (2026-12-13)
 **תיקון:** `computeAnalyticsInsights` קיבל `budgetTotal`/`budgetSpent` (ברירת-מחדל = זרעי-הדמו, לטסטים של לוגיקה טהורה). `ai_hub_screen` (`_Analytics`, ומשם גם «סיכום עסקי») ו-`ai_assistant_screen` (`summarizeOrders`/`checkBudget`) מעבירים את `budgetProvider` — התקציב ש«תקציב הפרויקט» עורך. לפני: תמיד «66% · נותרו ₪5,160 מתוך ₪15,000» מהקבועים `kBudgetTotal`/`kBudgetSpent`, גם למשתמש חי בלי תקציב. עכשיו: בלי תקציב (total ≤ 0) אין שורת 📊 (העוזר עונה «(אין נתוני תקציב.)»), וחריגה נכתבת «חריגה של … מעל …» במקום «נותרו ‎-₪…». טסט: `ai_budget_insight_live_test`.
+
+### #darkmode-ink-w4 — זרימת-הכניסה (2026-12-15)
+המסך הראשון שכל משתמש רואה. `bsInk`/`bsMuted` ב-welcome · profession · onboarding · login_sheet. **באג שצולם:** בכהה "רישום ראשוני"
+בלתי-נראה ושדות-הקלט #F5F5F7 קבועים ⇒ טקסט מוקלד 1.18:1 → `fillColor` brightness-aware (בהיר byte-identical) ב-welcome+login.
+משטחים: onboarding scaffold bgLight → theme · login sheet cardLight → surface. **גארד:** `_wave4` (12; סה"כ 118) + שני חורים
+שנסגרו בגארד עצמו: (1) רקע TextField (InputDecorator צובע ב-CustomPainter) נקרא מה-decoration; (2) טקסט מוקלד (EditableText,
+לא RichText) נבדק גם הוא. על הקוד הישן welcome/welcome_typed/profession נכשלים בכהה.

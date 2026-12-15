@@ -25,6 +25,7 @@ import 'package:buildsmart/logic/input_validators.dart';
 import 'package:buildsmart/state/auth_state.dart';
 import 'package:buildsmart/state/feature_flags.dart' show kEmailPasswordAuth;
 import 'package:buildsmart/state/user_profile.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -90,7 +91,7 @@ Future<void> showLoginSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: BsTokens.cardLight,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -437,7 +438,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
               'login_sheet.t01',
               '🔐 התחברות לחשבון',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 19,
               ),
@@ -451,7 +452,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
                     ? 'יצירת חשבון חדש עם אימייל וסיסמה'
                     : 'כניסה עם אימייל וסיסמה',
               },
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
             const SizedBox(height: BsTokens.space4),
             ...switch (step) {
@@ -512,7 +513,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
             label: const Text('המשך עם Google'),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              foregroundColor: BsTokens.inkLight,
+              foregroundColor: bsInk(context),
               side: const BorderSide(color: Color(0xFFDDDDDD)),
             ),
           ),
@@ -527,8 +528,8 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
                 child: CfgText(
                   'login_sheet.t06',
                   'או בקוד ל-SMS',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 13,
                   ),
                 ),
@@ -565,7 +566,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
                 'login_sheet.t02',
                 'כניסה עם אימייל וסיסמה',
                 style: TextStyle(
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -599,7 +600,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
                   'login_sheet.t03',
                   'שליחת קוד חדש',
                   style: TextStyle(
-                    color: BsTokens.mutedLight,
+                    color: bsMuted(context),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -619,7 +620,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
                   'login_sheet.t04',
                   'החלפת מספר',
                   style: TextStyle(
-                    color: BsTokens.mutedLight,
+                    color: bsMuted(context),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -708,7 +709,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
                 'login_sheet.t05',
                 'שכחתי סיסמה',
                 style: TextStyle(
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
@@ -730,7 +731,7 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
                 'login_sheet.t06',
                 'חזרה לכניסה עם טלפון',
                 style: TextStyle(
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -754,14 +755,14 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
         icon: Icon(
           filtered ? Icons.shield : Icons.shield_outlined,
           size: 18,
-          color: filtered ? BsTokens.brandDark : BsTokens.mutedLight,
+          color: filtered ? BsTokens.brandDark : bsMuted(context),
         ),
         label: Text(
           filtered
               ? '✓ מצב אינטרנט מסונן פעיל — כניסה במייל וסיסמה'
               : 'אני על אינטרנט מסונן (נטפרי/רימון)',
           style: TextStyle(
-            color: filtered ? BsTokens.brandDark : BsTokens.mutedLight,
+            color: filtered ? BsTokens.brandDark : bsMuted(context),
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
@@ -831,13 +832,17 @@ class _LoginSheetState extends ConsumerState<LoginSheet> {
       autofillHints: autofillHints,
       textInputAction: textInputAction,
       onSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
-      style: const TextStyle(color: BsTokens.inkLight, fontSize: 15),
+      style: TextStyle(color: bsInk(context), fontSize: 15),
       decoration: InputDecoration(
         hintText: hint,
         counterText: '',
-        hintStyle: const TextStyle(color: BsTokens.mutedLight),
+        hintStyle: TextStyle(color: bsMuted(context)),
         filled: true,
-        fillColor: const Color(0xFFF5F5F7),
+        // Light: the original #F5F5F7 field (byte-identical). Dark: the M3
+        // container tone (a fixed light field under light input text).
+        fillColor: Theme.of(context).brightness == Brightness.dark
+            ? Theme.of(context).colorScheme.surfaceContainerHighest
+            : const Color(0xFFF5F5F7),
         prefixIcon: Icon(icon, color: const Color(0xFFBBBBBB), size: 20),
         suffixIcon: suffix,
         enabledBorder: OutlineInputBorder(
