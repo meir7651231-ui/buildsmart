@@ -65,6 +65,24 @@ class CartsRepository {
     }
   }
 
+  /// AUTHORITATIVE read of `carts/{uid}` — server-confirmed (a cache-only EMPTY
+  /// snapshot is withheld, see [readConfirmed]). THROWS when the read itself
+  /// fails: "unknown" is not "empty", and the notifier must never whole-cart
+  /// write on top of a read it did not get. A doc that WAS read but does not
+  /// decode is still the empty cart (the corrupt-payload stance of [load]).
+  Future<List<SmartCartLine>> loadConfirmed(String uid) async {
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id != uid) continue;
+      try {
+        return _linesOf(d.data);
+      } on Object catch (_) {
+        return const <SmartCartLine>[];
+      }
+    }
+    return const <SmartCartLine>[];
+  }
+
   /// Merge-write the WHOLE cart to `carts/{uid}` as `{ lines, updatedAt }` — the
   /// server twin of the SharedPreferences `setString`. merge:true (the
   /// [RemoteCollectionSource.set] contract) leaves any server-only field intact;
