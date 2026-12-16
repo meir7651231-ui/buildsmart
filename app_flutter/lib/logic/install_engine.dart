@@ -196,6 +196,7 @@ List<LineCheck> lineComplianceChecklist(
   int tempC,
   Set<String> accessories, {
   TradeResolution? trade,
+  Map<String, int>? quantities,
 }) {
   // s41 delegation seam — same R1-2 unconditional runtime guard as
   // connectionMethodLabel: plumbing NEVER enters the resolver. v1 semantics
@@ -249,7 +250,9 @@ List<LineCheck> lineComplianceChecklist(
   // Galvanic risk: a copper-group metal joined to an iron-group metal
   // (see _galvanicallyDissimilar) — catches brass↔steel and any↔stainless.
   final dissimilar = _galvanicallyDissimilar(mats);
-  // Count BOTH synthetic and real catalog ball valves as shutoffs.
+  // Count BOTH synthetic and real catalog ball valves as shutoffs. A plan
+  // lists each SKU once and carries the unit count in [quantities] (3 identical
+  // loop shutoffs = one item ×3), so count physical units when it is given.
   final isolationCount = chain
       .where((p) =>
           _kIsolationValveSkus.contains(p.sku) ||
@@ -257,7 +260,7 @@ List<LineCheck> lineComplianceChecklist(
               (p.categoryHe == 'ברזי מעבר' ||
                   p.categoryHe == 'ברזי ניל' ||
                   p.categoryHe == 'ברזי דלי')))
-      .length;
+      .fold<int>(0, (n, p) => n + (quantities?[p.sku] ?? 1));
 
   final hasCommercialPump = skus.contains('HW-PUMP-40');
   // Recognise BOTH synthetic hot-water SKUs AND real catalog products by
@@ -970,7 +973,8 @@ class InstallationPlan {
   /// Compliance checklist for this plan at the given operating temperature.
   /// Delegates to [lineComplianceChecklist] so callers never need to re-pass items.
   List<LineCheck> compliance(int tempC, [Set<String> accessories = const {}]) =>
-      lineComplianceChecklist(items, tempC, accessories);
+      lineComplianceChecklist(items, tempC, accessories,
+          quantities: quantities);
 
   /// Number of unsatisfied critical checks (safety gate count).
   int criticalOpen(int tempC, [Set<String> accessories = const {}]) =>
@@ -1040,7 +1044,9 @@ void _autoAddCompliance(List<LipskeyCatalogProduct> items,
           (p.categoryHe == 'ברזי מעבר' ||
               p.categoryHe == 'ברזי ניל' ||
               p.categoryHe == 'ברזי דלי'));
-  int isolations() => items.where(isShutoff).length;
+  // Physical shutoff units — `items` lists each SKU once, `qty` holds the count.
+  int isolations() =>
+      items.where(isShutoff).fold<int>(0, (n, p) => n + (qty[p.sku] ?? 1));
 
   // Isolation ball valve is required on every SUPPLY line (cold too) for
   // maintenance shut-off — but NOT on a gravity drainage line (a supply ball
@@ -1083,12 +1089,23 @@ void _autoAddCompliance(List<LipskeyCatalogProduct> items,
 
   // Recirculation loop adds critical + warning extras.
   if (loop) {
-    // 2 more isolation valves so total ≥ 3.
-    while (isolations() < 3) {
-      final p = _skuOf('HW-BALL-1');
-      if (p == null) break;
-      items.insert(items.length - 1, p);
-      qty['HW-BALL-1'] = (qty['HW-BALL-1'] ?? 0) + 1;
+    // More isolation valves so the total is ≥ 3 — as QUANTITY on one line
+    // item, never as repeated items: every consumer walks `items` and
+    // multiplies by `qtyOf(sku)`, so a SKU listed 3 times with qty 3 became
+    // 3 BOM rows of "×3" and 9 valves in the cart. Supply lines only — a
+    // supply ball valve can't connect to a drain trap (see above).
+    final missing = isSupply ? 3 - isolations() : 0;
+    if (missing > 0) {
+      if (items.any((p) => p.sku == 'HW-BALL-1')) {
+        qty['HW-BALL-1'] = (qty['HW-BALL-1'] ?? 1) + missing;
+      } else {
+        final p = _skuOf('HW-BALL-1');
+        if (p != null) {
+          items.insert(items.length - 1, p);
+          qty['HW-BALL-1'] = missing;
+          skus.add('HW-BALL-1');
+        }
+      }
     }
     insertAt(items.length - 1, {'HW-CHECK-15'}, 'HW-CHECK-15');
     insertAt(items.length - 1, {'HW-BALANCE-15'}, 'HW-BALANCE-15');

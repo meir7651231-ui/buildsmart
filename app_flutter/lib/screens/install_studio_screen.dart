@@ -2125,7 +2125,7 @@ class _BomSheetState extends ConsumerState<_BomSheet> {
     final overCapacity = branches > 0 && outlets > 0 && branches > outlets;
     // s49b seam: authored trade reads config — its checklist IS its authored
     // CompletionRule violations via the s41 trade: delegation; plumbing =
-    // legacy verbatim (R1-2) — the else call stays positional-only.
+    // legacy verbatim (R1-2) — the else call passes no `trade:`.
     final s49bCfg = _authoredConfigOf(ref);
     final checklist = s49bCfg != null
         ? lineComplianceChecklist(
@@ -2133,11 +2133,13 @@ class _BomSheetState extends ConsumerState<_BomSheet> {
             ref.read(lineMaxTempProvider),
             ref.read(lineAccessoriesProvider),
             trade: s49bCfg.tradeResolution,
+            quantities: plan.quantities,
           )
         : lineComplianceChecklist(
             plan.items,
             ref.read(lineMaxTempProvider),
-            ref.read(lineAccessoriesProvider));
+            ref.read(lineAccessoriesProvider),
+            quantities: plan.quantities);
     final checkPassed = checklist.where((c) => c.satisfied).length;
     final checkCritical = checklist.where((c) => !c.satisfied && c.severity == CheckSeverity.critical).length;
     return Directionality(
@@ -3232,7 +3234,7 @@ class _BomSheetState extends ConsumerState<_BomSheet> {
 
     // ── Compliance summary ────────────────────────────────────────────────
     // s49b seam: authored trade reads config (the s41 trade: delegation);
-    // plumbing = legacy verbatim (R1-2) — the else call stays positional-only.
+    // plumbing = legacy verbatim (R1-2) — the else call passes no `trade:`.
     final s49bCfg = _authoredConfigOf(ref);
     final checks = s49bCfg != null
         ? lineComplianceChecklist(
@@ -3240,11 +3242,13 @@ class _BomSheetState extends ConsumerState<_BomSheet> {
             ref.read(lineMaxTempProvider),
             ref.read(lineAccessoriesProvider),
             trade: s49bCfg.tradeResolution,
+            quantities: plan.quantities,
           )
         : lineComplianceChecklist(
             plan.items,
             ref.read(lineMaxTempProvider),
-            ref.read(lineAccessoriesProvider));
+            ref.read(lineAccessoriesProvider),
+            quantities: plan.quantities);
     final missing = checks
         .where((c) => !c.satisfied && c.severity == CheckSeverity.critical)
         .toList();
