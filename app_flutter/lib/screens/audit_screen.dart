@@ -106,7 +106,8 @@ class _AuditScreenState extends State<AuditScreen> {
       final acc = <String>{'HW-INSUL', 'HW-CLIP', 'HW-SEALANT'};
       final plan = buildInstallation([a, b],
           tempC: tempC, accessories: acc, loop: loop, autoCompliance: true);
-      final checks = lineComplianceChecklist(plan.items, tempC, acc);
+      final checks = lineComplianceChecklist(plan.items, tempC, acc,
+          quantities: plan.quantities);
       final pd = estimatePressureDrop(plan.items,
           pipeLengthMeters: 5.0, flowRateLPS: 0.3);
       _results.add(_ScenarioResult(

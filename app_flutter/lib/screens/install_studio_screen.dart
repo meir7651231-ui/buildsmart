@@ -2133,11 +2133,13 @@ class _BomSheetState extends ConsumerState<_BomSheet> {
             ref.read(lineMaxTempProvider),
             ref.read(lineAccessoriesProvider),
             trade: s49bCfg.tradeResolution,
+            quantities: plan.quantities,
           )
         : lineComplianceChecklist(
             plan.items,
             ref.read(lineMaxTempProvider),
-            ref.read(lineAccessoriesProvider));
+            ref.read(lineAccessoriesProvider),
+            quantities: plan.quantities);
     final checkPassed = checklist.where((c) => c.satisfied).length;
     final checkCritical = checklist.where((c) => !c.satisfied && c.severity == CheckSeverity.critical).length;
     return Directionality(
@@ -3240,11 +3242,13 @@ class _BomSheetState extends ConsumerState<_BomSheet> {
             ref.read(lineMaxTempProvider),
             ref.read(lineAccessoriesProvider),
             trade: s49bCfg.tradeResolution,
+            quantities: plan.quantities,
           )
         : lineComplianceChecklist(
             plan.items,
             ref.read(lineMaxTempProvider),
-            ref.read(lineAccessoriesProvider));
+            ref.read(lineAccessoriesProvider),
+            quantities: plan.quantities);
     final missing = checks
         .where((c) => !c.satisfied && c.severity == CheckSeverity.critical)
         .toList();
