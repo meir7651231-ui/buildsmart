@@ -111,16 +111,40 @@ class SmartCartNotifier extends StateNotifier<List<SmartCartLine>>
   // The set-state auto-persist invariant + the `_loaded` load-clobber latch are
   // provided by PersistOnWrite; this engine keeps its own persistState + _load.
 
+  Future<bool>? _remoteReady;
+
+  /// Completes `true` once the server cart has been read and applied to `state`
+  /// (seeding it when untouched; otherwise the saved lines go UNDER the lines
+  /// edited meanwhile — the same stored-then-local order PrefsPersisted uses);
+  /// `false` when the read FAILED or the notifier was disposed. Memoised: one
+  /// read per lifetime — except after a failure, which the NEXT call retries.
+  Future<bool> _ensureRemoteLoaded(CartsRepository carts) =>
+      _remoteReady ??= _readRemote(carts);
+
+  Future<bool> _readRemote(CartsRepository carts) async {
+    try {
+      final remote = await carts.loadConfirmed(carts.currentUid);
+      if (!mounted) return false;
+      if (isLoadedOrTouched) {
+        seedMerged([...remote, ...state]);
+      } else {
+        seedIfUnloaded(remote);
+      }
+      return true;
+    } on Object catch (_) {
+      _remoteReady = null; // unknown ≠ empty — retry on the next persist
+      return false;
+    }
+  }
+
   Future<void> _load() async {
     final carts = _carts;
     if (carts != null) {
       // Server path (USER_DATA_SERVER): the active cart lives at `carts/{uid}`.
-      try {
-        seedIfUnloaded(await carts.load(carts.currentUid));
-      } catch (_) {
-        // Absent/unreadable — start empty (the corrupt-payload latch below).
-        markLoaded();
-      }
+      // A read that lands AFTER an add is merged UNDER it (never discarded); a
+      // failed read keeps the in-memory cart and blocks server writes until a
+      // retry reads (see [_ensureRemoteLoaded]).
+      await _ensureRemoteLoaded(carts);
       return;
     }
     try {
@@ -145,7 +169,14 @@ class SmartCartNotifier extends StateNotifier<List<SmartCartLine>>
     final carts = _carts;
     if (carts != null) {
       // Server path (USER_DATA_SERVER): mirror the whole cart to `carts/{uid}`.
+      // NEVER whole-cart-write over a server cart this device has not read: the
+      // merge-write REPLACES `lines`, so an add that raced the first load (a
+      // second device / reinstall / slow network) — or any add after a failed
+      // or cache-empty read — left the saved cart holding just that line. Wait
+      // for the authoritative read (merged under the edits); a failed read
+      // skips this write — the next persist retries, the cart stays in memory.
       try {
+        if (!await _ensureRemoteLoaded(carts) || !mounted) return;
         await carts.save(carts.currentUid, state);
       } catch (_) {}
       return;

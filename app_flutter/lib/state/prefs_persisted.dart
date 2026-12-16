@@ -246,6 +246,17 @@ mixin PersistOnWrite<T> on StateNotifier<T> {
     _loaded = true;
   }
 
+  /// Apply a load that landed AFTER a mutation: [merged] is the stored value
+  /// with the in-memory edits already folded on top (the caller builds it).
+  /// Bypasses the setter (no re-persist from here) and latches.
+  void seedMerged(T merged) {
+    super.state = merged;
+    _loaded = true;
+  }
+
+  /// True once a mutation or a load has landed.
+  bool get isLoadedOrTouched => _loaded;
+
   /// Latch as loaded without seeding (the empty / corrupt `_load` paths).
   void markLoaded() => _loaded = true;
 }
