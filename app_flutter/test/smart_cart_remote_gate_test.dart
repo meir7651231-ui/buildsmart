@@ -179,6 +179,28 @@ void main() {
       expect(keysIn(src.docs[uid]!), isEmpty);
     });
 
+    test('clear BEFORE the read lands (checkout / "נקה"): the saved cart does '
+        'not come back', () async {
+      final src = _GatedSource()..docs[uid] = savedCart();
+      final n = build(src)
+        ..add(_line('new'))
+        ..clear();
+      src.release();
+      await _settle();
+      expect(n.state, isEmpty, reason: 'a cleared cart stays cleared');
+      expect(keysIn(src.docs[uid]!), isEmpty);
+    });
+
+    test('project switch (loadSnapshot) BEFORE the read lands: the other '
+        "project's saved lines are not mixed in", () async {
+      final src = _GatedSource()..docs[uid] = savedCart();
+      final n = build(src)..loadSnapshot([_line('p2-x')]);
+      src.release();
+      await _settle();
+      expect(n.state.map((l) => l.productKey), ['p2-x']);
+      expect(keysIn(src.docs[uid]!), ['p2-x']);
+    });
+
     test('no doc yet (new user): the first add is saved', () async {
       final src = _GatedSource();
       final n = build(src);

@@ -113,6 +113,10 @@ class SmartCartNotifier extends StateNotifier<List<SmartCartLine>>
 
   Future<bool>? _remoteReady;
 
+  /// True when [clear] / [loadSnapshot] replaced the whole cart before the
+  /// server cart was read — the late read is then dropped, not merged.
+  bool _replacedBeforeLoad = false;
+
   /// Completes `true` once the server cart has been read and applied to `state`
   /// (seeding it when untouched; otherwise the saved lines go UNDER the lines
   /// edited meanwhile — the same stored-then-local order PrefsPersisted uses);
@@ -126,7 +130,12 @@ class SmartCartNotifier extends StateNotifier<List<SmartCartLine>>
       final remote = await carts.loadConfirmed(carts.currentUid);
       if (!mounted) return false;
       if (isLoadedOrTouched) {
-        seedMerged([...remote, ...state]);
+        // A clear / project switch meanwhile REPLACED the cart — the saved
+        // lines must not come back under it (a cleared or checked-out cart
+        // would resurrect). Otherwise the edits were additive: saved lines
+        // first, then the new ones. Not idempotent — runs once per lifetime
+        // (the memoised [_remoteReady] is only reset when NO state was applied).
+        seedMerged(_replacedBeforeLoad ? state : [...remote, ...state]);
       } else {
         seedIfUnloaded(remote);
       }
@@ -291,7 +300,10 @@ class SmartCartNotifier extends StateNotifier<List<SmartCartLine>>
     ];
   }
 
-  void clear() => state = const [];
+  void clear() {
+    _replacedBeforeLoad = true;
+    state = const [];
+  }
 
   /// Session end (sign-out / account deletion): drop the DEVICE cart so the
   /// next account on this device starts empty. A no-op on the server path
@@ -306,7 +318,10 @@ class SmartCartNotifier extends StateNotifier<List<SmartCartLine>>
   /// by the cart-per-project switch: the incoming project's snapshot becomes the
   /// live cart. Reassigns `state` (new list) so it rebuilds + persists via the
   /// setter — `SmartCartLine` is immutable so sharing the line objects is safe.
-  void loadSnapshot(List<SmartCartLine> lines) => state = [...lines];
+  void loadSnapshot(List<SmartCartLine> lines) {
+    _replacedBeforeLoad = true;
+    state = [...lines];
+  }
 }
 
 final smartCartProvider =
