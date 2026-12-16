@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/worker_forms_repository.dart';
+import 'package:buildsmart/state/remote_ledger_gate.dart'
+    show mergeRemoteUnderLocal;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -290,19 +292,44 @@ class WorkerFormsNotifier extends StateNotifier<WorkerFormsState> {
   /// worker_trainings.
   int _seq = 0;
 
+  Future<bool>? _remoteReady;
+
+  /// Completes `true` once the server doc has been read and applied to `state`
+  /// (replacing it when untouched, merged UNDER the edits otherwise — local
+  /// wins per form (username, year) / per sick-note id); `false` when the read
+  /// FAILED or the notifier was disposed. Memoised: one read per lifetime —
+  /// except after a failure, which the NEXT call retries. The compound-state
+  /// twin of `RemoteLedgerGate` (that mixin is typed for a flat list).
+  Future<bool> _ensureRemoteLoaded(WorkerFormsRepository r) =>
+      _remoteReady ??= _readRemote(r);
+
+  Future<bool> _readRemote(WorkerFormsRepository r) async {
+    try {
+      final remote = await r.loadConfirmed();
+      if (!mounted) return false;
+      state = _userTouched
+          ? WorkerFormsState(
+              forms: mergeRemoteUnderLocal<Form101>(
+                  remote.forms, state.forms, (f) => (f.username, f.year)),
+              sickNotes: mergeRemoteUnderLocal<SickNote>(
+                  remote.sickNotes, state.sickNotes, (n) => n.id),
+            )
+          : remote;
+      return true;
+    } on Object catch (_) {
+      _remoteReady = null; // unknown ≠ empty — retry on the next persist
+      return false;
+    }
+  }
+
   Future<void> _load() async {
     final r = repo;
     if (r != null) {
       // Server path (USER_DATA_SERVER): this worker's forms live at
-      // `workerForms/{uid}`. The _userTouched guard still blocks a load from
-      // clobbering a save that landed before the read resolved.
-      try {
-        final decoded = await r.load();
-        if (!mounted || _userTouched) return;
-        state = decoded;
-      } on Object catch (_) {
-        // Absent/unreadable — keep the empty store.
-      }
+      // `workerForms/{uid}`. A read that lands AFTER an edit is merged UNDER it
+      // (never discarded); a failed read keeps the in-memory state and blocks
+      // server writes until a retry reads (see [_ensureRemoteLoaded]).
+      await _ensureRemoteLoaded(r);
       return;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -330,7 +357,14 @@ class WorkerFormsNotifier extends StateNotifier<WorkerFormsState> {
       // write is optimistic — return true (a rare server failure is swallowed,
       // never rolls back the UI; the certs/trainings migrations take the same
       // optimistic stance).
+      // NEVER whole-state-write over a server doc this device has not read:
+      // the merge-write REPLACES the `forms` and `sick` arrays, so a write on
+      // top of an unread doc (fresh/offline device, or an edit racing the first
+      // load) erased the worker's 101 forms and earlier sick notes. Wait for
+      // the authoritative read (merged under the edits); a failed read skips
+      // this write — the next persist retries, the edit stays live in memory.
       try {
+        if (!await _ensureRemoteLoaded(r) || !mounted) return true;
         await r.save(state);
       } on Object catch (_) {}
       return true;

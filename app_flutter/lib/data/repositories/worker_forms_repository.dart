@@ -48,6 +48,18 @@ class WorkerFormsRepository {
     }
   }
 
+  /// AUTHORITATIVE read of `workerForms/{uid}` — server-confirmed (a cache-only
+  /// EMPTY snapshot is withheld, see [readConfirmed]). THROWS when the read
+  /// fails: "unknown" is not "empty", and the notifier must never whole-state
+  /// write on top of a read it did not get (that erased the 101 + sick notes).
+  Future<WorkerFormsState> loadConfirmed() async {
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id == currentUid) return WorkerFormsState.fromJson(d.data);
+    }
+    return const WorkerFormsState();
+  }
+
   /// Merge-write the WHOLE compound state to `workerForms/{uid}` as
   /// `{ forms, sick, updatedAt }` — the server twin of the SharedPreferences
   /// `setString`. `updatedAt` is a client ms-epoch stamp (the neutral seam
