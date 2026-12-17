@@ -51,6 +51,37 @@ void main() {
           reason: 'בידוד is not present as a word');
     });
 
+    // Regression (nightly 2026-12-17): a word glued to a bracket or hyphen is
+    // never the start of a whitespace-delimited word, so typing "סיפון" hid
+    // every "מחסום (סיפון) …" product and "תקע" hid "פקק שקע-תקע".
+    test('a word glued to a bracket / hyphen / comma is still a word', () {
+      expect(
+          catalogProductMatchesQuery(
+              _p('מחסום (סיפון) 1.25" לכיור רחצה'), 'סיפון'),
+          isTrue,
+          reason: 'bracketed word');
+      expect(catalogProductMatchesQuery(_p('פקק שקע-תקע 110'), 'תקע'), isTrue,
+          reason: 'word after a hyphen');
+      expect(catalogProductMatchesQuery(_p('מחסום תופי־קומקום'), 'קומקום'),
+          isTrue,
+          reason: 'word after a Hebrew maqaf');
+      expect(catalogProductMatchesQuery(_p('ברז,מהיר לגינה'), 'מהיר'), isTrue,
+          reason: 'word after a comma');
+      expect(
+          catalogProductMatchesQuery(_p('מחסום (סיפונים) לכיור'), 'סיפון'),
+          isTrue,
+          reason: 'the final-letter plural stem applies inside brackets too');
+    });
+
+    test('splitting on punctuation does not re-open substring matches', () {
+      expect(catalogProductMatchesQuery(_p('צינור (בידוד) תרמי'), 'דוד'),
+          isFalse,
+          reason: 'דוד is still mid-word in בידוד');
+      expect(catalogProductMatchesQuery(_p('צינור 1-1/2" כחול'), '1/2"'),
+          isFalse,
+          reason: 'a size token matches whole words only: 1/2" is not 1-1/2"');
+    });
+
     test('colour field participates in the boundary match', () {
       expect(catalogProductMatchesQuery(_p('ברז כדורי', color: 'כרום'), 'כרום'),
           isTrue);
