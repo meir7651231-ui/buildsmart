@@ -56,8 +56,10 @@ class OrderLineItem {
   /// Quantity (units, not a string).
   final int qty;
 
-  /// Line total in ₪ — INCLUDES the line's accessories
-  /// (`SmartCartLine.total`), so `price / qty` is NOT the product's unit price.
+  /// Line total in ₪. Orders placed since 2026-12-17 carry each accessory as
+  /// its OWN line (`orderLinesFromCart`), so this is `unitPrice × qty`. Older
+  /// orders folded the accessories' money into the product line
+  /// (`SmartCartLine.total`), so there `price / qty` is NOT the unit price.
   final int price;
 
   /// The product's own unit price in ₪ at order time (`SmartCartLine.brandPrice`),
