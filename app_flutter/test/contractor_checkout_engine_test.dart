@@ -76,6 +76,7 @@ void main() {
     ProviderContainer c, {
     required int brandPrice,
     required int qty,
+    List<SmartCartAcc> accessories = const [],
   }) {
     c.read(smartCartProvider.notifier).add(
           SmartCartLine(
@@ -85,7 +86,7 @@ void main() {
             brandName: 'מותג בדיקה',
             brandPrice: brandPrice,
             productQty: qty,
-            accessories: const [],
+            accessories: accessories,
           ),
         );
   }
@@ -158,6 +159,42 @@ void main() {
       );
       // ...and the cart was cleared, as before.
       expect(c.read(smartCartProvider), isEmpty);
+    });
+
+    // Regression (nightly 2026-12-17): the accessories the contractor ticked
+    // (and paid for) never reached `Order.lines`, so the store's picking sheet
+    // and the delivery note listed the product only.
+    testWidgets(
+        'accessories in the cart reach the placed order as their own lines',
+        (t) async {
+      final c = await pumpStoreCart(t);
+      seedCartLine(
+        c,
+        brandPrice: 500,
+        qty: 4,
+        accessories: const [
+          SmartCartAcc(name: 'סרט טפלון', emoji: '🧻', price: 12, qty: 3),
+          SmartCartAcc(name: 'צינור גמיש', emoji: '🪢', price: 35, qty: 2),
+        ],
+      );
+      await settle(t);
+      final cartTotal =
+          c.read(smartCartProvider).fold<int>(0, (s, l) => s + l.total);
+      expect(cartTotal, 2106);
+
+      await tapCheckout(t);
+
+      final placed = c.read(ordersEngineProvider).first;
+      expect(
+        placed.lines.map((l) => '${l.name}×${l.qty}'),
+        ['מוצר בדיקה×4', 'סרט טפלון×3', 'צינור גמיש×2'],
+        reason: 'the store picks from Order.lines — accessories must be there',
+      );
+      expect(
+        placed.lines.fold<int>(0, (s, l) => s + l.price),
+        cartTotal,
+        reason: 'the lines still add up to what the cart charged for goods',
+      );
     });
 
     testWidgets(

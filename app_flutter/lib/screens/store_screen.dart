@@ -7,6 +7,7 @@ import 'package:buildsmart/data/task_skus_local.dart' show productBySku;
 import 'package:buildsmart/features/global_search/global_search.dart'
     show kGlobalSearch;
 import 'package:buildsmart/logic/money_format.dart';
+import 'package:buildsmart/logic/order_lines_from_cart.dart';
 import 'package:buildsmart/screens/contractor_tools_sheets.dart';
 import 'package:buildsmart/screens/finance_hub_sheets.dart';
 import 'package:buildsmart/screens/login_sheet.dart' show showLoginSheet;
@@ -3175,19 +3176,10 @@ class _CheckoutSheetState extends ConsumerState<_CheckoutSheet> {
                   ref.read(smartCartProvider),
                 );
                 // Capture cart lines for the order detail view before clearing.
-                final smartLines = ref.read(smartCartProvider);
-                final capturedLines = smartLines
-                    .map(
-                      (l) => OrderLineItem(
-                        name: l.productName,
-                        emoji: l.productEmoji,
-                        qty: l.productQty,
-                        price: l.total,
-                        // #86 — the real unit price (accessories excluded).
-                        unitPrice: l.brandPrice,
-                      ),
-                    )
-                    .toList();
+                // Accessories become their own lines — the store picks and
+                // delivers from `lines` only (see orderLinesFromCart).
+                final capturedLines =
+                    orderLinesFromCart(ref.read(smartCartProvider));
                 // Capture shipTo + notes before clearing the cart state.
                 final shipTo = ref.read(shipToProvider);
                 final notes = ref.read(cartNotesProvider);
