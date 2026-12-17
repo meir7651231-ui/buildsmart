@@ -60,7 +60,7 @@ class LipskeyBrandScreen extends StatelessWidget {
                   CfgText(
                       'lipskey_brand_screen.appbar_sub', 'אינסטלציה · סניטציה',
                       style:
-                          TextStyle(color: Colors.black38, fontSize: 12)),
+                          TextStyle(color: bsPick(context, Colors.black38, BsTokens.mutedDark), fontSize: 12)),
                 ],
               ),
             ),
@@ -146,8 +146,8 @@ class _BrandHeader extends StatelessWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w700)),
                 Text('$totalProducts מוצרים · $totalCats קטגוריות',
-                    style: const TextStyle(
-                        color: Colors.black38, fontSize: 11)),
+                    style: TextStyle(
+                        color: BsTokens.mutedDark, fontSize: 11)),
               ],
             ),
           ),
@@ -271,8 +271,8 @@ class LipskeySectionScreen extends StatelessWidget {
                           fontSize: 16)),
                   Text(
                       'ליפסקי ברקן · ${entries.length} קטגוריות',
-                      style: const TextStyle(
-                          color: Colors.black38, fontSize: 11)),
+                      style: TextStyle(
+                          color: bsPick(context, Colors.black38, BsTokens.mutedDark), fontSize: 11)),
                 ],
               ),
             ),

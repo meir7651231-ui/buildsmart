@@ -2287,3 +2287,8 @@
 ## #darkmode-ink-w5 (2026-12-15)
 - **mutation-verify:** `stash -- lib` → קבוצת w5: RED 6/6 (כל טאב בכהה) → `stash pop` → GREEN 132/132.
 - **mutation-verify (המשך גל 5):** `_DeliveryCard` fill חזר ל-`const #FFFFFF` → RED (`shell_store_cart dark`: "4 שעות"/"איסוף עצמי" 1.15:1) → שחזור → GREEN 134/134.
+
+## #darkmode-ink-w6 (2026-12-17)
+- **mutation-verify:** `stash -- lib` → w6: RED 4 (catalog_products/all בכהה+בהיר — גלישה + ink) → `stash pop` → GREEN 140/140. בדיקת-האפורים המחמירה
+  תפסה על הקוד-לפני-התיקון את chats (1.95:1) ו-lipskey_brand (1.04:1) — שלא נתפסו בגלים 1–5.
+- **mutation-verify (המשך גל 6):** תפריט-המיון → `Colors.white` + כותרת-המועדפים → `bsInk(context)` → RED (`catalog_sort_menu dark`, `catalog_favorites dark`) → שחזור → GREEN 146/146.

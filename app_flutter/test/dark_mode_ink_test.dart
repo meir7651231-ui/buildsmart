@@ -18,6 +18,7 @@ import 'package:buildsmart/screens/ai_finder_screen.dart';
 import 'package:buildsmart/screens/alt_explain_screen.dart';
 import 'package:buildsmart/screens/audit_screen.dart';
 import 'package:buildsmart/screens/business_summary_screen.dart';
+import 'package:buildsmart/screens/catalog_screen.dart' show catalogSectionProvider;
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/coming_soon_screen.dart';
 import 'package:buildsmart/screens/consent_modal.dart';
@@ -44,6 +45,8 @@ import 'package:buildsmart/screens/suppliers_screen.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/state/board_auth.dart' show BoardRole;
 import 'package:buildsmart/state/dial_state.dart' show mainTabProvider;
+import 'package:buildsmart/state/product_favorites.dart' show productFavoritesProvider;
+import 'package:buildsmart/state/recent_searches.dart' show recentSearchesProvider;
 import 'package:buildsmart/state/studio/config_store.dart'
     show configStoreProvider;
 import 'package:buildsmart/state/studio/edit_mode.dart'
@@ -108,7 +111,21 @@ Color _backdrop(Element e) {
       c = w.decoration.fillColor;
     }
     if (w is DecoratedBox && w.decoration is BoxDecoration) {
-      c = (w.decoration as BoxDecoration).color;
+      final d = w.decoration as BoxDecoration;
+      c = d.color;
+      // A gradient fill (hero banners, brand cards): judge against the
+      // average of its stops — not the surface that would show without it.
+      final g = d.gradient;
+      if (c == null && g != null && g.colors.isNotEmpty) {
+        double r = 0, gg = 0, b = 0;
+        for (final x in g.colors) {
+          r += x.r;
+          gg += x.g;
+          b += x.b;
+        }
+        final n = g.colors.length;
+        c = Color.from(alpha: 1, red: r / n, green: gg / n, blue: b / n);
+      }
     }
     if (w is Material && w.type != MaterialType.transparency) {
       c = w.color ?? Theme.of(a).colorScheme.surface;
@@ -131,6 +148,34 @@ final _themeInputInks = <Color>{
   ],
 };
 
+/// Fixed light-theme greys that vanish on the dark surfaces (#666 ≈3.2:1,
+/// #555/#595959 ≈2.6:1, #444 ≈1.9:1, black54/38 ≈1.5:1). Judged in DARK only:
+/// in light they are the existing palette, not this regression.
+final _darkFailGreys = <Color>{
+  const Color(0xFF666666), const Color(0xFF595959), const Color(0xFF555555),
+  const Color(0xFF444444), const Color(0xFF777777),
+  Colors.black87, Colors.black54, Colors.black45, Colors.black38,
+};
+
+/// Inside a control that is currently disabled (an InkWell / button with no
+/// handler) — WCAG 1.4.3 exempts its text from the contrast minimum.
+bool _inDisabledControl(Element e) {
+  var disabled = false;
+  e.visitAncestorElements((a) {
+    final w = a.widget;
+    if (w is InkWell) {
+      disabled = w.onTap == null && w.onLongPress == null;
+      return false;
+    }
+    if (w is ButtonStyleButton) {
+      disabled = w.onPressed == null && w.onLongPress == null;
+      return false;
+    }
+    return true;
+  });
+  return disabled;
+}
+
 final _hasLetters = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
 /// Every ink-family text (the class this regression is about) must clear WCAG AA.
@@ -147,10 +192,17 @@ List<String> _lowContrastInk(WidgetTester t) {
     // Pictograph-only text (an emoji avatar) paints in the glyph's own
     // colours — its TextStyle colour is not what the eye sees. Judge text only.
     if (!_hasLetters.hasMatch(r.text.toPlainText())) continue;
+    // WCAG 1.4.3 exempts text of an INACTIVE control (a disabled button).
+    if (_inDisabledControl(e)) continue;
     final bg = _backdrop(e);
+    final judged =
+        Theme.of(e).brightness == Brightness.dark ? {...ink, ..._darkFailGreys} : ink;
+    // White text on a LIGHT fill is the mirror bug (a dark bar that a
+    // conversion turned light) — judge white whenever the backdrop is light.
+    final lightBg = _lum(bg) > 0.4;
     void v(InlineSpan s) {
       final c = s.style?.color;
-      if (c != null && ink.contains(c)) {
+      if (c != null && (judged.contains(c) || (lightBg && c == Colors.white))) {
         final k = _contrast(c, bg);
         if (k < 4.5) {
           bad.add('"${r.text.toPlainText()}" ${k.toStringAsFixed(2)}:1 on $bg');
@@ -492,6 +544,59 @@ final _wave5 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>
   ),
 };
 
+/// Wave 6 (#darkmode-ink-w6): catalog_screen — the home tab's catalog drill
+/// (department → sub-category → product list), as a user taps through it.
+Future<void> Function(WidgetTester) _drill(List<String> path) => (t) async {
+      for (final label in path) {
+        await t.tap(find.text(label).first);
+        await _settle(t);
+      }
+    };
+
+final _wave6 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>{
+  'catalog_department':
+      (const HomeShell(), _drill(['אינסטלציה']), 'צנרת PPR (פולירול)'),
+  'catalog_products':
+      (const HomeShell(), _drill(['אינסטלציה', 'ברזי ניל']), 'מוצרים'),
+  'catalog_all':
+      (const HomeShell(), _drill(['אינסטלציה', 'כל המוצרים']), 'סדר לפי:'),
+  // the sort ⇅ popup over a product list (was a fixed-white menu).
+  'catalog_sort_menu': (
+    const HomeShell(),
+    (t) async {
+      await _drill(['אינסטלציה', 'ברזי ניל'])(t);
+      await t.tap(find.byTooltip('מיון לפי').first);
+      await _settle(t);
+      expect(find.byWidgetPredicate((w) => w is PopupMenuItem), findsWidgets,
+          reason: 'the sort menu must actually be open');
+    },
+    null,
+  ),
+  // favourites / recent-searches views — seeded through the real notifiers,
+  // then the section switched exactly as its pill does.
+  'catalog_favorites': (
+    const HomeShell(),
+    _section('מועדפים',
+        (c) => c.read(productFavoritesProvider.notifier).toggle('217861')),
+    'מועדפים',
+  ),
+  'catalog_recents': (
+    const HomeShell(),
+    _section('חיפושים אחרונים',
+        (c) => c.read(recentSearchesProvider.notifier).add('ברז ניל')),
+    'חיפושים אחרונים',
+  ),
+};
+
+Future<void> Function(WidgetTester) _section(
+        String section, void Function(ProviderContainer) seed) =>
+    (t) async {
+      final c = ProviderScope.containerOf(t.element(find.byType(HomeShell)));
+      seed(c);
+      c.read(catalogSectionProvider.notifier).state = section;
+      await _settle(t);
+    };
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
@@ -700,6 +805,28 @@ void main() {
           expect(find.textContaining(must, findRichText: true), findsWidgets,
               reason: '$name must actually reach its target ("$must")');
         }
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, act, must)) in _wave6.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w6 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        await _pump(t, home, dark: dark, size: const Size(780, 1690));
+        await _settle(t, 3);
+        final before = find.byType(Text).evaluate().length;
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        expect(find.byType(Text).evaluate().length, isNot(before),
+            reason: '$name: the drill must actually change the screen');
         expect(_lowContrastInk(t), isEmpty,
             reason: '$name: ink text below WCAG AA 4.5:1');
         expect(_lowContrastIcons(t), isEmpty,
