@@ -130,7 +130,9 @@ void _openFullscreenAsset(BuildContext context, String asset, String emoji) {
           child: CfgText('lipskey_product_sheet.zoom_hint_fullscreen',
               'צבוט להגדלה · הקש לסגירה',
               textAlign: TextAlign.center,
-              style: TextStyle(color: bsPick(context, Colors.black38, BsTokens.mutedDark), fontSize: 12)),
+              // on the fixed near-black fullscreen barrier in BOTH themes —
+              // black38 there was ~1:1 even in light.
+              style: const TextStyle(color: Colors.white70, fontSize: 12)),
         ),
       ],
     ),
@@ -1937,7 +1939,7 @@ class _StageRow extends StatelessWidget {
                   ? (stage.isFinal
                       ? BsTokens.success.withOpacity(0.6)
                       : const Color(0xFF64FFDA).withOpacity(0.5))
-                  : const Color(0xFFEEEEEE),
+                  : bsHairline(context, const Color(0xFFEEEEEE)),
               width: 0.8,
             ),
           ),
@@ -2346,10 +2348,10 @@ class _QuickInfoStripsState extends ConsumerState<_QuickInfoStrips> {
                 onPickProduct: widget.onPickProduct,
               ),
             if (i < rows.length - 1)
-              const Divider(
+              Divider(
                 height: 1,
                 thickness: 0.7,
-                color: Color(0xFFF1F1F1),
+                color: bsHairline(context, const Color(0xFFF1F1F1)),
                 indent: 12,
                 endIndent: 12,
               ),

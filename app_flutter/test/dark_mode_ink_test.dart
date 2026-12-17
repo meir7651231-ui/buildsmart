@@ -610,9 +610,11 @@ Future<void> Function(WidgetTester) _section(
 
 /// Wave 7 (#darkmode-ink-w7): the product card (lipskey_product_sheet) — the
 /// sheet itself + each expandable strip panel, opened as a user taps them.
-Widget _sheetHost() {
+Widget _sheetHost({String? brand}) {
   final pool = divePoolBySku.values.toList();
-  final p = pool.firstWhere((q) => q.sku == '217861', orElse: () => pool.first);
+  final p = brand == null
+      ? pool.firstWhere((q) => q.sku == '217861', orElse: () => pool.first)
+      : pool.firstWhere((q) => q.brand == brand);
   final cat = pool.where((q) => q.categoryHe == p.categoryHe).toList();
   return _Opener((c, _) => showLipskeyProductSheet(c, p, cat));
 }
@@ -621,10 +623,14 @@ Future<void> Function(WidgetTester) _openSheet([String? strip]) => (t) async {
       await t.tap(find.text('open'));
       await _settle(t, 10);
       if (strip != null) {
+        // proof the PANEL opened (the sheet's own text is counted first).
+        final sheetOnly = find.byType(Text).evaluate().length;
         await t.ensureVisible(find.text(strip).first);
         await t.pump();
         await t.tap(find.text(strip).first);
         await _settle(t, 8);
+        expect(find.byType(Text).evaluate().length, greaterThan(sheetOnly),
+            reason: 'strip "$strip" must actually open its panel');
       }
     };
 
@@ -635,6 +641,11 @@ final _wave7 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>
   'sheet_compliance': (_sheetHost(), _openSheet('תקינות:'), null),
   'sheet_spec': (_sheetHost(), _openSheet('מפרט הנדסי:'), null),
   'sheet_price': (_sheetHost(), _openSheet('מחיר משוער:'), null),
+  // a פולירול product: its own info + hygiene panels (most _infoBullet text).
+  'sheet_polyroll_info':
+      (_sheetHost(brand: 'פולירול'), _openSheet('מידע כללי:'), null),
+  'sheet_polyroll_hygiene':
+      (_sheetHost(brand: 'פולירול'), _openSheet('חיטוי וניקוי:'), null),
 };
 
 void main() {
