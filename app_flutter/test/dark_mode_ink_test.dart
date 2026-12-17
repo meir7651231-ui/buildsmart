@@ -12,6 +12,8 @@ import 'dart:math' as math;
 
 import 'package:buildsmart/data/repositories/claude_functions.dart';
 import 'package:buildsmart/features/catalog_config/catalog_config_screen.dart';
+import 'package:buildsmart/features/word_finder/word_finder_engine.dart'
+    show divePoolBySku;
 import 'package:buildsmart/screens/adapter_explain_screen.dart';
 import 'package:buildsmart/screens/ai_assistant_screen.dart';
 import 'package:buildsmart/screens/ai_finder_screen.dart';
@@ -27,6 +29,7 @@ import 'package:buildsmart/screens/daily_report_screen.dart';
 import 'package:buildsmart/screens/home_shell.dart';
 import 'package:buildsmart/screens/legal_screen.dart';
 import 'package:buildsmart/screens/lipskey_brand_screen.dart';
+import 'package:buildsmart/screens/lipskey_product_sheet.dart';
 import 'package:buildsmart/screens/lipskey_products_screen.dart';
 import 'package:buildsmart/screens/login_sheet.dart';
 import 'package:buildsmart/screens/manager_copilot_screen.dart';
@@ -97,6 +100,7 @@ double _contrast(Color fg, Color bg) {
 /// Material — Scaffold & AppBar are Materials), else the theme scaffold color.
 Color _backdrop(Element e) {
   Color? found;
+  final translucent = <Color>[];
   var belowField = false;
   e.visitAncestorElements((a) {
     final w = a.widget;
@@ -134,9 +138,16 @@ Color _backdrop(Element e) {
       found = c;
       return false;
     }
+    // A translucent fill (a black54 scrim pill, a 12% brand tint) tints what
+    // is under it — remember it and composite once the opaque base is found.
+    if (c != null && c.a > 0) translucent.add(c);
     return true;
   });
-  return found ?? Theme.of(e).scaffoldBackgroundColor;
+  var base = found ?? Theme.of(e).scaffoldBackgroundColor;
+  for (final t in translucent.reversed) {
+    base = Color.alphaBlend(t, base);
+  }
+  return base;
 }
 
 /// The colours a TextField paints typed text in (theme bodyLarge / onSurface,
@@ -205,7 +216,7 @@ List<String> _lowContrastInk(WidgetTester t) {
       if (c != null && (judged.contains(c) || (lightBg && c == Colors.white))) {
         final k = _contrast(c, bg);
         if (k < 4.5) {
-          bad.add('"${r.text.toPlainText()}" ${k.toStringAsFixed(2)}:1 on $bg');
+          bad.add('"${r.text.toPlainText()}" ${k.toStringAsFixed(2)}:1 on $bg <- ${e.debugGetCreatorChain(7)}');
         }
       }
       if (s is TextSpan) s.children?.forEach(v);
@@ -597,6 +608,35 @@ Future<void> Function(WidgetTester) _section(
       await _settle(t);
     };
 
+/// Wave 7 (#darkmode-ink-w7): the product card (lipskey_product_sheet) — the
+/// sheet itself + each expandable strip panel, opened as a user taps them.
+Widget _sheetHost() {
+  final pool = divePoolBySku.values.toList();
+  final p = pool.firstWhere((q) => q.sku == '217861', orElse: () => pool.first);
+  final cat = pool.where((q) => q.categoryHe == p.categoryHe).toList();
+  return _Opener((c, _) => showLipskeyProductSheet(c, p, cat));
+}
+
+Future<void> Function(WidgetTester) _openSheet([String? strip]) => (t) async {
+      await t.tap(find.text('open'));
+      await _settle(t, 10);
+      if (strip != null) {
+        await t.ensureVisible(find.text(strip).first);
+        await t.pump();
+        await t.tap(find.text(strip).first);
+        await _settle(t, 8);
+      }
+    };
+
+final _wave7 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>{
+  'sheet': (_sheetHost(), _openSheet(), 'מחסום (סיפון) אמריקאי'),
+  'sheet_compat': (_sheetHost(), _openSheet('מוצרים תואמים:'), null),
+  'sheet_kit': (_sheetHost(), _openSheet('ערכת התקנה:'), null),
+  'sheet_compliance': (_sheetHost(), _openSheet('תקינות:'), null),
+  'sheet_spec': (_sheetHost(), _openSheet('מפרט הנדסי:'), null),
+  'sheet_price': (_sheetHost(), _openSheet('מחיר משוער:'), null),
+};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
@@ -827,6 +867,28 @@ void main() {
         }
         expect(find.byType(Text).evaluate().length, isNot(before),
             reason: '$name: the drill must actually change the screen');
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, act, must)) in _wave7.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w7 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        await _pump(t, home, dark: dark, size: const Size(780, 1690));
+        await _settle(t, 3);
+        final before = find.byType(Text).evaluate().length;
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        expect(find.byType(Text).evaluate().length, greaterThan(before),
+            reason: '$name: the sheet / panel must actually open');
         expect(_lowContrastInk(t), isEmpty,
             reason: '$name: ink text below WCAG AA 4.5:1');
         expect(_lowContrastIcons(t), isEmpty,
