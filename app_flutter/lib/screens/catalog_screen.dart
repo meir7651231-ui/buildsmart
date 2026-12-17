@@ -179,14 +179,36 @@ bool _tokenHitHe(String hay, String token) {
   // letter takes its regular shape. Also try the regular-shape stem, but only
   // against a LONGER word, so the stem never stands in for a bare word.
   final stem = _openFinal(token);
+  // A size token ("1/2", "110") must keep matching whole words only, so that
+  // `1/2"` never drags in `1-1/2"`. Only a pure-text token looks inside a
+  // punctuation-glued word.
+  final splitGlued = !token.contains(_asciiDigit);
   for (final w in hay.split(_wsSplit)) {
-    if (_wordHit(w, token)) return true;
-    if (stem != null && w.length > token.length && _wordHit(w, stem)) {
-      return true;
+    if (_partHit(w, token, stem)) return true;
+    // "מחסום (סיפון) אמריקאי" / "שקע-תקע": the word the user types is glued to
+    // a bracket, comma or hyphen, so it is never the START of a
+    // whitespace-delimited word — and the product silently dropped out of the
+    // results. Each punctuation-delimited part is a word in its own right.
+    if (splitGlued && w.contains(_gluePunct)) {
+      for (final part in w.split(_gluePunct)) {
+        if (part.isNotEmpty && _partHit(part, token, stem)) return true;
+      }
     }
   }
   return false;
 }
+
+/// [token] (or its regular-shape [stem], against a LONGER word only) starts [w].
+bool _partHit(String w, String token, String? stem) {
+  if (_wordHit(w, token)) return true;
+  return stem != null && w.length > token.length && _wordHit(w, stem);
+}
+
+/// Punctuation that glues two words together inside one whitespace-delimited
+/// chunk of a product name: brackets, comma, ASCII hyphen and the Hebrew maqaf.
+final RegExp _gluePunct = RegExp(r'[()\[\],\-־]');
+
+final RegExp _asciiDigit = RegExp('[0-9]');
 
 /// [token] starts word [w], directly or past one Hebrew clitic prefix.
 bool _wordHit(String w, String token) {
