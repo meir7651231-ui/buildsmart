@@ -60,11 +60,11 @@ class DocsReadinessGate extends ConsumerWidget {
           elevation: 0,
           automaticallyImplyLeading: false,
           titleSpacing: BsTokens.space4,
-          title: const CfgText(
+          title: CfgText(
             'docs_readiness_gate.t01',
             '🔒 מסמכים חסרים',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -78,10 +78,10 @@ class DocsReadinessGate extends ConsumerWidget {
               critical: true,
               child: TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: const CfgText(
+                child: CfgText(
                   'docs_readiness_gate.t02',
                   '‹ יציאה',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                  style: TextStyle(color: bsMuted(context), fontSize: 14),
                 ),
               ),
             ),
@@ -95,12 +95,12 @@ class DocsReadinessGate extends ConsumerWidget {
               const Text('🔒', textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 48)),
               const SizedBox(height: BsTokens.space3),
-              const CfgText(
+              CfgText(
                 'docs_readiness_gate.t03',
                 '🔒 מסמכים חסרים — לא ניתן להתחיל עבודה',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 20,
                 ),
@@ -111,8 +111,8 @@ class DocsReadinessGate extends ConsumerWidget {
                     ? 'כדי להתחיל לעבוד צריך להשלים את המסמכים הנדרשים ולוודא שהם בתוקף.'
                     : 'כדי להתחיל משמרת צריך להשלים את תעודות-הנהג הנדרשות ולוודא שהן בתוקף.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 14,
                   height: 1.45,
                 ),
@@ -171,15 +171,15 @@ class DocsReadinessGate extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(BsTokens.space3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F3F5),
+                  color: bsFill(context, const Color(0xFFF2F3F5)),
                   borderRadius: BorderRadius.circular(BsTokens.radiusCard),
                 ),
-                child: const Text(
+                child: Text(
                   'ℹ️ רשימת המסמכים הנדרשים כאן היא כלל-הדגמה זמני. '
                   'המעסיק יגדיר את רשימת המסמכים המחייבת בצד-השרת.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: BsTokens.mutedLight,
+                    color: bsMuted(context),
                     fontSize: 12.5,
                     height: 1.4,
                   ),
@@ -287,8 +287,8 @@ class _SectionCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -297,8 +297,8 @@ class _SectionCard extends StatelessWidget {
           if (lines.isEmpty && emptyText != null)
             Text(
               emptyText!,
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontSize: 13.5,
               ),
             )
@@ -322,8 +322,8 @@ class _SectionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         line,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 13.5,
                           height: 1.35,
                         ),

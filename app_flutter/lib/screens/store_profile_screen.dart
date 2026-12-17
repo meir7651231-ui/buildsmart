@@ -79,11 +79,11 @@ class StoreProfileScreen extends ConsumerWidget {
             'store_profile_screen.appbar_title',
             'אזור אישי — ספק',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w700,
             ),
           ),
-          iconTheme: const IconThemeData(color: Colors.black54),
+          iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         ),
         body: const SafeArea(child: StoreProfileBody(standalone: true)),
       ),
@@ -151,16 +151,16 @@ class StoreProfileBody extends ConsumerWidget {
                 title: CfgText(
                   'store_profile_screen.settings_row',
                   'הגדרות ספק',
-                  style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                  style: TextStyle(color: bsInk(context), fontSize: 15),
                 ),
                 trailing:
-                    const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+                    Icon(Icons.chevron_left, color: bsMuted(context)),
                 // ההגדרות נשארות עלה (leaf) בגרף הניווט — אסור שורת-פרופיל
                 // בתוך ההגדרות שתחזיר לכאן (לולאת F-11).
                 onTap: () =>
                     Navigator.of(context).push(SupplierSettingsScreen.route()),
               ),
-              const Divider(height: 1, color: Color(0xFFF0F0F0)),
+              Divider(height: 1, color: bsHairline(context, const Color(0xFFF0F0F0))),
               ListTile(
                 leading: const Text('🚪', style: TextStyle(fontSize: 20)),
                 title: CfgText(
@@ -168,7 +168,7 @@ class StoreProfileBody extends ConsumerWidget {
                   'יציאה מהחשבון',
                   style: TextStyle(
                     // AA על כרטיס לבן (redAccent = 3.19:1 נכשל) — token חוזה 9.
-                    color: BsTokens.dangerDark,
+                    color: bsDangerText(context),
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                   ),
@@ -250,8 +250,8 @@ class _StoreIdentityCard extends StatelessWidget {
                         // F-41 — שם ארוך לא מנפח את הכרטיס.
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 18,
                         ),
@@ -269,7 +269,7 @@ class _StoreIdentityCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF2F3F5),
+                          color: bsFill(context, const Color(0xFFF2F3F5)),
                           borderRadius:
                               BorderRadius.circular(BsTokens.radiusPill),
                         ),
@@ -277,7 +277,7 @@ class _StoreIdentityCard extends StatelessWidget {
                           'store_profile_screen.demo_chip',
                           'דמו',
                           style: TextStyle(
-                            color: BsTokens.mutedLight,
+                            color: bsMuted(context),
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           ),
@@ -290,8 +290,8 @@ class _StoreIdentityCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '@${session.username} · ספק',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 13,
                   ),
                 ),
@@ -301,8 +301,8 @@ class _StoreIdentityCard extends StatelessWidget {
                     meta,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 13,
                     ),
                   ),
@@ -313,8 +313,8 @@ class _StoreIdentityCard extends StatelessWidget {
                     '📍 ${profile.address}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 13,
                     ),
                   ),
@@ -327,7 +327,7 @@ class _StoreIdentityCard extends StatelessWidget {
           // #87.1 — פותח את עורך פרופיל-העסק (IconButton ≥48dp).
           IconButton(
             tooltip: 'עריכת פרופיל עסק',
-            icon: const Icon(Icons.edit_outlined, color: BsTokens.mutedLight),
+            icon: Icon(Icons.edit_outlined, color: bsMuted(context)),
             onPressed: () =>
                 showStoreProfileEditSheet(context, session: session),
           ),
@@ -420,7 +420,7 @@ class _StoreStatsCard extends ConsumerWidget {
             'store_profile_screen.stats_title',
             '📊 סטטיסטיקת חנות',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -463,15 +463,15 @@ class _StoreStatsCard extends ConsumerWidget {
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFEDEDED)),
+              border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '💰 מחזור פעיל: ${fMoney(orders.todayRevenue)}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -479,8 +479,8 @@ class _StoreStatsCard extends ConsumerWidget {
                 const SizedBox(height: 2),
                 Text(
                   '✅ מחזור שנמסר: ${fMoney(orders.deliveredRevenue)}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -493,7 +493,7 @@ class _StoreStatsCard extends ConsumerWidget {
           CfgText(
             'store_profile_screen.stats_note',
             'נתונים חיים ממנוע ההזמנות — כלל ההזמנות של החנות.',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 11.5),
           ),
         ],
       ),
@@ -516,14 +516,14 @@ class _SStat extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Column(
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
               ),
@@ -534,7 +534,7 @@ class _SStat extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 11),
+              style: TextStyle(color: bsMuted(context), fontSize: 11),
             ),
           ],
         ),
@@ -578,50 +578,50 @@ class _StorePersonalAreaCard extends StatelessWidget {
             title: CfgText(
               'store_profile_screen.profile_row',
               'פרופיל עסק',
-              style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+              style: TextStyle(color: bsInk(context), fontSize: 15),
             ),
             subtitle: CfgText(
               'store_profile_screen.profile_row_sub',
               'שם, טלפון, כתובת, ח.פ. ולוגו',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
             trailing:
-                const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+                Icon(Icons.chevron_left, color: bsMuted(context)),
             onTap: () =>
                 showStoreProfileEditSheet(context, session: session),
           ),
-          const Divider(height: 1, color: Color(0xFFF2F3F5)),
+          Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
           ListTile(
             leading: const Text('🪪', style: TextStyle(fontSize: 20)),
             title: CfgText(
               'store_profile_screen.certs_row',
               'תעודות עסק',
-              style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+              style: TextStyle(color: bsInk(context), fontSize: 15),
             ),
             subtitle: CfgText(
               'store_profile_screen.certs_row_sub',
               'רישיון עסק · ביטוח עסק',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
             trailing:
-                const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+                Icon(Icons.chevron_left, color: bsMuted(context)),
             onTap: () => Navigator.of(context).push(StoreCertsScreen.route()),
           ),
-          const Divider(height: 1, color: Color(0xFFF2F3F5)),
+          Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
           ListTile(
             leading: const Text('🧾', style: TextStyle(fontSize: 20)),
             title: CfgText(
               'store_profile_screen.docs_row',
               'מסמכים',
-              style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+              style: TextStyle(color: bsInk(context), fontSize: 15),
             ),
             subtitle: CfgText(
               'store_profile_screen.docs_row_sub',
               'יחובר עם חיבור השרת',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
             trailing:
-                const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+                Icon(Icons.chevron_left, color: bsMuted(context)),
             // SERVER-READY sheet (#87.4) — בלי סכומים מומצאים.
             onTap: () => showStoreDocumentsSheet(context),
           ),
@@ -778,7 +778,7 @@ class _EditStoreProfileSheetState
                           'store_profile_screen.edit_sheet_title',
                           'עריכת פרופיל עסק',
                           style: TextStyle(
-                            color: BsTokens.inkLight,
+                            color: bsInk(context),
                             fontWeight: FontWeight.w800,
                             fontSize: 17,
                           ),
@@ -787,9 +787,9 @@ class _EditStoreProfileSheetState
                       // X לסגירה (חוק ה-sheets).
                       IconButton(
                         tooltip: 'סגור',
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                         ),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
@@ -982,11 +982,11 @@ class StoreCertsScreen extends ConsumerWidget {
             'store_profile_screen.certs_screen_title',
             '🪪 תעודות עסק',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w700,
             ),
           ),
-          iconTheme: const IconThemeData(color: Colors.black54),
+          iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -1126,7 +1126,7 @@ class StoreCertsScreen extends ConsumerWidget {
                               'store_profile_screen.add_cert_title',
                               '🪪 הוספת תעודה',
                               style: TextStyle(
-                                color: BsTokens.inkLight,
+                                color: bsInk(context),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                               ),
@@ -1135,8 +1135,8 @@ class StoreCertsScreen extends ConsumerWidget {
                           // X לסגירה (חוק ה-sheets).
                           IconButton(
                             tooltip: 'סגור',
-                            icon: const Icon(Icons.close,
-                                color: BsTokens.mutedLight),
+                            icon: Icon(Icons.close,
+                                color: bsMuted(context)),
                             onPressed: () => Navigator.of(sheetCtx).pop(),
                           ),
                         ],
@@ -1179,8 +1179,8 @@ class StoreCertsScreen extends ConsumerWidget {
                                     ),
                                     child: Text(
                                       p,
-                                      style: const TextStyle(
-                                        color: BsTokens.inkLight,
+                                      style: TextStyle(
+                                        color: bsInk(context),
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -1242,9 +1242,9 @@ class StoreCertsScreen extends ConsumerWidget {
                                     style: TextStyle(
                                       color: expiry == null
                                           ? (errExpiry == null
-                                              ? BsTokens.mutedLight
+                                              ? bsMuted(context)
                                               : BsTokens.danger)
-                                          : BsTokens.inkLight,
+                                          : bsInk(context),
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -1279,7 +1279,7 @@ class StoreCertsScreen extends ConsumerWidget {
                                     'store_profile_screen.attach_photo_btn',
                                     '📷 צרף צילום תעודה (לא חובה)',
                                     style: TextStyle(
-                                      color: BsTokens.inkLight,
+                                      color: bsInk(context),
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -1291,7 +1291,7 @@ class StoreCertsScreen extends ConsumerWidget {
                                         'store_profile_screen.photo_attached',
                                         '📷 צילום צורף ✓',
                                         style: TextStyle(
-                                          color: BsTokens.inkLight,
+                                          color: bsInk(context),
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -1309,13 +1309,13 @@ class StoreCertsScreen extends ConsumerWidget {
                                                 const CircleBorder(),
                                             onTap: () => setSheetState(
                                                 () => photo = null),
-                                            child: const SizedBox(
+                                            child: SizedBox(
                                               width: 48,
                                               height: 48,
                                               child: Icon(
                                                 Icons.close,
                                                 size: 18,
-                                                color: BsTokens.mutedLight,
+                                                color: bsMuted(context),
                                               ),
                                             ),
                                           ),
@@ -1406,8 +1406,8 @@ class _StoreCertsCard extends StatelessWidget {
         children: [
           Text(
             '🪪 תעודות עסק (${certs.length})',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -1419,7 +1419,7 @@ class _StoreCertsCard extends StatelessWidget {
               child: CfgText(
                 'store_profile_screen.certs_empty',
                 'אין תעודות בארנק עדיין — הוסף את הראשונה.',
-                style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
             )
           else
@@ -1489,7 +1489,7 @@ class _StoreCertRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -1504,8 +1504,8 @@ class _StoreCertRow extends StatelessWidget {
                           cert.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                           ),
@@ -1564,8 +1564,8 @@ class _StoreCertRow extends StatelessWidget {
                   Text(
                     '${cert.issuer.isEmpty ? '' : '${cert.issuer} · '}'
                     'בתוקף עד ${_fmtDate(cert.expiry)}',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -1591,8 +1591,8 @@ class _StoreCertRow extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'מחק תעודה',
-              icon: const Icon(Icons.delete_outline,
-                  color: BsTokens.mutedLight),
+              icon: Icon(Icons.delete_outline,
+                  color: bsMuted(context)),
               onPressed: onRemove,
             ),
           ],

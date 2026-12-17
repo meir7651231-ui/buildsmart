@@ -223,8 +223,8 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
             '🏪 $storeName',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -252,9 +252,9 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
               body: 'קיצור לאזור האישי של העסק — פרטי החנות, תעודות ומסמכים.',
               child: IconButton(
                 tooltip: 'אזור אישי',
-                icon: const Icon(
+                icon: Icon(
                   Icons.person_outline,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onPressed:
                     () =>
@@ -268,9 +268,9 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
               body: 'הגדרות החנות — פרופיל-העסק, התראות והעדפות.',
               child: IconButton(
                 tooltip: 'הגדרות',
-                icon: const Icon(
+                icon: Icon(
                   Icons.settings_outlined,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onPressed:
                     () => Navigator.of(
@@ -287,7 +287,7 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
                   'מתנתק מחשבון החנות — לא רק יציאה מהמסך; חוזרים למסך הכניסה.',
               child: IconButton(
                 tooltip: 'התנתקות מהחשבון',
-                icon: const Icon(Icons.logout, color: BsTokens.mutedLight),
+                icon: Icon(Icons.logout, color: bsMuted(context)),
                 onPressed: _logout,
               ),
             ),
@@ -301,10 +301,10 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
                 critical: true, // exit/back — never hideable (don't trap the user)
                 child: TextButton(
                   onPressed: () => Navigator.of(context).maybePop(),
-                  child: const CfgText(
+                  child: CfgText(
                     'store.action.exit',
                     '‹ יציאה',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                    style: TextStyle(color: bsMuted(context), fontSize: 14),
                   ),
                 ),
               ),
@@ -516,7 +516,7 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
                       'store_dashboard_screen.t01',
                       '✓ אין הזמנות שממתינות לאישור',
                       style: TextStyle(
-                        color: BsTokens.inkLight.withValues(alpha: 0.8),
+                        color: bsInk(context).withValues(alpha: 0.8),
                         fontWeight: FontWeight.w600,
                         fontSize: 14,
                       ),
@@ -575,7 +575,7 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
                     style: TextStyle(
                       color: outCount > 0
                           ? BsTokens.brandDark
-                          : BsTokens.inkLight.withValues(alpha: 0.8),
+                          : bsInk(context).withValues(alpha: 0.8),
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -628,11 +628,11 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
                         borderRadius: BorderRadius.circular(cfgRadius(context)),
                       ),
                     ),
-                    child: const CfgText(
+                    child: CfgText(
                       'store_dashboard_screen.t02',
                       '➕ סימולציית הזמנה נכנסת (כלי הדגמה)',
                       style: TextStyle(
-                        color: BsTokens.mutedLight,
+                        color: bsMuted(context),
                         fontWeight: FontWeight.w600,
                         fontSize: 13.5,
                       ),
@@ -653,11 +653,11 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
 
     final head = <Widget>[
       // ── fixed greeting header ──
-      const CfgText(
+      CfgText(
         'store.home.greeting',
         'שלום 👋',
         style: TextStyle(
-          color: BsTokens.inkLight,
+          color: bsInk(context),
           fontWeight: FontWeight.w800,
           fontSize: 22,
         ),
@@ -669,17 +669,17 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
         '🏪 $storeName — מה שצריך טיפול עכשיו',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+        style: TextStyle(color: bsMuted(context), fontSize: 13),
       ),
       const SizedBox(height: BsTokens.space4),
       // ── reorderable / hideable content cards (screen-mgmt slice-5c) ──
       for (final s in sectionOrder) ...sectionChildren(s),
       // ── fixed orders pipeline (+ lazy card tail below) ──
-      const CfgText(
+      CfgText(
         'store.section.orders',
         '📥 הזמנות',
         style: TextStyle(
-          color: BsTokens.inkLight,
+          color: bsInk(context),
           fontWeight: FontWeight.w800,
           fontSize: 17,
         ),
@@ -775,13 +775,13 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
       ),
       const SizedBox(height: BsTokens.space3),
       if (shown.isEmpty)
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(top: BsTokens.space4),
           child: Center(
             child: CfgText(
               'store_dashboard_screen.t03',
               'אין הזמנות בקטגוריה זו ✓',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+              style: TextStyle(color: bsMuted(context), fontSize: 14),
             ),
           ),
         ),
@@ -945,13 +945,13 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
         ),
         const SizedBox(height: BsTokens.space3),
         if (shown.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: BsTokens.space5),
             child: Center(
               child: CfgText(
                 'store_dashboard_screen.t04',
                 'לא נמצאו מוצרים תואמים.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                style: TextStyle(color: bsMuted(context), fontSize: 14),
               ),
             ),
           )
@@ -998,8 +998,8 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
               child: Text(
                 'מוצגות ${shown.length} תוצאות ראשונות (עוד $hiddenCount בקטלוג) — דייקו את החיפוש',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12.5,
                 ),
               ),
@@ -1192,12 +1192,12 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
             const SizedBox(height: BsTokens.space3),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: CfgText(
                     'store.addProduct.title',
                     '➕ הוסף מוצר חדש',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 19,
                     ),
@@ -1206,14 +1206,14 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
                 IconButton(
                   tooltip: 'סגירה',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close, color: BsTokens.mutedLight),
+                  icon: Icon(Icons.close, color: bsMuted(context)),
                 ),
               ],
             ),
             const SizedBox(height: 2),
-            const Text(
+            Text(
               'המוצר יישמר, יופיע ברשימת המלאי ויסומן בקטלוג כ"$kSupplierAddedTag"',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+              style: TextStyle(color: bsMuted(context), fontSize: 12.5),
             ),
             const SizedBox(height: BsTokens.space3),
             TextField(
@@ -1260,11 +1260,11 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
               ),
             ),
             const SizedBox(height: BsTokens.space3),
-            const CfgText(
+            CfgText(
               'store.addProduct.category',
               'קטגוריה',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
@@ -1633,14 +1633,14 @@ class _SupplierSettingsScreenState
           elevation: 0,
           leading: IconButton(
             tooltip: 'חזרה',
-            icon: const Icon(Icons.arrow_back, color: Colors.black54),
+            icon: Icon(Icons.arrow_back, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             onPressed: () => Navigator.of(context).pop(),
           ),
-          title: const CfgText(
+          title: CfgText(
             'store.settings.title',
             '🏪 הגדרות ספק',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w700,
               fontSize: 18,
             ),
@@ -1649,11 +1649,11 @@ class _SupplierSettingsScreenState
         body: ListView(
           padding: const EdgeInsets.all(BsTokens.space4),
           children: [
-            const CfgText(
+            CfgText(
               'store.settings.businessProfile',
               'פרופיל עסקי',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
               ),
@@ -1663,8 +1663,8 @@ class _SupplierSettingsScreenState
             // silent best-effort persist-per-keystroke, scoped per-username.
             Text(
               'הפרטים נשמרים לחשבון @$username בלבד — בלחיצת שמירה',
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontSize: 12.5,
               ),
             ),
@@ -1737,11 +1737,11 @@ class _SupplierSettingsScreenState
             const SizedBox(height: BsTokens.space3),
 
             // ── logo ──
-            const CfgText(
+            CfgText(
               'store.settings.logo',
               'לוגו העסק',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
               ),
@@ -1939,10 +1939,10 @@ class _LogoPreview extends ConsumerWidget {
                   gaplessPlayback: true,
                 ),
               )
-              : const CfgText(
+              : CfgText(
                 'store_dashboard_screen.t06',
                 'אין לוגו עדיין — צלמו או העלו אחד',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
     );
   }
@@ -1971,7 +1971,7 @@ class _StoreNotifsBell extends ConsumerWidget {
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
-          const Icon(Icons.notifications_outlined, color: BsTokens.mutedLight),
+          Icon(Icons.notifications_outlined, color: bsMuted(context)),
           if (unread > 0)
             PositionedDirectional(
               start: -4,
@@ -2055,12 +2055,12 @@ class _StoreNotifsSheet extends ConsumerWidget {
                   ),
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: CfgText(
                           'store_dashboard_screen.t07',
                           '🔔 התראות',
                           style: TextStyle(
-                            color: BsTokens.inkLight,
+                            color: bsInk(context),
                             fontWeight: FontWeight.w800,
                             fontSize: 18,
                           ),
@@ -2069,9 +2069,9 @@ class _StoreNotifsSheet extends ConsumerWidget {
                       IconButton(
                         tooltip: 'סגירה',
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                         ),
                       ),
                     ],
@@ -2080,14 +2080,14 @@ class _StoreNotifsSheet extends ConsumerWidget {
                   if (notifs.isEmpty)
                     // Honest empty state — the feed fills only from real events
                     // (דוח יומי מהשליח, עדכוני משלוחים).
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
                       child: CfgText(
                         'store_dashboard_screen.t08',
                         'אין התראות עדיין.\nדוחות מהשליח ועדכוני משלוחים יופיעו כאן.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                           fontSize: 13.5,
                         ),
                       ),
@@ -2182,7 +2182,7 @@ class _StoreNotifRow extends StatelessWidget {
       color:
           notif.read
               ? Theme.of(context).colorScheme.surface
-              : const Color(0xFFFFF8F2),
+              : bsPick(context, const Color(0xFFFFF8F2), BsTokens.brand.withValues(alpha: 0.12)),
       borderRadius: BorderRadius.circular(cfgRadius(context)),
       child: InkWell(
         borderRadius: BorderRadius.circular(cfgRadius(context)),
@@ -2205,7 +2205,7 @@ class _StoreNotifRow extends StatelessWidget {
                     Text(
                       notif.title,
                       style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                         fontWeight:
                             notif.read ? FontWeight.w600 : FontWeight.w800,
                         fontSize: 13.5,
@@ -2214,16 +2214,16 @@ class _StoreNotifRow extends StatelessWidget {
                     if (notif.body.isNotEmpty)
                       Text(
                         notif.body,
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12.5,
                         ),
                       ),
                     const SizedBox(height: 2),
                     Text(
                       workerNotifAgo(notif.ts),
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 11,
                       ),
                     ),
@@ -2390,8 +2390,8 @@ class _Stat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),
@@ -2400,7 +2400,7 @@ class _Stat extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),
@@ -2458,7 +2458,7 @@ class _Chip extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: on ? bsOnAccent(context) : BsTokens.inkLight,
+              color: on ? bsOnAccent(context) : bsInk(context),
               fontWeight: FontWeight.w700,
               fontSize: 13,
             ),
@@ -2551,8 +2551,8 @@ class _StoreOrderCard extends StatelessWidget {
                         children: [
                           Text(
                             '📦 ${order.id}',
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
                             ),
@@ -2608,8 +2608,8 @@ class _StoreOrderCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${order.who} · ${order.site}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13.5,
                   ),
                 ),
@@ -2623,16 +2623,16 @@ class _StoreOrderCard extends StatelessWidget {
                   compact: true,
                 ),
                 const SizedBox(height: 2),
-                const CfgText(
+                CfgText(
                   'store_dashboard_screen.t11',
                   '🕒 נדרש: בתיאום',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12.5),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   '${order.items} פריטים · ${fMoney(order.sum)} · הקש לתעודת ליקוט$splitTag',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 12.5,
                   ),
                 ),
@@ -2694,7 +2694,7 @@ class _StoreOrderCard extends StatelessWidget {
                       color:
                           held
                               ? const Color(0xFFFFF4D6)
-                              : const Color(0xFFF2F3F5),
+                              : bsFill(context, const Color(0xFFF2F3F5)),
                       borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                     ),
                     child: Text(
@@ -2703,7 +2703,7 @@ class _StoreOrderCard extends StatelessWidget {
                         color:
                             held
                                 ? const Color(0xFF8A6D00)
-                                : BsTokens.mutedLight,
+                                : bsMuted(context),
                         fontWeight: FontWeight.w700,
                         fontSize: 13.5,
                       ),
@@ -2762,8 +2762,8 @@ class _DeliveredCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         '📦 ${order.id}',
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
@@ -2801,8 +2801,8 @@ class _DeliveredCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${order.who} · ${order.site}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13.5,
                   ),
                 ),
@@ -2817,8 +2817,8 @@ class _DeliveredCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${order.items} פריטים · ${fMoney(order.sum)} · הקש לתעודת ליקוט',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 12.5,
                   ),
                 ),
@@ -2835,13 +2835,13 @@ class _DeliveredCard extends StatelessWidget {
                     color:
                         hasPod
                             ? const Color(0xFFEAF6EE)
-                            : const Color(0xFFF2F3F5),
+                            : bsFill(context, const Color(0xFFF2F3F5)),
                     borderRadius: BorderRadius.circular(cfgRadius(context)),
                     border: Border.all(
                       color:
                           hasPod
                               ? const Color(0xFF1F8A4C)
-                              : const Color(0xFFE0E0E0),
+                              : bsHairline(context, const Color(0xFFE0E0E0)),
                     ),
                   ),
                   child: Row(
@@ -2873,11 +2873,11 @@ class _DeliveredCard extends StatelessWidget {
                                       height: 56,
                                       alignment: Alignment.center,
                                       color: const Color(0xFFF2F3F5),
-                                      child: const Text(
+                                      child: Text(
                                         '📷',
                                         style: TextStyle(
                                           fontSize: 18,
-                                          color: BsTokens.mutedLight,
+                                          color: bsMuted(context),
                                         ),
                                       ),
                                     ),
@@ -2896,7 +2896,7 @@ class _DeliveredCard extends StatelessWidget {
                             color:
                                 hasPod
                                     ? const Color(0xFF1F8A4C)
-                                    : BsTokens.mutedLight,
+                                    : bsMuted(context),
                             fontWeight: FontWeight.w700,
                             fontSize: 12.5,
                           ),
@@ -2965,8 +2965,8 @@ class _StockRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           item.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
@@ -3002,8 +3002,8 @@ class _StockRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     idLine,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 11.5,
                     ),
                   ),
@@ -3025,9 +3025,9 @@ class _StockRow extends StatelessWidget {
               IconButton(
                 tooltip: 'הסר מוצר',
                 onPressed: onRemove,
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
               ),
             Switch(

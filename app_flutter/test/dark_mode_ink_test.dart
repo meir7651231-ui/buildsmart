@@ -24,6 +24,7 @@ import 'package:buildsmart/screens/catalog_screen.dart' show catalogSectionProvi
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/coming_soon_screen.dart';
 import 'package:buildsmart/screens/consent_modal.dart';
+import 'package:buildsmart/screens/courier_dashboard_screen.dart';
 import 'package:buildsmart/screens/credit_explain_screen.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart';
 import 'package:buildsmart/screens/home_shell.dart';
@@ -33,6 +34,7 @@ import 'package:buildsmart/screens/lipskey_product_sheet.dart';
 import 'package:buildsmart/screens/lipskey_products_screen.dart';
 import 'package:buildsmart/screens/login_sheet.dart';
 import 'package:buildsmart/screens/manager_copilot_screen.dart';
+import 'package:buildsmart/screens/manager_dashboard_screen.dart';
 import 'package:buildsmart/screens/manager_screens_sheet.dart';
 import 'package:buildsmart/screens/notifications_screen.dart';
 import 'package:buildsmart/screens/onboarding_screen.dart';
@@ -43,11 +45,17 @@ import 'package:buildsmart/screens/quote_polish_screen.dart';
 import 'package:buildsmart/screens/regression_panel_screen.dart';
 import 'package:buildsmart/screens/reject_reason_screen.dart';
 import 'package:buildsmart/screens/role_picker_sheet.dart';
+import 'package:buildsmart/screens/store_dashboard_screen.dart';
 import 'package:buildsmart/screens/studio/studio_screen.dart';
 import 'package:buildsmart/screens/suppliers_screen.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
-import 'package:buildsmart/state/board_auth.dart' show BoardRole;
+import 'package:buildsmart/screens/worker_app_screen.dart';
+import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/dial_state.dart' show mainTabProvider;
+import 'package:buildsmart/state/docs_readiness.dart'
+    show docsGateOverrideProvider;
+import 'package:buildsmart/state/manager_dashboard_state.dart'
+    show managerTabProvider;
 import 'package:buildsmart/state/product_favorites.dart' show productFavoritesProvider;
 import 'package:buildsmart/state/recent_searches.dart' show recentSearchesProvider;
 import 'package:buildsmart/state/studio/config_store.dart'
@@ -648,6 +656,94 @@ final _wave7 = <String, (Widget, Future<void> Function(WidgetTester)?, String?)>
       (_sheetHost(brand: 'פולירול'), _openSheet('חיטוי וניקוי:'), null),
 };
 
+/// Wave 8 (#darkmode-ink-w8): the persona dashboards — each pumped with its
+/// role's board session (top-level override), then every tab reached by a tap.
+class _SeededBoard extends BoardAuthNotifier {
+  _SeededBoard(super.ref, BoardSession s) {
+    state = s;
+  }
+}
+
+List<Override> _as(BoardRole role) => [
+      boardAuthProvider.overrideWith((ref) => _SeededBoard(
+            ref,
+            BoardSession(
+              role: role,
+              username: 'demo',
+              displayName: 'דמו',
+              demo: true,
+            ),
+          )),
+    ];
+
+Future<void> Function(WidgetTester) _tapTab(String label) => (t) async {
+      final before = find.byType(Text).evaluate().length;
+      await t.tap(find.textContaining(label).last);
+      await _settle(t);
+      expect(find.byType(Text).evaluate().length, isNot(before),
+          reason: 'tab "$label" must actually switch the body');
+    };
+
+/// The manager's top toggle (emoji + label are separate Texts and the emoji
+/// recurs in the body) — switched through its own provider, with proof.
+Set<String> _visibleTexts() => find
+    .byType(Text)
+    .evaluate()
+    .map((e) => (e.widget as Text).data)
+    .whereType<String>()
+    .toSet();
+
+Future<void> Function(WidgetTester) _mgrTab(int i) => (t) async {
+      final before = _visibleTexts();
+      ProviderScope.containerOf(t.element(find.byType(ManagerDashboardScreen)))
+          .read(managerTabProvider.notifier)
+          .state = i;
+      await _settle(t);
+      expect(_visibleTexts(), isNot(equals(before)),
+          reason: 'manager tab $i must actually switch the body');
+    };
+
+final _wave8 = <String,
+    (Widget, BoardRole, Future<void> Function(WidgetTester)?, String?)>{
+  'manager_dash': (const ManagerDashboardScreen(), BoardRole.manager, null, 'מרכז השליטה'),
+  'manager_orders':
+      (const ManagerDashboardScreen(), BoardRole.manager, _mgrTab(1), null),
+  'manager_customers':
+      (const ManagerDashboardScreen(), BoardRole.manager, _mgrTab(2), null),
+  'manager_manage':
+      (const ManagerDashboardScreen(), BoardRole.manager, _mgrTab(3), null),
+  'store_home': (const StoreDashboardScreen(), BoardRole.store, null, 'לאישור'),
+  'store_stock':
+      (const StoreDashboardScreen(), BoardRole.store, _tapTab('מלאי'), null),
+  'store_portal':
+      (const StoreDashboardScreen(), BoardRole.store, _tapTab('פורטל'), null),
+  'store_personal':
+      (const StoreDashboardScreen(), BoardRole.store, _tapTab('אזור אישי'), null),
+  // courier / worker open on the missing-documents gate — what they see first.
+  'courier_docs_gate':
+      (const CourierDashboardScreen(), BoardRole.courier, null, 'מסמכים חסרים'),
+  'worker_docs_gate':
+      (const WorkerAppScreen(), BoardRole.worker, null, 'מסמכים חסרים'),
+  // past the gate (docsGateOverrideProvider = the boards' own test seam):
+  // the courier's vehicle pick → the board, and the worker's home board.
+  'courier_vehicle_pick':
+      (const CourierDashboardScreen(), BoardRole.courier, null, 'הרכב שלי היום'),
+  'courier_board': (
+    const CourierDashboardScreen(),
+    BoardRole.courier,
+    (t) async {
+      await t.tap(find.text('משלוח קטן').first);
+      await _settle(t);
+    },
+    'משלוחים',
+  ),
+  'worker_board':
+      (const WorkerAppScreen(), BoardRole.worker, null, 'יש לך משימה פעילה'),
+};
+
+/// Cases that run past the missing-documents gate.
+const _pastGate = {'courier_vehicle_pick', 'courier_board', 'worker_board'};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
@@ -900,6 +996,33 @@ void main() {
         }
         expect(find.byType(Text).evaluate().length, greaterThan(before),
             reason: '$name: the sheet / panel must actually open');
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, role, act, must))
+      in _wave8.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w8 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        await _pump(t, home,
+            dark: dark,
+            size: const Size(780, 1690),
+            overrides: [
+              ..._as(role),
+              if (_pastGate.contains(name))
+                docsGateOverrideProvider.overrideWith((_) => true),
+            ]);
+        await _settle(t, 3);
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
         expect(_lowContrastInk(t), isEmpty,
             reason: '$name: ink text below WCAG AA 4.5:1');
         expect(_lowContrastIcons(t), isEmpty,

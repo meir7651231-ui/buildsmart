@@ -2295,3 +2295,6 @@
 
 ## #darkmode-ink-w7 (2026-12-17)
 - **mutation-verify:** `stash -- lib` → w7: RED 7 (6 בכהה + `sheet light` — "הגדלה" שחור-על-שחור) → `stash pop` → GREEN 158/158.
+
+## #darkmode-ink-w8 (2026-12-17)
+- **mutation-verify:** `stash -- lib` → w8: RED 10/10 (כל לוח/טאב/שער בכהה) → `stash pop` → GREEN 182/182.

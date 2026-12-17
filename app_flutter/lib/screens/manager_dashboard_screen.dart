@@ -169,7 +169,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
         elevation: 0,
         automaticallyImplyLeading: false,
         titleSpacing: BsTokens.space4,
-        title: const Row(
+        title: Row(
           children: [
             Expanded(
               child: Column(
@@ -182,7 +182,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 20,
                     ),
@@ -193,7 +193,7 @@ class ManagerDashboardScreen extends ConsumerWidget {
                     'מנהל המערכת',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                    style: TextStyle(color: bsMuted(context), fontSize: 13),
                   ),
                 ],
               ),
@@ -230,9 +230,9 @@ class ManagerDashboardScreen extends ConsumerWidget {
                 'וחוזר אחורה ללוח; אינו מתנתק ואינו מחליף תפקיד.',
             child: IconButton(
               tooltip: 'שיחות',
-              icon: const Icon(
+              icon: Icon(
                 Icons.chat_bubble_outline,
-                color: BsTokens.mutedLight,
+                color: bsMuted(context),
               ),
               onPressed:
                   () => Navigator.of(context).push(
@@ -250,9 +250,9 @@ class ManagerDashboardScreen extends ConsumerWidget {
                 'הזמנות חיה, ומעבר להגדרות ולהחלפת תפקיד מוגנת בקוד.',
             child: IconButton(
               tooltip: 'פרופיל',
-              icon: const Icon(
+              icon: Icon(
                 Icons.person_outline,
-                color: BsTokens.mutedLight,
+                color: bsMuted(context),
               ),
               // #20 — the manager's OWN profile (session + role-switch +
               // logout), not the contractor's ProfileScreen.
@@ -268,9 +268,9 @@ class ManagerDashboardScreen extends ConsumerWidget {
                 'הפרמטרים שכל הקבלנים רואים.',
             child: IconButton(
               tooltip: 'הגדרות',
-              icon: const Icon(
+              icon: Icon(
                 Icons.settings_outlined,
-                color: BsTokens.mutedLight,
+                color: bsMuted(context),
               ),
               onPressed:
                   () => Navigator.of(context).push(
@@ -289,10 +289,10 @@ class ManagerDashboardScreen extends ConsumerWidget {
             critical: true, // exit/back — never hideable (don't trap the user)
             child: TextButton(
               onPressed: () => Navigator.of(context).maybePop(),
-              child: const CfgText(
+              child: CfgText(
                 'manager.dash.exit',
                 '‹ יציאה',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                style: TextStyle(color: bsMuted(context), fontSize: 14),
               ),
             ),
           ),
@@ -471,7 +471,7 @@ class _ManagerToggle extends ConsumerWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: on ? bsOnAccent(context) : BsTokens.inkLight,
+                            color: on ? bsOnAccent(context) : bsInk(context),
                             fontSize: 13.5,
                             fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                           ),
@@ -794,7 +794,7 @@ class _AttentionCard extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -975,7 +975,7 @@ class _MetricTile extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1000,8 +1000,8 @@ class _MetricTile extends ConsumerWidget {
             label,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: BsTokens.mutedLight,
+            style: TextStyle(
+              color: bsMuted(context),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -1072,16 +1072,16 @@ class _OrderPipeline extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CfgText(
+          CfgText(
             'manager.dash.pipeline.title',
             'צינור ההזמנות',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 16,
             ),
@@ -1133,8 +1133,8 @@ class _PipelineRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1142,8 +1142,8 @@ class _PipelineRow extends StatelessWidget {
                 ),
                 Text(
                   '$count',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
@@ -1276,13 +1276,13 @@ class _OrdersTabState extends ConsumerState<_OrdersTab> {
       const SizedBox(height: BsTokens.space4),
       if (list.isEmpty)
         // The legacy empty line (@index.html:16983 `md-empty`).
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
           child: CfgText(
             'manager.orders.empty',
             'לא נמצאו הזמנות תואמות.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+            style: TextStyle(color: bsMuted(context), fontSize: 14),
           ),
         ),
     ];
@@ -1385,8 +1385,8 @@ class _OrderSummary extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -1394,7 +1394,7 @@ class _OrderSummary extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
       ),
@@ -1408,7 +1408,7 @@ class _OrderSummary extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Row(
         children: [
@@ -1458,12 +1458,12 @@ class _OrderStageChips extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(BsTokens.radiusPill),
-                border: on ? null : Border.all(color: const Color(0xFFE2E2E2)),
+                border: on ? null : Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
               ),
               child: Text(
                 '$label ($count)',
                 style: TextStyle(
-                  color: on ? bsOnAccent(context) : BsTokens.inkLight,
+                  color: on ? bsOnAccent(context) : bsInk(context),
                   fontSize: 13,
                   fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                 ),
@@ -1529,7 +1529,7 @@ class _OrderRow extends StatelessWidget {
               padding: const EdgeInsets.all(BsTokens.space4),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(cfgRadius(context)),
-                border: Border.all(color: const Color(0xFFEDEDED)),
+                border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1539,8 +1539,8 @@ class _OrderRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '📦 ${order.id}',
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
                           ),
@@ -1552,8 +1552,8 @@ class _OrderRow extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     '${order.who} · ${order.site}',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 13,
                     ),
                   ),
@@ -1568,8 +1568,8 @@ class _OrderRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '${order.items} פריטים · ₪${_grouped(order.sum)}',
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1759,14 +1759,14 @@ class _OrderDetailSheet extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Column(
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
               ),
@@ -1774,7 +1774,7 @@ class _OrderDetailSheet extends ConsumerWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),
@@ -1788,13 +1788,13 @@ class _OrderDetailSheet extends ConsumerWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
@@ -1824,8 +1824,8 @@ class _OrderDetailSheet extends ConsumerWidget {
             Text(
               order.id,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 20,
               ),
@@ -1834,7 +1834,7 @@ class _OrderDetailSheet extends ConsumerWidget {
             Text(
               '$stageLabel · ${order.who}',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
             const SizedBox(height: BsTokens.space4),
             _MiniTracker(stageIdx: stageIdx),
@@ -2480,13 +2480,13 @@ class _CustomersTabState extends ConsumerState<_CustomersTab> {
         ],
         if (list.isEmpty)
           // The legacy empty line (@index.html:16586 `md-empty`).
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
             child: CfgText(
               'manager.customers.empty',
               'לא נמצאו קבלנים תואמים.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+              style: TextStyle(color: bsMuted(context), fontSize: 14),
             ),
           )
         else
@@ -2542,8 +2542,8 @@ class _CustomerSummary extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -2551,7 +2551,7 @@ class _CustomerSummary extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
       ),
@@ -2565,7 +2565,7 @@ class _CustomerSummary extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Row(
         children: [
@@ -2624,12 +2624,12 @@ class _CustomerStatusChips extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(BsTokens.radiusPill),
-                border: on ? null : Border.all(color: const Color(0xFFE2E2E2)),
+                border: on ? null : Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
               ),
               child: Text(
                 '$label ($count)',
                 style: TextStyle(
-                  color: on ? bsOnAccent(context) : BsTokens.inkLight,
+                  color: on ? bsOnAccent(context) : bsInk(context),
                   fontSize: 13,
                   fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                 ),
@@ -2688,12 +2688,12 @@ class _AccountFilterChips extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(BsTokens.radiusPill),
-              border: on ? null : Border.all(color: const Color(0xFFE2E2E2)),
+              border: on ? null : Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
             ),
             child: Text(
               label,
               style: TextStyle(
-                color: on ? bsOnAccent(context) : BsTokens.inkLight,
+                color: on ? bsOnAccent(context) : bsInk(context),
                 fontSize: 13,
                 fontWeight: on ? FontWeight.w800 : FontWeight.w600,
               ),
@@ -2813,7 +2813,7 @@ class _CustomerCard extends ConsumerWidget {
               padding: const EdgeInsets.all(BsTokens.space4),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(cfgRadius(context)),
-                border: Border.all(color: const Color(0xFFEDEDED)),
+                border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2829,8 +2829,8 @@ class _CustomerCard extends ConsumerWidget {
                           children: [
                             Text(
                               c.name,
-                              style: const TextStyle(
-                                color: BsTokens.inkLight,
+                              style: TextStyle(
+                                color: bsInk(context),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
                               ),
@@ -2838,8 +2838,8 @@ class _CustomerCard extends ConsumerWidget {
                             const SizedBox(height: 2),
                             Text(
                               '${c.orderCount} הזמנות · ${view.sites} אתרים',
-                              style: const TextStyle(
-                                color: BsTokens.mutedLight,
+                              style: TextStyle(
+                                color: bsMuted(context),
                                 fontSize: 13,
                               ),
                             ),
@@ -2891,8 +2891,8 @@ class _CustomerCard extends ConsumerWidget {
                     liveLimit <= 0
                         ? 'אשראי: לא רשומה'
                         : 'ניצול אשראי: ₪${_grouped(c.totalSpend)} / ₪${_grouped(liveLimit)} ($pct%)',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -2997,14 +2997,14 @@ class _CustomerDetailSheet extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Column(
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
               ),
@@ -3012,7 +3012,7 @@ class _CustomerDetailSheet extends ConsumerWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),
@@ -3026,13 +3026,13 @@ class _CustomerDetailSheet extends ConsumerWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
@@ -3064,8 +3064,8 @@ class _CustomerDetailSheet extends ConsumerWidget {
             Text(
               c.name,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 20,
               ),
@@ -3074,7 +3074,7 @@ class _CustomerDetailSheet extends ConsumerWidget {
             Text(
               tag,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
             const SizedBox(height: BsTokens.space4),
             // #reg-approval — the manager's ACTION row, shown ONLY for a real
@@ -3149,8 +3149,8 @@ class _CustomerDetailSheet extends ConsumerWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   'ההזמנות של ${c.name}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -3165,8 +3165,8 @@ class _CustomerDetailSheet extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           '📦 ${o.id}',
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -3174,8 +3174,8 @@ class _CustomerDetailSheet extends ConsumerWidget {
                       ),
                       Text(
                         '₪${_grouped(o.sum)}',
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                         ),
@@ -3397,7 +3397,7 @@ class _ApprovalBadge extends StatelessWidget {
         ? const Color(0xFFB07400)
         : active
             ? const Color(0xFF1F8A4C)
-            : BsTokens.mutedLight;
+            : bsMuted(context);
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: BsTokens.space2,
@@ -3679,8 +3679,8 @@ class _PendingApprovalPanelState extends ConsumerState<_PendingApprovalPanel> {
               Expanded(
                 child: Text(
                   'אישור משתמשים חדשים (${pending.length})',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -3689,10 +3689,10 @@ class _PendingApprovalPanelState extends ConsumerState<_PendingApprovalPanel> {
             ],
           ),
           const SizedBox(height: 2),
-          const Text(
+          Text(
             'משתמשים חדשים נולדים כ״ממתינים״ ואינם יכולים לקנות עד לאישור. '
             'בחר את מי לאשר (ברירת-מחדל: הכל).',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
           const SizedBox(height: BsTokens.space3),
           for (final e in pending)
@@ -3796,8 +3796,8 @@ class _PendingRow extends StatelessWidget {
                 roleLabel.isEmpty
                     ? entry.displayName
                     : '${entry.displayName} · $roleLabel',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -3888,11 +3888,11 @@ class JourneyTimeline extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: Semantics(
               header: true,
-              child: const CfgText(
+              child: CfgText(
                 'manager_dashboard_screen.journey_title',
                 '🧭 מסע הלקוח',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
@@ -3955,14 +3955,14 @@ class _SavedCustomerSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(label,
-                    style: const TextStyle(
-                        color: BsTokens.mutedLight, fontSize: 13)),
+                    style: TextStyle(
+                        color: bsMuted(context), fontSize: 13)),
               ),
               Flexible(
                 child: Text(value,
                     textAlign: TextAlign.end,
-                    style: const TextStyle(
-                        color: BsTokens.inkLight,
+                    style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 13,
                         fontWeight: FontWeight.w700)),
               ),
@@ -3973,14 +3973,14 @@ class _SavedCustomerSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: BsTokens.space3),
-        const Divider(height: 1, color: Color(0xFFEDEDED)),
+        Divider(height: 1, color: bsHairline(context, const Color(0xFFEDEDED))),
         const SizedBox(height: BsTokens.space2),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
             orgTerm(ref, 'entity.customer', 'פרטי לקוח'),
-            style: const TextStyle(
-                color: BsTokens.inkLight,
+            style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 14),
           ),
@@ -4015,10 +4015,10 @@ class _SavedCustomerSection extends ConsumerWidget {
               ),
             ),
         ] else
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 4),
             child: Text('אין פרטי לקוח שמורים עדיין',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+                style: TextStyle(color: bsMuted(context), fontSize: 13)),
           ),
         const SizedBox(height: BsTokens.space2),
         SizedBox(
@@ -4207,8 +4207,8 @@ class _JourneyRow extends StatelessWidget {
                         intelEventHe(event.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -4220,8 +4220,8 @@ class _JourneyRow extends StatelessWidget {
                     ],
                     Text(
                       journeyRelTime(event.at, now),
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 11.5,
                       ),
                     ),
@@ -4246,7 +4246,7 @@ class _JourneyEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+        style: TextStyle(color: bsMuted(context), fontSize: 13),
       );
 }
 
@@ -4596,11 +4596,11 @@ class _ManageIntro extends StatelessWidget {
         color: BsTokens.brand.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(cfgRadius(context)),
       ),
-      child: const CfgText(
+      child: CfgText(
         'manager.manage.intro',
         '🛠️ שליטה מלאה על אפליקציית הקבלן — כל שינוי מתעדכן מיידית.',
         style: TextStyle(
-          color: BsTokens.inkLight,
+          color: bsInk(context),
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
           height: 1.3,
@@ -4649,7 +4649,7 @@ class _ManageSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -4689,8 +4689,8 @@ class _ManageSection extends StatelessWidget {
                                     child: CfgText(
                                       titleCfgId,
                                       title,
-                                      style: const TextStyle(
-                                        color: BsTokens.inkLight,
+                                      style: TextStyle(
+                                        color: bsInk(context),
                                         fontWeight: FontWeight.w800,
                                         fontSize: 15,
                                       ),
@@ -4705,8 +4705,8 @@ class _ManageSection extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 sub,
-                                style: const TextStyle(
-                                  color: BsTokens.mutedLight,
+                                style: TextStyle(
+                                  color: bsMuted(context),
                                   fontSize: 12.5,
                                 ),
                               ),
@@ -4716,8 +4716,8 @@ class _ManageSection extends StatelessWidget {
                         const SizedBox(width: BsTokens.space2),
                         Text(
                           open ? '▾' : '‹',
-                          style: const TextStyle(
-                            color: BsTokens.mutedLight,
+                          style: TextStyle(
+                            color: bsMuted(context),
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),
@@ -4799,12 +4799,12 @@ class _ApprovalsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pending.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: BsTokens.space2),
         child: CfgText(
           'manager_dashboard_screen.approvals_empty',
           '🎉 אין משימות הממתינות לאישור.',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
       );
     }
@@ -4862,15 +4862,15 @@ class _ApprovalRow extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             task.name,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 14,
             ),
@@ -4878,7 +4878,7 @@ class _ApprovalRow extends ConsumerWidget {
           const SizedBox(height: 2),
           Text(
             '🦺 ${kWorkers[(task.worker >= 0 && task.worker < kWorkers.length) ? task.worker : 0]} · 🕒 ${task.days} ימים · ${task.steps} שלבים',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
           if (photo != null) ...[
             const SizedBox(height: BsTokens.space2),
@@ -4892,7 +4892,7 @@ class _ApprovalRow extends ConsumerWidget {
             const SizedBox(height: 2),
             Text(
               note,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
           const SizedBox(height: BsTokens.space3),
@@ -4926,7 +4926,7 @@ class _ApprovalRow extends ConsumerWidget {
                     key: ValueKey('reject-${task.id}'),
                     label: '↩️ דחה',
                     color: Theme.of(context).colorScheme.surface,
-                    textColor: BsTokens.inkLight,
+                    textColor: bsInk(context),
                     bordered: true,
                     onPressed: onReject,
                   ),
@@ -4972,7 +4972,7 @@ class _ApprovalButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(BsTokens.radiusPill),
             border:
-                bordered ? Border.all(color: const Color(0xFFE2E2E2)) : null,
+                bordered ? Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))) : null,
           ),
           child: Text(
             label,
@@ -5007,12 +5007,12 @@ class _VacationsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (requests.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: BsTokens.space2),
         child: CfgText(
           'manager_dashboard_screen.vacations_empty',
           'אין בקשות חופשה.',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
       );
     }
@@ -5084,7 +5084,7 @@ class _VacationRequestRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -5096,8 +5096,8 @@ class _VacationRequestRow extends StatelessWidget {
                   // F-27: 🛵 for a courier's request, 🦺 for a worker's — the
                   // manager can tell the boards apart in the shared queue.
                   '${_isCourierVacationRequest(request) ? '🛵' : '🦺'} ${request.workerName} · ${request.range}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -5118,8 +5118,8 @@ class _VacationRequestRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               request.reason,
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontSize: 12.5,
               ),
             ),
@@ -5155,7 +5155,7 @@ class _VacationRequestRow extends StatelessWidget {
                       key: ValueKey('vac-reject-${request.id}'),
                       label: '❌ דחה',
                       color: Theme.of(context).colorScheme.surface,
-                      textColor: BsTokens.inkLight,
+                      textColor: bsInk(context),
                       bordered: true,
                       onPressed: onReject ?? () {},
                     ),
@@ -5188,8 +5188,8 @@ class _ManageRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -5198,8 +5198,8 @@ class _ManageRow extends StatelessWidget {
           const SizedBox(width: BsTokens.space3),
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.mutedLight,
+            style: TextStyle(
+              color: bsMuted(context),
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
             ),
@@ -5223,8 +5223,8 @@ class _ManageHint extends StatelessWidget {
       padding: const EdgeInsets.only(top: BsTokens.space2),
       child: Text(
         text,
-        style: const TextStyle(
-          color: BsTokens.mutedLight,
+        style: TextStyle(
+          color: bsMuted(context),
           fontSize: 12,
           height: 1.3,
         ),
@@ -5249,8 +5249,8 @@ class _CategoriesBody extends StatelessWidget {
       children: [
         Text(
           'קטגוריות פעילות (${entries.length})',
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 14,
           ),
@@ -5321,11 +5321,11 @@ class _ProductTreeBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const CfgText(
+        CfgText(
           'manager_dashboard_screen.producttree_intro',
           'עריכת האביזרים המשלימים של כל מוצר — בחירת מוצר חושפת את עץ האביזרים שלו.',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontSize: 13,
             height: 1.35,
           ),
@@ -5355,8 +5355,8 @@ class _BrandsBody extends StatelessWidget {
       children: [
         Text(
           'מותגים (${kBrands.length})',
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 14,
           ),
@@ -5376,8 +5376,8 @@ class _BrandsBody extends StatelessWidget {
                     children: [
                       Text(
                         b.name,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -5386,8 +5386,8 @@ class _BrandsBody extends StatelessWidget {
                         const SizedBox(height: 1),
                         Text(
                           b.tagline,
-                          style: const TextStyle(
-                            color: BsTokens.mutedLight,
+                          style: TextStyle(
+                            color: bsMuted(context),
                             fontSize: 12,
                           ),
                         ),
@@ -5399,8 +5399,8 @@ class _BrandsBody extends StatelessWidget {
                   const SizedBox(width: BsTokens.space2),
                   Text(
                     '${b.productCount} מוצרים',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -5427,12 +5427,12 @@ class _RegressionBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const CfgText(
+        CfgText(
           'manager_dashboard_screen.regression_intro',
           'הרצת חבילת בדיקות הרגרסיה המלאה (קטלוג · מאתר · מנוע תאימות · state · '
           'ניווט) על המכשיר.',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontSize: 13,
             height: 1.35,
           ),
