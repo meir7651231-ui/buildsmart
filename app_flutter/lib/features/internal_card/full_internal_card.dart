@@ -152,18 +152,28 @@ class _FullInternalCardState extends ConsumerState<FullInternalCard> {
   /// D6 — how many of the selected unit to add (up/down swipe on the buy button).
   int _qty = 1;
 
+  /// True once the user swiped a unit/qty on THIS card. Until then the card's
+  /// `_qty` is only the default 1 — NOT a choice — so "אשר" on a product that
+  /// is already in the cart must leave the cart's quantity alone.
+  bool _qtyTouched = false;
+
   /// D6 — cycle the sale unit by a horizontal swipe on the buy button.
   void _stepUnit(int dir) {
     final keys = _current.saleUnits.keys.toList();
     if (keys.length < 2) return;
     final cur = keys.indexOf(_unit);
     final i = cur < 0 ? 0 : cur;
-    setState(() => _unit = keys[(i + dir + keys.length) % keys.length]);
+    setState(() {
+      _unit = keys[(i + dir + keys.length) % keys.length];
+      _qtyTouched = true;
+    });
   }
 
   /// D6 — bump the quantity by a vertical swipe (up = +1, down = −1; min 1).
-  void _stepQty(int delta) =>
-      setState(() => _qty = (_qty + delta).clamp(1, 999));
+  void _stepQty(int delta) => setState(() {
+        _qty = (_qty + delta).clamp(1, 999);
+        _qtyTouched = true;
+      });
 
   /// D8 — which line circle is highlighted (null ⇒ the last-added). Tapping a
   /// circle highlights it; tapping the already-highlighted one removes it
@@ -213,6 +223,7 @@ class _FullInternalCardState extends ConsumerState<FullInternalCard> {
         onStepVariant: _stepVariant,
         onPickVariant: _pickVariant,
         qty: _qty,
+        qtyTouched: _qtyTouched,
         onCycleUnit: _stepUnit,
         onStepQty: _stepQty,
         highlightLine: _highlightLine,
@@ -237,6 +248,7 @@ class _CardView extends ConsumerWidget {
     this.onStepVariant,
     this.onPickVariant,
     this.qty = 1,
+    this.qtyTouched = false,
     this.onCycleUnit,
     this.onStepQty,
     this.highlightLine,
@@ -271,6 +283,10 @@ class _CardView extends ConsumerWidget {
 
   /// D6 — quantity of the selected unit to add.
   final int qty;
+
+  /// Whether [qty]/[unit] were chosen by the user on this card (a swipe) rather
+  /// than being the untouched defaults.
+  final bool qtyTouched;
 
   /// D6 — cycle the sale unit (horizontal swipe on the buy button; null ⇒ inert).
   final void Function(int dir)? onCycleUnit;
@@ -1377,6 +1393,14 @@ class _CardView extends ConsumerWidget {
     int qty,
   ) {
     final key = 'lip:${p.sku}';
+    // The card opens at the default 1 × בודד and never reads the cart's
+    // quantity. Unless the user actually swiped a unit/qty here, "אשר" has
+    // nothing to apply — writing the default would silently reset a cart
+    // line of 12 down to 1.
+    if (!qtyTouched) {
+      showToast(context, 'עודכן בסל ✓');
+      return;
+    }
     final notifier = ref.read(smartCartProvider.notifier);
     final existing =
         ref.read(smartCartProvider).firstWhere((l) => l.productKey == key);
