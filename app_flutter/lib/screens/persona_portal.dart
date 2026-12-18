@@ -4,6 +4,7 @@ import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/state/store_stock.dart';
 import 'package:buildsmart/state/sys_chat.dart';
 import 'package:buildsmart/state/under_construction.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,8 +103,8 @@ class PortalTileButton extends StatelessWidget {
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14.5,
                 ),
@@ -113,8 +114,8 @@ class PortalTileButton extends StatelessWidget {
                 sub,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12.5,
                 ),
               ),
@@ -155,8 +156,8 @@ void showPersonaPortalGrid(
           children: [
             Text(
               head,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 19,
               ),
@@ -222,8 +223,8 @@ class _PortalSheet extends ConsumerWidget {
           children: [
             Text(
               tile.title,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 19,
               ),
@@ -231,7 +232,7 @@ class _PortalSheet extends ConsumerWidget {
             const SizedBox(height: 2),
             Text(
               tile.sub,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
             const SizedBox(height: BsTokens.space4),
             ..._content(context, ref),
@@ -251,23 +252,23 @@ class _PortalSheet extends ConsumerWidget {
         return [
           if (!kHideUnderConstruction) ...[
             for (final r in kSupplierRatings)
-              _row('⭐ ${r.score} · ${r.orders} הזמנות · ${r.onTime}% בזמן'),
-            _note('נתוני הדגמה (seed מהפרוטוטייפ) — יוחלפו בנתונים חיים עם חיבור השרת'),
+              _row(context, '⭐ ${r.score} · ${r.orders} הזמנות · ${r.onTime}% בזמן'),
+            _note(context, 'נתוני הדגמה (seed מהפרוטוטייפ) — יוחלפו בנתונים חיים עם חיבור השרת'),
           ] else
-            _row('דירוגי ספקים חיים יתווספו עם חיבור השרת'),
+            _row(context, 'דירוגי ספקים חיים יתווספו עם חיבור השרת'),
         ];
       case PortalKind.zones:
         return [
           for (final z in kDistZones)
-            _row('${z.name} · ${z.eta} · משלוח ${fMoney(z.fee)}'),
+            _row(context, '${z.name} · ${z.eta} · משלוח ${fMoney(z.fee)}'),
         ];
       case PortalKind.sla:
         return [
-          for (final z in kDistZones) _row('${z.name} · יעד אספקה: ${z.eta}'),
+          for (final z in kDistZones) _row(context, '${z.name} · יעד אספקה: ${z.eta}'),
         ];
       case PortalKind.bulk:
         return [
-          for (final t in kBulkTiers) _row('${t.min}+ יח׳ · ${t.discount}% הנחה'),
+          for (final t in kBulkTiers) _row(context, '${t.min}+ יח׳ · ${t.discount}% הנחה'),
         ];
       case PortalKind.fleet:
         // fake-data-sweep: kFleet is a demo seed with no live source — gate it and
@@ -275,20 +276,20 @@ class _PortalSheet extends ConsumerWidget {
         return [
           if (!kHideUnderConstruction) ...[
             for (final v in kFleet)
-              _row('${v.name} · ${v.cap} · ${v.status} · נהג ${v.driver}'),
+              _row(context, '${v.name} · ${v.cap} · ${v.status} · נהג ${v.driver}'),
           ] else
-            _row('ניהול צי חי יתחבר עם חיבור השרת'),
+            _row(context, 'ניהול צי חי יתחבר עם חיבור השרת'),
         ];
       case PortalKind.autoStock:
         // Live out-of-stock list — the supplier's [storeOosProvider] set, the
         // same source the store dashboard's מלאי tab toggles.
         final oos = ref.watch(storeOosProvider).toList()..sort();
         if (oos.isEmpty) {
-          return [_row('✓ כל המוצרים זמינים במלאי')];
+          return [_row(context, '✓ כל המוצרים זמינים במלאי')];
         }
         return [
-          _row('⚠️ ${oos.length} מוצרים אזלו מהמלאי'),
-          for (final name in oos) _row('❌ $name'),
+          _row(context, '⚠️ ${oos.length} מוצרים אזלו מהמלאי'),
+          for (final name in oos) _row(context, '❌ $name'),
         ];
       // 💬 chat tiles are now wired (CH-4) to the shared cross-persona
       // [ChatsScreen]. The portal serves a SINGLE active persona, so the tile's
@@ -309,11 +310,11 @@ class _PortalSheet extends ConsumerWidget {
       case PortalKind.barcode:
       case PortalKind.nav:
       case PortalKind.pod:
-        return [_row('${tile.sub} — כלי זה יחובר בהמשך הפיתוח.')];
+        return [_row(context, '${tile.sub} — כלי זה יחובר בהמשך הפיתוח.')];
     }
   }
 
-  Widget _row(String text) => Padding(
+  Widget _row(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: BsTokens.space2),
     child: Container(
       width: double.infinity,
@@ -322,12 +323,12 @@ class _PortalSheet extends ConsumerWidget {
         vertical: BsTokens.space3,
       ),
       decoration: BoxDecoration(
-        color: BsTokens.bgLight,
+        color: bsFill(context, BsTokens.bgLight),
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
       ),
       child: Text(
         text,
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+        style: TextStyle(color: bsInk(context), fontSize: 13.5),
       ),
     ),
   );
@@ -335,11 +336,11 @@ class _PortalSheet extends ConsumerWidget {
   /// F-48 — honest demo/seed annotation under seeded numbers (the SAME muted
   /// `_note` pattern as the courier portal, courier_portal_tab.dart:169-170;
   /// never lets a prototype seed pose as live data).
-  Widget _note(String text) => Padding(
+  Widget _note(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: BsTokens.space2),
     child: Text(
       text,
-      style: const TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+      style: TextStyle(color: bsMuted(context), fontSize: 11.5),
     ),
   );
 }
@@ -390,16 +391,16 @@ class _ChatEntryRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '$label ›',
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_left,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                   size: 20,
                 ),
               ],

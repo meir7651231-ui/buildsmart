@@ -279,8 +279,8 @@ class _AuditScreenState extends State<AuditScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(r.title,
-                  style: const TextStyle(
-                      color: BsTokens.inkLight,
+                  style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 13,
                       fontWeight: FontWeight.w700)),
             ),

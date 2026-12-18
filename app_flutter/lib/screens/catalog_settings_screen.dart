@@ -10,6 +10,7 @@ import 'package:buildsmart/state/keyboard_screen_tools.dart' show KbScreen;
 import 'package:buildsmart/state/notif_settings.dart';
 import 'package:buildsmart/state/recent_searches.dart';
 import 'package:buildsmart/state/under_construction.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -49,19 +50,19 @@ class CatalogSettingsScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'catalog_settings_screen.t01',
           'הגדרות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         actions: [
           IconButton(
             tooltip: 'איפוס לברירת מחדל',
-            icon: const Icon(Icons.restart_alt, color: Colors.black54),
+            icon: Icon(Icons.restart_alt, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             onPressed: () => _confirmReset(context, ref),
           ),
         ],
@@ -96,15 +97,15 @@ class CatalogSettingsScreen extends ConsumerWidget {
       builder:
           (ctx) => AlertDialog(
             backgroundColor: Theme.of(ctx).colorScheme.surface,
-            title: const CfgText(
+            title: CfgText(
               'catalog_settings_screen.t02',
               'איפוס הגדרות?',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
-            content: const CfgText(
+            content: CfgText(
               'catalog_settings_screen.t03',
               'כל ההגדרות יוחזרו לברירת המחדל.',
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             ),
             actions: [
               // composite hide: whole cancel button vanishes, not just its label.
@@ -156,16 +157,16 @@ class _ProfileRow extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         leading: const Text('👤', style: TextStyle(fontSize: 22)),
-        title: const CfgText(
+        title: CfgText(
           'catalog_settings_screen.t06',
           'הפרופיל שלי',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),
-        trailing: const Icon(Icons.chevron_left, color: Colors.black54),
+        trailing: Icon(Icons.chevron_left, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         onTap: () => Navigator.of(context).push(ProfileScreen.route()),
       ),
     );
@@ -274,7 +275,7 @@ class _ThemeSection extends ConsumerWidget {
             'catalog_settings_screen.t08',
             'גרור לשנות את סדר המקטעים בבית',
           ),
-          trailing: const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+          trailing: Icon(Icons.chevron_left, color: bsMuted(context)),
           onTap: () => Navigator.of(context).push(HomeContentReorder.route()),
         ),
       ],
@@ -695,12 +696,12 @@ class _InfoSection extends StatelessWidget {
       children: [
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          title: const CfgText(
+          title: CfgText(
             'catalog_settings_screen.t09',
             'תנאי שימוש',
-            style: TextStyle(color: BsTokens.inkLight),
+            style: TextStyle(color: bsInk(context)),
           ),
-          trailing: const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+          trailing: Icon(Icons.chevron_left, color: bsMuted(context)),
           onTap:
               () => Navigator.of(
                 context,
@@ -708,12 +709,12 @@ class _InfoSection extends StatelessWidget {
         ),
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          title: const CfgText(
+          title: CfgText(
             'catalog_settings_screen.t10',
             'מדיניות פרטיות',
-            style: TextStyle(color: BsTokens.inkLight),
+            style: TextStyle(color: bsInk(context)),
           ),
-          trailing: const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+          trailing: Icon(Icons.chevron_left, color: bsMuted(context)),
           onTap:
               () => Navigator.of(
                 context,
@@ -764,8 +765,8 @@ class _SectionTile extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
           childrenPadding: const EdgeInsets.only(bottom: 8),
-          iconColor: Colors.black54,
-          collapsedIconColor: Colors.black54,
+          iconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
+          collapsedIconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
           leading: Text(emoji, style: const TextStyle(fontSize: 22)),
           // Count badge replaces the default expand chevron.
           trailing:
@@ -791,8 +792,8 @@ class _SectionTile extends StatelessWidget {
                   ),
           title: Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -819,7 +820,7 @@ class _SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return SwitchListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       value: value,
       activeColor: BsTokens.brand,
       onChanged: onChanged,
@@ -849,7 +850,7 @@ class _RadioGroupRow<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Text(
             label,
-            style: const TextStyle(color: Colors.black54, fontSize: 13),
+            style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
           ),
         ),
         ...options.map((o) {
@@ -864,7 +865,7 @@ class _RadioGroupRow<T> extends StatelessWidget {
                     ? null
                     : Icon(
                       o.icon,
-                      color: enabled ? BsTokens.inkLight : BsTokens.mutedLight,
+                      color: enabled ? bsInk(context) : bsMuted(context),
                     ),
             title: Row(
               children: [
@@ -874,17 +875,17 @@ class _RadioGroupRow<T> extends StatelessWidget {
                     // Per-option font size lets size pickers render their own
                     // label at its own scale; defaults to the inherited size.
                     style: TextStyle(
-                      color: enabled ? BsTokens.inkLight : BsTokens.mutedLight,
+                      color: enabled ? bsInk(context) : bsMuted(context),
                       fontSize: o.labelFontSize,
                     ),
                   ),
                 ),
                 if (!enabled) ...[
                   const SizedBox(width: 8),
-                  const CfgText(
+                  CfgText(
                     'catalog_settings_screen.t11',
                     'בקרוב',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                    style: TextStyle(color: bsMuted(context), fontSize: 12),
                   ),
                 ],
               ],
@@ -932,11 +933,11 @@ class _PlaceholderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
-      trailing: const CfgText(
+      title: Text(label, style: TextStyle(color: bsInk(context))),
+      trailing: CfgText(
         'catalog_settings_screen.t12',
         'בבנייה',
-        style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+        style: TextStyle(color: bsMuted(context), fontSize: 12),
       ),
       onTap: () => showToast(context, '$label — בבנייה'),
     );
@@ -965,13 +966,13 @@ class _NumberRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
             tooltip: 'הפחת',
-            icon: const Icon(Icons.remove, color: Colors.black54, size: 20),
+            icon: Icon(Icons.remove, color: bsPick(context, Colors.black54, BsTokens.mutedDark), size: 20),
             onPressed:
                 value > min
                     ? () => onChanged((value - step).clamp(min, max))
@@ -979,11 +980,11 @@ class _NumberRow extends StatelessWidget {
           ),
           Text(
             suffix.isEmpty ? '$value' : '$value $suffix',
-            style: const TextStyle(color: Colors.black54, fontSize: 14),
+            style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 14),
           ),
           IconButton(
             tooltip: 'הוסף',
-            icon: const Icon(Icons.add, color: Colors.black54, size: 20),
+            icon: Icon(Icons.add, color: bsPick(context, Colors.black54, BsTokens.mutedDark), size: 20),
             onPressed:
                 value < max
                     ? () => onChanged((value + step).clamp(min, max))

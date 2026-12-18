@@ -31,7 +31,7 @@ import 'package:buildsmart/logic/manager_dashboard.dart' show ManagerAnalytics;
 import 'package:buildsmart/logic/studio/rules_model.dart';
 import 'package:buildsmart/state/orders_engine.dart'
     show Order, managerAnalyticsProvider, ordersEngineProvider;
-import 'package:buildsmart/theme/app_theme.dart' show bsOnAccent;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -196,12 +196,12 @@ class _StudioRulesScreenState extends ConsumerState<StudioRulesScreen> {
           ],
         ),
         const SizedBox(height: BsTokens.space2),
-        const CfgText(
+        CfgText(
           'studio_rules_screen.t01',
           'פעולות משנות (סמן הזמנה · הצע הזמנה חוזרת) מוקפאות — ידרשו אישור מפורש. '
           'הכללים כאן קוראים בלבד ומתריעים; אינם משנים הזמנות.',
           style: TextStyle(
-            color: BsTokens.mutedLight,
+            color: bsMuted(context),
             fontSize: 12,
             height: 1.5,
           ),
@@ -252,13 +252,14 @@ class _StudioRulesScreenState extends ConsumerState<StudioRulesScreen> {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
       ),
-      child: const CfgText(
+      child: CfgText(
         'studio_rules_screen.t03',
         '🔒 כללי אוטומציה — מתי → תנאי → פעולה. בשלב זה הכללים קוראים בלבד: הם '
         'סופרים כמה פריטים תואמים כרגע ומתריעים. מחירים ופעולות-ליבה תמיד מוגנים; '
         'פעולות שמשנות הזמנות מוקפאות עד אישור מפורש.',
+        // muted on surfaceContainerHighest = 4.43:1 in light → ink.
         style: TextStyle(
-          color: BsTokens.mutedLight,
+          color: bsInk(context),
           fontSize: 13,
           height: 1.5,
         ),
@@ -268,8 +269,8 @@ class _StudioRulesScreenState extends ConsumerState<StudioRulesScreen> {
 
   Widget _sectionTitle(String text) => Text(
         text,
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontSize: 14,
           fontWeight: FontWeight.w800,
         ),
@@ -289,7 +290,8 @@ class _StudioRulesScreenState extends ConsumerState<StudioRulesScreen> {
             ? 'הזן ערך מספרי לתנאי כדי לראות תצוגה מקדימה.'
             : '👁️ ${advisoryHe(matches)} — תצוגה מקדימה, לפני שמירה (קריאה בלבד).',
         style: TextStyle(
-          color: matches == null ? BsTokens.mutedLight : BsTokens.inkLight,
+          // both branches ink: muted on surfaceContainerHighest = 4.43:1 in light.
+          color: bsInk(context),
           fontSize: 13,
           height: 1.5,
           fontWeight: FontWeight.w700,
@@ -322,8 +324,8 @@ class _StudioRulesScreenState extends ConsumerState<StudioRulesScreen> {
               children: [
                 Text(
                   ruleSummaryHe(rule),
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -331,8 +333,8 @@ class _StudioRulesScreenState extends ConsumerState<StudioRulesScreen> {
                 const SizedBox(height: BsTokens.space1),
                 Text(
                   advisoryHe(matches),
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 12,
                   ),
                 ),
@@ -340,7 +342,7 @@ class _StudioRulesScreenState extends ConsumerState<StudioRulesScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.close, size: 18, color: BsTokens.mutedLight),
+            icon: Icon(Icons.close, size: 18, color: bsMuted(context)),
             onPressed: () => setState(() => _rules.removeAt(index)),
             tooltip: 'הסר כלל',
           ),
@@ -361,8 +363,8 @@ class _StudioRulesScreenState extends ConsumerState<StudioRulesScreen> {
         ? Theme.of(context).colorScheme.surfaceContainerHighest
         : (selected ? BsTokens.brand : Theme.of(context).colorScheme.surface);
     final fg = disabled
-        ? BsTokens.mutedLight
-        : (selected ? bsOnAccent(context) : BsTokens.inkLight);
+        ? bsMuted(context)
+        : (selected ? bsOnAccent(context) : bsInk(context));
     return Material(
       color: bg,
       borderRadius: BorderRadius.circular(BsTokens.radiusPill),

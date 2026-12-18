@@ -75,14 +75,14 @@ class TradeBuilderHomeScreen extends ConsumerWidget {
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
-            title: const CfgText(
+            iconTheme: IconThemeData(color: bsInk(context)),
+            title: CfgText(
               'trade_builder_home.title',
               '🏗️ בונה ענפים',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -171,19 +171,19 @@ class _WizardHeader extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(cfgRadius(context)),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Expanded(
                   child: CfgText(
                     'trade_builder_home.t01',
                     'שלב 1 מתוך 6',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
                     ),
@@ -192,7 +192,7 @@ class _WizardHeader extends StatelessWidget {
                 CfgText(
                   'trade_builder_home.t02',
                   'הגדרת הענף',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12.5),
                 ),
               ],
             ),
@@ -206,7 +206,7 @@ class _WizardHeader extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: i < _kWizardStep
                             ? BsTokens.brand
-                            : const Color(0xFFEDEDED),
+                            : bsHairline(context, const Color(0xFFEDEDED)),
                         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                       ),
                     ),
@@ -238,9 +238,9 @@ class _EmptyTrades extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Text('🧱', style: TextStyle(fontSize: 34)),
           SizedBox(height: BsTokens.space2),
@@ -249,7 +249,7 @@ class _EmptyTrades extends StatelessWidget {
             'עדיין אין ענפים — הוסף את הראשון',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -289,7 +289,7 @@ class _TradeTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(cfgRadius(context)),
-              border: Border.all(color: const Color(0xFFEDEDED)),
+              border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
             ),
             child: Row(
               children: [
@@ -313,8 +313,8 @@ class _TradeTile extends StatelessWidget {
                         trade.nameHe,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
                         ),
@@ -324,8 +324,8 @@ class _TradeTile extends StatelessWidget {
                         _personaTitle(trade.personaId),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12.5,
                         ),
                       ),

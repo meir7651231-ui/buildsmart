@@ -803,10 +803,10 @@ class _NotifList extends ConsumerWidget {
           final curr = items[i];
           final next = i + 1 < items.length ? items[i + 1] : null;
           if (curr is _Notif && next is _Notif) {
-            return const Divider(
+            return Divider(
               height: 1,
               indent: 76,
-              color: Color(0xFFF5F5F5),
+              color: bsHairline(context, const Color(0xFFF5F5F5)),
             );
           }
           return const SizedBox.shrink();
@@ -1006,7 +1006,7 @@ class _NotifRow extends ConsumerWidget {
         ? const Color(0xFF3D1515)
         : isUnread
             ? BsTokens.brand.withValues(alpha: 0.15)
-            : const Color(0xFFF5F5F5);
+            : bsFill(context, const Color(0xFFF5F5F5));
 
     return InkWell(
       onTap: () {

@@ -12,6 +12,7 @@ import 'package:buildsmart/data/persona_data.dart';
 import 'package:buildsmart/state/projects_engine.dart';
 import 'package:buildsmart/state/smart_project_engine.dart';
 import 'package:buildsmart/theme/config_theme.dart' show cfgRadius;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -70,9 +71,9 @@ class _SmartProjectScreenState extends ConsumerState<SmartProjectScreen> {
           elevation: 0,
           automaticallyImplyLeading: false,
           titleSpacing: BsTokens.space4,
-          title: const CfgText('smart_project_screen.t01', '🏗️ פרויקט חכם',
+          title: CfgText('smart_project_screen.t01', '🏗️ פרויקט חכם',
               style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 20)),
           actions: [
@@ -92,8 +93,8 @@ class _SmartProjectScreenState extends ConsumerState<SmartProjectScreen> {
               critical: true, // exit/back — never hideable (don't trap the user)
               child: TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: const CfgText('smart_project_screen.t03', '‹ יציאה',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 14)),
+                child: CfgText('smart_project_screen.t03', '‹ יציאה',
+                    style: TextStyle(color: bsMuted(context), fontSize: 14)),
               ),
             ),
           ],
@@ -113,7 +114,7 @@ class _SmartProjectScreenState extends ConsumerState<SmartProjectScreen> {
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(cfgRadius(context)),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     Text('🗓️', style: TextStyle(fontSize: 40)),
                     SizedBox(height: 8),
@@ -121,7 +122,7 @@ class _SmartProjectScreenState extends ConsumerState<SmartProjectScreen> {
                       'smart_project_screen.t04',
                       'אין ימי עבודה בתוכנית',
                       style: TextStyle(
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                           fontWeight: FontWeight.w700,
                           fontSize: 15),
                     ),
@@ -130,7 +131,7 @@ class _SmartProjectScreenState extends ConsumerState<SmartProjectScreen> {
                       'smart_project_screen.t05',
                       'כשתוגדר תוכנית עבודה — ימי העבודה יופיעו כאן',
                       style: TextStyle(
-                          color: BsTokens.mutedLight, fontSize: 13),
+                          color: bsMuted(context), fontSize: 13),
                     ),
                   ],
                 ),
@@ -190,15 +191,15 @@ class _SmartProjectScreenState extends ConsumerState<SmartProjectScreen> {
               controller: scroll,
               padding: const EdgeInsets.all(BsTokens.space4),
               children: [
-                const CfgText('smart_project_screen.t06', 'בחר יום',
+                CfgText('smart_project_screen.t06', 'בחר יום',
                     style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 18)),
                 const SizedBox(height: BsTokens.space3),
                 for (var i = 0; i < stages.length; i++)
                   Material(
-                    color: const Color(0xFFF7F8FA),
+                    color: bsFill(context, const Color(0xFFF7F8FA)),
                     borderRadius: BorderRadius.circular(cfgRadius(context)),
                     child: InkWell(
                       borderRadius:
@@ -213,13 +214,15 @@ class _SmartProjectScreenState extends ConsumerState<SmartProjectScreen> {
                         child: Row(children: [
                           Expanded(
                             child: Text('יום ${i + 1} · ${stages[i].name}',
-                                style: const TextStyle(
-                                    color: BsTokens.inkLight, fontSize: 13.5)),
+                                style: TextStyle(
+                                    color: bsInk(context), fontSize: 13.5)),
                           ),
                           if (done.contains(stages[i].key))
-                            const CfgText('smart_project_screen.t07', '✓ הושלם',
+                            CfgText('smart_project_screen.t07', '✓ הושלם',
                                 style: TextStyle(
-                                    color: Color(0xFF1f8a4c),
+                                    color: bsPick(context,
+                                        const Color(0xFF1f8a4c),
+                                        const Color(0xFF4ADE80)),
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12.5)),
                         ]),
@@ -273,8 +276,8 @@ class _Hero extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(title,
-              style: const TextStyle(
-                  color: BsTokens.inkLight,
+              style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 16)),
           const SizedBox(height: BsTokens.space3),
@@ -283,15 +286,15 @@ class _Hero extends StatelessWidget {
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : done / total,
               minHeight: 10,
-              backgroundColor: const Color(0xFFEDEDED),
+              backgroundColor: bsFill(context, const Color(0xFFEDEDED)),
               valueColor:
                   const AlwaysStoppedAnimation<Color>(BsTokens.brand),
             ),
           ),
           const SizedBox(height: BsTokens.space2),
           Text('$done מתוך $total ימים בוצעו · $pct%',
-              style: const TextStyle(
-                  color: BsTokens.mutedLight, fontSize: 13)),
+              style: TextStyle(
+                  color: bsMuted(context), fontSize: 13)),
         ],
       ),
     );
@@ -345,7 +348,7 @@ class _StageCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: BsTokens.space2),
       child: Material(
         color: isDone
-            ? const Color(0xFFF1FAF3)
+            ? bsPick(context, const Color(0xFFF1FAF3), const Color(0x334CAF50))
             : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
         elevation: 1,
@@ -365,12 +368,12 @@ class _StageCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: isDone
                           ? const Color(0xFF1f8a4c)
-                          : const Color(0xFFF2F3F5),
+                          : bsFill(context, const Color(0xFFF2F3F5)),
                       shape: BoxShape.circle,
                     ),
                     child: Text(isDone ? '✓' : '${index + 1}',
                         style: TextStyle(
-                            color: isDone ? Colors.white : BsTokens.inkLight,
+                            color: isDone ? Colors.white : bsInk(context),
                             fontWeight: FontWeight.w800,
                             fontSize: 14)),
                   ),
@@ -380,16 +383,16 @@ class _StageCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(stage.name,
-                            style: const TextStyle(
-                                color: BsTokens.inkLight,
+                            style: TextStyle(
+                                color: bsInk(context),
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14.5)),
                         const SizedBox(height: 2),
                         Text('${stage.dayTag} · ${stage.detail}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: BsTokens.mutedLight, fontSize: 12)),
+                            style: TextStyle(
+                                color: bsMuted(context), fontSize: 12)),
                       ],
                     ),
                   ),
@@ -402,7 +405,7 @@ class _StageCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                           fontSize: 12.5)),
                   Icon(expanded ? Icons.expand_less : Icons.expand_more,
-                      color: BsTokens.mutedLight, size: 20),
+                      color: bsMuted(context), size: 20),
                 ]),
               ),
             ),
@@ -413,13 +416,13 @@ class _StageCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _row('עובד אחראי', worker),
-                    _row('היקף', '${stage.totalDays} ימי עבודה'),
+                    _row(context, 'עובד אחראי', worker),
+                    _row(context, 'היקף', '${stage.totalDays} ימי עבודה'),
                     if (stage.steps.isNotEmpty) ...[
                       const SizedBox(height: BsTokens.space2),
-                      const CfgText('smart_project_screen.t09', 'שלבי ביצוע',
+                      CfgText('smart_project_screen.t09', 'שלבי ביצוע',
                           style: TextStyle(
-                              color: BsTokens.inkLight,
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 13)),
                       for (var si = 0; si < stage.steps.length; si++)
@@ -436,20 +439,20 @@ class _StageCard extends StatelessWidget {
                                   size: 18,
                                   color: isStepDone(si)
                                       ? const Color(0xFF1f8a4c)
-                                      : BsTokens.mutedLight),
+                                      : bsMuted(context)),
                               const SizedBox(width: BsTokens.space2),
                               Expanded(
                                 child: Text(stage.steps[si],
                                     style: TextStyle(
-                                        color: BsTokens.inkLight,
+                                        color: bsInk(context),
                                         fontSize: 13,
                                         decoration: isStepDone(si)
                                             ? TextDecoration.lineThrough
                                             : null)),
                               ),
                               Text(isStepDone(si) ? 'בוצע' : 'לא בוצע',
-                                  style: const TextStyle(
-                                      color: BsTokens.mutedLight,
+                                  style: TextStyle(
+                                      color: bsMuted(context),
                                       fontSize: 11.5)),
                             ]),
                           ),
@@ -465,7 +468,7 @@ class _StageCard extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Material(
                   color: isDone
-                      ? const Color(0xFFEDEDED)
+                      ? bsFill(context, const Color(0xFFEDEDED))
                       : const Color(0xFFE9F7EE),
                   borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                   child: InkWell(
@@ -479,7 +482,7 @@ class _StageCard extends StatelessWidget {
                           isDone ? '↩ בטל סימון' : '✓ סמן יום כבוצע',
                           style: TextStyle(
                               color: isDone
-                                  ? BsTokens.mutedLight
+                                  ? bsMuted(context)
                                   : const Color(0xFF1f6f3f),
                               fontWeight: FontWeight.w800,
                               fontSize: 13)),
@@ -494,16 +497,16 @@ class _StageCard extends StatelessWidget {
     );
   }
 
-  Widget _row(String k, String v) => Padding(
+  Widget _row(BuildContext context, String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(children: [
           Text(k,
-              style: const TextStyle(
-                  color: BsTokens.mutedLight, fontSize: 12.5)),
+              style: TextStyle(
+                  color: bsMuted(context), fontSize: 12.5)),
           const Spacer(),
           Text(v,
-              style: const TextStyle(
-                  color: BsTokens.inkLight,
+              style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w600,
                   fontSize: 12.5)),
         ]),

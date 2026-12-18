@@ -912,10 +912,10 @@ class _ManageListsSheetState extends ConsumerState<_ManageListsSheet> {
                   icon: const Icon(Icons.check, color: Color(0xFF888888)),
                   onPressed: () => Navigator.pop(context),
                 ),
-                const CfgText('catalog_screen.t01', 
+                CfgText('catalog_screen.t01', 
                   'ניהול רשימות',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -928,7 +928,7 @@ class _ManageListsSheetState extends ConsumerState<_ManageListsSheet> {
               ],
             ),
           ),
-          const Divider(color: Color(0xFFF5F5F5), height: 1),
+          Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
           // Reorderable list
           Expanded(
             child: ReorderableListView.builder(
@@ -951,7 +951,7 @@ class _ManageListsSheetState extends ConsumerState<_ManageListsSheet> {
                   // Leading: icon matching section (dimmed when hidden)
                   leading: Icon(
                     _sectionIcon(s),
-                    color: isHidden ? const Color(0xFFCCCCCC) : Colors.black54,
+                    color: isHidden ? const Color(0xFFCCCCCC) : bsPick(context, Colors.black54, BsTokens.mutedDark),
                     size: 22,
                   ),
                   title: Text(
@@ -959,7 +959,7 @@ class _ManageListsSheetState extends ConsumerState<_ManageListsSheet> {
                     style: TextStyle(
                       color: isHidden
                           ? const Color(0xFFAAAAAA)
-                          : BsTokens.inkLight,
+                          : bsInk(context),
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1053,7 +1053,7 @@ class _ManageListsSheetState extends ConsumerState<_ManageListsSheet> {
               },
             ),
           ),
-          const Divider(color: Color(0xFFF5F5F5), height: 1),
+          Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
           InkWell(
             onTap: () => _showAddDialog(context),
             child: const Padding(
@@ -1087,9 +1087,9 @@ class _ManageListsSheetState extends ConsumerState<_ManageListsSheet> {
       context: ctx,
       builder: (dCtx) => AlertDialog(
         backgroundColor: Theme.of(dCtx).colorScheme.surface,
-        title: const CfgText('catalog_screen.t03',
+        title: CfgText('catalog_screen.t03',
           'רשימה חדשה',
-          style: TextStyle(color: BsTokens.inkLight, fontSize: 16),
+          style: TextStyle(color: bsInk(context), fontSize: 16),
         ),
         // APP-KEYBOARD-ONLY — inside a DIALOG, which is precisely why the field
         // docks its keyboard in the ROOT overlay: a dialog has no bottom bar to
@@ -1097,7 +1097,7 @@ class _ManageListsSheetState extends ConsumerState<_ManageListsSheet> {
         content: BsKeyboardField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: BsTokens.inkLight),
+          style: TextStyle(color: bsInk(context)),
           decoration: const InputDecoration(
             hintText: 'שם הרשימה',
             hintStyle: TextStyle(color: Color(0xFF888888)),
@@ -1153,15 +1153,15 @@ void _showRenameDialog(
     context: ctx,
     builder: (dCtx) => AlertDialog(
       backgroundColor: Theme.of(dCtx).colorScheme.surface,
-      title: const CfgText('catalog_screen.t06',
+      title: CfgText('catalog_screen.t06',
         'שינוי שם הרשימה',
-        style: TextStyle(color: BsTokens.inkLight, fontSize: 16),
+        style: TextStyle(color: bsInk(dCtx), fontSize: 16),
       ),
       // APP-KEYBOARD-ONLY — rename dialog (root-overlay keyboard, as above).
       content: BsKeyboardField(
         controller: controller,
         autofocus: true,
-        style: const TextStyle(color: BsTokens.inkLight),
+        style: TextStyle(color: bsInk(dCtx)),
         decoration: const InputDecoration(
           hintText: 'שם הרשימה',
           hintStyle: TextStyle(color: Color(0xFF888888)),
@@ -1293,15 +1293,15 @@ class _ItemPickerSheetState extends ConsumerState<_ItemPickerSheet> {
       context: context,
       builder: (dCtx) => AlertDialog(
         backgroundColor: Theme.of(dCtx).colorScheme.surface,
-        title: const CfgText('catalog_screen.t09',
+        title: CfgText('catalog_screen.t09',
           'שינוי שם הרשימה',
-          style: TextStyle(color: BsTokens.inkLight, fontSize: 16),
+          style: TextStyle(color: bsInk(context), fontSize: 16),
         ),
         // APP-KEYBOARD-ONLY — second rename dialog (root-overlay keyboard).
         content: BsKeyboardField(
           controller: controller,
           autofocus: true,
-          style: const TextStyle(color: BsTokens.inkLight),
+          style: TextStyle(color: bsInk(context)),
           decoration: const InputDecoration(
             hintText: 'שם הרשימה',
             hintStyle: TextStyle(color: Color(0xFF888888)),
@@ -1411,8 +1411,8 @@ class _ItemPickerSheetState extends ConsumerState<_ItemPickerSheet> {
                           children: [
                             Text(
                               _label,
-                              style: const TextStyle(
-                                color: BsTokens.inkLight,
+                              style: TextStyle(
+                                color: bsInk(context),
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -1446,7 +1446,7 @@ class _ItemPickerSheetState extends ConsumerState<_ItemPickerSheet> {
               ),
             ),
           ),
-          const Divider(color: Color(0xFFF5F5F5), height: 1),
+          Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
           Expanded(
             child: Builder(builder: (_) {
               // T6.3: the ▦ קטלוג categories via the catalog repository
@@ -1489,8 +1489,8 @@ class _ItemPickerSheetState extends ConsumerState<_ItemPickerSheet> {
                       Expanded(
                         child: Text(
                           cat.title,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                           ),
@@ -1687,14 +1687,14 @@ class _GlobalDiveTile extends ConsumerWidget {
       ),
       title: Text(
         result.title,
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+        style: TextStyle(color: bsInk(context), fontSize: 14),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       subtitle: result.subtitle.isNotEmpty
           ? Text(
               result.subtitle,
-              style: const TextStyle(color: Color(0xFF666666), fontSize: 11),
+              style: TextStyle(color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark), fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             )
@@ -1927,8 +1927,8 @@ class _SectionHeader extends ConsumerWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -1970,10 +1970,10 @@ class _FilteredCatalogList extends StatelessWidget {
     return ListView.separated(
       key: const Key('catalog-list'),
       itemCount: indices.length,
-      separatorBuilder: (_, __) => const Divider(
+      separatorBuilder: (_, __) => Divider(
         height: 1,
         indent: 76,
-        color: Color(0xFFF5F5F5),
+        color: bsHairline(context, const Color(0xFFF5F5F5)),
       ),
       itemBuilder: (_, i) {
         final idx = indices[i];
@@ -1999,8 +1999,8 @@ class _EmptySection extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             label,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 20,
               fontWeight: FontWeight.w700,
             ),
@@ -2178,10 +2178,10 @@ class _CatalogList extends ConsumerWidget {
     return ListView.separated(
       key: const Key('catalog-list'),
       itemCount: cats.length,
-      separatorBuilder: (_, __) => const Divider(
+      separatorBuilder: (_, __) => Divider(
         height: 1,
         indent: 76,
-        color: Color(0xFFF5F5F5),
+        color: bsHairline(context, const Color(0xFFF5F5F5)),
       ),
       itemBuilder: (context, i) => _CatalogRow(cat: cats[i]),
     );
@@ -2285,8 +2285,8 @@ class _CatalogRow extends ConsumerWidget {
                 children: [
                   Text(
                     cat.title,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -2675,8 +2675,8 @@ class _FacetRow extends StatelessWidget {
                     children: [
                       Text(
                         label,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -2790,7 +2790,9 @@ class _ProductsHeader extends ConsumerWidget {
           if (ref.watch(catalogSettingsProvider.select((s) => s.quickFilterBar)))
           PopupMenuButton<ProductSort>(
             tooltip: 'מיון לפי',
-            color: Colors.white,
+            // surface == #FFFFFF in light (identical); the menu's labels are
+            // theme ink, so a fixed white menu was light-on-white in dark.
+            color: Theme.of(context).colorScheme.surface,
             position: PopupMenuPosition.under,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -2814,7 +2816,7 @@ class _ProductsHeader extends ConsumerWidget {
                       Text(
                         catalogProductSortLabel(s),
                         style: TextStyle(
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                           fontSize: 14,
                           fontWeight:
                               s == sort ? FontWeight.w700 : FontWeight.w400,
@@ -2881,8 +2883,8 @@ class _TreeComingSoon extends StatelessWidget {
             Text(
               node.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
               ),
@@ -3065,14 +3067,14 @@ class _TreeDrillBarState extends ConsumerState<_TreeDrillBar> {
       padding: const EdgeInsets.symmetric(horizontal: 4),
       height: 48,
       decoration: BoxDecoration(
-        color: const Color(0xFFE7E7EA),
+        color: bsFill(context, const Color(0xFFE7E7EA)),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_forward,
-                color: Color(0xFF555555), size: 20),
+            icon: Icon(Icons.arrow_forward,
+                color: bsPick(context, const Color(0xFF555555), BsTokens.mutedDark), size: 20),
             tooltip: 'חזרה',
             onPressed: widget.onBack,
           ),
@@ -3116,7 +3118,7 @@ class _TreeDrillBarState extends ConsumerState<_TreeDrillBar> {
                   ref.read(catalogTreeQueryProvider.notifier).state = v,
               onSubmitted: (v) =>
                   ref.read(catalogTreeQueryProvider.notifier).state = v,
-              style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+              style: TextStyle(color: bsInk(context), fontSize: 14),
               decoration: const InputDecoration(
                 hintText: 'חיפוש',
                 hintStyle: TextStyle(color: Color(0xFF888888), fontSize: 14),
@@ -3185,8 +3187,8 @@ class _TreeCatRow extends StatelessWidget {
                     children: [
                       Text(
                         node.title,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -3295,7 +3297,7 @@ class _SmartTreeCatList extends ConsumerWidget {
           child: ListView.separated(
             itemCount: cats.length,
             separatorBuilder: (_, __) =>
-                const Divider(height: 1, indent: 76, color: Color(0xFFF5F5F5)),
+                Divider(height: 1, indent: 76, color: bsHairline(context, const Color(0xFFF5F5F5))),
             itemBuilder: (_, i) {
               final cat = cats[i];
               final prods =
@@ -3329,8 +3331,8 @@ class _SmartTreeCatList extends ConsumerWidget {
                           children: [
                             Text(
                               cat,
-                              style: const TextStyle(
-                                color: BsTokens.inkLight,
+                              style: TextStyle(
+                                color: bsInk(context),
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -3439,14 +3441,14 @@ class _SmartTreeProductListState extends ConsumerState<_SmartTreeProductList> {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           height: 48,
           decoration: BoxDecoration(
-            color: const Color(0xFFE7E7EA),
+            color: bsFill(context, const Color(0xFFE7E7EA)),
             borderRadius: BorderRadius.circular(24),
           ),
           child: Row(
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_forward,
-                    color: Color(0xFF555555), size: 20),
+                icon: Icon(Icons.arrow_forward,
+                    color: bsPick(context, const Color(0xFF555555), BsTokens.mutedDark), size: 20),
                 tooltip: 'חזרה',
                 onPressed: _back,
               ),
@@ -3506,7 +3508,7 @@ class _SmartTreeProductListState extends ConsumerState<_SmartTreeProductList> {
                       ref.read(smartTreeQueryProvider.notifier).state = v,
                   onSubmitted: (v) =>
                       ref.read(smartTreeQueryProvider.notifier).state = v,
-                  style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                  style: TextStyle(color: bsInk(context), fontSize: 14),
                   decoration: const InputDecoration(
                     hintText: 'חיפוש',
                     hintStyle: TextStyle(color: Color(0xFF888888), fontSize: 14),
@@ -3571,8 +3573,8 @@ class _SmartTreeProductListState extends ConsumerState<_SmartTreeProductList> {
                               children: [
                                 Text(
                                   p.name,
-                                  style: const TextStyle(
-                                    color: BsTokens.inkLight,
+                                  style: TextStyle(
+                                    color: bsInk(context),
                                     fontSize: 16,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -3704,8 +3706,8 @@ class _SheetSection extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
@@ -3952,8 +3954,8 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                       Flexible(
                         child: Text(
                           b.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -4213,8 +4215,8 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
               child: Text(v,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      color: BsTokens.inkLight,
+                  style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 12,
                       fontWeight: FontWeight.w600)),
             ),
@@ -4309,8 +4311,8 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                     children: [
                       Text(
                         p.name,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -4328,7 +4330,7 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF5F5F5)),
+          Divider(height: 1, color: bsHairline(context, const Color(0xFFF5F5F5))),
           Expanded(
             child: ListView(
               controller: scrollCtrl,
@@ -4364,8 +4366,8 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('מעקב התקנה — $done/${p.stages.length} שלבים בוצעו',
-                              style: const TextStyle(
-                                  color: Color(0xFF666666),
+                              style: TextStyle(
+                                  color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700)),
                           const SizedBox(height: 4),
@@ -4780,7 +4782,7 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                                     decoration: BoxDecoration(
                                       color: expert
                                           ? BsTokens.brand.withAlpha(28)
-                                          : const Color(0xFFEEEEEE),
+                                          : bsFill(context, const Color(0xFFEEEEEE)),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
@@ -4788,7 +4790,7 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                                         style: TextStyle(
                                             color: expert
                                                 ? BsTokens.brand
-                                                : const Color(0xFF777777),
+                                                : bsPick(context, const Color(0xFF777777), BsTokens.mutedDark),
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.w700)),
                                   ),
@@ -4800,8 +4802,8 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                         const SizedBox(height: 4),
                         // Roadmap step 59 — one-line card summary.
                         Text(smartCardSummaryHe(p, brand),
-                            style: const TextStyle(
-                                color: Color(0xFF444444),
+                            style: TextStyle(
+                                color: bsPick(context, const Color(0xFF444444), BsTokens.mutedDark),
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600)),
                         // Roadmap step 67 — discovery tags.
@@ -5544,8 +5546,8 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                                     child: Text('↳ ${complianceWhyHe(t.label)}',
                                         maxLines: 3,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            color: Color(0xFF595959),
+                                        style: TextStyle(
+                                            color: bsPick(context, const Color(0xFF595959), BsTokens.mutedDark),
                                             fontSize: 10,
                                             height: 1.25)),
                                   ),
@@ -5577,8 +5579,8 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                                     child: Text('🔩 $n',
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            color: Color(0xFF555555),
+                                        style: TextStyle(
+                                            color: bsPick(context, const Color(0xFF555555), BsTokens.mutedDark),
                                             fontSize: 11)),
                                   ),
                               ],
@@ -5851,8 +5853,8 @@ class _SmartProductSheetState extends ConsumerState<_SmartProductSheet> {
                                   child: Text('• ${g.brand}: ${g.advice}',
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          color: Color(0xFF666666),
+                                      style: TextStyle(
+                                          color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark),
                                           fontSize: 11)),
                                 ),
                             ],
@@ -6327,7 +6329,7 @@ class _StageCard extends StatelessWidget {
           Text(
             stage.label,
             style: TextStyle(
-              color: isActive ? const Color(0xFFF2A516) : BsTokens.inkLight,
+              color: isActive ? const Color(0xFFF2A516) : bsInk(context),
               fontSize: 9.5,
               fontWeight: FontWeight.w700,
             ),
@@ -6478,8 +6480,8 @@ class _AccRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           acc.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -6530,7 +6532,7 @@ class _AccRow extends StatelessWidget {
                   style: TextStyle(
                     color: selected
                         ? BsTokens.brand
-                        : const Color(0xFF666666),
+                        : bsPick(context, const Color(0xFF666666), BsTokens.mutedDark),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -6538,7 +6540,8 @@ class _AccRow extends StatelessWidget {
                 const SizedBox(height: 4),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F3),
+                    // qty stepper pill — its digits/±-icons are theme ink.
+                    color: bsFill(context, const Color(0xFFF0F0F3)),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -6555,8 +6558,8 @@ class _AccRow extends StatelessWidget {
                         child: Text(
                           '$qty',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -6601,7 +6604,7 @@ class _MiniQtyBtn extends StatelessWidget {
               icon,
               size: 12,
               color: onTap != null
-                  ? Colors.black54
+                  ? bsPick(context, Colors.black54, BsTokens.mutedDark)
                   : const Color(0xFFCCCCCC),
             ),
           ),
@@ -6645,8 +6648,8 @@ void _showAccInfo(BuildContext context, SmartAcc acc) {
                       children: [
                         Text(
                           acc.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                           ),
@@ -6658,7 +6661,7 @@ void _showAccInfo(BuildContext context, SmartAcc acc) {
                           decoration: BoxDecoration(
                             color: acc.must
                                 ? const Color(0xFFF2A516).withAlpha(50)
-                                : const Color(0xFFEDEDED),
+                                : bsFill(context, const Color(0xFFEDEDED)),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -6666,7 +6669,7 @@ void _showAccInfo(BuildContext context, SmartAcc acc) {
                             style: TextStyle(
                               color: acc.must
                                   ? const Color(0xFFB57B00)
-                                  : const Color(0xFF666666),
+                                  : bsPick(context, const Color(0xFF666666), BsTokens.mutedDark),
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
                             ),
@@ -6689,8 +6692,8 @@ void _showAccInfo(BuildContext context, SmartAcc acc) {
               const SizedBox(height: 4),
               Text(
                 acc.why,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontSize: 14,
                   height: 1.4,
                 ),
@@ -6705,10 +6708,10 @@ void _showAccInfo(BuildContext context, SmartAcc acc) {
                 ),
                 child: Row(
                   children: [
-                    const CfgText('catalog_screen.t38', 
+                    CfgText('catalog_screen.t38', 
                       'מחיר ליחידה:',
                       style: TextStyle(
-                        color: Color(0xFF666666),
+                        color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark),
                         fontSize: 13,
                       ),
                     ),
@@ -6771,6 +6774,8 @@ class _FavoritesSection extends ConsumerWidget {
     return Column(
       children: [
         Container(
+          // a DARK header bar under a white title — a fill, not text ink:
+          // stays inkLight in both themes (theme ink would turn it white).
           color: BsTokens.inkLight,
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Row(
@@ -6820,10 +6825,10 @@ class _FavProductRow extends ConsumerWidget {
           : Text(product.typeEmoji,
               style: const TextStyle(fontSize: 30)),
       title: Text(product.nameHe,
-          style: const TextStyle(
-              color: BsTokens.inkLight, fontSize: 13, fontWeight: FontWeight.w600)),
+          style: TextStyle(
+              color: bsInk(context), fontSize: 13, fontWeight: FontWeight.w600)),
       subtitle: Text(product.brand,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 11)),
+          style: TextStyle(color: bsMuted(context), fontSize: 11)),
       onTap: () => showLipskeyProductSheet(
           context,
           product,
@@ -6851,6 +6856,8 @@ class _RecentSearchesSection extends ConsumerWidget {
     return Column(
       children: [
         Container(
+          // a DARK header bar under a white title — a fill, not text ink:
+          // stays inkLight in both themes (theme ink would turn it white).
           color: BsTokens.inkLight,
           padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
           child: Row(
@@ -6885,16 +6892,16 @@ class _RecentSearchesSection extends ConsumerWidget {
         Expanded(
           child: ListView.separated(
             itemCount: items.length,
-            separatorBuilder: (_, __) => const Divider(
-                height: 1, indent: 56, color: Color(0xFFEEEEEE)),
+            separatorBuilder: (_, __) => Divider(
+                height: 1, indent: 56, color: bsHairline(context, const Color(0xFFEEEEEE))),
             itemBuilder: (_, i) {
               final q = items[i];
               return ListTile(
                 leading: const Icon(Icons.history,
                     color: Color(0xFF9AA3B2), size: 20),
                 title: Text(q,
-                    style: const TextStyle(
-                        color: BsTokens.inkLight, fontSize: 14)),
+                    style: TextStyle(
+                        color: bsInk(context), fontSize: 14)),
                 trailing: IconButton(
                   tooltip: 'הסר',
                   icon: const Icon(Icons.close,
@@ -7731,7 +7738,7 @@ class _CompanyCatalogImportCard extends StatelessWidget {
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: const Color(0xFFEEEEEE),
+            color: bsHairline(context, const Color(0xFFEEEEEE)),
             width: 0.5,
           ),
         ),
@@ -7741,10 +7748,10 @@ class _CompanyCatalogImportCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     '📦 טעינת קטלוג החברה',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                     ),
@@ -7754,12 +7761,12 @@ class _CompanyCatalogImportCard extends StatelessWidget {
                     resolvedCatalogProducts.isNotEmpty
                         ? 'נטענו ${resolvedCatalogProducts.length} מוצרים'
                         : 'הורידו תבנית, מלאו והעלו — והאפליקציה תעבוד על הקטלוג שלכם',
-                    style: const TextStyle(color: Colors.black38, fontSize: 12),
+                    style: TextStyle(color: bsPick(context, Colors.black38, BsTokens.mutedDark), fontSize: 12),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_left, color: Colors.black38, size: 22),
+            Icon(Icons.chevron_left, color: bsPick(context, Colors.black38, BsTokens.mutedDark), size: 22),
           ],
         ),
       ),

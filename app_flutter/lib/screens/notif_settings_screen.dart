@@ -4,6 +4,7 @@ import 'package:buildsmart/state/keyboard_overlay.dart' show kKbGlobal;
 import 'package:buildsmart/state/keyboard_screen_tools.dart' show KbScreen;
 import 'package:buildsmart/state/notif_settings.dart';
 import 'package:buildsmart/state/under_construction.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -34,19 +35,19 @@ class NotifSettingsScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'notif_settings_screen.t01',
           'הגדרות התראות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         actions: [
           IconButton(
             tooltip: 'איפוס לברירת מחדל',
-            icon: const Icon(Icons.restart_alt, color: Colors.black54),
+            icon: Icon(Icons.restart_alt, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             onPressed: () => _confirmReset(context, ref),
           ),
         ],
@@ -77,15 +78,15 @@ class NotifSettingsScreen extends ConsumerWidget {
       builder:
           (ctx) => AlertDialog(
             backgroundColor: Theme.of(ctx).colorScheme.surface,
-            title: const CfgText(
+            title: CfgText(
               'notif_settings_screen.t02',
               'איפוס הגדרות?',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
-            content: const CfgText(
+            content: CfgText(
               'notif_settings_screen.t03',
               'כל הגדרות ההתראות יוחזרו לברירת המחדל.',
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             ),
             actions: [
               // composite hide: whole cancel button vanishes, not just its label.
@@ -164,15 +165,16 @@ class _SnoozeBanner extends ConsumerWidget {
                       snoozed
                           ? 'התראות מושתקות עד $untilLabel'
                           : '🔇 השתק התראות זמנית',
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
                       snoozed ? 'לחץ לביטול' : 'בחר משך זמן',
-                      style: const TextStyle(
-                        color: Color(0xFF888888),
+                      // was #888 (3.54:1 in light, < AA) — deliberate.
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),
@@ -181,7 +183,8 @@ class _SnoozeBanner extends ConsumerWidget {
               ),
               Icon(
                 snoozed ? Icons.close : Icons.chevron_left,
-                color: Colors.black38,
+                // was black38 (2.68:1 < 3:1 in light) — deliberate.
+                color: bsPick(context, Colors.black54, BsTokens.mutedDark),
               ),
             ],
           ),
@@ -235,25 +238,25 @@ class _SnoozeSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Align(
+          Align(
             alignment: Alignment.centerRight,
             child: CfgText(
               'notif_settings_screen.t06',
               '🔇 השתק התראות',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
             ),
           ),
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFFF5F5F5), height: 1),
+          Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
           ..._options.map(
             (o) => ListTile(
               title: Text(
                 o.label,
-                style: const TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                style: TextStyle(color: bsInk(context), fontSize: 15),
               ),
               trailing: const Icon(
                 Icons.chevron_left,
@@ -867,8 +870,8 @@ class _SectionTile extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
           childrenPadding: const EdgeInsets.only(bottom: 8),
-          iconColor: Colors.black54,
-          collapsedIconColor: Colors.black54,
+          iconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
+          collapsedIconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
           leading: Text(emoji, style: const TextStyle(fontSize: 22)),
           // Count badge replaces the default expand chevron.
           trailing:
@@ -894,21 +897,21 @@ class _SectionTile extends StatelessWidget {
                   ),
           title: Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),
           subtitle:
               underConstruction
-                  ? const Padding(
+                  ? Padding(
                     padding: EdgeInsets.only(top: 2),
                     child: CfgText(
                       'notif_settings_screen.t07',
                       'בבנייה — ההגדרות נשמרות אך עדיין אינן משפיעות',
                       style: TextStyle(
-                        color: BsTokens.mutedLight,
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),
@@ -950,19 +953,19 @@ class _SwitchRow extends StatelessWidget implements _Inert {
   Widget build(BuildContext context) {
     return SwitchListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       subtitle:
           requiresServer
-              ? const CfgText(
+              ? CfgText(
                 'notif_settings_screen.t08',
                 'דורש חיבור שרת — לא זמין בגרסה זו',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                style: TextStyle(color: bsMuted(context), fontSize: 12),
               )
               : underConstruction
-              ? const CfgText(
+              ? CfgText(
                 'notif_settings_screen.t09',
                 'בבנייה — עדיין לא משפיע',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                style: TextStyle(color: bsMuted(context), fontSize: 12),
               )
               : null,
       value: value,
@@ -994,7 +997,7 @@ class _RadioGroupRow<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Text(
             label,
-            style: const TextStyle(color: Colors.black54, fontSize: 13),
+            style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
           ),
         ),
         ...options.map(
@@ -1002,7 +1005,7 @@ class _RadioGroupRow<T> extends StatelessWidget {
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: Text(
               o.label,
-              style: const TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
             value: o.value,
             groupValue: value,
@@ -1035,7 +1038,7 @@ class _TimeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       trailing: Text(
         _formatted,
         style: const TextStyle(
@@ -1073,11 +1076,11 @@ class _PlaceholderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
-      trailing: const CfgText(
+      title: Text(label, style: TextStyle(color: bsInk(context))),
+      trailing: CfgText(
         'notif_settings_screen.t10',
         'בבנייה',
-        style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+        style: TextStyle(color: bsMuted(context), fontSize: 12),
       ),
       onTap: () => showToast(context, '$label — בבנייה'),
     );

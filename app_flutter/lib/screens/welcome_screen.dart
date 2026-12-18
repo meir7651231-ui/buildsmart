@@ -17,6 +17,7 @@ import 'package:buildsmart/state/role_requests.dart'
 import 'package:buildsmart/state/under_construction.dart';
 import 'package:buildsmart/state/user_profile.dart';
 import 'package:buildsmart/state/user_system_sync.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/help_target.dart';
@@ -291,14 +292,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         icon: Icon(
           on ? Icons.shield : Icons.shield_outlined,
           size: 18,
-          color: on ? BsTokens.brandDark : BsTokens.mutedLight,
+          color: on ? BsTokens.brandDark : bsMuted(context),
         ),
         label: Text(
           on
               ? '✓ אינטרנט מסונן פעיל — כניסה במייל וסיסמה'
               : 'אני על אינטרנט מסונן (נטפרי/רימון)',
           style: TextStyle(
-            color: on ? BsTokens.brandDark : BsTokens.mutedLight,
+            color: on ? BsTokens.brandDark : bsMuted(context),
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
@@ -432,20 +433,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   List<Widget> _managerGoogleChildren() {
     final canGoogle = ref.read(authGatewayProvider) != null;
     return [
-      const CfgText(
+      CfgText(
         'welcome_screen.mgr_login_title',
         'כניסת מנהל המערכת',
         style: TextStyle(
           fontWeight: FontWeight.w900,
           fontSize: 19,
-          color: BsTokens.inkLight,
+          color: bsInk(context),
         ),
       ),
       const SizedBox(height: BsTokens.space1),
-      const CfgText(
+      CfgText(
         'welcome_screen.mgr_login_subtitle',
         'חשבון הבעלים — כניסה מאובטחת עם חשבון Google.',
-        style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+        style: TextStyle(color: bsMuted(context), fontSize: 13),
       ),
       const SizedBox(height: BsTokens.space4),
       if (canGoogle)
@@ -561,10 +562,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         const SizedBox(height: BsTokens.space5),
         const Divider(height: 1),
         const SizedBox(height: BsTokens.space4),
-        const CfgText(
+        CfgText(
           'welcome_screen.mgr_or_code_login',
           'או כניסה עם קוד (demo)',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space3),
       ],
@@ -668,11 +669,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             'welcome_screen.board_demo_mode',
             child: TextButton(
               onPressed: _demo,
-              child: const CfgText(
+              child: CfgText(
                 'welcome_screen.board_demo_mode',
                 'מצב דמו',
                 style: TextStyle(
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -907,7 +908,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         ),
                       ),
                       const SizedBox(height: BsTokens.space4),
-                      const Row(
+                      Row(
                         children: [
                           Expanded(
                             child: Divider(
@@ -923,7 +924,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                               'welcome.signup.divider',
                               'או הירשם',
                               style: TextStyle(
-                                color: BsTokens.mutedLight,
+                                color: bsMuted(context),
                                 fontSize: 13,
                               ),
                             ),
@@ -937,21 +938,21 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         ],
                       ),
                       const SizedBox(height: BsTokens.space4),
-                      const CfgText(
+                      CfgText(
                         'welcome.signup.heading',
                         'רישום ראשוני',
                         style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 19,
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                         ),
                       ),
                       const SizedBox(height: BsTokens.space1),
-                      const CfgText(
+                      CfgText(
                         'welcome.signup.subtitle',
                         'מלא את הפרטים — סימן ✓ יופיע כשהשדות תקינים',
                         style: TextStyle(
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                           fontSize: 13,
                         ),
                       ),
@@ -1057,8 +1058,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                             useFirebaseBackend
                                 ? 'מצב דמו — נתונים מקומיים'
                                 : 'המשך ללא רישום (דוגמה)',
-                            style: const TextStyle(
-                              color: BsTokens.mutedLight,
+                            style: TextStyle(
+                              color: bsMuted(context),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -1069,11 +1070,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          const CfgText(
+                          CfgText(
                             'welcome_screen.terms_prefix',
                             'בהרשמה אתה מאשר את ',
                             style: TextStyle(
-                              color: BsTokens.mutedLight,
+                              color: bsMuted(context),
                               fontSize: 12,
                             ),
                           ),
@@ -1097,11 +1098,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                               ),
                             ),
                           ),
-                          const CfgText(
+                          CfgText(
                             'welcome_screen.terms_and',
                             ' ואת ',
                             style: TextStyle(
-                              color: BsTokens.mutedLight,
+                              color: bsMuted(context),
                               fontSize: 12,
                             ),
                           ),
@@ -1125,11 +1126,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                               ),
                             ),
                           ),
-                          const CfgText(
+                          CfgText(
                             'welcome_screen.terms_suffix',
                             ' של ${AppBrand.name}',
                             style: TextStyle(
-                              color: BsTokens.mutedLight,
+                              color: bsMuted(context),
                               fontSize: 12,
                             ),
                           ),
@@ -1243,7 +1244,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         hintText: hint,
         errorText: errorText,
         filled: true,
-        fillColor: const Color(0xFFF5F5F7),
+        // Light: the original #F5F5F7 field (byte-identical). Dark: the M3
+        // container tone — a fixed light field under the theme's light input
+        // text was near-invisible in dark mode.
+        fillColor: Theme.of(context).brightness == Brightness.dark
+            ? Theme.of(context).colorScheme.surfaceContainerHighest
+            : const Color(0xFFF5F5F7),
         prefixIcon: Icon(icon, color: const Color(0xFFBBBBBB), size: 20),
         suffixIcon: ok
             ? const Icon(Icons.check_circle, color: Color(0xFF1F8A4C))

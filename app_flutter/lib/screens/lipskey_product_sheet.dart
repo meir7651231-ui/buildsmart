@@ -123,14 +123,16 @@ void _openFullscreenAsset(BuildContext context, String asset, String emoji) {
             ),
           ),
         ),
-        const Positioned(
+        Positioned(
           bottom: 36,
           left: 0,
           right: 0,
           child: CfgText('lipskey_product_sheet.zoom_hint_fullscreen',
               'צבוט להגדלה · הקש לסגירה',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black38, fontSize: 12)),
+              // on the fixed near-black fullscreen barrier in BOTH themes —
+              // black38 there was ~1:1 even in light.
+              style: const TextStyle(color: Colors.white70, fontSize: 12)),
         ),
       ],
     ),
@@ -778,11 +780,11 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                         child: InkWell(
                           customBorder: const CircleBorder(),
                           onTap: () => Navigator.pop(context),
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: 48,
                             height: 48,
                             child: Icon(Icons.close,
-                                color: BsTokens.inkLight, size: 22),
+                                color: bsInk(context), size: 22),
                           ),
                         ),
                       ),
@@ -817,8 +819,8 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                                 child: Text(p.categoryHe,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        color: Colors.black38, fontSize: 12)),
+                                    style: TextStyle(
+                                        color: bsPick(context, Colors.black38, BsTokens.mutedDark), fontSize: 12)),
                               ),
                               const Spacer(),
                               GestureDetector(
@@ -845,8 +847,8 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                           ),
                           const SizedBox(height: 6),
                           Text((p.dims?['שם מלא'] as String?) ?? p.nameHe,
-                              style: const TextStyle(
-                                  color: BsTokens.inkLight,
+                              style: TextStyle(
+                                  color: bsInk(context),
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
                                   height: 1.3)),
@@ -998,17 +1000,17 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                         child: Column(
                           children: [
                             if (p.color != null)
-                              _SpecRow('🎨', 'צבע', p.color!),
+                              _SpecRow(context, '🎨', 'צבע', p.color!),
                             if (p.packQty != null)
-                              _SpecRow('📦', 'כמות באריזה',
+                              _SpecRow(context, '📦', 'כמות באריזה',
                                   '${p.packQty}'),
                             if (p.palletQty != null)
-                              _SpecRow('🏗️', 'כמות במשטח',
+                              _SpecRow(context, '🏗️', 'כמות במשטח',
                                   '${p.palletQty}'),
                             if (p.dims != null)
                               for (final e in p.dims!.entries)
                                 if (e.value != null && e.key != 'שם מלא')
-                                  _SpecRow(
+                                  _SpecRow(context, 
                                       '📐',
                                       e.key,
                                       formatDimValue(
@@ -1018,7 +1020,7 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                             // Imported products carry page 0 — no bogus
                             // 'עמוד 0' row (BuildSmart pages are all >= 1).
                             if (p.page > 0)
-                              _SpecRow('📄', 'עמוד בקטלוג',
+                              _SpecRow(context, '📄', 'עמוד בקטלוג',
                                   'עמוד ${p.page}'),
                           ],
                         ),
@@ -1070,11 +1072,11 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      const CfgText(
+                                      CfgText(
                                           'lipskey_product_sheet.recommended_kit',
                                           'ערכת התקנה מומלצת',
                                           style: TextStyle(
-                                              color: BsTokens.inkLight,
+                                              color: bsInk(context),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700)),
                                       Text(
@@ -1222,11 +1224,11 @@ class _LipskeyProductSheetState extends ConsumerState<LipskeyProductSheet> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const CfgText(
+                            CfgText(
                                 'lipskey_product_sheet.selected_accessories',
                                 'אביזרים נבחרים:',
                                 style: TextStyle(
-                                    color: Colors.black38, fontSize: 13)),
+                                    color: bsPick(context, Colors.black38, BsTokens.mutedDark), fontSize: 13)),
                             Text('+ ₪$_accTotal',
                                 style: const TextStyle(
                                     color: Color(0xFF3DD9B0),
@@ -1328,8 +1330,8 @@ class _QtyStepper extends StatelessWidget {
               height: 44,
               child: Center(
                   child: Text(s,
-                      style: const TextStyle(
-                          color: BsTokens.inkLight, fontSize: 20)))),
+                      style: TextStyle(
+                          color: bsInk(context), fontSize: 20)))),
         );
     return Container(
       decoration: BoxDecoration(
@@ -1346,8 +1348,8 @@ class _QtyStepper extends StatelessWidget {
               width: 34,
               child: Center(
                   child: Text('$qty',
-                      style: const TextStyle(
-                          color: BsTokens.inkLight,
+                      style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 17,
                           fontWeight: FontWeight.w800)))),
           b('+', () => onChanged(qty + 1)),
@@ -1405,7 +1407,7 @@ class _UnitToggle extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEEEEEE))),
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1435,7 +1437,7 @@ class _RelatedCard extends StatelessWidget {
         padding: const EdgeInsets.all(9),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          border: Border.all(color: const Color(0xFFEEEEEE)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEEEEEE))),
           borderRadius: BorderRadius.circular(13),
         ),
         child: Column(
@@ -1458,8 +1460,8 @@ class _RelatedCard extends StatelessWidget {
               child: Text(product.nameHe,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      color: BsTokens.inkLight, fontSize: 11, height: 1.25)),
+                  style: TextStyle(
+                      color: bsInk(context), fontSize: 11, height: 1.25)),
             ),
             const SizedBox(height: 3),
             Text('#${product.sku}',
@@ -1752,12 +1754,14 @@ class _ZoomHint extends StatelessWidget {
         child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.zoom_in, color: Colors.black54, size: 14),
+            // white on the black54 scrim pill — the glyph + label were
+            // black54 on black54 (invisible in BOTH themes).
+            Icon(Icons.zoom_in, color: Colors.white, size: 14),
             SizedBox(width: 4),
             CfgText('lipskey_product_sheet.zoom',
                 'הגדלה',
                 style: TextStyle(
-                    color: Colors.black54,
+                    color: Colors.white,
                     fontSize: 10,
                     fontWeight: FontWeight.w600)),
           ],
@@ -1926,14 +1930,16 @@ class _StageRow extends StatelessWidget {
                 ? (stage.isFinal
                     ? BsTokens.success.withOpacity(0.12)
                     : const Color(0xFF3D5A80).withOpacity(0.2))
-                : const Color(0xFFFFFFFF),
+                // surface == #FFFFFF in light (identical); the stage label is
+                // theme ink, so a fixed white card was light-on-white in dark.
+                : Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: isActive
                   ? (stage.isFinal
                       ? BsTokens.success.withOpacity(0.6)
                       : const Color(0xFF64FFDA).withOpacity(0.5))
-                  : const Color(0xFFEEEEEE),
+                  : bsHairline(context, const Color(0xFFEEEEEE)),
               width: 0.8,
             ),
           ),
@@ -1966,15 +1972,15 @@ class _StageRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(stage.label,
-                        style: const TextStyle(
-                            color: BsTokens.inkLight,
+                        style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 13,
                             fontWeight: FontWeight.w600)),
                     if (isActive && stage.desc.isNotEmpty) ...[
                       const SizedBox(height: 3),
                       Text(stage.desc,
-                          style: const TextStyle(
-                              color: Colors.black38, fontSize: 12)),
+                          style: TextStyle(
+                              color: bsPick(context, Colors.black38, BsTokens.mutedDark), fontSize: 12)),
                     ],
                   ],
                 ),
@@ -2015,8 +2021,8 @@ class _SectionTitle extends StatelessWidget {
               child: Text(title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      color: BsTokens.inkLight,
+                  style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 14,
                       fontWeight: FontWeight.w700)),
             ),
@@ -2039,11 +2045,17 @@ class _Divider extends StatelessWidget {
   const _Divider();
 
   @override
-  Widget build(BuildContext context) => const Divider(
-      height: 1, color: Color(0xFFEEEEEE), indent: 20, endIndent: 20);
+  Widget build(BuildContext context) => Divider(
+      height: 1, color: bsHairline(context, const Color(0xFFEEEEEE)), indent: 20, endIndent: 20);
 }
 
-Widget _SpecRow(String emoji, String label, String value) => Padding(
+Widget _SpecRow(
+  BuildContext context,
+  String emoji,
+  String label,
+  String value,
+) =>
+    Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2052,8 +2064,8 @@ Widget _SpecRow(String emoji, String label, String value) => Padding(
           const SizedBox(width: 8),
           Flexible(
             child: Text(label,
-                style: const TextStyle(
-                    color: Colors.black38, fontSize: 13)),
+                style: TextStyle(
+                    color: bsPick(context, Colors.black38, BsTokens.mutedDark), fontSize: 13)),
           ),
           const SizedBox(width: 12),
           // Wrap long values (e.g. dims מידות / תיאור) instead of overflowing
@@ -2061,8 +2073,8 @@ Widget _SpecRow(String emoji, String label, String value) => Padding(
           Expanded(
             child: Text(value,
                 textAlign: TextAlign.end,
-                style: const TextStyle(
-                    color: BsTokens.inkLight, fontSize: 13)),
+                style: TextStyle(
+                    color: bsInk(context), fontSize: 13)),
           ),
         ],
       ),
@@ -2317,7 +2329,7 @@ class _QuickInfoStripsState extends ConsumerState<_QuickInfoStrips> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEEEEEE))),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -2336,10 +2348,10 @@ class _QuickInfoStripsState extends ConsumerState<_QuickInfoStrips> {
                 onPickProduct: widget.onPickProduct,
               ),
             if (i < rows.length - 1)
-              const Divider(
+              Divider(
                 height: 1,
                 thickness: 0.7,
-                color: Color(0xFFF1F1F1),
+                color: bsHairline(context, const Color(0xFFF1F1F1)),
                 indent: 12,
                 endIndent: 12,
               ),
@@ -2433,8 +2445,8 @@ class _StripRowState extends State<_StripRow> {
                 d.value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -2483,22 +2495,22 @@ class _StripPanel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
       color: tint.withValues(alpha: 0.05),
       child: switch (kind) {
-        _StripKind.finder => _buildFinder(),
-        _StripKind.compat => _buildCompat(),
-        _StripKind.complements => _buildComplements(),
-        _StripKind.kit => _buildKit(),
-        _StripKind.variants => _buildVariants(),
-        _StripKind.compliance => _buildCompliance(),
-        _StripKind.spec => _buildSpec(),
+        _StripKind.finder => _buildFinder(context),
+        _StripKind.compat => _buildCompat(context),
+        _StripKind.complements => _buildComplements(context),
+        _StripKind.kit => _buildKit(context),
+        _StripKind.variants => _buildVariants(context),
+        _StripKind.compliance => _buildCompliance(context),
+        _StripKind.spec => _buildSpec(context),
         _StripKind.price => _buildPrice(context),
-        _StripKind.info => _buildInfo(),
-        _StripKind.hygiene => _buildHygiene(),
+        _StripKind.info => _buildInfo(context),
+        _StripKind.hygiene => _buildHygiene(context),
       },
     );
   }
 
   // ── מאתר: other products in the same layman finder group ──────────────────
-  Widget _buildFinder() {
+  Widget _buildFinder(BuildContext context) {
     final f = finderGroupFor(product);
     if (f == null) {
       return const _EmptyHint('אין קבוצה');
@@ -2512,14 +2524,14 @@ class _StripPanel extends StatelessWidget {
         .take(20)
         .toList();
     if (peers.isEmpty) return const _EmptyHint('אין מוצרים אחרים בקבוצה');
-    return _miniCarousel(peers);
+    return _miniCarousel(context, peers);
   }
 
   // ── תאימות: only products that BOTH mate with the source AND add at least
   // one new connection option. Filters out trivial duplicates (e.g. another
   // HDPE 32×25 coupling that just shares the same pipe size without giving
   // any new endpoint), so the carousel shows truly completing parts.
-  Widget _buildCompat() {
+  Widget _buildCompat(BuildContext context) {
     if (kVerifiedSpecs[product.sku] == null) {
       return const _EmptyHint('אין מפרט תואם');
     }
@@ -2527,14 +2539,14 @@ class _StripPanel extends StatelessWidget {
     if (hits.isEmpty) {
       return const _EmptyHint('לא נמצאו מוצרים שמשלימים את הקצוות');
     }
-    final carousel = _miniCarousel(hits,
+    final carousel = _miniCarousel(context, hits,
         labelFor: (q) => connectionExplainHe(product, q));
     // Import-bridged spec → title the section honestly; a hand-verified spec
     // renders exactly as before (kCompanySpecSkus is empty without an import).
     if (!_isCompanySpec(product.sku)) return carousel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [_infoHead('לפי נתוני היבוא'), carousel],
+      children: [_infoHead(context, 'לפי נתוני היבוא'), carousel],
     );
   }
 
@@ -2542,10 +2554,10 @@ class _StripPanel extends StatelessWidget {
   // column 'מוצרים משלימים' (|-separated skus) resolved against the live
   // universe. The strip only exists when the list is non-empty, so the hint
   // is a stale-panel guard only.
-  Widget _buildComplements() {
+  Widget _buildComplements(BuildContext context) {
     final hits = companyComplementsFor(product, resolvedCatalogProducts);
     if (hits.isEmpty) return const _EmptyHint('אין מוצרים משלימים');
-    return _miniCarousel(hits);
+    return _miniCarousel(context, hits);
   }
 
   // ── ערכת התקנה: smart-tree accessories + auto-derived install tools ─────
@@ -2555,7 +2567,7 @@ class _StripPanel extends StatelessWidget {
   //  2. install_kit (recommendedKitForProduct): tools and sealants derived
   //     automatically from the product's actual connector ends — wrenches
   //     sized to the BSP threads, compression-nut wrench for HDPE ends, etc.
-  Widget _buildKit() {
+  Widget _buildKit(BuildContext context) {
     final sp = smartProductForSku(product.sku);
     final tools = recommendedKitForProduct(product);
     final isPpr = product.brand == 'פולירול';
@@ -2582,7 +2594,7 @@ class _StripPanel extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700)),
           ),
-          for (final a in must) _accRow(a, true),
+          for (final a in must) _accRow(context, a, true),
         ],
         if (opt.isNotEmpty) ...[
           const Padding(
@@ -2595,7 +2607,7 @@ class _StripPanel extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700)),
           ),
-          for (final a in opt) _accRow(a, false),
+          for (final a in opt) _accRow(context, a, false),
         ],
         if (tools.isNotEmpty) ...[
           const Padding(
@@ -2608,23 +2620,23 @@ class _StripPanel extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w700)),
           ),
-          for (final k in tools) _kitRow(k),
+          for (final k in tools) _kitRow(context, k),
         ],
         if (isPpr) ...[
-          _infoHead('תוכנית ריתוך-שקע (פלטה 260°C)'),
+          _infoHead(context, 'תוכנית ריתוך-שקע (פלטה 260°C)'),
           if (weld != null)
-            _infoBullet(
+            _infoBullet(context, 
                 '⌀$dn: עומק ${weld.$1} מ"מ · חימום ${weld.$2} שנ׳ · קירור ${weld.$3} דק׳'),
-          _infoBullet('ודא פלטה ב-260°C ותותבים מחוזקים'),
-          _infoBullet('הכנס צינור ואביזר לתותבים (נקבה+זכר)'),
-          _infoBullet('חמם לפי הזמן בטבלה, שלוף וחבר מיד עד הסימון'),
-          _infoBullet('החזק מחוברים ללא סיבוב עד התקררות'),
+          _infoBullet(context, 'ודא פלטה ב-260°C ותותבים מחוזקים'),
+          _infoBullet(context, 'הכנס צינור ואביזר לתותבים (נקבה+זכר)'),
+          _infoBullet(context, 'חמם לפי הזמן בטבלה, שלוף וחבר מיד עד הסימון'),
+          _infoBullet(context, 'החזק מחוברים ללא סיבוב עד התקררות'),
         ],
       ],
     );
   }
 
-  Widget _kitRow(KitItem k) {
+  Widget _kitRow(BuildContext context, KitItem k) {
     final tagColor = switch (k.kind) {
       KitKind.tool => const Color(0xFF7FD0FF),
       KitKind.sealant => const Color(0xFF3DD9B0),
@@ -2658,8 +2670,8 @@ class _StripPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(k.label,
-                    style: const TextStyle(
-                        color: BsTokens.inkLight,
+                    style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 12,
                         fontWeight: FontWeight.w600)),
                 Text(k.reason,
@@ -2673,7 +2685,7 @@ class _StripPanel extends StatelessWidget {
     );
   }
 
-  Widget _accRow(SmartAcc a, bool must) {
+  Widget _accRow(BuildContext context, SmartAcc a, bool must) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
       child: Row(
@@ -2684,8 +2696,8 @@ class _StripPanel extends StatelessWidget {
             child: Text(a.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: BsTokens.inkLight,
+                style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 12,
                     fontWeight: FontWeight.w600)),
           ),
@@ -2709,17 +2721,17 @@ class _StripPanel extends StatelessWidget {
   }
 
   // ── דומים: variant siblings (same canonical family, different attribute) ──
-  Widget _buildVariants() {
+  Widget _buildVariants(BuildContext context) {
     final siblings = variantSiblingsOf(product)
         .where((q) => q.sku != product.sku)
         .take(20)
         .toList();
     if (siblings.isEmpty) return const _EmptyHint('אין וריאנטים נוספים');
-    return _miniCarousel(siblings);
+    return _miniCarousel(context, siblings);
   }
 
   // ── תקינות: what compliance items this product triggers ────────────────
-  Widget _buildCompliance() {
+  Widget _buildCompliance(BuildContext context) {
     final triggers = complianceTriggersFor(product);
     if (triggers.isEmpty) return const _EmptyHint('אין דרישות תקינות מיוחדות');
     return Column(
@@ -2751,8 +2763,8 @@ class _StripPanel extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(t.label,
-                          style: const TextStyle(
-                              color: BsTokens.inkLight,
+                          style: TextStyle(
+                              color: bsInk(context),
                               fontSize: 12,
                               fontWeight: FontWeight.w700)),
                       Text(t.reason,
@@ -2771,7 +2783,7 @@ class _StripPanel extends StatelessWidget {
   }
 
   // ── מפרט הנדסי: material · pressure · temp · system · ends · bore ─────
-  Widget _buildSpec() {
+  Widget _buildSpec(BuildContext context) {
     final s = engineeringSpecFor(product);
     if (s == null) return const _EmptyHint('אין מפרט הנדסי מאומת');
     Widget row(String label, String value) => Padding(
@@ -2787,8 +2799,8 @@ class _StripPanel extends StatelessWidget {
               Expanded(
                 child: Text(value,
                     textAlign: TextAlign.left,
-                    style: const TextStyle(
-                        color: BsTokens.inkLight,
+                    style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         fontFamily: 'monospace')),
@@ -2800,7 +2812,7 @@ class _StripPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Import-bridged spec → header says so; hand-verified: unchanged.
-        if (_isCompanySpec(product.sku)) _infoHead('לפי נתוני היבוא'),
+        if (_isCompanySpec(product.sku)) _infoHead(context, 'לפי נתוני היבוא'),
         row('חומר', s.material),
         if (s.pressureRating != null) row('דירוג לחץ', s.pressureRating!),
         if ((product.dims?['לחץ עבודה (50 שנה)'] as String?)?.isNotEmpty ?? false)
@@ -2816,15 +2828,15 @@ class _StripPanel extends StatelessWidget {
     );
   }
 
-  Widget _infoBullet(String t) => Padding(
+  Widget _infoBullet(BuildContext context, String t) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
         child: Text('• $t',
             textAlign: TextAlign.right,
-            style: const TextStyle(
-                color: BsTokens.inkLight, fontSize: 11.5, height: 1.35)),
+            style: TextStyle(
+                color: bsInk(context), fontSize: 11.5, height: 1.35)),
       );
 
-  Widget _infoHead(String t) => Padding(
+  Widget _infoHead(BuildContext context, String t) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
         child: Text(t,
             textAlign: TextAlign.right,
@@ -2833,8 +2845,8 @@ class _StripPanel extends StatelessWidget {
       );
 
   // ── מידע כללי: מבנה רב-שכבתי + חומר גלם + יתרונות (מהקטלוג, עמ' 77) ───────
-  Widget _buildInfo() {
-    if (product.brand == 'חוליות') return _buildInfoHuliot();
+  Widget _buildInfo(BuildContext context) {
+    if (product.brand == 'חוליות') return _buildInfoHuliot(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2849,24 +2861,24 @@ class _StripPanel extends StatelessWidget {
             'צנרת PPR לאספקת מים חמים וקרים',
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFF888888), fontSize: 10.5)),
-        _infoHead('חומר גלם'),
-        _infoBullet('אביזרים: PPR'),
-        _infoBullet('אביזרי תבריג: PPR + פליז DZR'),
-        _infoHead('יתרונות'),
-        _infoBullet('הצנרת היחידה לאספקת מים ההומוגנית בכל חלקיה לאחר ריתוך'),
-        _infoBullet('אין קורוזיה ואין הצטברות אבנית בכל חלקי המערכת'),
-        _infoBullet('מקדם חיכוך נמוך ביותר — נשארת נקייה לאורך שנים'),
-        _infoBullet('אין הקטנת קוטר בצינורות ובאביזרים לאחר החיבור'),
-        _infoBullet('עמידות מצוינת וארוכת טווח בלחצים גבוהים'),
-        _infoBullet('רמת אקוסטיקה גבוהה'),
-        _infoBullet('צנרת קלה ונוחה לעבודה, מגוון אביזרים רחב'),
-        _infoBullet('מחברי הברגה מפליז DZR לסביבה קורוזיבית'),
+        _infoHead(context, 'חומר גלם'),
+        _infoBullet(context, 'אביזרים: PPR'),
+        _infoBullet(context, 'אביזרי תבריג: PPR + פליז DZR'),
+        _infoHead(context, 'יתרונות'),
+        _infoBullet(context, 'הצנרת היחידה לאספקת מים ההומוגנית בכל חלקיה לאחר ריתוך'),
+        _infoBullet(context, 'אין קורוזיה ואין הצטברות אבנית בכל חלקי המערכת'),
+        _infoBullet(context, 'מקדם חיכוך נמוך ביותר — נשארת נקייה לאורך שנים'),
+        _infoBullet(context, 'אין הקטנת קוטר בצינורות ובאביזרים לאחר החיבור'),
+        _infoBullet(context, 'עמידות מצוינת וארוכת טווח בלחצים גבוהים'),
+        _infoBullet(context, 'רמת אקוסטיקה גבוהה'),
+        _infoBullet(context, 'צנרת קלה ונוחה לעבודה, מגוון אביזרים רחב'),
+        _infoBullet(context, 'מחברי הברגה מפליז DZR לסביבה קורוזיבית'),
       ],
     );
   }
 
   // ── מידע כללי — חוליות SmartLock (מהקטלוג, עמ' 5-6 verbatim) ─────────────
-  Widget _buildInfoHuliot() {
+  Widget _buildInfoHuliot(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -2875,86 +2887,86 @@ class _StripPanel extends StatelessWidget {
             'SMART LOCK — מערכת דלוחין, צנרת ואביזרים מפוליפרופילן בקטרים 32-63 מ"מ בצבע שחור',
             textAlign: TextAlign.center,
             style: TextStyle(color: Color(0xFF888888), fontSize: 10.5)),
-        _infoHead('חומר גלם'),
-        _infoBullet('צינור רב שכבתי PPML-MD-S16'),
-        _infoBullet('שכבה חיצונית: פוליפרופילן שחור — מעכבת קרני UV'),
-        _infoBullet(
+        _infoHead(context, 'חומר גלם'),
+        _infoBullet(context, 'צינור רב שכבתי PPML-MD-S16'),
+        _infoBullet(context, 'שכבה חיצונית: פוליפרופילן שחור — מעכבת קרני UV'),
+        _infoBullet(context, 
             'שכבה אמצעית: פוליפרופילן עם תרכובת מינרלית PPMD — בידוד אקוסטי'),
-        _infoBullet(
+        _infoBullet(context, 
             'שכבה פנימית: פוליפרופילן לבן — מאפשרת ניטור ובקרה חזותיים'),
-        _infoBullet('אביזרים: PPMD PP'),
-        _infoBullet('שיטת חיבור: נעילת שיניים - ראטצ\'ט'),
-        _infoBullet('אטם מערכת: אטם לחץ אלסטומרי TPE'),
-        _infoHead('יתרונות'),
-        _infoBullet('התקנה מהירה ופשוטה, אטם אינטגרלי באביזר'),
-        _infoBullet('אטם עמיד לאורך זמן'),
-        _infoBullet('חוזק טבעתי גבוה'),
-        _infoBullet('עמידות כימית גבוהה'),
-        _infoBullet('קשיחות ויציבות גבוהים'),
-        _infoBullet('עמידות בפני פגיעות מכניות'),
-        _infoBullet('מודול אלסטיות ואימפקט גבוה'),
-        _infoBullet('פנים צינור חלק מאפשר זרימה נקיה'),
-        _infoBullet('תוצאות צילום חדות במיוחד'),
-        _infoBullet('מיוצר בישראל · בעל תו תקן ישראלי'),
-        _infoBullet('קיימות (אורך חיים) ל-100 שנה'),
-        _infoBullet('שימוש בצינורות חלקים'),
-        _infoBullet(
+        _infoBullet(context, 'אביזרים: PPMD PP'),
+        _infoBullet(context, 'שיטת חיבור: נעילת שיניים - ראטצ\'ט'),
+        _infoBullet(context, 'אטם מערכת: אטם לחץ אלסטומרי TPE'),
+        _infoHead(context, 'יתרונות'),
+        _infoBullet(context, 'התקנה מהירה ופשוטה, אטם אינטגרלי באביזר'),
+        _infoBullet(context, 'אטם עמיד לאורך זמן'),
+        _infoBullet(context, 'חוזק טבעתי גבוה'),
+        _infoBullet(context, 'עמידות כימית גבוהה'),
+        _infoBullet(context, 'קשיחות ויציבות גבוהים'),
+        _infoBullet(context, 'עמידות בפני פגיעות מכניות'),
+        _infoBullet(context, 'מודול אלסטיות ואימפקט גבוה'),
+        _infoBullet(context, 'פנים צינור חלק מאפשר זרימה נקיה'),
+        _infoBullet(context, 'תוצאות צילום חדות במיוחד'),
+        _infoBullet(context, 'מיוצר בישראל · בעל תו תקן ישראלי'),
+        _infoBullet(context, 'קיימות (אורך חיים) ל-100 שנה'),
+        _infoBullet(context, 'שימוש בצינורות חלקים'),
+        _infoBullet(context, 
             'אין צורך בהכנת פאזה לצינור (נדרש לנקות גראדים) · אין צורך בשימוש בחומרי סיכה'),
-        _infoBullet('צנרת אקוסטית להפחתת רעש'),
-        _infoBullet('צנרת עמידה בעומסי כבידה ללא היווצרות בטן'),
-        _infoBullet('עמידות בתנאי מזג אויר קשים'),
-        _infoHead('תקינות'),
-        _infoBullet('ת"י 958-1 — היתר 737 (צנרת PP לסילוק שפכים חמים)'),
-        _infoBullet('ת"י 71253-1 — היתר 114782 (מחסום ריחות מפלסטיק לרצפה)'),
-        _infoBullet('ת"י 71253-2 (מאסף מפלסטיק לרצפה ברצפה)'),
-        _infoBullet(
+        _infoBullet(context, 'צנרת אקוסטית להפחתת רעש'),
+        _infoBullet(context, 'צנרת עמידה בעומסי כבידה ללא היווצרות בטן'),
+        _infoBullet(context, 'עמידות בתנאי מזג אויר קשים'),
+        _infoHead(context, 'תקינות'),
+        _infoBullet(context, 'ת"י 958-1 — היתר 737 (צנרת PP לסילוק שפכים חמים)'),
+        _infoBullet(context, 'ת"י 71253-1 — היתר 114782 (מחסום ריחות מפלסטיק לרצפה)'),
+        _infoBullet(context, 'ת"י 71253-2 (מאסף מפלסטיק לרצפה ברצפה)'),
+        _infoBullet(context, 
             'ת"י 5694 — היתר 114783 (אביזרי ניקוז לאמבט, מחסומים גלויה וסיפונים)'),
-        _infoBullet('ת"י 14020 — היתר 70304 (תו ירוק למוצרי PP)'),
-        _infoBullet('תקן בינלאומי EN-1451 · DIN 8078 · ISO 180'),
-        _infoHead('התקנה כללית (עמ\' 8)'),
-        _infoBullet('1. הכנס את הצינור* או האביזר עד למעצור (*ללא גראדים)'),
-        _infoBullet('2. הדק את האום עד לנעילת השיניים'),
-        _infoHead('התקנת מתאם זווית - ג\'וקר'),
-        _infoBullet(
+        _infoBullet(context, 'ת"י 14020 — היתר 70304 (תו ירוק למוצרי PP)'),
+        _infoBullet(context, 'תקן בינלאומי EN-1451 · DIN 8078 · ISO 180'),
+        _infoHead(context, 'התקנה כללית (עמ\' 8)'),
+        _infoBullet(context, '1. הכנס את הצינור* או האביזר עד למעצור (*ללא גראדים)'),
+        _infoBullet(context, '2. הדק את האום עד לנעילת השיניים'),
+        _infoHead(context, 'התקנת מתאם זווית - ג\'וקר'),
+        _infoBullet(context, 
             '1. הכנס את גוף הג\'וקר לאביזר הנדרש, ללא הידוק חיבור הסמארטלוק'),
-        _infoBullet('2. השחל את האום והאטם הכדורי על הצינור'),
-        _infoBullet(
+        _infoBullet(context, '2. השחל את האום והאטם הכדורי על הצינור'),
+        _infoBullet(context, 
             '3. קבע את הזווית הרצויה במחבר הג\'וקר והדק את אום הג\'וקר'),
-        _infoBullet('4. הדק את אביזר הסמארט לוק'),
-        _infoHead('התקנת פקק במחסום/מאסף (עמ\' 9)'),
-        _infoBullet(
+        _infoBullet(context, '4. הדק את אביזר הסמארט לוק'),
+        _infoHead(context, 'התקנת פקק במחסום/מאסף (עמ\' 9)'),
+        _infoBullet(context, 
             'הכנס את הפקק שהמילה UP נמצאת בחלקו העליון וידית האחיזה נמצאת במצב אנכי'),
-        _infoBullet('הדק את האום עד נעילת השיניים'),
-        _infoHead('התקנה ידנית של האום'),
-        _infoBullet(
+        _infoBullet(context, 'הדק את האום עד נעילת השיניים'),
+        _infoHead(context, 'התקנה ידנית של האום'),
+        _infoBullet(context, 
             '⚠️ האביזרים מגיעים כשהאומים מורכבים עליהם ומוכנים להתקנה. במצב שבו האום מופרד מהאביזר יכול להתקיים רק על ידי פתיחה מכוונת'),
-        _infoBullet(
+        _infoBullet(context, 
             'כוון את החץ הירוק שעל האום מול השן הגדולה באביזר ← הברג את האום עד לשמיעת הקליק (מעבר מעל השן הגדולה)'),
-        _infoHead('חיטוי וניקוי'),
-        _infoBullet(
+        _infoHead(context, 'חיטוי וניקוי'),
+        _infoBullet(context, 
             'תכונות הניקיון נובעות משכבה פנימית פוליפרופילן לבן חלקה ⇒ ללא הצטברות זרימה חופשית'),
-        _infoBullet('לא נדרש חיטוי שוטף — שטיפה במים בלבד ברוב המקרים'),
+        _infoBullet(context, 'לא נדרש חיטוי שוטף — שטיפה במים בלבד ברוב המקרים'),
       ],
     );
   }
 
   // ── חיטוי וניקוי: תכונות הניקיון של הצנרת (מהקטלוג, עמ' 77) ──────────────
-  Widget _buildHygiene() {
+  Widget _buildHygiene(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _infoBullet('שתי צורות חיטוי למערכות פולירול: תרמי וכימי'),
-        _infoHead('חיטוי תרמי'),
-        _infoBullet('70°C למשך 30 דק׳ (טיפול בלגיונלה)'),
-        _infoBullet('ניתן בטמפ׳ גבוהה יותר לפי הטבלאות — ללא חריגה מהמרבי'),
-        _infoHead('חיטוי כימי'),
-        _infoBullet('כלור חופשי 50 מ"ג/ל׳ מעל 12 שעות — פעמיים בשנה'),
-        _infoBullet('חלופה: מי חמצן (H2O2) 150 מ"ג/ל׳ למשך 24 שעות'),
-        _infoBullet('טמפ׳ עד 30°C בזמן החיטוי הכימי'),
-        _infoHead('אזהרות (חוליות)'),
-        _infoBullet('אסור לבצע חיטוי תרמי וכימי בו-זמנית'),
-        _infoBullet('אסור שימוש בכלור דיאוקסיד במערכות PPR'),
-        _infoBullet('חיטוי בכלור עלול לקצר את אורך חיי הצנרת'),
+        _infoBullet(context, 'שתי צורות חיטוי למערכות פולירול: תרמי וכימי'),
+        _infoHead(context, 'חיטוי תרמי'),
+        _infoBullet(context, '70°C למשך 30 דק׳ (טיפול בלגיונלה)'),
+        _infoBullet(context, 'ניתן בטמפ׳ גבוהה יותר לפי הטבלאות — ללא חריגה מהמרבי'),
+        _infoHead(context, 'חיטוי כימי'),
+        _infoBullet(context, 'כלור חופשי 50 מ"ג/ל׳ מעל 12 שעות — פעמיים בשנה'),
+        _infoBullet(context, 'חלופה: מי חמצן (H2O2) 150 מ"ג/ל׳ למשך 24 שעות'),
+        _infoBullet(context, 'טמפ׳ עד 30°C בזמן החיטוי הכימי'),
+        _infoHead(context, 'אזהרות (חוליות)'),
+        _infoBullet(context, 'אסור לבצע חיטוי תרמי וכימי בו-זמנית'),
+        _infoBullet(context, 'אסור שימוש בכלור דיאוקסיד במערכות PPR'),
+        _infoBullet(context, 'חיטוי בכלור עלול לקצר את אורך חיי הצנרת'),
       ],
     );
   }
@@ -3031,7 +3043,7 @@ class _StripPanel extends StatelessWidget {
   /// Horizontal product strip. When [labelFor] is supplied and returns a
   /// non-empty string for an item, a small teal "🔗 …" chip is rendered under
   /// the name explaining HOW that product connects (used by the תאימות strip).
-  Widget _miniCarousel(List<LipskeyCatalogProduct> items,
+  Widget _miniCarousel(BuildContext context, List<LipskeyCatalogProduct> items,
       {String Function(LipskeyCatalogProduct)? labelFor}) {
     final hasLabels = labelFor != null;
     return SizedBox(
@@ -3051,7 +3063,7 @@ class _StripPanel extends StatelessWidget {
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
-                border: Border.all(color: const Color(0xFFEEEEEE)),
+                border: Border.all(color: bsHairline(context, const Color(0xFFEEEEEE))),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
@@ -3074,8 +3086,8 @@ class _StripPanel extends StatelessWidget {
                     child: Text(q.nameHe,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: BsTokens.inkLight,
+                        style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 10,
                             height: 1.2)),
                   ),

@@ -18,6 +18,7 @@ import 'package:buildsmart/state/keyboard_overlay.dart' show kKbGlobal;
 import 'package:buildsmart/state/keyboard_screen_tools.dart' show KbScreen;
 import 'package:buildsmart/state/sys_orders.dart';
 import 'package:buildsmart/state/under_construction.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -45,11 +46,11 @@ class ManagerProfileScreen extends StatelessWidget {
             'manager_profile_screen.t01',
             'אזור אישי — מנהל המערכת',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w700,
             ),
           ),
-          iconTheme: const IconThemeData(color: Colors.black54),
+          iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         ),
         body: const SafeArea(child: _ManagerProfileBody()),
       ),
@@ -120,16 +121,16 @@ class _ManagerProfileBody extends ConsumerWidget {
                   children: [
                     Text(
                       session.displayName,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
                       ),
                     ),
                     Text(
                       '@${session.username} · מנהל המערכת',
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 13,
                       ),
                     ),
@@ -169,7 +170,7 @@ class _ManagerProfileBody extends ConsumerWidget {
           'manager_profile_screen.t03',
           'הזמנות — סטטיסטיקה',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
@@ -192,7 +193,7 @@ class _ManagerProfileBody extends ConsumerWidget {
           ),
           child: Text(
             'הכנסות היום (פעילות): ${fMoney(revenue)}',
-            style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+            style: TextStyle(color: bsInk(context), fontSize: 13.5),
           ),
         ),
         const SizedBox(height: BsTokens.space4),
@@ -212,31 +213,31 @@ class _ManagerProfileBody extends ConsumerWidget {
                 title: CfgText(
                   'manager_profile_screen.t04',
                   'הגדרות',
-                  style: TextStyle(color: BsTokens.inkLight),
+                  style: TextStyle(color: bsInk(context)),
                 ),
                 trailing:
-                    const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+                    Icon(Icons.chevron_left, color: bsMuted(context)),
                 onTap: () => Navigator.of(context).push(
                   // Manager = platform-admin: same No-Code admin WITHOUT the
                   // contractor profile row (governance S0 fix).
                   CatalogSettingsScreen.route(showProfileRow: false),
                 ),
               ),
-              const Divider(height: 1, color: Color(0xFFF0F0F0)),
+              Divider(height: 1, color: bsHairline(context, const Color(0xFFF0F0F0))),
               ListTile(
                 leading: const Text('🖥️', style: TextStyle(fontSize: 20)),
                 title: CfgText(
                   'manager_profile_screen.t05',
                   'מעבר בין מסכים',
-                  style: TextStyle(color: BsTokens.inkLight),
+                  style: TextStyle(color: bsInk(context)),
                 ),
                 subtitle: CfgText(
                   'manager_profile_screen.t06',
                   'צפייה בכל לוח — מצב מנהל',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12),
                 ),
                 trailing:
-                    const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+                    Icon(Icons.chevron_left, color: bsMuted(context)),
                 onTap: () => showManagerScreensSheet(context),
               ),
             ],
@@ -275,8 +276,8 @@ class _PStat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),
@@ -285,7 +286,7 @@ class _PStat extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),

@@ -263,8 +263,8 @@ class _ResultCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   result.label,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -336,8 +336,8 @@ class _CheckRow extends StatelessWidget {
               children: [
                 Text(
                   check.name,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 12,
                   ),
                 ),
