@@ -482,7 +482,7 @@ class PersonaPickingSheet extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => Directionality(
+      builder: (sheetCtx) => Directionality(
         textDirection: TextDirection.rtl,
         child: SingleChildScrollView(
           child: Padding(
@@ -503,7 +503,7 @@ class PersonaPickingSheet extends ConsumerWidget {
                   'תעודת משלוח',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: bsInk(context),
+                    color: bsInk(sheetCtx),
                     fontWeight: FontWeight.w800,
                     fontSize: 20,
                   ),
@@ -513,7 +513,7 @@ class PersonaPickingSheet extends ConsumerWidget {
                   '${o.id} · ${o.who}',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: bsMuted(context),
+                    color: bsMuted(sheetCtx),
                     fontSize: 13,
                   ),
                 ),
@@ -522,14 +522,14 @@ class PersonaPickingSheet extends ConsumerWidget {
                   '📍 ${o.site}',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: bsMuted(context),
+                    color: bsMuted(sheetCtx),
                     fontSize: 13,
                   ),
                 ),
                 const Divider(height: BsTokens.space4),
                 for (var i = 0; i < o.lines.length; i++)
                   _dnLine(
-                    context,
+                    sheetCtx,
                     o.lines[i],
                     f.lineStatus[i] ?? LineStatus.pending,
                   ),
@@ -538,7 +538,7 @@ class PersonaPickingSheet extends ConsumerWidget {
                   '${o.items} פריטים · ${fMoney(o.sum)}',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: bsInk(context),
+                    color: bsInk(sheetCtx),
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -1071,6 +1071,10 @@ class _PickLine extends StatelessWidget {
                       backgroundColor: picked
                           ? const Color(0xFFD7F5DF)
                           : Colors.transparent,
+                      // keep the «picked» fill when disabled (handed-off)
+                      disabledBackgroundColor: picked
+                          ? const Color(0xFFD7F5DF)
+                          : Colors.transparent,
                       side: BorderSide(
                         color: picked
                             ? const Color(0xFF1F8A4C)
@@ -1102,6 +1106,9 @@ class _PickLine extends StatelessWidget {
                       onPressed: onMiss,
                       style: OutlinedButton.styleFrom(
                         backgroundColor: missing
+                            ? const Color(0xFFFFE3E3)
+                            : Colors.transparent,
+                        disabledBackgroundColor: missing
                             ? const Color(0xFFFFE3E3)
                             : Colors.transparent,
                         side: BorderSide(
