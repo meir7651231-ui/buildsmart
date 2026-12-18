@@ -65,12 +65,12 @@ class PersonaPickingSheet extends ConsumerWidget {
     final idx = orders.indexWhere((o) => o.id == orderId);
     if (idx < 0) {
       // Order vanished (e.g. delivered/removed) — nothing to pick.
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(BsTokens.space5),
         child: CfgText(
           'persona_picking_sheet.t01',
           'אין הזמנות בקטגוריה זו ✓',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+          style: TextStyle(color: bsMuted(context), fontSize: 14),
         ),
       );
     }
@@ -106,8 +106,8 @@ class PersonaPickingSheet extends ConsumerWidget {
               // Header.
               Text(
                 '📦 ${order.id}',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 19,
                 ),
@@ -115,8 +115,8 @@ class PersonaPickingSheet extends ConsumerWidget {
               const SizedBox(height: 2),
               Text(
                 '${order.who} · ${order.site}',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 13,
                 ),
               ),
@@ -126,8 +126,8 @@ class PersonaPickingSheet extends ConsumerWidget {
               const SizedBox(height: 2),
               Text(
                 'סטטוס: ${kOrderStageLabel[order.stage]}',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 13,
                 ),
               ),
@@ -136,8 +136,8 @@ class PersonaPickingSheet extends ConsumerWidget {
               // Progress.
               Text(
                 '$handled/${lines.length} פריטים טופלו',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 13.5,
                 ),
@@ -192,8 +192,12 @@ class PersonaPickingSheet extends ConsumerWidget {
                   _PickLine(
                     line: lines[i],
                     status: f.lineStatus[i] ?? LineStatus.pending,
-                    onPick: () => _onPick(context, ref, order, i),
-                    onMiss: () => _onMiss(context, ref, order, i),
+                    onPick: _handedOff(order)
+                        ? null
+                        : () => _onPick(context, ref, order, i),
+                    onMiss: _handedOff(order)
+                        ? null
+                        : () => _onMiss(context, ref, order, i),
                   ),
 
               const SizedBox(height: BsTokens.space3),
@@ -234,11 +238,11 @@ class PersonaPickingSheet extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                     ),
                   ),
-                  child: const CfgText(
+                  child: CfgText(
                     'persona_picking_sheet.t02',
                     '📄 הצג תעודת משלוח',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
@@ -253,6 +257,17 @@ class PersonaPickingSheet extends ConsumerWidget {
   }
 
   // ── Line actions ────────────────────────────────────────────────────────────
+
+  /// True once the order has LEFT the store (handed to the courier, on the
+  /// way, or delivered). Picking is over then: the ✓ / «חסר» buttons are
+  /// disabled. Before, the store could open a «נמסרו» order and tap «חסר» —
+  /// which put a DELIVERED order on hold, told the contractor to decide
+  /// (replace / remove / cancel) about goods already in their hands, and
+  /// pinned a «ממתינות לבחירת הקבלן» card on the store home.
+  static bool _handedOff(SysOrder o) =>
+      o.stage == OrderStage.pickup ||
+      o.stage == OrderStage.transit ||
+      o.stage == OrderStage.delivered;
 
   void _onPick(BuildContext context, WidgetRef ref, SysOrder o, int i) {
     ref.read(fulfillmentProvider.notifier).pickLine(o.id, i);
@@ -302,8 +317,8 @@ class PersonaPickingSheet extends ConsumerWidget {
             children: [
               Text(
                 '📦 משלוח $g — ${idxs.length} פריטים',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
@@ -311,8 +326,8 @@ class PersonaPickingSheet extends ConsumerWidget {
               const SizedBox(height: 2),
               Text(
                 '🕒 בתיאום · 📍 ${order.site} · ${haul.ic} ${haul.name}',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12,
                 ),
               ),
@@ -325,8 +340,12 @@ class PersonaPickingSheet extends ConsumerWidget {
           _PickLine(
             line: order.lines[i],
             status: f.lineStatus[i] ?? LineStatus.pending,
-            onPick: () => _onPick(context, ref, order, i),
-            onMiss: () => _onMiss(context, ref, order, i),
+            onPick: _handedOff(order)
+                ? null
+                : () => _onPick(context, ref, order, i),
+            onMiss: _handedOff(order)
+                ? null
+                : () => _onMiss(context, ref, order, i),
           ),
         );
       }
@@ -357,18 +376,34 @@ class PersonaPickingSheet extends ConsumerWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(vertical: 13),
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F3F5),
+              // Light stays the original #F2F3F5; dark follows the theme so
+              // the muted label keeps its contrast.
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? Theme.of(context).colorScheme.surfaceContainerHighest
+                  : const Color(0xFFF2F3F5),
               borderRadius: BorderRadius.circular(BsTokens.radiusPill),
             ),
-            child: const CfgText(
-              'persona_picking_sheet.t03',
-              '🛵 ההזמנה מוכנה — ממתינה לאיסוף השליח',
-              style: TextStyle(
-                color: BsTokens.mutedLight,
-                fontWeight: FontWeight.w700,
-                fontSize: 13.5,
-              ),
-            ),
+            // «waiting for the courier» is true only at `ready`. After the
+            // hand-off the pill shows the real stage (the same label as the
+            // header) instead of claiming a delivered order still waits.
+            child: _handedOff(order)
+                ? Text(
+                    kOrderStageLabel[order.stage] ?? '',
+                    style: TextStyle(
+                      color: bsMuted(context),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                    ),
+                  )
+                : CfgText(
+                    'persona_picking_sheet.t03',
+                    '🛵 ההזמנה מוכנה — ממתינה לאיסוף השליח',
+                    style: TextStyle(
+                      color: bsMuted(context),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                    ),
+                  ),
           ),
         ),
       ];
@@ -383,12 +418,12 @@ class PersonaPickingSheet extends ConsumerWidget {
     final out = <Widget>[];
     if (order.stage == OrderStage.preparing && !allHandled) {
       out.add(
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(bottom: BsTokens.space2),
           child: CfgText(
             'persona_picking_sheet.t04',
             'סמן כל פריט כ"לוקט" או "חסר" כדי לסיים את ההכנה',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ),
       );
@@ -463,12 +498,12 @@ class PersonaPickingSheet extends ConsumerWidget {
               children: [
                 const _Grip(),
                 const SizedBox(height: BsTokens.space3),
-                const CfgText(
+                CfgText(
                   'persona_picking_sheet.t05',
                   'תעודת משלוח',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 20,
                   ),
@@ -477,8 +512,8 @@ class PersonaPickingSheet extends ConsumerWidget {
                 Text(
                   '${o.id} · ${o.who}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 13,
                   ),
                 ),
@@ -486,20 +521,24 @@ class PersonaPickingSheet extends ConsumerWidget {
                 Text(
                   '📍 ${o.site}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 13,
                   ),
                 ),
                 const Divider(height: BsTokens.space4),
                 for (var i = 0; i < o.lines.length; i++)
-                  _dnLine(o.lines[i], f.lineStatus[i] ?? LineStatus.pending),
+                  _dnLine(
+                    context,
+                    o.lines[i],
+                    f.lineStatus[i] ?? LineStatus.pending,
+                  ),
                 const Divider(height: BsTokens.space4),
                 Text(
                   '${o.items} פריטים · ${fMoney(o.sum)}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -523,7 +562,7 @@ class PersonaPickingSheet extends ConsumerWidget {
     );
   }
 
-  Widget _dnLine(OrderLine l, LineStatus s) {
+  Widget _dnLine(BuildContext context, OrderLine l, LineStatus s) {
     final mark = switch (s) {
       LineStatus.picked => '✓',
       LineStatus.missing => '✕',
@@ -541,7 +580,7 @@ class PersonaPickingSheet extends ConsumerWidget {
             child: Text(
               l.name,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontSize: 13.5,
                 decoration: strike ? TextDecoration.lineThrough : null,
               ),
@@ -549,7 +588,7 @@ class PersonaPickingSheet extends ConsumerWidget {
           ),
           Text(
             '×${l.qty}',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+            style: TextStyle(color: bsMuted(context), fontSize: 13),
           ),
         ],
       ),
@@ -643,12 +682,12 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
             const SizedBox(height: BsTokens.space2),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: CfgText(
                     'persona_picking_sheet.t06',
                     'פריט חסר — נדרשת החלטה',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 18,
                     ),
@@ -662,19 +701,19 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
                     minWidth: 48,
                     minHeight: 48,
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close,
-                    color: BsTokens.mutedLight,
+                    color: bsMuted(context),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: BsTokens.space2),
             if (order == null)
-              const CfgText(
+              CfgText(
                 'persona_picking_sheet.t07',
                 'ההזמנה אינה זמינה עוד',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                style: TextStyle(color: bsMuted(context), fontSize: 14),
               )
             else ...[
               _decisionRow('הזמנה: ${order.id} · ${order.site}'),
@@ -752,7 +791,7 @@ class ContractorMissingDecisionSheet extends ConsumerWidget {
                         : '🚫 בטל את ההזמנה כולה',
                     style: TextStyle(
                       color: onCancelOrder == null
-                          ? BsTokens.mutedLight
+                          ? bsMuted(context)
                           : BsTokens.brandDark,
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
@@ -819,8 +858,8 @@ class _DecisionLine extends StatelessWidget {
           children: [
             Text(
               name,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
@@ -876,11 +915,11 @@ class _DecisionLine extends StatelessWidget {
                               BorderRadius.circular(BsTokens.radiusPill),
                         ),
                       ),
-                      child: const CfgText(
+                      child: CfgText(
                         'persona_picking_sheet.t09',
                         'הסר מההזמנה',
                         style: TextStyle(
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
                         ),
@@ -910,8 +949,10 @@ class _PickLine extends StatelessWidget {
   });
   final OrderLine line;
   final LineStatus status;
-  final VoidCallback onPick;
-  final VoidCallback onMiss;
+
+  /// null ⇒ the order already left the store — both buttons are disabled.
+  final VoidCallback? onPick;
+  final VoidCallback? onMiss;
 
   @override
   Widget build(BuildContext context) {
@@ -925,7 +966,7 @@ class _PickLine extends StatelessWidget {
       ),
       LineStatus.cancelled => ('✕ בוטל ע״י הקבלן', BsTokens.brandDark),
       LineStatus.replaced => ('🔁 הוחלף ע״י הקבלן', const Color(0xFF2B6CB0)),
-      LineStatus.pending => ('', BsTokens.mutedLight),
+      LineStatus.pending => ('', bsMuted(context)),
     };
     final picked = status == LineStatus.picked;
     final missing = status == LineStatus.missing ||
@@ -955,8 +996,8 @@ class _PickLine extends StatelessWidget {
                           Flexible(
                             child: Text(
                               line.name,
-                              style: const TextStyle(
-                                color: BsTokens.inkLight,
+                              style: TextStyle(
+                                color: bsInk(context),
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
                               ),
@@ -995,8 +1036,8 @@ class _PickLine extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         'כמות לליקוט: ${line.qty}',
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12,
                         ),
                       ),
@@ -1017,7 +1058,11 @@ class _PickLine extends StatelessWidget {
               ],
             ),
             const SizedBox(height: BsTokens.space2),
-            Row(
+            // Dimmed when disabled (order already left the store) so the
+            // buttons do not look tappable.
+            Opacity(
+              opacity: onPick == null && onMiss == null ? 0.45 : 1,
+              child: Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
@@ -1041,7 +1086,7 @@ class _PickLine extends StatelessWidget {
                       style: TextStyle(
                         color: picked
                             ? const Color(0xFF1F8A4C)
-                            : BsTokens.inkLight,
+                            : bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                       ),
@@ -1073,7 +1118,7 @@ class _PickLine extends StatelessWidget {
                         'persona_picking_sheet.t11',
                         'חסר',
                         style: TextStyle(
-                          color: missing ? BsTokens.brandDark : BsTokens.inkLight,
+                          color: missing ? BsTokens.brandDark : bsInk(context),
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
                         ),
@@ -1082,6 +1127,7 @@ class _PickLine extends StatelessWidget {
                   ),
                 ),
               ],
+              ),
             ),
           ],
         ),
@@ -1106,11 +1152,11 @@ class _SplitControl extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CfgText(
+          CfgText(
             'persona_picking_sheet.t12',
             '🚚 פיצול משלוחים',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 13.5,
             ),
@@ -1137,7 +1183,7 @@ class _SplitControl extends StatelessWidget {
                       style: TextStyle(
                         color: splitInto == g
                             ? bsOnAccent(context)
-                            : BsTokens.inkLight,
+                            : bsInk(context),
                         fontWeight: FontWeight.w700,
                         fontSize: 12.5,
                       ),
