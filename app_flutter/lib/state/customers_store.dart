@@ -146,7 +146,9 @@ class CustomersStore extends StateNotifier<List<SavedCustomer>> {
   /// path below, byte-identical to before. Injected by [savedCustomersProvider].
   final SavedCustomersRepository? _repo;
 
-  /// True once the initial load has finished (data, empty or failed). Until
+  /// True once the initial load has finished (data, empty — or, on the LOCAL
+  /// path only, failed; a failed SERVER read stays not-ready, see
+  /// [_loadRemote]). Until
   /// then a mutation is applied to the visible list AND remembered in
   /// [_pending], but NOT persisted: persisting a list built on the empty
   /// constructor state would overwrite every stored customer. When the load
@@ -163,6 +165,9 @@ class CustomersStore extends StateNotifier<List<SavedCustomer>> {
       _persist(state);
     } else {
       _pending.add(op);
+      // Server path: an earlier read may have FAILED (see [_loadRemote]) —
+      // every edit retries it, so the pending edits land once it succeeds.
+      if (_repo != null) _loadRemote();
     }
   }
 
@@ -182,17 +187,32 @@ class CustomersStore extends StateNotifier<List<SavedCustomer>> {
     if (hadPending) _persist(next);
   }
 
+  Future<void>? _remoteLoad;
+
+  /// Server read, memoised — one in flight at a time. A FAILED read does NOT
+  /// settle: the store stays not-ready, so nothing is persisted (the pending
+  /// edits stay visible and queued) and the next edit retries the read.
+  /// Before, a failed read settled as "empty" and the next add/import
+  /// whole-list-wrote `[that one customer]` over the user's entire server CRM.
+  Future<void> _loadRemote() => _remoteLoad ??= _readRemote();
+
+  Future<void> _readRemote() async {
+    final repo = _repo!;
+    final List<SavedCustomer> list;
+    try {
+      list = await repo.load(repo.currentUid);
+    } on Object catch (e) {
+      debugPrint('CustomersStore: server load failed (will retry): $e');
+      _remoteLoad = null; // unknown ≠ empty — retry on the next edit
+      return;
+    }
+    _settle(list);
+  }
+
   Future<void> _load() async {
-    final repo = _repo;
-    if (repo != null) {
+    if (_repo != null) {
       // Server path (USER_DATA_SERVER): the CRM lives at `savedCustomers/{uid}`.
-      List<SavedCustomer>? list;
-      try {
-        list = await repo.load(repo.currentUid);
-      } on Object catch (e) {
-        debugPrint('CustomersStore: server load failed (ignored): $e');
-      }
-      _settle(list);
+      await _loadRemote();
       return;
     }
     List<SavedCustomer>? out;

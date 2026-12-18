@@ -44,21 +44,19 @@ class SavedCustomersRepository {
   /// and [savedCustomersProvider] passes it back to [load]/[save].
   final String currentUid;
 
-  /// Read `savedCustomers/{uid}` and decode its `customers`; the empty list when
-  /// the doc is absent / unreadable (NEVER throws — the caller starts empty, like
-  /// the local path's `raw == null`). A ONE-SHOT read of the uid-scoped source
-  /// (0-or-1 doc) — the async twin of the SharedPreferences `getString`.
+  /// Read `savedCustomers/{uid}` and decode its `customers`; the empty list
+  /// ONLY when the server confirms there is no doc. A FAILED read THROWS, and a
+  /// cache-only EMPTY snapshot is withheld ([readConfirmed]) — "unknown" must
+  /// never look like "empty": the caller whole-list-writes, so an empty answer
+  /// it did not really get made the next add/import overwrite the user's whole
+  /// server CRM with `[just-this-customer]`.
   /// Per-entry tolerant (a bad row is skipped), mirroring the local `tryFromJson`.
   Future<List<SavedCustomer>> load(String uid) async {
-    try {
-      final docs = await _source.snapshots().first;
-      for (final d in docs) {
-        if (d.id == uid) return _customersOf(d.data);
-      }
-      return const <SavedCustomer>[];
-    } on Object catch (_) {
-      return const <SavedCustomer>[];
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id == uid) return _customersOf(d.data);
     }
+    return const <SavedCustomer>[];
   }
 
   /// Merge-write the WHOLE list to `savedCustomers/{uid}` as `{ customers, updatedAt }`
