@@ -4618,3 +4618,21 @@ persona_portal · store_profile_screen. מסווג-עוטף (איזון-סוגר
 → `bsPick(…, brand 12%)` · pill-סטטוס-משימה של העובד · pill הזמנה-לא-מוחזקת · "ללא POD" · "נרשמה נוכחות" · chip "דמו" · כפתור-הצעה כבוי (#F2F3F5/#E9EAEC → `bsFill`);
 מסגרת #E0E0E0 → `bsHairline`; הערת-תיעוד שהמנגנון שיבש תוקנה. **גארד (188):** מקרים מעבר לשער-המסמכים (`docsGateOverrideProvider`): בחירת-רכב ולוח
 השליח, לוח-הבית של העובד — תפס את ה-chip "דמו" לפני התיקון. **פער מתועד:** sheets של התראות-חנות, פרטי-הזמנה/לקוח, וגופי ניהול סגורים לא מרונדרים.
+
+### #darkmode-ink-w8b + w9 (2026-12-18)
+**כיסוי שהיה חסר (w8b):** sheets התראות חנות+שליח (עם התראה לא-נקראה שנזרעה דרך `addNotification`), פרטי-הזמנה ופרטי-לקוח של המנהל,
+וכל 7 אזורי 🛠️ ניהול פתוחים (חוץ מ"הקמת המערכת" — מגודר `kOrgConfigFlag`). כולם ירוקים; המוטציה על שורת-ההתראה (#FFF8F2) נתפסת (1.10:1).
+**גל 9:** tasks · courier/worker profile · worker_safety · worker/courier reports · org_setup_wizard · contractor_hr_sheet · persona_picking_sheet.
+**שיטה חדשה — ניתוח-רקעים לפני ההמרה** (`fills.py`: לכל רקע-בהיר-קבוע, האם ה-subtree שהוא צובע מכיל ink): 8 רקעים → `bsFill` *לפני* ההמרה. אותה סריקה
+על כל 59 הקבצים שהומרו בכל הגלים מצאה עוד 3: טפט-הצ'אט #ECE5DD (+ פס-ההקלדה) → בהיר/scaffold לפי מצב · כפתור ב-projects · מקום-תמונה POD.
+**שדות-קלט בכל ה-lib:** 6 `fillColor` בהירים קבועים (store/chat settings · finance · contractor tools · courier profile · supplier onboarding) → `bsFill`/surface
+(טקסט מוקלד בהיר על שדה בהיר — באג מסך-הכניסה). `dangerDark` → `bsDangerText` (פרופילים). context נוסף ל-`_dnLine`/`_decisionRow`/`_logDay`/`_RowStatus.empty`.
+**גארד (230):** `_wave9` (20); על הקוד הישן 10/10 מקרי-כהה נכשלים.
+**המשך גל 9 (אחרי סקירה — נתפס לפני commit, הכיוון ההפוך):** כשרקע הופך לתלוי-מצב (כהה בכהה), טקסט כהה **קבוע** בתוכו נהיה כהה-על-כהה.
+סריקה הפוכה חדשה (`darkfills.py`: רקע-תלוי-מצב שה-subtree שלו מכיל ink/#111 קבוע) על כל הקבצים: store_settings · chat_settings · projects הומרו במלואם
+(שדות-הקלט שלהם היו כהה-על-כהה), audit/regression_panel — 3 שאריות inkLight על רקע-theme, composer הצ'אט (`chatText` #111 על surface — באג קיים) → `bsPick`.
+supplier_onboarding: הדף בהיר-בלבד → השדה חזר ל-white. worker_safety: כפתור-שמירה-בזמן-שמירה #E9EAEC → `bsFill`. **גארד (238):** הקלדה בשדות הגדרות-חנות/צ'אט
+(כולל הפעלת מתג שמגדר את השדה) · הקלדה ב-composer · projects · הוכחת-פתיחה ל-sheets ההתראות · #111/black נשפטים בכהה גם בטקסט מוקלד (חור שנסגר:
+המוטציה על ה-composer לא נתפסה בתחילה).
+**תיקון (2026-12-18):** הריצה המלאה תפסה כשל ב-`projects_active_cart_count_test` — "Light-fixed pills keep their light-surface ink" (החלטת-עיצוב מתועדת).
+פיל-הקישור ו-`_kvTile` ב-projects הם צמד-קבוע תקין (רקע בהיר + ink כהה, בשני המצבים) — הוחזרו. לקח: `fills.py` מסמן רק אם ה-ink בתוך הרקע **עומד להיות מומר**.

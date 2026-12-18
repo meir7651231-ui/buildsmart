@@ -353,11 +353,11 @@ class WorkerReportsTab extends ConsumerWidget {
         BsTokens.space5,
       ),
       children: [
-        const CfgText(
+        CfgText(
           'worker.reports.title',
           '📊 דוחות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 22,
           ),
@@ -365,7 +365,7 @@ class WorkerReportsTab extends ConsumerWidget {
         const SizedBox(height: 2),
         Text(
           'נתונים חיים מהמשימות של ${workerShortName(worker)} — ללא המצאות',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
 
@@ -413,7 +413,7 @@ class WorkerReportsTab extends ConsumerWidget {
           submitted.isEmpty
               ? 'אישור-ראשון = הגשות שאושרו בלי דחייה מתוך כלל ההגשות — עדיין אין הגשות. מטבעות — מאזן ${orgTerm(ref, 'brand.club', AppBrand.club)} המשותף לכל התפקידים במכשיר (אינו נצבר לעובד בנפרד); הרצף נמדד משעון המשימות (ימים רצופים עם פעילות).'
               : 'אישור-ראשון: $firstPass מתוך ${submitted.length} הגשות אושרו בלי דחייה. מטבעות — מאזן ${orgTerm(ref, 'brand.club', AppBrand.club)} המשותף לכל התפקידים במכשיר (אינו נצבר לעובד בנפרד); הרצף נמדד משעון המשימות (ימים רצופים עם פעילות).',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 11.5),
         ),
         const SizedBox(height: BsTokens.space4),
 
@@ -427,8 +427,8 @@ class WorkerReportsTab extends ConsumerWidget {
                 doneTasks.isEmpty
                     ? 'עוד אין משימות שאושרו — משימה שתאושר תופיע כאן.'
                     : 'אין משימות שאושרו השבוע.',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 13,
                 ),
               )
@@ -450,8 +450,8 @@ class WorkerReportsTab extends ConsumerWidget {
                 Text(
                   // Honest bucket — approved before the task-clock existed.
                   '🗓️ ללא תאריך: $noDate ${noDate == 1 ? 'משימה שאושרה' : 'משימות שאושרו'} בלי חותמת-זמן (לפני הפעלת שעון המשימות)',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 12,
                   ),
                 ),
@@ -467,10 +467,10 @@ class WorkerReportsTab extends ConsumerWidget {
           title: '⏱️ זמן לכל משימה',
           children: [
             if (timed.isEmpty && running.isEmpty)
-              const CfgText(
+              CfgText(
                 'worker.reports.time_empty',
                 'אין עדיין מדידות זמן — הזמן נמדד אוטומטית מרגע תחילת משימה ועד אישורה.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               )
             else ...[
               // #109 — each timed row dives to that task's full time detail.
@@ -526,12 +526,12 @@ class WorkerReportsTab extends ConsumerWidget {
                 ),
               ),
             const SizedBox(height: BsTokens.space1),
-            const CfgText(
+            CfgText(
               'worker.reports.area_note',
               // Honest: derived from the task name — the engine has no site
               // field; real project-site binding יחובר עם חיבור השרת.
               'האזור נגזר משם המשימה (אין שדה אתר במנוע המשימות). שיוך לאתרי פרויקט אמיתיים יחובר עם חיבור השרת.',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+              style: TextStyle(color: bsMuted(context), fontSize: 11.5),
             ),
           ],
         ),
@@ -542,10 +542,10 @@ class WorkerReportsTab extends ConsumerWidget {
           title: '📋 היסטוריית הגשות (${submitted.length})',
           children: [
             if (submitted.isEmpty)
-              const CfgText(
+              CfgText(
                 'worker.reports.history_empty',
                 'עוד לא הגשת משימות לאישור — ההגשות שלך יופיעו כאן.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               )
             else
               for (final t in submitted)
@@ -570,10 +570,10 @@ class WorkerReportsTab extends ConsumerWidget {
           title: '↩️ דחיות לתיקון (${rejectedTasks.length})',
           children: [
             if (rejectedTasks.isEmpty)
-              const CfgText(
+              CfgText(
                 'worker.reports.rejections_empty',
                 'אין משימות שנדחו לתיקון.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               )
             else
               // #109 — each rejection row dives to the manager's reason + task.
@@ -606,8 +606,8 @@ class WorkerReportsTab extends ConsumerWidget {
                                     children: [
                                       Text(
                                         t.name,
-                                        style: const TextStyle(
-                                          color: BsTokens.inkLight,
+                                        style: TextStyle(
+                                          color: bsInk(context),
                                           fontWeight: FontWeight.w700,
                                           fontSize: 13.5,
                                         ),
@@ -622,18 +622,18 @@ class WorkerReportsTab extends ConsumerWidget {
                                         style: TextStyle(
                                           color:
                                               rejectNotes[t.id] != null
-                                                  ? BsTokens.inkLight
-                                                  : BsTokens.mutedLight,
+                                                  ? bsInk(context)
+                                                  : bsMuted(context),
                                           fontSize: 12.5,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.chevron_left,
                                   size: 18,
-                                  color: BsTokens.mutedLight,
+                                  color: bsMuted(context),
                                 ),
                               ],
                             ),
@@ -701,11 +701,11 @@ class WorkerReportsTab extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: BsTokens.space2),
-        const CfgText(
+        CfgText(
           'worker.reports.send_note',
           'הדוח נשלח כהודעה אמיתית לשיחת הקבלן (טאב שיחות) — סיכום הסטטוסים הנוכחי, בלי המצאות.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 11.5),
         ),
       ],
     );
@@ -797,8 +797,8 @@ class _KpiBox extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),
@@ -807,7 +807,7 @@ class _KpiBox extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),
@@ -881,8 +881,8 @@ class _Card extends StatelessWidget {
           if (titleId == null)
             Text(
               title,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 15,
               ),
@@ -891,8 +891,8 @@ class _Card extends StatelessWidget {
             CfgText(
               titleId!,
               title,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 15,
               ),
@@ -923,21 +923,21 @@ class _KvRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+            style: TextStyle(color: bsInk(context), fontSize: 13.5),
           ),
         ),
         const SizedBox(width: BsTokens.space2),
         Text(
           value,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
         ),
         if (onTap != null) ...[
           const SizedBox(width: 2),
-          const Icon(Icons.chevron_left, size: 18, color: BsTokens.mutedLight),
+          Icon(Icons.chevron_left, size: 18, color: bsMuted(context)),
         ],
       ],
     );
@@ -1033,8 +1033,8 @@ class _BarColumn extends StatelessWidget {
         if (count > 0)
           Text(
             '$count',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 12,
             ),
@@ -1052,7 +1052,7 @@ class _BarColumn extends StatelessWidget {
         Text(
           _kDayLetters[index],
           style: TextStyle(
-            color: isToday ? BsTokens.brandDark : BsTokens.mutedLight,
+            color: isToday ? BsTokens.brandDark : bsMuted(context),
             fontWeight: isToday ? FontWeight.w800 : FontWeight.w500,
             fontSize: 12,
           ),
@@ -1176,18 +1176,18 @@ class _HistoryRow extends StatelessWidget {
             Expanded(
               child: Text(
                 task.name,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 13.5,
                 ),
               ),
             ),
             if (onTap != null)
-              const Icon(
+              Icon(
                 Icons.chevron_left,
                 size: 18,
-                color: BsTokens.mutedLight,
+                color: bsMuted(context),
               ),
           ],
         ),
@@ -1201,8 +1201,8 @@ class _HistoryRow extends StatelessWidget {
             if (duration != null)
               Text(
                 '⏱️ ${_fmtDuration(duration!)}',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12,
                 ),
               ),
@@ -1212,7 +1212,7 @@ class _HistoryRow extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             '"${task.note}"',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
       ],
@@ -1334,12 +1334,12 @@ class _ThumbPlaceholder extends StatelessWidget {
       height: 48,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F3F5),
+        color: bsFill(context, const Color(0xFFF2F3F5)),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         glyph,
-        style: const TextStyle(fontSize: 18, color: BsTokens.mutedLight),
+        style: TextStyle(fontSize: 18, color: bsMuted(context)),
       ),
     );
   }

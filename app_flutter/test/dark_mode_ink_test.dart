@@ -21,10 +21,14 @@ import 'package:buildsmart/screens/alt_explain_screen.dart';
 import 'package:buildsmart/screens/audit_screen.dart';
 import 'package:buildsmart/screens/business_summary_screen.dart';
 import 'package:buildsmart/screens/catalog_screen.dart' show catalogSectionProvider;
+import 'package:buildsmart/screens/chat_settings_screen.dart';
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/coming_soon_screen.dart';
 import 'package:buildsmart/screens/consent_modal.dart';
+import 'package:buildsmart/screens/contractor_hr_sheet.dart';
 import 'package:buildsmart/screens/courier_dashboard_screen.dart';
+import 'package:buildsmart/screens/courier_profile_screen.dart';
+import 'package:buildsmart/screens/courier_reports_tab.dart';
 import 'package:buildsmart/screens/credit_explain_screen.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart';
 import 'package:buildsmart/screens/home_shell.dart';
@@ -38,18 +42,26 @@ import 'package:buildsmart/screens/manager_dashboard_screen.dart';
 import 'package:buildsmart/screens/manager_screens_sheet.dart';
 import 'package:buildsmart/screens/notifications_screen.dart';
 import 'package:buildsmart/screens/onboarding_screen.dart';
+import 'package:buildsmart/screens/org_setup_wizard_screen.dart';
 import 'package:buildsmart/screens/paired_explain_screen.dart';
+import 'package:buildsmart/screens/persona_picking_sheet.dart';
 import 'package:buildsmart/screens/profession_screen.dart';
 import 'package:buildsmart/screens/profile_screen.dart';
+import 'package:buildsmart/screens/projects_screen.dart';
 import 'package:buildsmart/screens/quote_polish_screen.dart';
 import 'package:buildsmart/screens/regression_panel_screen.dart';
 import 'package:buildsmart/screens/reject_reason_screen.dart';
 import 'package:buildsmart/screens/role_picker_sheet.dart';
 import 'package:buildsmart/screens/store_dashboard_screen.dart';
+import 'package:buildsmart/screens/store_settings_screen.dart';
 import 'package:buildsmart/screens/studio/studio_screen.dart';
 import 'package:buildsmart/screens/suppliers_screen.dart';
+import 'package:buildsmart/screens/tasks_screen.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/screens/worker_app_screen.dart';
+import 'package:buildsmart/screens/worker_profile_screen.dart';
+import 'package:buildsmart/screens/worker_reports_tab.dart';
+import 'package:buildsmart/screens/worker_safety_screen.dart';
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/dial_state.dart' show mainTabProvider;
 import 'package:buildsmart/state/docs_readiness.dart'
@@ -64,6 +76,7 @@ import 'package:buildsmart/state/studio/edit_mode.dart'
     show studioCanEditProvider;
 import 'package:buildsmart/state/studio/studio_nav.dart'
     show studioSelectedIdProvider;
+import 'package:buildsmart/state/worker_notifs.dart' show workerNotifsProvider;
 import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
@@ -173,6 +186,8 @@ final _themeInputInks = <Color>{
 final _darkFailGreys = <Color>{
   const Color(0xFF666666), const Color(0xFF595959), const Color(0xFF555555),
   const Color(0xFF444444), const Color(0xFF777777),
+  BsTokens.chatText, // #111111 — fixed near-black chat text
+  Colors.black,
   Colors.black87, Colors.black54, Colors.black45, Colors.black38,
 };
 
@@ -236,7 +251,10 @@ List<String> _lowContrastInk(WidgetTester t) {
   for (final e in find.byType(EditableText).evaluate()) {
     final w = e.widget as EditableText;
     final c = w.style.color;
-    if (c == null || !ink.contains(c)) continue;
+    final judgedTyped = Theme.of(e).brightness == Brightness.dark
+        ? {...ink, ..._darkFailGreys}
+        : ink;
+    if (c == null || !judgedTyped.contains(c)) continue;
     if (!_hasLetters.hasMatch(w.controller.text)) continue;
     final k = _contrast(c, _backdrop(e));
     if (k < 4.5) {
@@ -739,10 +757,177 @@ final _wave8 = <String,
   ),
   'worker_board':
       (const WorkerAppScreen(), BoardRole.worker, null, 'יש לך משימה פעילה'),
+  // ── previously-untested surfaces (#darkmode-ink-w8b) ───────────────────
+  // notification sheets with an UNREAD row (seeded via the real notifier).
+  'store_notifs': (
+    const StoreDashboardScreen(),
+    BoardRole.store,
+    _notifs(StoreDashboardScreen),
+    'הזמנה חדשה ממתינה',
+  ),
+  'courier_notifs': (
+    const CourierDashboardScreen(),
+    BoardRole.courier,
+    (t) async {
+      await t.tap(find.text('משלוח קטן').first);
+      await _settle(t);
+      await _notifs(CourierDashboardScreen)(t);
+    },
+    'הזמנה חדשה ממתינה',
+  ),
+  // manager detail sheets.
+  'manager_order_detail': (
+    const ManagerDashboardScreen(),
+    BoardRole.manager,
+    (t) async {
+      await _mgrTab(1)(t);
+      await t.tap(find.text('📦 BS-1042').first);
+      await _settle(t);
+      expect(find.byType(BottomSheet), findsOneWidget,
+          reason: 'the order-detail sheet must be open');
+    },
+    'קדם ל"בהכנה"',
+  ),
+  'manager_customer_detail': (
+    const ManagerDashboardScreen(),
+    BoardRole.manager,
+    (t) async {
+      await _mgrTab(2)(t);
+      await t.tap(find.text('יוסי כהן').first);
+      await _settle(t);
+      expect(find.byType(BottomSheet), findsOneWidget,
+          reason: 'the customer-detail sheet must be open');
+    },
+    'ההזמנות של יוסי כהן',
+  ),
+  // every collapsed 🛠️ ניהול section, opened.
+  for (final sec in const [
+    'אישורי עובדים', 'בקשות חופשה', 'קטגוריות', 'הגדרות אפליקציה',
+    'עץ המוצרים', 'מותגים ומחירים', 'בדיקות רגרסיה',
+    // ('הקמת המערכת' is kOrgConfigFlag-gated — compile-time OFF here.)
+  ])
+    'manager_manage_$sec': (
+      const ManagerDashboardScreen(),
+      BoardRole.manager,
+      (t) async {
+        await _mgrTab(3)(t);
+        final before = _visibleTexts();
+        final f = find.text(sec).first;
+        await t.ensureVisible(f);
+        await t.pump();
+        await t.tap(f);
+        await _settle(t);
+        expect(_visibleTexts(), isNot(equals(before)),
+            reason: 'section "$sec" must actually expand');
+      },
+      null,
+    ),
 };
 
+/// Seeds one UNREAD notification for the session user, then opens the bell.
+Future<void> Function(WidgetTester) _notifs(Type board) => (t) async {
+      final c = ProviderScope.containerOf(t.element(find.byType(board)));
+      c.read(workerNotifsProvider.notifier).addNotification(
+            username: 'demo',
+            emoji: '📦',
+            title: 'הזמנה חדשה ממתינה',
+            body: 'BS-1042 · 7 פריטים',
+          );
+      await _settle(t, 3);
+      await t.tap(find.byIcon(Icons.notifications_outlined).first);
+      await _settle(t);
+      expect(find.byType(BottomSheet), findsOneWidget,
+          reason: 'the notifications sheet must actually be open');
+    };
+
 /// Cases that run past the missing-documents gate.
-const _pastGate = {'courier_vehicle_pick', 'courier_board', 'worker_board'};
+const _pastGate = {
+  'courier_vehicle_pick', 'courier_board', 'worker_board', 'courier_notifs',
+};
+
+/// Wave 9 (#darkmode-ink-w9): tasks · courier/worker profile · safety ·
+/// reports · org-setup wizard · HR sheet · picking + missing-decision sheets.
+Future<void> Function(WidgetTester) _openIt() => (t) async {
+      await t.tap(find.text('open'));
+      await _settle(t);
+      expect(find.byType(BottomSheet), findsWidgets,
+          reason: 'the sheet must actually be open');
+    };
+
+Future<void> Function(WidgetTester) _typeIn(String section, String text) =>
+    (t) async {
+      await t.tap(find.text(section).first);
+      await _settle(t);
+      // a field gated behind its feature switch (e.g. greeting text): turn the
+      // section's switches on until the inline field appears.
+      for (var i = 0;
+          find.byType(TextField).evaluate().isEmpty &&
+              i < find.byType(Switch).evaluate().length;
+          i++) {
+        await t.tap(find.byType(Switch).at(i));
+        await _settle(t, 3);
+      }
+      final field = find.byType(TextField).first;
+      await t.ensureVisible(field);
+      await t.pump();
+      await t.enterText(field, text);
+      await _settle(t, 3);
+    };
+
+final _wave9 = <String,
+    (Widget, BoardRole?, Future<void> Function(WidgetTester)?, String?)>{
+  'tasks': (const TasksScreen(), null, null, null),
+  'courier_profile':
+      (const Scaffold(body: CourierProfileBody()), BoardRole.courier, null, null),
+  'worker_profile': (const WorkerProfileScreen(), BoardRole.worker, null, null),
+  'worker_safety': (const WorkerSafetyScreen(), BoardRole.worker, null, null),
+  'worker_reports':
+      (const Scaffold(body: WorkerReportsTab(worker: 0)), BoardRole.worker, null, null),
+  'courier_reports':
+      (const Scaffold(body: CourierReportsTab()), BoardRole.courier, null, null),
+  'org_setup': (const OrgSetupWizardScreen(), BoardRole.manager, null, null),
+  'contractor_hr':
+      (_Opener((c, _) => showContractorHrSheet(c)), null, _openIt(), null),
+  'picking_sheet': (
+    _Opener((c, _) => showPickingSheet(c, 'BS-1042')),
+    BoardRole.store,
+    _openIt(),
+    'BS-1042',
+  ),
+  // settings: open a collapsed section, then TYPE into its inline field
+  // (typed text on the field fill is the welcome-screen bug class).
+  'store_settings_typed': (
+    const StoreSettingsScreen(),
+    null,
+    _typeIn('משלוחים וכתובות', 'רחוב הרצל 5'),
+    'רחוב הרצל 5',
+  ),
+  'chat_settings_typed': (
+    const ChatSettingsScreen(),
+    null,
+    _typeIn('בוט ואוטומציה', 'שלום לכולם'),
+    'שלום לכולם',
+  ),
+  'projects': (const ProjectsScreen(), null, null, null),
+  // the conversation composer — typed text in the surface pill.
+  'chat_composer_typed': (
+    const Scaffold(body: ChatsScreen()),
+    null,
+    (t) async {
+      await t.tap(find.text('ספק חומרי בנייה').first);
+      await _settle(t);
+      await t.enterText(find.byType(TextField).last, 'מתי מגיע המשלוח');
+      await _settle(t, 3);
+    },
+    'מתי מגיע המשלוח',
+  ),
+  'missing_decision_sheet': (
+    _Opener((c, _) => showContractorMissingDecisionSheet(c, 'BS-1042')),
+    null,
+    _openIt(),
+    'BS-1042',
+  ),
+};
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -1023,6 +1208,36 @@ void main() {
           expect(find.textContaining(must, findRichText: true), findsWidgets,
               reason: '$name must actually reach its target ("$must")');
         }
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, role, act, must))
+      in _wave9.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w9 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        await _pump(t, home,
+            dark: dark,
+            size: const Size(780, 1690),
+            overrides: [if (role != null) ..._as(role)]);
+        await _settle(t, 3);
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        expect(
+            _paintedTextColors(t).intersection({
+              BsTokens.inkLight, BsTokens.mutedLight,
+              BsTokens.inkDark, BsTokens.mutedDark,
+            }),
+            isNotEmpty,
+            reason: '$name rendered no ink text — the check would be vacuous');
         expect(_lowContrastInk(t), isEmpty,
             reason: '$name: ink text below WCAG AA 4.5:1');
         expect(_lowContrastIcons(t), isEmpty,

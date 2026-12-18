@@ -154,15 +154,15 @@ class WorkerProfileScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'worker_profile_screen.appbar_title',
           'פרופיל עובד',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
       ),
       body: body,
     );
@@ -242,8 +242,8 @@ class _IdentityCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             name,
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 18,
                             ),
@@ -261,16 +261,16 @@ class _IdentityCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF2F3F5),
+                                color: bsFill(context, const Color(0xFFF2F3F5)),
                                 borderRadius: BorderRadius.circular(
                                   BsTokens.radiusPill,
                                 ),
                               ),
-                              child: const CfgText(
+                              child: CfgText(
                                 'worker_profile_screen.demo',
                                 'דמו',
                                 style: TextStyle(
-                                  color: BsTokens.mutedLight,
+                                  color: bsMuted(context),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -283,8 +283,8 @@ class _IdentityCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '@${session.username} · עובד',
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 13,
                       ),
                     ),
@@ -292,8 +292,8 @@ class _IdentityCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         meta,
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 13,
                         ),
                       ),
@@ -311,9 +311,9 @@ class _IdentityCard extends StatelessWidget {
                     'ההתמחות נגזרת אוטומטית מטופס 101.',
                 child: IconButton(
                   tooltip: 'עריכת פרופיל',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_outlined,
-                    color: BsTokens.mutedLight,
+                    color: bsMuted(context),
                   ),
                   onPressed:
                       () =>
@@ -326,7 +326,7 @@ class _IdentityCard extends StatelessWidget {
           // each printed ONLY when filled (honest empty state).
           if (details.isNotEmpty) ...[
             const SizedBox(height: BsTokens.space3),
-            const Divider(height: 1, color: Color(0xFFF2F3F5)),
+            Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
             const SizedBox(height: BsTokens.space3),
             for (final (label, value) in details)
               Padding(
@@ -338,8 +338,8 @@ class _IdentityCard extends StatelessWidget {
                       width: 96,
                       child: Text(
                         label,
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -348,8 +348,8 @@ class _IdentityCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         value,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 13,
                         ),
                       ),
@@ -400,12 +400,12 @@ class _StatsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: CfgText(
                   'worker.profile.tasks_title',
                   'המשימות שלי',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -458,8 +458,8 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
@@ -467,7 +467,7 @@ class _Stat extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
       ),
@@ -487,8 +487,8 @@ class _RowStatus {
 
   /// The honest empty-state status (grey, low-emphasis) — used when a row has
   /// no live data to surface yet (אין המצאות).
-  static _RowStatus empty(String label) =>
-      _RowStatus(label, BsTokens.mutedLight, muted: true);
+  static _RowStatus empty(BuildContext context, String label) =>
+      _RowStatus(label, bsMuted(context), muted: true);
 }
 
 /// אזור אישי v2 (#85ח) — the four personal-area entries: נוכחות (clock-in/out
@@ -527,7 +527,7 @@ class _PersonalAreaCard extends ConsumerWidget {
     if (today?.outTs != null) {
       attendance = _RowStatus(
         'יצא ${_hhmm(today!.outTs!)}',
-        BsTokens.mutedLight,
+        bsMuted(context),
       );
     } else if (today?.inTs != null) {
       attendance = _RowStatus(
@@ -535,7 +535,7 @@ class _PersonalAreaCard extends ConsumerWidget {
         BsTokens.successDark,
       );
     } else {
-      attendance = _RowStatus.empty('לא נרשם היום');
+      attendance = _RowStatus.empty(context, 'לא נרשם היום');
     }
 
     // ── טפסים — most actionable first: a pending vacation, then a sick note
@@ -561,7 +561,7 @@ class _PersonalAreaCard extends ConsumerWidget {
     } else if (sickCount > 0) {
       formsStatus = _RowStatus('מחלה $sickCount', BsTokens.brandDark);
     } else {
-      formsStatus = _RowStatus.empty('לא הוגשו טפסים');
+      formsStatus = _RowStatus.empty(context, 'לא הוגשו טפסים');
     }
 
     // ── תיק בטיחות — certificate expiry traffic-light over the worker's wallet ──
@@ -570,7 +570,7 @@ class _PersonalAreaCard extends ConsumerWidget {
         .where((c) => c.username == username);
     final _RowStatus safety;
     if (certs.isEmpty) {
-      safety = _RowStatus.empty('אין תעודות');
+      safety = _RowStatus.empty(context, 'אין תעודות');
     } else {
       final expired =
           certs
@@ -581,7 +581,7 @@ class _PersonalAreaCard extends ConsumerWidget {
               .where((c) => c.statusAt(now) == CertExpiryStatus.expiringSoon)
               .length;
       if (expired > 0) {
-        safety = _RowStatus('$expired פג תוקף', BsTokens.dangerDark);
+        safety = _RowStatus('$expired פג תוקף', bsDangerText(context));
       } else if (soon > 0) {
         safety = _RowStatus('$soon לקראת תפוגה', BsTokens.warnText);
       } else {
@@ -619,7 +619,7 @@ class _PersonalAreaCard extends ConsumerWidget {
                   ).push(WorkerAttendanceScreen.route()),
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF2F3F5)),
+          Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
           HelpTarget(
             title: 'טפסים',
             body:
@@ -634,7 +634,7 @@ class _PersonalAreaCard extends ConsumerWidget {
                   () => Navigator.of(context).push(WorkerFormsScreen.route()),
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF2F3F5)),
+          Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
           HelpTarget(
             title: 'תיק בטיחות',
             body:
@@ -649,7 +649,7 @@ class _PersonalAreaCard extends ConsumerWidget {
                   () => Navigator.of(context).push(WorkerSafetyScreen.route()),
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF2F3F5)),
+          Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
           HelpTarget(
             title: 'תלושי שכר',
             body:
@@ -660,7 +660,7 @@ class _PersonalAreaCard extends ConsumerWidget {
               title: 'תלושי שכר',
               subtitle: 'יחובר עם חיבור השרת',
               // Honest: payslips have no on-device source yet (SERVER-READY).
-              status: _RowStatus.empty('מוכן לשרת'),
+              status: _RowStatus.empty(context, 'מוכן לשרת'),
               onTap: () => showWorkerPayslipsSheet(context),
             ),
           ),
@@ -704,11 +704,11 @@ class _PersonalAreaRow extends StatelessWidget {
         leading: Text(emoji, style: const TextStyle(fontSize: 20)),
         title: Text(
           title,
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 15),
+          style: TextStyle(color: bsInk(context), fontSize: 15),
         ),
         subtitle: Text(
           subtitle,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+          style: TextStyle(color: bsMuted(context), fontSize: 12),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -722,7 +722,7 @@ class _PersonalAreaRow extends StatelessWidget {
               child: Material(
                 color:
                     status.muted
-                        ? const Color(0xFFF2F3F5)
+                        ? bsFill(context, const Color(0xFFF2F3F5))
                         : status.color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                 child: InkWell(
@@ -748,7 +748,7 @@ class _PersonalAreaRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+            Icon(Icons.chevron_left, color: bsMuted(context)),
           ],
         ),
         onTap: onTap,
@@ -792,14 +792,14 @@ class _ActionsCard extends ConsumerWidget {
                   'ממשק ונגישות ומידע משפטי.',
               child: ListTile(
                 leading: const Text('⚙️', style: TextStyle(fontSize: 20)),
-                title: const CfgText(
+                title: CfgText(
                   'worker.profile.settings_title',
                   'הגדרות עובד',
-                  style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                  style: TextStyle(color: bsInk(context), fontSize: 15),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_left,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onTap:
                     () => Navigator.of(
@@ -807,7 +807,7 @@ class _ActionsCard extends ConsumerWidget {
                     ).push(WorkerSettingsScreen.route()),
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFF2F3F5)),
+            Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
             HelpTarget(
               title: 'החלפת תפקיד',
               body:
@@ -815,24 +815,24 @@ class _ActionsCard extends ConsumerWidget {
                   'ללא הקוד הנכון המעבר אינו מתאפשר.',
               child: ListTile(
                 leading: const Text('🔄', style: TextStyle(fontSize: 20)),
-                title: const CfgText(
+                title: CfgText(
                   'worker.profile.role_switch_title',
                   'החלפת תפקיד',
-                  style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                  style: TextStyle(color: bsInk(context), fontSize: 15),
                 ),
-                subtitle: const CfgText(
+                subtitle: CfgText(
                   'worker.profile.role_switch_hint',
                   'מוגן בקוד',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_left,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onTap: () => _askRoleSwitchCode(context),
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFF2F3F5)),
+            Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
             HelpTarget(
               title: 'יציאה',
               body:
@@ -840,11 +840,11 @@ class _ActionsCard extends ConsumerWidget {
                   'תתבקש לאשר לפני הניתוק.',
               child: ListTile(
                 leading: const Text('🚪', style: TextStyle(fontSize: 20)),
-                title: const CfgText(
+                title: CfgText(
                   'worker.profile.logout_title',
                   'יציאה',
                   // AA: redAccent על לבן נכשל — token חוזה 9.
-                  style: TextStyle(color: BsTokens.dangerDark, fontSize: 15),
+                  style: TextStyle(color: bsDangerText(context), fontSize: 15),
                 ),
                 onTap: () => _logout(context, ref),
               ),
@@ -880,19 +880,19 @@ class _ActionsCard extends ConsumerWidget {
 
               return AlertDialog(
                 backgroundColor: Theme.of(context).colorScheme.surface,
-                title: const CfgText(
+                title: CfgText(
                   'worker_profile_screen.role_switch_dialog_title',
                   'החלפת תפקיד',
-                  style: TextStyle(color: BsTokens.inkLight),
+                  style: TextStyle(color: bsInk(context)),
                 ),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const CfgText(
+                    CfgText(
                       'worker_profile_screen.role_switch_dialog_body',
                       'מעבר בין לוחות מוגן בקוד. הזן את קוד החלפת התפקיד:',
-                      style: TextStyle(color: Colors.black54, fontSize: 13.5),
+                      style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13.5),
                     ),
                     const SizedBox(height: BsTokens.space3),
                     TextField(
@@ -1221,12 +1221,12 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: CfgText(
                           'worker.profile.edit_title',
                           'עריכת פרופיל',
                           style: TextStyle(
-                            color: BsTokens.inkLight,
+                            color: bsInk(context),
                             fontWeight: FontWeight.w800,
                             fontSize: 17,
                           ),
@@ -1235,9 +1235,9 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                       // X close (sheet rule).
                       IconButton(
                         tooltip: 'סגור',
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                         ),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
@@ -1327,13 +1327,13 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                   _SpecialtyDerivedRow(specialty: specialty),
                   const SizedBox(height: BsTokens.space4),
                   // ── emergency contact (#104ג) ──
-                  const Align(
+                  Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: CfgText(
                       'worker.profile.emergency_title',
                       'איש קשר לחירום',
                       style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
                       ),
@@ -1413,7 +1413,7 @@ class _SpecialtyDerivedRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E2E2)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1422,11 +1422,11 @@ class _SpecialtyDerivedRow extends StatelessWidget {
             children: [
               const Text('🔧', style: TextStyle(fontSize: 16)),
               const SizedBox(width: BsTokens.space2),
-              const CfgText(
+              CfgText(
                 'worker.profile.specialty_label',
                 'התמחות',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
@@ -1437,7 +1437,7 @@ class _SpecialtyDerivedRow extends StatelessWidget {
                   has ? specialty : 'לא הוגדרה',
                   textAlign: TextAlign.end,
                   style: TextStyle(
-                    color: has ? BsTokens.inkLight : BsTokens.mutedLight,
+                    color: has ? bsInk(context) : bsMuted(context),
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
                   ),
@@ -1447,10 +1447,10 @@ class _SpecialtyDerivedRow extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           // Honest pointer to the single source of truth (no second editor).
-          const CfgText(
+          CfgText(
             'worker_profile_screen.specialty_hint',
             'נערך בטופס 101 (מקצוע / התמחות)',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
       ),

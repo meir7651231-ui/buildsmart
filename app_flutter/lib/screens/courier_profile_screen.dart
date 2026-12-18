@@ -74,15 +74,15 @@ class CourierProfileScreen extends ConsumerWidget {
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,
-          title: const CfgText(
+          title: CfgText(
             'courier.profile.title',
             'פרופיל שליח',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w700,
             ),
           ),
-          iconTheme: const IconThemeData(color: Colors.black54),
+          iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
           // 💡 מצב היכרות — בלעדיו כל ה-HelpTarget של הגוף מתים במסך העצמאי.
           actions: const [HelpToggleButton()],
         ),
@@ -198,11 +198,11 @@ class CourierProfileBody extends ConsumerWidget {
         const SizedBox(height: BsTokens.space4),
 
         // ── מסירות — סטטיסטיקה חיה (שלי בלבד, #86.6) ──────────────────────
-        const CfgText(
+        CfgText(
           'courier_profile_screen.stats_heading',
           'מסירות — סטטיסטיקה',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
@@ -225,7 +225,7 @@ class CourierProfileBody extends ConsumerWidget {
           ),
           child: Text(
             'סה״כ ערך שנמסר על-ידי: ${fMoney(stats.sum)}',
-            style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+            style: TextStyle(color: bsInk(context), fontSize: 13.5),
           ),
         ),
         if (stats.unattributed > 0) ...[
@@ -234,7 +234,7 @@ class CourierProfileBody extends ConsumerWidget {
           // ללא courierUser ולא נספרות כ"שלי" (back-compat, לא ממציאים).
           Text(
             'מסירות ישנות ללא ייחוס אינן נספרות (${stats.unattributed})',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
         const SizedBox(height: BsTokens.space4),
@@ -260,14 +260,14 @@ class CourierProfileBody extends ConsumerWidget {
                     'ונגישות ומידע משפטי.',
                 child: ListTile(
                   leading: const Text('⚙️', style: TextStyle(fontSize: 20)),
-                  title: const CfgText(
+                  title: CfgText(
                     'courier.profile.settings_title',
                     'הגדרות שליח',
-                    style: TextStyle(color: BsTokens.inkLight),
+                    style: TextStyle(color: bsInk(context)),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.chevron_left,
-                    color: BsTokens.mutedLight,
+                    color: bsMuted(context),
                   ),
                   onTap:
                       () => Navigator.of(
@@ -275,7 +275,7 @@ class CourierProfileBody extends ConsumerWidget {
                       ).push(CourierSettingsScreen.route()),
                 ),
               ),
-              const Divider(height: 1, color: Color(0xFFF0F0F0)),
+              Divider(height: 1, color: bsHairline(context, const Color(0xFFF0F0F0))),
               HelpTarget(
                 title: 'החלפת תפקיד',
                 body:
@@ -283,24 +283,24 @@ class CourierProfileBody extends ConsumerWidget {
                     'הנכון פותחת את בורר התפקידים.',
                 child: ListTile(
                   leading: const Text('🔁', style: TextStyle(fontSize: 20)),
-                  title: const CfgText(
+                  title: CfgText(
                     'courier.profile.role_switch_title',
                     'החלפת תפקיד',
-                    style: TextStyle(color: BsTokens.inkLight),
+                    style: TextStyle(color: bsInk(context)),
                   ),
-                  subtitle: const CfgText(
+                  subtitle: CfgText(
                     'courier_profile_screen.role_switch_subtitle',
                     'מוגן בקוד',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                    style: TextStyle(color: bsMuted(context), fontSize: 12),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.chevron_left,
-                    color: BsTokens.mutedLight,
+                    color: bsMuted(context),
                   ),
                   onTap: () => _askRoleSwitch(context),
                 ),
               ),
-              const Divider(height: 1, color: Color(0xFFF0F0F0)),
+              Divider(height: 1, color: bsHairline(context, const Color(0xFFF0F0F0))),
               HelpTarget(
                 title: 'יציאה מהחשבון',
                 body:
@@ -308,12 +308,12 @@ class CourierProfileBody extends ConsumerWidget {
                     'אישור. שונה מ-"יציאה" שב-AppBar של הלוח שרק חוזרת אחורה.',
                 child: ListTile(
                   leading: const Text('🚪', style: TextStyle(fontSize: 20)),
-                  title: const CfgText(
+                  title: CfgText(
                     'courier.profile.logout_title',
                     'יציאה מהחשבון',
                     style: TextStyle(
                       // AA על כרטיס לבן (redAccent = 3.19:1 נכשל) — token חוזה 9.
-                      color: BsTokens.dangerDark,
+                      color: bsDangerText(context),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -415,8 +415,8 @@ class _CourierIdentityCard extends StatelessWidget {
                         name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 18,
                         ),
@@ -434,16 +434,16 @@ class _CourierIdentityCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF2F3F5),
+                            color: bsFill(context, const Color(0xFFF2F3F5)),
                             borderRadius: BorderRadius.circular(
                               BsTokens.radiusPill,
                             ),
                           ),
-                          child: const CfgText(
+                          child: CfgText(
                             'courier_profile_screen.demo_chip',
                             'דמו',
                             style: TextStyle(
-                              color: BsTokens.mutedLight,
+                              color: bsMuted(context),
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                             ),
@@ -456,8 +456,8 @@ class _CourierIdentityCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '@${session.username} · שליח',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 13,
                   ),
                 ),
@@ -467,8 +467,8 @@ class _CourierIdentityCard extends StatelessWidget {
                     meta,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 13,
                     ),
                   ),
@@ -486,7 +486,7 @@ class _CourierIdentityCard extends StatelessWidget {
                 'ותמונת-פרופיל. השינויים נשמרים בפרופיל שלך.',
             child: IconButton(
               tooltip: 'עריכת פרופיל',
-              icon: const Icon(Icons.edit_outlined, color: BsTokens.mutedLight),
+              icon: Icon(Icons.edit_outlined, color: bsMuted(context)),
               onPressed:
                   () => showCourierProfileEditSheet(context, session: session),
             ),
@@ -577,19 +577,19 @@ class _CourierPersonalAreaCard extends StatelessWidget {
                   'ושליחת דוח-נוכחות לחנות.',
               child: ListTile(
                 leading: const Text('🕐', style: TextStyle(fontSize: 20)),
-                title: const CfgText(
+                title: CfgText(
                   'courier.personal.attendance_title',
                   'נוכחות',
-                  style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                  style: TextStyle(color: bsInk(context), fontSize: 15),
                 ),
-                subtitle: const CfgText(
+                subtitle: CfgText(
                   'courier_profile_screen.attendance_subtitle',
                   'כניסה/יציאה ודוח חודשי',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_left,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onTap:
                     () => Navigator.of(
@@ -597,32 +597,32 @@ class _CourierPersonalAreaCard extends StatelessWidget {
                     ).push(CourierAttendanceScreen.route()),
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFF2F3F5)),
+            Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
             HelpTarget(
               title: 'טפסים',
               body: 'פותח את מרכז הטפסים — טופס 101, בקשת חופשה ואישור מחלה.',
               child: ListTile(
                 leading: const Text('📄', style: TextStyle(fontSize: 20)),
-                title: const CfgText(
+                title: CfgText(
                   'courier.personal.forms_title',
                   'טפסים',
-                  style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                  style: TextStyle(color: bsInk(context), fontSize: 15),
                 ),
-                subtitle: const CfgText(
+                subtitle: CfgText(
                   'courier_profile_screen.forms_subtitle',
                   'טופס 101 · בקשת חופשה · אישור מחלה',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_left,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onTap:
                     () =>
                         Navigator.of(context).push(CourierFormsScreen.route()),
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFF2F3F5)),
+            Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
             HelpTarget(
               title: 'תעודות נהג',
               body:
@@ -630,26 +630,26 @@ class _CourierPersonalAreaCard extends StatelessWidget {
                   'ורישיון רכב עם תאריכי תוקף.',
               child: ListTile(
                 leading: const Text('🪪', style: TextStyle(fontSize: 20)),
-                title: const CfgText(
+                title: CfgText(
                   'courier.personal.certs_title',
                   'תעודות נהג',
-                  style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                  style: TextStyle(color: bsInk(context), fontSize: 15),
                 ),
-                subtitle: const CfgText(
+                subtitle: CfgText(
                   'courier_profile_screen.certs_subtitle',
                   'רישיון נהיגה · ביטוח רכב · רישיון רכב',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_left,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onTap:
                     () =>
                         Navigator.of(context).push(CourierCertsScreen.route()),
               ),
             ),
-            const Divider(height: 1, color: Color(0xFFF2F3F5)),
+            Divider(height: 1, color: bsHairline(context, const Color(0xFFF2F3F5))),
             HelpTarget(
               title: 'תלושי שכר',
               body:
@@ -657,19 +657,19 @@ class _CourierPersonalAreaCard extends StatelessWidget {
                   'עם חיבור השרת.',
               child: ListTile(
                 leading: const Text('💰', style: TextStyle(fontSize: 20)),
-                title: const CfgText(
+                title: CfgText(
                   'courier.personal.payslips_title',
                   'תלושי שכר',
-                  style: TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                  style: TextStyle(color: bsInk(context), fontSize: 15),
                 ),
-                subtitle: const CfgText(
+                subtitle: CfgText(
                   'courier_profile_screen.payslips_subtitle',
                   'יחובר עם חיבור השרת',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12),
                 ),
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.chevron_left,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 // reuse כמו-שהוא — ה-sheet role-agnostic ומוכן-לשרת (#86.5).
                 onTap: () => showWorkerPayslipsSheet(context),
@@ -821,7 +821,7 @@ class _EditCourierProfileSheetState
             child: Text(
               '${h.ic} ${h.name}',
               style: TextStyle(
-                color: on ? bsOnAccent(context) : BsTokens.inkLight,
+                color: on ? bsOnAccent(context) : bsInk(context),
                 fontSize: 13.5,
                 fontWeight: on ? FontWeight.w800 : FontWeight.w600,
               ),
@@ -858,12 +858,12 @@ class _EditCourierProfileSheetState
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: CfgText(
                           'courier_profile_screen.edit_sheet_title',
                           'עריכת פרופיל',
                           style: TextStyle(
-                            color: BsTokens.inkLight,
+                            color: bsInk(context),
                             fontWeight: FontWeight.w800,
                             fontSize: 17,
                           ),
@@ -872,9 +872,9 @@ class _EditCourierProfileSheetState
                       // X לסגירה (חוק ה-sheets).
                       IconButton(
                         tooltip: 'סגור',
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                         ),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
@@ -904,11 +904,11 @@ class _EditCourierProfileSheetState
                                 'courier_profile_screen.remove_photo',
                                 child: TextButton(
                                   onPressed: () => setState(() => _photo = null),
-                                  child: const CfgText(
+                                  child: CfgText(
                                     'courier_profile_screen.remove_photo',
                                     'הסר תמונה',
                                     // AA: redAccent על לבן נכשל — token חוזה 9.
-                                    style: TextStyle(color: BsTokens.dangerDark),
+                                    style: TextStyle(color: bsDangerText(context)),
                                   ),
                                 ),
                               ),
@@ -949,13 +949,13 @@ class _EditCourierProfileSheetState
                   ),
                   const SizedBox(height: BsTokens.space3),
                   // ── סוג רכב מועדף (במקום "התמחות" של העובד) ──
-                  const Align(
+                  Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: CfgText(
                       'courier_profile_screen.preferred_vehicle_label',
                       'סוג רכב מועדף',
                       style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 14,
                       ),
@@ -1040,19 +1040,19 @@ class _RoleSwitchCodeDialogState extends State<_RoleSwitchCodeDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      title: const CfgText(
+      title: CfgText(
         'courier_profile_screen.role_switch_dialog_title',
         'החלפת תפקיד',
-        style: TextStyle(color: BsTokens.inkLight),
+        style: TextStyle(color: bsInk(context)),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CfgText(
+          CfgText(
             'courier_profile_screen.role_switch_dialog_body',
             'מעבר בין לוחות מוגן בקוד. הזן את קוד החלפת התפקיד:',
-            style: TextStyle(color: Colors.black54),
+            style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
           ),
           const SizedBox(height: BsTokens.space3),
           TextField(
@@ -1068,7 +1068,7 @@ class _RoleSwitchCodeDialogState extends State<_RoleSwitchCodeDialog> {
               hintText: 'קוד',
               errorText: _error,
               filled: true,
-              fillColor: const Color(0xFFF5F5F7),
+              fillColor: bsFill(context, const Color(0xFFF5F5F7)),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -1127,8 +1127,8 @@ class _PStat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),
@@ -1137,7 +1137,7 @@ class _PStat extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),

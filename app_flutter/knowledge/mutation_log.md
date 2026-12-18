@@ -2298,3 +2298,8 @@
 
 ## #darkmode-ink-w8 (2026-12-17)
 - **mutation-verify:** `stash -- lib` → w8: RED 10/10 (כל לוח/טאב/שער בכהה) → `stash pop` → GREEN 182/182.
+
+## #darkmode-ink-w8b/w9 (2026-12-18)
+- **mutation-verify:** שורת-התראה-לא-נקראה (חנות) → `const #FFF8F2` → RED (`store_notifs dark`: 1.10:1) → שחזור → GREEN. `stash -- lib` → w9: RED 10/10 בכהה → GREEN 230/230.
+- **mutation-verify (המשך גל 9):** style שדה-ההגדרות → `const inkLight` → RED (`chat_settings_typed dark`). composer → `BsTokens.chatText` → בתחילה **לא נתפס**
+  (#111 לא נשפט; טקסט-מוקלד נבדק רק מול ink) → הגארד תוקן → RED (typed 1.09:1) → שחזור → GREEN 238/238.

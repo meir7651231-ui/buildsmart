@@ -1,6 +1,7 @@
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/state/chat_settings.dart';
 import 'package:buildsmart/state/under_construction.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -29,15 +30,15 @@ class ChatSettingsScreen extends ConsumerWidget {
           'chat_settings_screen.t01',
           'הגדרות שיחות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         actions: [
           IconButton(
             tooltip: 'איפוס לברירת מחדל',
-            icon: const Icon(Icons.restart_alt, color: Colors.black54),
+            icon: Icon(Icons.restart_alt, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             onPressed: () => _confirmReset(context, ref),
           ),
         ],
@@ -70,12 +71,12 @@ class ChatSettingsScreen extends ConsumerWidget {
             title: CfgText(
               'chat_settings_screen.t02',
               'איפוס הגדרות?',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
             content: CfgText(
               'chat_settings_screen.t03',
               'כל הגדרות השיחות יוחזרו לברירת המחדל.',
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             ),
             actions: [
               // composite hide: whole cancel button vanishes, not just its label.
@@ -168,7 +169,7 @@ class _QuickReplyBanner extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                   ),
@@ -219,14 +220,14 @@ class _QuickReplyBanner extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF2F3F5),
+                      color: bsFill(context, const Color(0xFFF2F3F5)),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE0E0E0)),
+                      border: Border.all(color: bsHairline(context, const Color(0xFFE0E0E0))),
                     ),
                     child: Text(
                       t,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 12,
                       ),
                     ),
@@ -449,12 +450,12 @@ class _ChatPrivacySection extends ConsumerWidget {
             title: CfgText(
               'chat_settings_screen.t10',
               'מחיקת היסטוריית שיחות',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
             content: CfgText(
               'chat_settings_screen.t11',
               'היסטוריית השיחות תימחק והשיחות ייפתחו ריקות.',
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             ),
             actions: [
               // composite hide: whole cancel button vanishes, not just its label.
@@ -804,8 +805,8 @@ class _SectionTile extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
           childrenPadding: const EdgeInsets.only(bottom: 8),
-          iconColor: Colors.black54,
-          collapsedIconColor: Colors.black54,
+          iconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
+          collapsedIconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
           leading: Text(emoji, style: const TextStyle(fontSize: 22)),
           // Count badge replaces the default expand chevron.
           trailing:
@@ -831,8 +832,8 @@ class _SectionTile extends StatelessWidget {
                   ),
           title: Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -843,7 +844,7 @@ class _SectionTile extends StatelessWidget {
                   child: CfgText(
                     'chat_settings_screen.t14',
                     'בבנייה — ההגדרות נשמרות אך עדיין אינן משפיעות',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                    style: TextStyle(color: bsMuted(context), fontSize: 12),
                   ),
                 )
               : null,
@@ -878,12 +879,12 @@ class _SwitchRow extends StatelessWidget implements _Inert {
   Widget build(BuildContext context) {
     return SwitchListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       subtitle: underConstruction
           ? CfgText(
               'chat_settings_screen.t15',
               'בבנייה — עדיין לא משפיע',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             )
           : null,
       value: value,
@@ -921,7 +922,7 @@ class _RadioGroupRow<T> extends StatelessWidget implements _Inert {
             children: [
               Text(
                 label,
-                style: const TextStyle(color: Colors.black54, fontSize: 13),
+                style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
               ),
               if (underConstruction)
                 Padding(
@@ -929,7 +930,7 @@ class _RadioGroupRow<T> extends StatelessWidget implements _Inert {
                   child: CfgText(
                     'chat_settings_screen.t16',
                     'בבנייה — עדיין לא משפיע',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                    style: TextStyle(color: bsMuted(context), fontSize: 12),
                   ),
                 ),
             ],
@@ -940,7 +941,7 @@ class _RadioGroupRow<T> extends StatelessWidget implements _Inert {
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: Text(
               o.label,
-              style: const TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
             value: o.value,
             groupValue: value,
@@ -973,7 +974,7 @@ class _TimeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       trailing: Text(
         _formatted,
         style: const TextStyle(
@@ -1048,19 +1049,19 @@ class _InlineTextRowState extends State<_InlineTextRow> {
         children: [
           Text(
             widget.label,
-            style: const TextStyle(color: Colors.black54, fontSize: 13),
+            style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
           ),
           const SizedBox(height: 6),
           TextField(
             controller: _ctrl,
-            style: const TextStyle(color: BsTokens.inkLight),
+            style: TextStyle(color: bsInk(context)),
             cursorColor: BsTokens.brand,
             maxLines: 2,
             decoration: InputDecoration(
               hintText: widget.hint,
               hintStyle: const TextStyle(color: Color(0xFF999999)),
               filled: true,
-              fillColor: const Color(0xFFF2F3F5),
+              fillColor: bsFill(context, const Color(0xFFF2F3F5)),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide.none,
@@ -1095,7 +1096,7 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       trailing: TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(
@@ -1115,11 +1116,11 @@ class _PlaceholderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       trailing: CfgText(
         'chat_settings_screen.t17',
         'בבנייה',
-        style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+        style: TextStyle(color: bsMuted(context), fontSize: 12),
       ),
       onTap: () => showToast(context, '$label — בבנייה'),
     );

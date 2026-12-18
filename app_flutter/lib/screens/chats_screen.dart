@@ -2062,7 +2062,11 @@ class _ChatPageState extends ConsumerState<_ChatPage> {
       messages = messages.sublist(0, messages.length - 1);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFFECE5DD),
+      backgroundColor: bsPick(
+        context,
+        const Color(0xFFECE5DD),
+        Theme.of(context).scaffoldBackgroundColor,
+      ),
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
@@ -2713,7 +2717,11 @@ class _InputBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final custom = useCustomKeyboard(ref, context);
     return Container(
-      color: const Color(0xFFECE5DD),
+      color: bsPick(
+        context,
+        const Color(0xFFECE5DD),
+        Theme.of(context).scaffoldBackgroundColor,
+      ),
       padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
       child: SafeArea(
         top: false,
@@ -2786,8 +2794,8 @@ class _InputBar extends ConsumerWidget {
                         onSubmitted: (_) => onSend(),
                         maxLines: 5,
                         minLines: 1,
-                        style: const TextStyle(
-                          color: BsTokens.chatText,
+                        style: TextStyle(
+                          color: bsPick(context, BsTokens.chatText, BsTokens.inkDark),
                           fontSize: 15,
                         ),
                         decoration: const InputDecoration(

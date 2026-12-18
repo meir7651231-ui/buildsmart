@@ -6,6 +6,7 @@ import 'package:buildsmart/state/keyboard_overlay.dart' show kKbGlobal;
 import 'package:buildsmart/state/keyboard_screen_tools.dart' show KbScreen;
 import 'package:buildsmart/state/store_settings.dart';
 import 'package:buildsmart/state/under_construction.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -37,19 +38,19 @@ class StoreSettingsScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'store_settings_screen.screen_title',
           'הגדרות חנות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         actions: [
           IconButton(
             tooltip: 'איפוס לברירת מחדל',
-            icon: const Icon(Icons.restart_alt, color: Colors.black54),
+            icon: Icon(Icons.restart_alt, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             onPressed: () => _confirmReset(context, ref),
           ),
         ],
@@ -79,15 +80,15 @@ class StoreSettingsScreen extends ConsumerWidget {
       builder:
           (ctx) => AlertDialog(
             backgroundColor: Theme.of(ctx).colorScheme.surface,
-            title: const CfgText(
+            title: CfgText(
               'store_settings_screen.reset_title',
               'איפוס הגדרות?',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
-            content: const CfgText(
+            content: CfgText(
               'store_settings_screen.reset_body',
               'כל הגדרות החנות יוחזרו לברירת המחדל.',
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             ),
             actions: [
               // composite hide: whole cancel button vanishes, not just its label.
@@ -737,8 +738,8 @@ class _SectionTile extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
           childrenPadding: const EdgeInsets.only(bottom: 8),
-          iconColor: Colors.black54,
-          collapsedIconColor: Colors.black54,
+          iconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
+          collapsedIconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
           leading: Text(emoji, style: const TextStyle(fontSize: 22)),
           // Count badge replaces the default expand chevron.
           trailing:
@@ -764,21 +765,21 @@ class _SectionTile extends StatelessWidget {
                   ),
           title: Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),
           subtitle:
               underConstruction
-                  ? const Padding(
+                  ? Padding(
                     padding: EdgeInsets.only(top: 2),
                     child: CfgText(
                       'store_settings_screen.section_wip',
                       'בבנייה — ההגדרות נשמרות אך עדיין אינן משפיעות',
                       style: TextStyle(
-                        color: BsTokens.mutedLight,
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),
@@ -815,13 +816,13 @@ class _SwitchRow extends StatelessWidget implements _Inert {
   Widget build(BuildContext context) {
     return SwitchListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       subtitle:
           underConstruction
-              ? const CfgText(
+              ? CfgText(
                 'store_settings_screen.switch_wip',
                 'בבנייה — עדיין לא משפיע',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                style: TextStyle(color: bsMuted(context), fontSize: 12),
               )
               : null,
       value: value,
@@ -859,15 +860,15 @@ class _RadioGroupRow<T> extends StatelessWidget implements _Inert {
             children: [
               Text(
                 label,
-                style: const TextStyle(color: Colors.black54, fontSize: 13),
+                style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
               ),
               if (underConstruction)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 2),
                   child: CfgText(
                     'store_settings_screen.radio_wip',
                     'בבנייה — עדיין לא משפיע',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                    style: TextStyle(color: bsMuted(context), fontSize: 12),
                   ),
                 ),
             ],
@@ -878,7 +879,7 @@ class _RadioGroupRow<T> extends StatelessWidget implements _Inert {
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: Text(
               o.label,
-              style: const TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
             value: o.value,
             groupValue: value,
@@ -947,28 +948,28 @@ class _InlineTextRowState extends State<_InlineTextRow> {
         children: [
           Text(
             widget.label,
-            style: const TextStyle(color: Colors.black54, fontSize: 13),
+            style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
           ),
           if (widget.underConstruction)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 2),
               child: CfgText(
                 'store_settings_screen.inline_wip',
                 'בבנייה — עדיין לא משפיע',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                style: TextStyle(color: bsMuted(context), fontSize: 12),
               ),
             ),
           const SizedBox(height: 6),
           TextField(
             controller: _ctrl,
-            style: const TextStyle(color: BsTokens.inkLight),
+            style: TextStyle(color: bsInk(context)),
             cursorColor: BsTokens.brand,
             decoration: InputDecoration(
               hintText: widget.hint,
-              hintStyle: const TextStyle(color: BsTokens.mutedLight),
+              hintStyle: TextStyle(color: bsMuted(context)),
               errorText: widget.errorText,
               filled: true,
-              fillColor: const Color(0xFFF2F3F5),
+              fillColor: bsFill(context, const Color(0xFFF2F3F5)),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
                 borderSide: BorderSide.none,
@@ -1079,13 +1080,13 @@ class _NumberRowState extends State<_NumberRow> {
                     ),
                   ),
                 if (widget.underConstruction)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(top: 2),
                     child: CfgText(
                       'store_settings_screen.number_wip',
                       'בבנייה — עדיין לא משפיע',
                       style: TextStyle(
-                        color: BsTokens.mutedLight,
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),
@@ -1149,11 +1150,11 @@ class _PlaceholderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
-      trailing: const CfgText(
+      title: Text(label, style: TextStyle(color: bsInk(context))),
+      trailing: CfgText(
         'store_settings_screen.placeholder_wip',
         'בבנייה',
-        style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+        style: TextStyle(color: bsMuted(context), fontSize: 12),
       ),
       onTap: () => showToast(context, '$label — בבנייה'),
     );
@@ -1175,7 +1176,7 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(label, style: const TextStyle(color: BsTokens.inkLight)),
+      title: Text(label, style: TextStyle(color: bsInk(context))),
       trailing: TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(

@@ -1281,7 +1281,7 @@ class _PenaltyInputState extends State<_PenaltyInput> {
           textDirection: TextDirection.ltr,
           decoration: InputDecoration(
             filled: true,
-            fillColor: const Color(0xFFF6F7F9),
+            fillColor: bsFill(context, const Color(0xFFF6F7F9)),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: BsTokens.space3,
               vertical: 12,

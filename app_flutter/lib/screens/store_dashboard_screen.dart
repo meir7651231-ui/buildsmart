@@ -2872,7 +2872,7 @@ class _DeliveredCard extends StatelessWidget {
                                       width: 56,
                                       height: 56,
                                       alignment: Alignment.center,
-                                      color: const Color(0xFFF2F3F5),
+                                      color: bsFill(context, const Color(0xFFF2F3F5)),
                                       child: Text(
                                         '📷',
                                         style: TextStyle(
