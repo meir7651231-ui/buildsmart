@@ -103,15 +103,15 @@ class _TradeDefineStepState extends ConsumerState<TradeDefineStepScreen> {
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         labelStyle:
-            const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
-        hintStyle: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+            TextStyle(color: bsMuted(context), fontSize: 13.5),
+        hintStyle: TextStyle(color: bsMuted(context), fontSize: 13),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -135,14 +135,14 @@ class _TradeDefineStepState extends ConsumerState<TradeDefineStepScreen> {
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
-            title: const CfgText(
+            iconTheme: IconThemeData(color: bsInk(context)),
+            title: CfgText(
               'trade_define_step.title',
               '🏗️ הגדרת ענף',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -161,14 +161,14 @@ class _TradeDefineStepState extends ConsumerState<TradeDefineStepScreen> {
                 onChanged: (_) => setState(() {}),
                 textInputAction: TextInputAction.next,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('שם הענף', hint: 'למשל: חשמל'),
               ),
               const SizedBox(height: BsTokens.space4),
               TextField(
                 controller: _emoji,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('אימוג׳י', hint: _kDefaultTradeEmoji),
               ),
               const SizedBox(height: BsTokens.space4),
@@ -176,7 +176,7 @@ class _TradeDefineStepState extends ConsumerState<TradeDefineStepScreen> {
                 value: _personaId,
                 dropdownColor: Theme.of(context).colorScheme.surface,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('פרסונה'),
                 items: [
                   for (final p in kPersonas)
@@ -189,11 +189,11 @@ class _TradeDefineStepState extends ConsumerState<TradeDefineStepScreen> {
                     setState(() => _personaId = v ?? _personaId),
               ),
               const SizedBox(height: BsTokens.space4),
-              const CfgText(
+              CfgText(
                 'trade_define_step.color',
                 'צבע',
                 style: TextStyle(
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -256,8 +256,8 @@ class _ColorSwatch extends StatelessWidget {
             color: Color(color),
             shape: BoxShape.circle,
             border: selected
-                ? Border.all(color: BsTokens.inkLight, width: 3)
-                : Border.all(color: const Color(0xFFEDEDED)),
+                ? Border.all(color: bsInk(context), width: 3)
+                : Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
           ),
           child: selected
               ? const Icon(Icons.check, size: 16, color: Colors.white)
@@ -287,7 +287,7 @@ class _SaveDraftButton extends StatelessWidget {
         enabled: enabled,
         label: 'שמור טיוטה',
         child: Material(
-          color: enabled ? BsTokens.brand : const Color(0xFFE2E2E2),
+          color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE2E2E2)),
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
           child: InkWell(
             borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -299,7 +299,7 @@ class _SaveDraftButton extends StatelessWidget {
                 'שמור טיוטה',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                  color: enabled ? bsOnAccent(context) : bsMuted(context),
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                 ),

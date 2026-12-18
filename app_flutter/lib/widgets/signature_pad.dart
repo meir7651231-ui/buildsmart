@@ -34,7 +34,7 @@ const Size kSignatureCanvasSize = Size(600, 280);
 
 /// The pen color baked into the PNG (dark ink on a white card) — a plain RGB so
 /// the rendered signature is legible on any background the previews use.
-const Color _kInkColor = BsTokens.inkLight;
+const Color _kInkColor = Color(0xFF1A1A1A); // = BsTokens.inkLight (fixed, NOT bsInk) — stroke ink on the fixed-white paper (PNG), never themed
 const double _kStrokeWidth = 3;
 
 /// Rasterizes [strokes] (each a polyline of [Offset]s, in [size]'s coordinate
@@ -181,20 +181,20 @@ class _SignaturePadSheetState extends State<SignaturePadSheet> {
             ),
           ),
           const SizedBox(height: BsTokens.space3),
-          const CfgText(
+          CfgText(
             'signature_pad.pod_title',
             '✍️ חתימת הלקוח',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 2),
-          const CfgText(
+          CfgText(
             'signature_pad.pod_hint',
             'חתמו באצבע או בעכבר במסגרת',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+            style: TextStyle(color: bsMuted(context), fontSize: 13),
           ),
           const SizedBox(height: BsTokens.space3),
           // The draw surface — fixed aspect (matches the stored canvas ratio)
@@ -205,7 +205,7 @@ class _SignaturePadSheetState extends State<SignaturePadSheet> {
               decoration: BoxDecoration(
                 color: const Color(0xFFFFFFFF),
                 borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-                border: Border.all(color: const Color(0xFFD8D8D8)),
+                border: Border.all(color: bsHairline(context, const Color(0xFFD8D8D8))),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(BsTokens.radiusCard),
@@ -225,16 +225,16 @@ class _SignaturePadSheetState extends State<SignaturePadSheet> {
                   onPressed: _saving ? null : _controller.clear,
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 13),
-                    side: const BorderSide(color: Color(0xFFE0E0E0)),
+                    side: BorderSide(color: bsHairline(context, const Color(0xFFE0E0E0))),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                     ),
                   ),
-                  child: const CfgText(
+                  child: CfgText(
                     'signature_pad.clear_btn',
                     'נקה',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
@@ -417,8 +417,8 @@ Future<String?> showSignatureSheet(
                   Expanded(
                     child: Text(
                       title,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                       ),
@@ -427,7 +427,7 @@ Future<String?> showSignatureSheet(
                   // Explicit X close (sheet rule) — IconButton is 48dp.
                   IconButton(
                     tooltip: 'סגור',
-                    icon: const Icon(Icons.close, color: BsTokens.mutedLight),
+                    icon: Icon(Icons.close, color: bsMuted(context)),
                     onPressed: () => Navigator.of(sheetCtx).pop(),
                   ),
                 ],
@@ -439,7 +439,7 @@ Future<String?> showSignatureSheet(
                 decoration: BoxDecoration(
                   color: const Color(0xFFFFFFFF),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E2E2)),
+                  border: Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
@@ -451,10 +451,10 @@ Future<String?> showSignatureSheet(
                 ),
               ),
               const SizedBox(height: BsTokens.space2),
-              const CfgText(
+              CfgText(
                 'signature_pad.form_hint',
                 'חתום/חתמי באצבע בתוך המסגרת.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                style: TextStyle(color: bsMuted(context), fontSize: 12),
               ),
               const SizedBox(height: BsTokens.space3),
               Row(
@@ -480,11 +480,11 @@ Future<String?> showSignatureSheet(
                           child: Container(
                             constraints: const BoxConstraints(minHeight: 48),
                             alignment: Alignment.center,
-                            child: const CfgText(
+                            child: CfgText(
                               'signature_pad.clear2',
                               '🧽 נקה',
                               style: TextStyle(
-                                color: BsTokens.inkLight,
+                                color: bsInk(context),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -517,11 +517,11 @@ Future<String?> showSignatureSheet(
                           child: Container(
                             constraints: const BoxConstraints(minHeight: 48),
                             alignment: Alignment.center,
-                            child: const CfgText(
+                            child: CfgText(
                               'signature_pad.cancel_btn',
                               'ביטול',
                               style: TextStyle(
-                                color: BsTokens.inkLight,
+                                color: bsInk(context),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w800,
                               ),

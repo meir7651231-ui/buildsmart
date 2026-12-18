@@ -45,6 +45,7 @@ import 'package:buildsmart/screens/catalog_screen.dart'
     show catalogProductMatchesQuery, searchRelevance;
 import 'package:buildsmart/screens/lipskey_product_sheet.dart' show showLipskeyProductSheet;
 import 'package:buildsmart/state/feature_flags.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/smart_input/keyboard/bs_key.dart' show BsKey;
 import 'package:buildsmart/widgets/smart_input/keyboard/bs_keyboard.dart';
@@ -1027,13 +1028,13 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
+          Text(
             // OWNER-REVIEW: singular 'נסה' (was plural 'נסו') for one voice, and
             // 'מוצר מתאים' not search-jargon 'תוצאות' (was 'לא נמצאו תוצאות').
             'לא נמצא מוצר מתאים — נסה שוב', // OWNER-REVIEW
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontSize: 18,
               fontWeight: FontWeight.w700,
             ),
@@ -1078,11 +1079,11 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: const Text(
+                  child: Text(
                     kConnectionsHeader, // OWNER-REVIEW
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1096,13 +1097,13 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
           ),
         ),
         if (keys.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(BsTokens.space3),
             child: Text(
               kNoConnections, // OWNER-REVIEW
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -1152,8 +1153,8 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
           // OWNER-REVIEW: 'name (אין בקטלוג)'.
           '${line.acc.name} ($kKitNotInCatalog)',
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -1199,8 +1200,8 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
               // OWNER-REVIEW: 'עוד אפשרויות (N)'.
               title: Text(
                 '$kKitMoreOptions (${line.alternatives.length})',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1262,8 +1263,8 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
                   child: Text(
                     recipe.name, // the work-name (OWNER-authored recipe title)
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1346,11 +1347,11 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
               BsTokens.space2, BsTokens.space1, BsTokens.space2, 0),
           child: Semantics(
             header: true,
-            child: const Text(
+            child: Text(
               kByMaterialLabel, // OWNER-REVIEW
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -1386,8 +1387,8 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
             // The picked material as a breadcrumb caption (e.g. 'נחושת').
             _material ?? '',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 15,
               fontWeight: FontWeight.w700,
             ),
@@ -1481,11 +1482,11 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
               Expanded(
                 child: Semantics(
                   header: true,
-                  child: const Text(
+                  child: Text(
                     kJobsHeader, // OWNER-REVIEW
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1570,7 +1571,8 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
-        color: BsTokens.surfaceMid,
+        color: bsPick(context, BsTokens.surfaceMid,
+            Theme.of(context).scaffoldBackgroundColor),
         child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1598,8 +1600,8 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
                           crumbLine,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1619,8 +1621,8 @@ class _WordFinderScreenState extends ConsumerState<WordFinderScreen> {
                   child: Text(
                     header,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                     ),

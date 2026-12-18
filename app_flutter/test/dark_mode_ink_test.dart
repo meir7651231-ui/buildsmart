@@ -118,6 +118,28 @@ import 'package:buildsmart/screens/contractor_material_requests_sheet.dart';
 import 'package:buildsmart/screens/manager_role_assign_sheet.dart';
 import 'package:buildsmart/screens/persona_pod_sheet.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
+import 'package:buildsmart/state/trades_store.dart';
+import 'dart:convert';
+import 'package:buildsmart/domain/trade_schema.dart';
+import 'package:buildsmart/data/lipskey_catalog.dart';
+import 'package:buildsmart/screens/trade_builder/product_authoring_screen.dart';
+import 'package:buildsmart/screens/trade_builder/connection_rule_studio.dart';
+import 'package:buildsmart/screens/trade_builder/attribute_schema_editor.dart';
+import 'package:buildsmart/screens/trade_builder/accessory_rule_editor.dart';
+import 'package:buildsmart/screens/trade_builder/category_tree_editor.dart';
+import 'package:buildsmart/screens/trade_builder/trade_define_step.dart';
+import 'package:buildsmart/screens/trade_builder/trade_builder_home.dart';
+import 'package:buildsmart/screens/studio_component_builder.dart';
+import 'package:buildsmart/screens/studio_rules_screen.dart';
+import 'package:buildsmart/screens/studio_screen.dart' as legacy_studio;
+import 'package:buildsmart/screens/spec_copilot_screen.dart';
+import 'package:buildsmart/screens/home_content_reorder.dart';
+import 'package:buildsmart/screens/describe_to_cart_screen.dart';
+import 'package:buildsmart/screens/intel/intel_tab.dart';
+import 'package:buildsmart/features/word_finder/word_finder_flag.dart';
+import 'package:buildsmart/features/word_finder/word_finder_screen.dart';
+import 'package:buildsmart/features/catalog_config/wheel_picker.dart';
+import 'package:buildsmart/widgets/signature_pad.dart';
 
 /// Every text color actually painted (RenderParagraph spans, recursively).
 Set<Color> _paintedTextColors(WidgetTester t) {
@@ -227,11 +249,26 @@ final _darkFailGreys = <Color>{
 /// handler) — WCAG 1.4.3 exempts its text from the contrast minimum.
 bool _inDisabledControl(Element e) {
   var disabled = false;
+  var hops = -1; // >= 0 ⇒ inside the window above an InkWell that has a tap
   e.visitAncestorElements((a) {
     final w = a.widget;
+    if (hops >= 0) {
+      // The custom-button pattern: Semantics(button, enabled: false) wrapping a
+      // Material + InkWell that keeps a tap (to explain why it is inactive).
+      // WCAG 1.4.3 exempts a declared-inactive control. Only the NEAREST
+      // Semantics above the InkWell counts — an unrelated outer wrapper never
+      // exempts anything.
+      if (w is Semantics) {
+        disabled = w.properties.button == true && w.properties.enabled == false;
+        return false;
+      }
+      return --hops > 0;
+    }
     if (w is InkWell) {
       disabled = w.onTap == null && w.onLongPress == null;
-      return false;
+      if (disabled) return false;
+      hops = 16; // Material builds ~10 internal layers between InkWell and its wrapper
+      return true;
     }
     if (w is ButtonStyleButton) {
       disabled = w.onPressed == null && w.onLongPress == null;
@@ -1112,6 +1149,56 @@ final _wave11 = <String,
   'pod_sheet': (_Opener((c, _) => showPodSheet(c, 'ORD-1')), BoardRole.courier, _openChanged(), null),
 };
 
+/// A seeded draft trade for the trade-builder editors (they key off tradeId).
+const _w12Trade = Trade(
+  id: 't.ceramics',
+  nameHe: 'קרמיקה',
+  emoji: '🧱',
+  color: 0xFF334455,
+  personaId: 'p.cer',
+);
+
+final _wave12 = <String,
+    (Widget, BoardRole?, Future<void> Function(WidgetTester)?, String?)>{
+  'trade_home': (const TradeBuilderHomeScreen(), BoardRole.manager, null, null),
+  'trade_define': (const TradeDefineStepScreen(), BoardRole.manager, null, null),
+  'trade_product': (const ProductAuthoringScreen(tradeId: 't.ceramics'), BoardRole.manager, null, null),
+  'trade_connection': (const ConnectionRuleStudioScreen(tradeId: 't.ceramics'), BoardRole.manager, null, null),
+  'trade_attribute': (const AttributeSchemaEditorScreen(tradeId: 't.ceramics'), BoardRole.manager, null, null),
+  'trade_accessory': (const AccessoryRuleEditorScreen(tradeId: 't.ceramics'), BoardRole.manager, null, null),
+  'trade_category': (const CategoryTreeEditorScreen(tradeId: 't.ceramics'), BoardRole.manager, null, null),
+  'studio': (const legacy_studio.StudioScreen(), BoardRole.manager, null, null),
+  'studio_components': (const Scaffold(body: StudioComponentBuilder()), BoardRole.manager, null, null),
+  'studio_rules': (const Scaffold(body: StudioRulesScreen()), BoardRole.manager, null, null),
+  'spec_copilot': (SpecCopilotScreen(product: kLipskeyCatalog.first), null, null, null),
+  'home_reorder': (const HomeContentReorder(showAppBar: true), null, null, null),
+  'describe_to_cart': (const DescribeToCartScreen(), null, null, null),
+  'intel': (const Scaffold(body: IntelTab()), BoardRole.manager, null, null),
+  'word_finder': (const WordFinderScreen(), null, null, null),
+  // Its only host is ConfigCard, a fixed-white card (config_card.dart _cCard)
+  // — so the wheel keeps fixed light-surface ink; mirror that host here.
+  'wheel_picker': (
+    Scaffold(
+      body: Container(
+        color: Colors.white,
+        alignment: Alignment.center,
+        child: WheelPicker(
+          labelHe: 'קוטר',
+          values: const ['16', '20', '25'],
+          selectedIndex: 1,
+          onSelected: (_) {},
+          kind: AttributeKind.dimension,
+        ),
+      ),
+    ),
+    null,
+    null,
+    'קוטר',
+  ),
+  'signature_pod': (_Opener((c, _) => openSignaturePad(c)), null, _openChanged(), null),
+  'signature_form': (_Opener((c, _) => showSignatureSheet(c, title: 'חתימת עובד')), null, _openChanged(), 'חתימת עובד'),
+};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
@@ -1464,6 +1551,47 @@ void main() {
     for (final dark in [true, false]) {
       testWidgets('w11 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
           (t) async {
+        await _pump(t, home,
+            dark: dark,
+            size: const Size(780, 1690),
+            overrides: [if (role != null) ..._as(role)]);
+        await _settle(t, 3);
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        expect(
+            _paintedTextColors(t).intersection({
+              BsTokens.inkLight, BsTokens.mutedLight,
+              BsTokens.inkDark, BsTokens.mutedDark,
+            }),
+            isNotEmpty,
+            reason: '$name rendered no ink text — the check would be vacuous');
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, role, act, must))
+      in _wave12.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w12 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        if (name == 'word_finder') {
+          SharedPreferences.setMockInitialValues({
+            'bs.feature-flags.v1': [kWordFinderFlag],
+          });
+        }
+        if (name.startsWith('trade_')) {
+          SharedPreferences.setMockInitialValues({
+            'bs.trades.v1':
+                jsonEncode(const TradesDoc(trades: [_w12Trade]).toJson()),
+          });
+        }
         await _pump(t, home,
             dark: dark,
             size: const Size(780, 1690),

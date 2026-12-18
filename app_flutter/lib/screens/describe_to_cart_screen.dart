@@ -24,6 +24,7 @@ import 'package:buildsmart/features/word_finder/recipe_kit.dart'
 import 'package:buildsmart/logic/prompt_sanitize.dart';
 import 'package:buildsmart/state/smart_cart.dart'
     show SmartCartLine, smartCartProvider;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -166,7 +167,7 @@ class _DescribeToCartState extends ConsumerState<DescribeToCartScreen> {
           elevation: 0,
           title: CfgText('describe_to_cart_screen.t01', '🗣️ תאר עבודה → סל',
               style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 18)),
         ),
@@ -175,10 +176,10 @@ class _DescribeToCartState extends ConsumerState<DescribeToCartScreen> {
           children: [
             if (!aiAvailable)
               CfgText('describe_to_cart_screen.t02', '💡 הפיצ\'ר דורש חיבור לשרת.',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13))
+                  style: TextStyle(color: bsMuted(context), fontSize: 13))
             else ...[
               CfgText('describe_to_cart_screen.t03', 'ספר במילים שלך מה אתה צריך:',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+                  style: TextStyle(color: bsMuted(context), fontSize: 13)),
               const SizedBox(height: 8),
               TextField(
                 controller: _controller,
@@ -212,11 +213,11 @@ class _DescribeToCartState extends ConsumerState<DescribeToCartScreen> {
               else if (_failed)
                 CfgText('describe_to_cart_screen.t05', 'משהו השתבש — נסה שוב.',
                     // dangerDark for WCAG AA (parity with shared AiFailedState)
-                    style: TextStyle(color: BsTokens.dangerDark, fontSize: 14))
+                    style: TextStyle(color: bsDangerText(context), fontSize: 14))
               else if (_recipe != null) ...[
                 Text('✓ ${_recipe!.name}',
-                    style: const TextStyle(
-                        color: BsTokens.inkLight,
+                    style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 16,
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: BsTokens.space2),
@@ -224,14 +225,14 @@ class _DescribeToCartState extends ConsumerState<DescribeToCartScreen> {
                   CfgText('describe_to_cart_screen.t06',
                       'זוהתה העבודה, אך לחלקיה עדיין אין מק"ט מקושר.',
                       style:
-                          TextStyle(color: BsTokens.mutedLight, fontSize: 13))
+                          TextStyle(color: bsMuted(context), fontSize: 13))
                 else ...[
                   for (final p in _products)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text('• ${p.nameHe}',
-                          style: const TextStyle(
-                              color: BsTokens.inkLight, fontSize: 14)),
+                          style: TextStyle(
+                              color: bsInk(context), fontSize: 14)),
                     ),
                   const SizedBox(height: BsTokens.space3),
                   SizedBox(
@@ -247,7 +248,7 @@ class _DescribeToCartState extends ConsumerState<DescribeToCartScreen> {
                 ],
               ] else if (_controller.text.trim().isNotEmpty)
                 CfgText('describe_to_cart_screen.t07', 'לא זוהתה עבודה מתאימה — נסה לתאר אחרת.',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 14)),
+                    style: TextStyle(color: bsMuted(context), fontSize: 14)),
             ],
           ],
         ),

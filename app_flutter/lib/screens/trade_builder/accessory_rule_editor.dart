@@ -96,7 +96,7 @@ class _AccessoryRuleEditorState
   Color _errorInk(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
           ? const Color(0xFFF87171) // ≈6:1 on bgDark/cardDark
-          : BsTokens.dangerDark;
+          : bsDangerText(context);
 
   /// Bumped on every successful add — keys the linked-product dropdown so
   /// its FormField state hard-resets with the cleared form.
@@ -212,14 +212,14 @@ class _AccessoryRuleEditorState
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         labelStyle:
-            const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+            TextStyle(color: bsMuted(context), fontSize: 13.5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -253,14 +253,14 @@ class _AccessoryRuleEditorState
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
-            title: const CfgText(
+            iconTheme: IconThemeData(color: bsInk(context)),
+            title: CfgText(
               'accessory_rule_editor.t01',
               '🧩 אביזרים',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -317,10 +317,10 @@ class _AccessoryRuleEditorState
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: BsTokens.brand,
-                title: const CfgText(
+                title: CfgText(
                   'accessory_rule_editor.t02',
                   'חובה?',
-                  style: TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                  style: TextStyle(color: bsInk(context), fontSize: 14),
                 ),
                 value: _mustHave,
                 onChanged: (v) => setState(() => _mustHave = v),
@@ -382,7 +382,7 @@ class _AccessoryRuleEditorState
                 value: catValue,
                 dropdownColor: Theme.of(context).colorScheme.surface,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('קטגוריה'),
                 items: [
                   for (final c in cats)
@@ -396,7 +396,7 @@ class _AccessoryRuleEditorState
                 value: linkValue,
                 dropdownColor: Theme.of(context).colorScheme.surface,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('מוצר מקושר'),
                 items: [
                   // 'ללא' first (the null pick), then ONLY the trade's own
@@ -444,9 +444,9 @@ class _EmptyAccessories extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Text('🧩', style: TextStyle(fontSize: 34)),
           SizedBox(height: BsTokens.space2),
@@ -455,7 +455,7 @@ class _EmptyAccessories extends StatelessWidget {
             'אין עדיין אביזרים',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -486,7 +486,7 @@ class _AccessoryTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(cfgRadius(context)),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,8 +515,8 @@ class _AccessoryTile extends StatelessWidget {
                         rule.nameHe,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
                         ),
@@ -527,8 +527,8 @@ class _AccessoryTile extends StatelessWidget {
                           rule.whyHe,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: BsTokens.mutedLight,
+                          style: TextStyle(
+                            color: bsMuted(context),
                             fontSize: 12.5,
                           ),
                         ),
@@ -546,10 +546,10 @@ class _AccessoryTile extends StatelessWidget {
                     // AND a long-press hint — independent of semantics-tree
                     // timing.
                     tooltip: 'מחק',
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline,
                       size: 20,
-                      color: BsTokens.mutedLight,
+                      color: bsMuted(context),
                     ),
                   ),
                 ),
@@ -616,14 +616,14 @@ class _PriceChip extends StatelessWidget {
     return Chip(
       label: Text(
         '₪$price',
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
       ),
       backgroundColor: Theme.of(context).colorScheme.surface,
-      side: const BorderSide(color: Color(0xFFEDEDED)),
+      side: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
     );
   }
 }
@@ -649,7 +649,7 @@ class _PillButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE2E2E2),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE2E2E2)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -660,7 +660,7 @@ class _PillButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),

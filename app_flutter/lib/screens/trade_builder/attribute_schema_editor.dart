@@ -189,14 +189,14 @@ class _AttributeSchemaEditorState
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         labelStyle:
-            const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+            TextStyle(color: bsMuted(context), fontSize: 13.5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -222,14 +222,14 @@ class _AttributeSchemaEditorState
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
+            iconTheme: IconThemeData(color: bsInk(context)),
             title: CfgText(
               'attribute_schema_editor.title',
               '🏷️ מאפיינים',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -251,8 +251,8 @@ class _AttributeSchemaEditorState
                     'attribute_schema_editor.empty',
                     'אין עדיין מאפיינים',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -276,7 +276,7 @@ class _AttributeSchemaEditorState
                 onChanged: (_) => setState(() {}),
                 textInputAction: TextInputAction.next,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('שם מאפיין'),
               ),
               const SizedBox(height: BsTokens.space4),
@@ -284,7 +284,7 @@ class _AttributeSchemaEditorState
                 value: _kind,
                 dropdownColor: Theme.of(context).colorScheme.surface,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('סוג'),
                 items: [
                   for (final k in AttributeKind.values)
@@ -300,8 +300,8 @@ class _AttributeSchemaEditorState
                       controller: _value,
                       onChanged: (_) => setState(() {}),
                       onSubmitted: (_) => _addValue(),
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 14,
                       ),
                       decoration: _dec('ערך'),
@@ -325,13 +325,13 @@ class _AttributeSchemaEditorState
                       Chip(
                         label: Text(
                           v,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 13,
                           ),
                         ),
                         backgroundColor: Theme.of(context).colorScheme.surface,
-                        side: const BorderSide(color: Color(0xFFEDEDED)),
+                        side: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
                         deleteButtonTooltipMessage: 'הסר',
                         onDeleted: () =>
                             setState(() => _pendingValues.remove(v)),
@@ -346,7 +346,7 @@ class _AttributeSchemaEditorState
                 title: CfgText(
                   'attribute_schema_editor.axis_q',
                   'ציר וריאנט?',
-                  style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                  style: TextStyle(color: bsInk(context), fontSize: 14),
                 ),
                 value: _isAxis,
                 onChanged: (v) => setState(() => _isAxis = v),
@@ -373,7 +373,7 @@ class _AttributeSchemaEditorState
                 controller: _probe,
                 onChanged: (_) => setState(() {}),
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('בדיקת פירוק שם'),
               ),
               if (matches.isNotEmpty) ...[
@@ -414,7 +414,7 @@ class _AttributeTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(cfgRadius(context)),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,8 +443,8 @@ class _AttributeTile extends StatelessWidget {
                         def.nameHe,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
                         ),
@@ -454,8 +454,8 @@ class _AttributeTile extends StatelessWidget {
                         _kindHe(def.kind),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12.5,
                         ),
                       ),
@@ -468,10 +468,10 @@ class _AttributeTile extends StatelessWidget {
                   button: true,
                   child: IconButton(
                     onPressed: onDelete,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline,
                       size: 20,
-                      color: BsTokens.mutedLight,
+                      color: bsMuted(context),
                     ),
                   ),
                 ),
@@ -513,12 +513,12 @@ class _ValueChip extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
@@ -602,7 +602,7 @@ class _PillButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE2E2E2),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE2E2E2)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -613,7 +613,7 @@ class _PillButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),

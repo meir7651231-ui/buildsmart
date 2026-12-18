@@ -60,7 +60,7 @@ import 'package:buildsmart/state/studio/config_store.dart'
         configStoreProvider;
 import 'package:buildsmart/state/studio/element_registry.dart'
     show EditAxis, ElementDescriptor, findDescriptor, kElementRegistry;
-import 'package:buildsmart/theme/app_theme.dart' show bsOnAccent;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -282,11 +282,11 @@ class _StudioComponentBuilderState
   Widget _header(int dirtyCount) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
             '🛠️ בונה ידני — ללא מודל',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -333,7 +333,7 @@ class _StudioComponentBuilderState
                 e.labelHe,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 14, color: BsTokens.inkLight),
+                style: TextStyle(fontSize: 14, color: bsInk(context)),
               ),
             ),
         ],
@@ -348,8 +348,8 @@ class _StudioComponentBuilderState
       child: Text(
         '${d.labelHe}\nמזהה: ${d.id} · סוג: ${d.kind.name} · מסך: ${d.screen}'
         '${d.kImmutable ? ' · 🔒 נעול' : ''}',
-        style: const TextStyle(
-          color: BsTokens.mutedLight,
+        style: TextStyle(
+          color: bsMuted(context),
           fontSize: 12,
           height: 1.5,
         ),
@@ -456,9 +456,9 @@ class _StudioComponentBuilderState
     return _panel(
       title: '3 · צבע (מתוך הערכים החוקיים לרכיב)',
       child: tokens.isEmpty
-          ? const Text(
+          ? Text(
               'אין ערכי צבע מוגדרים לרכיב זה (fail-closed).',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             )
           : Wrap(
               spacing: BsTokens.space2,
@@ -523,9 +523,9 @@ class _StudioComponentBuilderState
           ),
           if (_actionId == 'nav.screen') ...[
             const SizedBox(height: BsTokens.space3),
-            const Text(
+            Text(
               'בחר מסך-יעד (מסכי-פרמטר מאופרים — צריך פרמטרים):',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
             const SizedBox(height: BsTokens.space2),
             _navTargetPicker(),
@@ -564,11 +564,11 @@ class _StudioComponentBuilderState
                   dense: true,
                   title: Text(
                     s,
-                    style: const TextStyle(color: BsTokens.mutedLight),
+                    style: TextStyle(color: bsMuted(context)),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'צריך פרמטרים — לא זמין',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 11),
+                    style: TextStyle(color: bsMuted(context), fontSize: 11),
                   ),
                 ),
               const Divider(height: 1, color: BsTokens.divider),
@@ -580,7 +580,7 @@ class _StudioComponentBuilderState
                   selected: _navTarget == s,
                   title: Text(
                     s,
-                    style: const TextStyle(color: BsTokens.inkLight),
+                    style: TextStyle(color: bsInk(context)),
                   ),
                   onTap: () => _touch(() => _navTarget = s),
                 ),
@@ -630,7 +630,7 @@ class _StudioComponentBuilderState
             const SizedBox(height: BsTokens.space2),
             Text(
               verdictHe,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ],
@@ -651,19 +651,19 @@ class _StudioComponentBuilderState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             '👁️ תצוגה מקדימה (לפני החלה)',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
           ),
           const SizedBox(height: BsTokens.space2),
           if (preview.isEmpty)
-            const Text(
+            Text(
               'בחר עריכה כדי לראות תצוגה מקדימה.',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             )
           else
             for (final row in preview)
@@ -671,8 +671,8 @@ class _StudioComponentBuilderState
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text(
                   '• ${row.he}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13,
                   ),
                 ),
@@ -685,8 +685,8 @@ class _StudioComponentBuilderState
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text(
                   '⛔ ${b.reasonHe}',
-                  style: const TextStyle(
-                    color: BsTokens.dangerDark,
+                  style: TextStyle(
+                    color: bsDangerText(context),
                     fontSize: 12,
                   ),
                 ),
@@ -723,13 +723,13 @@ class _StudioComponentBuilderState
           key: const Key('studio-undo'),
           tooltip: 'בטל (undo של Pillar 1)',
           onPressed: notifier.canUndo ? _undo : null,
-          icon: const Icon(Icons.undo, color: BsTokens.inkLight),
+          icon: Icon(Icons.undo, color: bsInk(context)),
         ),
         IconButton(
           key: const Key('studio-redo'),
           tooltip: 'בצע-שוב (redo של Pillar 1)',
           onPressed: notifier.canRedo ? _redo : null,
-          icon: const Icon(Icons.redo, color: BsTokens.inkLight),
+          icon: Icon(Icons.redo, color: bsInk(context)),
         ),
       ],
     );
@@ -746,8 +746,8 @@ class _StudioComponentBuilderState
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Text(
                 '↩︎ $line',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12,
                 ),
               ),
@@ -773,8 +773,8 @@ class _StudioComponentBuilderState
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.mutedLight,
+            style: TextStyle(
+              color: bsMuted(context),
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),

@@ -226,14 +226,14 @@ class _ConnectionRuleStudioState
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         labelStyle:
-            const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+            TextStyle(color: bsMuted(context), fontSize: 13.5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -266,14 +266,14 @@ class _ConnectionRuleStudioState
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
-            title: const CfgText(
+            iconTheme: IconThemeData(color: bsInk(context)),
+            title: CfgText(
               'connection_rule_studio.screen_title',
               '🔌 כללי חיבור',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -315,8 +315,8 @@ class _ConnectionRuleStudioState
                       controller: _name,
                       onChanged: (_) => setState(() {}),
                       onSubmitted: (_) => _addType(),
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 14,
                       ),
                       decoration: _dec('שם מחבר'),
@@ -345,7 +345,7 @@ class _ConnectionRuleStudioState
                 value: benchA,
                 dropdownColor: Theme.of(context).colorScheme.surface,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('מחבר א'),
                 items: [
                   for (final t in types)
@@ -358,7 +358,7 @@ class _ConnectionRuleStudioState
                 value: benchB,
                 dropdownColor: Theme.of(context).colorScheme.surface,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('מחבר ב'),
                 items: [
                   for (final t in types)
@@ -382,8 +382,8 @@ class _ConnectionRuleStudioState
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: result.mates
-                        ? BsTokens.successDark
-                        : BsTokens.dangerDark,
+                        ? bsPick(context, BsTokens.successDark, const Color(0xFF4ADE80))
+                        : bsDangerText(context),
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
@@ -408,8 +408,8 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: const TextStyle(
-        color: BsTokens.inkLight,
+      style: TextStyle(
+        color: bsInk(context),
         fontWeight: FontWeight.w800,
         fontSize: 15,
       ),
@@ -433,9 +433,9 @@ class _EmptyConnectors extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Text(_kConnectorEmoji, style: TextStyle(fontSize: 34)),
           SizedBox(height: BsTokens.space2),
@@ -444,7 +444,7 @@ class _EmptyConnectors extends StatelessWidget {
             'אין עדיין מחברים',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -472,7 +472,7 @@ class _ConnectorTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(cfgRadius(context)),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -495,8 +495,8 @@ class _ConnectorTile extends StatelessWidget {
                 type.nameHe,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
                 ),
@@ -511,10 +511,10 @@ class _ConnectorTile extends StatelessWidget {
                 // A real tooltip: a semantics label for screen-readers AND
                 // a long-press hint — independent of semantics-tree timing.
                 tooltip: 'מחק',
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
                   size: 20,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
               ),
             ),
@@ -556,7 +556,7 @@ class _Matrix extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -614,14 +614,14 @@ class _MatrixCell extends StatelessWidget {
             margin: const EdgeInsets.all(2),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              border: Border.all(color: const Color(0xFFEDEDED)),
+              border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               ruled ? '✓' : '·',
               style: TextStyle(
                 color:
-                    ruled ? BsTokens.successDark : BsTokens.mutedLight,
+                    ruled ? BsTokens.successDark : bsMuted(context),
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
               ),
@@ -659,11 +659,11 @@ class _MethodLabelDialogState extends State<_MethodLabelDialog> {
       textDirection: TextDirection.rtl,
       child: AlertDialog(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        title: const CfgText(
+        title: CfgText(
           'connection_rule_studio.new_rule',
           'כלל חדש',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 16,
           ),
@@ -672,16 +672,16 @@ class _MethodLabelDialogState extends State<_MethodLabelDialog> {
           controller: _ctl,
           autofocus: true,
           onSubmitted: (v) => Navigator.pop(context, v),
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+          style: TextStyle(color: bsInk(context), fontSize: 14),
           decoration: InputDecoration(
             labelText: 'תווית שיטה',
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             labelStyle:
-                const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+                TextStyle(color: bsMuted(context), fontSize: 13.5),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+              borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -724,18 +724,18 @@ class _RuleInspectDialog extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: AlertDialog(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        title: const CfgText(
+        title: CfgText(
           'connection_rule_studio.rule_title',
           'כלל חיבור',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 16,
           ),
         ),
         content: Text(
           rule.methodLabelHe,
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+          style: TextStyle(color: bsInk(context), fontSize: 14),
         ),
         actions: [
           // composite hide: whole delete button gone when the org hides this element
@@ -743,11 +743,11 @@ class _RuleInspectDialog extends StatelessWidget {
             'connection_rule_studio.delete_rule',
             child: TextButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const CfgText(
+              child: CfgText(
                 'connection_rule_studio.delete_rule',
                 'מחק כלל',
                 style: TextStyle(
-                  color: BsTokens.dangerDark,
+                  color: bsDangerText(context),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -793,7 +793,7 @@ class _PillButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE2E2E2),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE2E2E2)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -804,7 +804,7 @@ class _PillButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),

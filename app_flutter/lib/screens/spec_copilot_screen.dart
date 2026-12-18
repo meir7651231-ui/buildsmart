@@ -20,6 +20,7 @@ import 'package:buildsmart/data/lipskey_verified_connections.dart'
     show VerifiedSpec, kVerifiedSpecs;
 import 'package:buildsmart/data/repositories/claude_functions.dart'
     show claudeGatewayProvider;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -136,10 +137,10 @@ class _SpecCopilotState extends ConsumerState<SpecCopilotScreen> {
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,
-          title: const CfgText(
+          title: CfgText(
               'spec_copilot_screen.t01', '🌡️ מתאים לתנאים שלי?',
               style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 18)),
         ),
@@ -147,13 +148,13 @@ class _SpecCopilotState extends ConsumerState<SpecCopilotScreen> {
           padding: const EdgeInsets.all(BsTokens.space4),
           children: [
             Text(widget.product.nameHe,
-                style: const TextStyle(
-                    color: BsTokens.inkLight,
+                style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 16,
                     fontWeight: FontWeight.w800)),
             const SizedBox(height: BsTokens.space3),
-            const CfgText('spec_copilot_screen.t02', 'טמפרטורת הקו:',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+            CfgText('spec_copilot_screen.t02', 'טמפרטורת הקו:',
+                style: TextStyle(color: bsMuted(context), fontSize: 13)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -174,9 +175,9 @@ class _SpecCopilotState extends ConsumerState<SpecCopilotScreen> {
             const SizedBox(height: BsTokens.space4),
             // ── the deterministic verdict (always shown, offline-safe) ──
             if (v.ok == null)
-              const CfgText(
+              CfgText(
                   'spec_copilot_screen.t03', 'אין מפרט מאומת למוצר זה — לא ניתן לקבוע.',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 14))
+                  style: TextStyle(color: bsMuted(context), fontSize: 14))
             else
               Container(
                 padding: const EdgeInsets.all(BsTokens.space3),
@@ -199,7 +200,9 @@ class _SpecCopilotState extends ConsumerState<SpecCopilotScreen> {
                   style: TextStyle(
                       // a11y (swarm): *Dark token for TEXT — success/danger fail
                       // WCAG AA on the light tint; the tint background stays.
-                      color: v.ok! ? BsTokens.successDark : BsTokens.dangerDark,
+                      color: v.ok!
+                          ? bsPick(context, BsTokens.successDark, const Color(0xFF4ADE80))
+                          : bsDangerText(context),
                       fontSize: 15,
                       fontWeight: FontWeight.w800),
                 ),
@@ -208,11 +211,11 @@ class _SpecCopilotState extends ConsumerState<SpecCopilotScreen> {
             // ── the AI explanation (only when the gateway is live) ──
             if (v.ok != null) ...[
               if (!aiAvailable)
-                const CfgText(
+                CfgText(
                     'spec_copilot_screen.t04', '💡 הסבר-AI דורש חיבור לשרת.',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5))
+                    style: TextStyle(color: bsMuted(context), fontSize: 12.5))
               else if (_loading)
-                const Row(children: [
+                Row(children: [
                   SizedBox(
                       width: 16,
                       height: 16,
@@ -220,7 +223,7 @@ class _SpecCopilotState extends ConsumerState<SpecCopilotScreen> {
                   SizedBox(width: 8),
                   CfgText('spec_copilot_screen.t05', 'מנסח הסבר…',
                       style:
-                          TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+                          TextStyle(color: bsMuted(context), fontSize: 13)),
                 ])
               else if (_explanation != null)
                 Container(
@@ -228,11 +231,11 @@ class _SpecCopilotState extends ConsumerState<SpecCopilotScreen> {
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-                    border: Border.all(color: const Color(0xFFEDEDED)),
+                    border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
                   ),
                   child: Text('🤖 $_explanation',
-                      style: const TextStyle(
-                          color: BsTokens.inkLight, fontSize: 14, height: 1.5)),
+                      style: TextStyle(
+                          color: bsInk(context), fontSize: 14, height: 1.5)),
                 )
               else
                 Align(

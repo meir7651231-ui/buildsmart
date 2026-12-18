@@ -49,7 +49,7 @@ import 'package:buildsmart/state/board_auth.dart'
     show BoardRole, boardAuthProvider;
 import 'package:buildsmart/state/studio/config_store.dart'
     show configStoreProvider;
-import 'package:buildsmart/theme/app_theme.dart' show bsOnAccent;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/ai_result_states.dart' show AiOffState;
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -98,7 +98,7 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,
-          title: const Column(
+          title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -108,7 +108,7 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
                 ),
@@ -118,7 +118,7 @@ class _StudioScreenState extends ConsumerState<StudioScreen> {
                 'ערוך את האפליקציה — עורך ניסיוני',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+                style: TextStyle(color: bsMuted(context), fontSize: 12),
               ),
             ],
           ),
@@ -196,7 +196,7 @@ class _StudioTabs extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: on ? bsOnAccent(context) : BsTokens.inkLight,
+                          color: on ? bsOnAccent(context) : bsInk(context),
                           fontSize: 13.5,
                           fontWeight: on ? FontWeight.w800 : FontWeight.w600,
                         ),
@@ -435,10 +435,10 @@ class _CoEditorPaneState extends ConsumerState<_CoEditorPane> {
     return ListView(
       padding: const EdgeInsets.all(BsTokens.space4),
       children: [
-        const CfgText(
+        CfgText(
           'studio_screen_old.t03',
           '🤖 תאר בעברית מה לשנות. אכין תצוגה מקדימה — שום דבר לא ישתנה עד שתאשר.',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 13, height: 1.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 13, height: 1.5),
         ),
         const SizedBox(height: BsTokens.space3),
         TextField(
@@ -525,7 +525,7 @@ class _CoEditorPaneState extends ConsumerState<_CoEditorPane> {
       child: Text(
         _message!,
         style: TextStyle(
-          color: _messageIsError ? BsTokens.dangerDark : BsTokens.mutedLight,
+          color: _messageIsError ? bsDangerText(context) : bsMuted(context),
           fontSize: 13,
           height: 1.5,
         ),
@@ -546,11 +546,11 @@ class _CoEditorPaneState extends ConsumerState<_CoEditorPane> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CfgText(
+          CfgText(
             'studio_screen_old.t06',
             '👁️ תצוגה מקדימה (לפני החלה)',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
@@ -562,8 +562,8 @@ class _CoEditorPaneState extends ConsumerState<_CoEditorPane> {
             Text(
               'מתוך: ${scopeHe(scope)}',
               key: const Key('studio-nl-scope'),
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
               ),
@@ -575,7 +575,7 @@ class _CoEditorPaneState extends ConsumerState<_CoEditorPane> {
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Text(
                 '• ${row.he}',
-                style: const TextStyle(color: BsTokens.inkLight, fontSize: 13),
+                style: TextStyle(color: bsInk(context), fontSize: 13),
               ),
             ),
           // §4/§6 — every BLOCK carries a Hebrew reason, SHOWN (never silent).
@@ -586,8 +586,8 @@ class _CoEditorPaneState extends ConsumerState<_CoEditorPane> {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Text(
                   '⛔ ${b.reasonHe}',
-                  style: const TextStyle(
-                    color: BsTokens.dangerDark,
+                  style: TextStyle(
+                    color: bsDangerText(context),
                     fontSize: 12,
                   ),
                 ),

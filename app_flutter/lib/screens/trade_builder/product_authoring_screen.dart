@@ -272,14 +272,14 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         labelStyle:
-            const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+            TextStyle(color: bsMuted(context), fontSize: 13.5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -313,14 +313,14 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
-            title: const CfgText(
+            iconTheme: IconThemeData(color: bsInk(context)),
+            title: CfgText(
               'product_authoring_screen.t01',
               '📦 מוצרים',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -385,7 +385,7 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                 onChanged: (_) => setState(() {}),
                 textInputAction: TextInputAction.next,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('שם מוצר'),
               ),
               const SizedBox(height: BsTokens.space4),
@@ -394,7 +394,7 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                 onChanged: (_) => setState(() => _skuTaken = false),
                 textInputAction: TextInputAction.next,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('מק"ט'),
               ),
               const SizedBox(height: BsTokens.space4),
@@ -403,14 +403,14 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                 // pointer replaces the category-dependent form-fields (the
                 // picker + the schema inputs) and the add button below
                 // stays a no-op.
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(bottom: BsTokens.space2),
                   child: CfgText(
                     'product_authoring_screen.t02',
                     'צור קטגוריה קודם',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.mutedLight,
+                      color: bsMuted(context),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -421,7 +421,7 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                   value: catValue,
                   dropdownColor: Theme.of(context).colorScheme.surface,
                   style:
-                      const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                      TextStyle(color: bsInk(context), fontSize: 14),
                   decoration: _dec('קטגוריה'),
                   items: [
                     for (final c in cats)
@@ -439,8 +439,8 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                       key: ValueKey('attr-${d.id}-$_epoch'),
                       value: _attrChoice[d.id],
                       dropdownColor: Theme.of(context).colorScheme.surface,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 14,
                       ),
                       decoration: _dec(d.nameHe),
@@ -471,8 +471,8 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                       inputFormatters: d.kind == AttributeKind.number
                           ? [FilteringTextInputFormatter.digitsOnly]
                           : null,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 14,
                       ),
                       decoration: _dec(d.nameHe),
@@ -481,13 +481,13 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
               ],
               if (_skuTaken) ...[
                 const SizedBox(height: BsTokens.space2),
-                const Align(
+                Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: CfgText(
                     'product_authoring_screen.t03',
                     'מק"ט כבר קיים',
                     style: TextStyle(
-                      color: BsTokens.dangerDark,
+                      color: bsDangerText(context),
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
@@ -534,8 +534,8 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                     _importedCount = null;
                   }),
                   maxLines: 6,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13,
                   ),
                   decoration: _dec('הדבק CSV'),
@@ -551,8 +551,8 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                   Text(
                     'תקינים: ${report.valid.length} · '
                     'שגיאות: ${report.errors.length}',
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -564,8 +564,8 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                     const SizedBox(height: BsTokens.space2),
                     Text(
                       'שורה ${e.rowIndex}: ${e.messageHe}',
-                      style: const TextStyle(
-                        color: BsTokens.dangerDark,
+                      style: TextStyle(
+                        color: bsDangerText(context),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -582,8 +582,8 @@ class _ProductAuthoringState extends ConsumerState<ProductAuthoringScreen> {
                   const SizedBox(height: BsTokens.space4),
                   Text(
                     'יובאו $_importedCount מוצרים',
-                    style: const TextStyle(
-                      color: BsTokens.successDark,
+                    style: TextStyle(
+                      color: bsPick(context, BsTokens.successDark, const Color(0xFF4ADE80)),
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -609,8 +609,8 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: const TextStyle(
-        color: BsTokens.inkLight,
+      style: TextStyle(
+        color: bsInk(context),
         fontWeight: FontWeight.w800,
         fontSize: 15,
       ),
@@ -634,9 +634,9 @@ class _EmptyProducts extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Text(_kProductEmoji, style: TextStyle(fontSize: 34)),
           SizedBox(height: BsTokens.space2),
@@ -645,7 +645,7 @@ class _EmptyProducts extends StatelessWidget {
             'אין עדיין מוצרים',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -679,7 +679,7 @@ class _ProductTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(cfgRadius(context)),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -705,8 +705,8 @@ class _ProductTile extends StatelessWidget {
                     product.nameHe,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
                     ),
@@ -716,8 +716,8 @@ class _ProductTile extends StatelessWidget {
                     product.id,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -727,8 +727,8 @@ class _ProductTile extends StatelessWidget {
                       categoryTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12.5,
                       ),
                     ),
@@ -745,10 +745,10 @@ class _ProductTile extends StatelessWidget {
                 // A real tooltip: a semantics label for screen-readers AND
                 // a long-press hint — independent of semantics-tree timing.
                 tooltip: 'מחק',
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
                   size: 20,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
               ),
             ),
@@ -780,7 +780,7 @@ class _PillButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE2E2E2),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE2E2E2)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -791,7 +791,7 @@ class _PillButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),
