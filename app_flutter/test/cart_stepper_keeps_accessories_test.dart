@@ -100,4 +100,46 @@ void main() {
     expect(mine.accessories, isEmpty);
     expect(cart.qtyForKey('lip:123'), 4);
   });
+
+  // The grid/list steppers build their line with `brandPrice: 0`, while the
+  // internal card adds the same 'lip:<sku>' key with a real unit price.
+  group('stepper keeps the unit price already on the cart line', () {
+    test('"+" with an unpriced stepper line does not zero a priced line', () {
+      cart.add(_line(2, price: 18)); // internal card: 2 × ₪18
+      expect(lines().single.total, 36);
+
+      cart.setQtyForKey(_line(3, price: 0)); // grid card "+"
+
+      final l = lines().single;
+      expect(l.productQty, 3);
+      expect(l.brandPrice, 18, reason: 'the unit price must survive "+"');
+      expect(l.total, 54, reason: 'the cart must not drop from ₪36 to ₪0');
+    });
+
+    test('"−" keeps the price as well', () {
+      cart.add(_line(3, price: 18));
+      cart.setQtyForKey(_line(2, price: 0));
+      expect(lines().single.total, 36);
+    });
+
+    test('an incoming real price still wins over the stored one', () {
+      cart.add(_line(1, price: 18));
+      cart.setQtyForKey(_line(2, price: 25));
+      expect(lines().single.brandPrice, 25);
+    });
+
+    test('an unpriced product stays unpriced', () {
+      cart.setQtyForKey(_line(1, price: 0));
+      cart.setQtyForKey(_line(2, price: 0));
+      expect(lines().single.brandPrice, 0);
+      expect(lines().single.total, 0);
+    });
+
+    test('the price is not borrowed from another product', () {
+      cart.add(_line(1, key: 'lip:999', price: 40));
+      cart.setQtyForKey(_line(1, price: 0));
+      expect(lines().firstWhere((l) => l.productKey == 'lip:123').brandPrice,
+          0);
+    });
+  });
 }

@@ -245,6 +245,20 @@ class SmartCartNotifier extends StateNotifier<List<SmartCartLine>>
         }
       }
     }
+    // The steppers also build [line] with `brandPrice: 0` ("price unknown
+    // here"), while the internal card / AI hub / plan scan put the SAME key in
+    // the cart with a real unit price. Carry that price over too — otherwise
+    // one "+" on the grid re-priced a ₪18 ×2 line to ₪0 ×3 and the order total
+    // silently dropped. An incoming real price (> 0) still wins.
+    var brandPrice = line.brandPrice;
+    if (brandPrice <= 0) {
+      for (final l in existing) {
+        if (l.brandPrice > 0) {
+          brandPrice = l.brandPrice;
+          break;
+        }
+      }
+    }
     state = [
       ...others,
       SmartCartLine(
@@ -252,7 +266,7 @@ class SmartCartNotifier extends StateNotifier<List<SmartCartLine>>
         productName: line.productName,
         productEmoji: line.productEmoji,
         brandName: line.brandName,
-        brandPrice: line.brandPrice,
+        brandPrice: brandPrice,
         productQty: line.productQty,
         accessories: merged.values.toList(),
         selection: selection,
