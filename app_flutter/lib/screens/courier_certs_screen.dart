@@ -54,15 +54,15 @@ class CourierCertsScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'courier.certs.title',
           '🪪 תעודות נהג',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         actions: const [HelpToggleButton()],
       ),
       body: ListView(
@@ -210,12 +210,12 @@ class CourierCertsScreen extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: CfgText(
                                 'courier.certs.sheet_title',
                                 '🪪 הוספת תעודה',
                                 style: TextStyle(
-                                  color: BsTokens.inkLight,
+                                  color: bsInk(context),
                                   fontWeight: FontWeight.w800,
                                   fontSize: 16,
                                 ),
@@ -224,9 +224,9 @@ class CourierCertsScreen extends ConsumerWidget {
                             // Explicit X close (sheet rule).
                             IconButton(
                               tooltip: 'סגור',
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.close,
-                                color: BsTokens.mutedLight,
+                                color: bsMuted(context),
                               ),
                               onPressed: () => Navigator.of(sheetCtx).pop(),
                             ),
@@ -236,11 +236,11 @@ class CourierCertsScreen extends ConsumerWidget {
                         // Quick-add presets (#86.4) — pre-fill the NAME field
                         // ONLY; issuer and expiry stay user input (אין המצאות:
                         // no invented issuer, no invented dates).
-                        const CfgText(
+                        CfgText(
                           'courier_certs_screen.quick_fill_hint',
                           'מילוי מהיר — ממלא את שם התעודה בלבד:',
                           style: TextStyle(
-                            color: BsTokens.mutedLight,
+                            color: bsMuted(context),
                             fontSize: 11.5,
                           ),
                         ),
@@ -317,9 +317,9 @@ class CourierCertsScreen extends ConsumerWidget {
                                         color:
                                             expiry == null
                                                 ? (errExpiry == null
-                                                    ? BsTokens.mutedLight
+                                                    ? bsMuted(context)
                                                     : BsTokens.danger)
-                                                : BsTokens.inkLight,
+                                                : bsInk(context),
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -350,16 +350,16 @@ class CourierCertsScreen extends ConsumerWidget {
                                   BsTokens.radiusPill,
                                 ),
                                 border: Border.all(
-                                  color: const Color(0xFFE2E2E2),
+                                  color: bsFill(context, const Color(0xFFE2E2E2)),
                                 ),
                               ),
                               child:
                                   photo == null
-                                      ? const CfgText(
+                                      ? CfgText(
                                         'courier_certs_screen.attach_photo',
                                         '📷 צרף צילום תעודה (לא חובה)',
                                         style: TextStyle(
-                                          color: BsTokens.inkLight,
+                                          color: bsInk(context),
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -367,11 +367,11 @@ class CourierCertsScreen extends ConsumerWidget {
                                       : Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          const CfgText(
+                                          CfgText(
                                             'courier_certs_screen.photo_attached',
                                             '📷 צילום צורף ✓',
                                             style: TextStyle(
-                                              color: BsTokens.inkLight,
+                                              color: bsInk(context),
                                               fontSize: 13.5,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -396,13 +396,13 @@ class CourierCertsScreen extends ConsumerWidget {
                                                     () => setSheetState(
                                                       () => photo = null,
                                                     ),
-                                                child: const SizedBox(
+                                                child: SizedBox(
                                                   width: 48,
                                                   height: 48,
                                                   child: Icon(
                                                     Icons.close,
                                                     size: 18,
-                                                    color: BsTokens.mutedLight,
+                                                    color: bsMuted(context),
                                                   ),
                                                 ),
                                               ),
@@ -421,7 +421,7 @@ class CourierCertsScreen extends ConsumerWidget {
                           'courier.certs.save_button',
                           child: Material(
                           color:
-                              saving ? const Color(0xFFE9EAEC) : BsTokens.brand,
+                              saving ? bsFill(context, const Color(0xFFE9EAEC)) : BsTokens.brand,
                           borderRadius: BorderRadius.circular(
                             BsTokens.radiusPill,
                           ),
@@ -440,7 +440,7 @@ class CourierCertsScreen extends ConsumerWidget {
                                   // bsOnAccent on the brand fill (F-28).
                                   color:
                                       saving
-                                          ? BsTokens.mutedLight
+                                          ? bsMuted(context)
                                           : bsOnAccent(ctx),
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w800,
@@ -499,13 +499,13 @@ class _PresetChip extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(BsTokens.radiusPill),
               border:
-                  selected ? null : Border.all(color: const Color(0xFFE2E2E2)),
+                  selected ? null : Border.all(color: bsFill(context, const Color(0xFFE2E2E2))),
             ),
             child: Text(
               label,
               style: TextStyle(
                 // bsOnAccent on the selected brand fill (F-28).
-                color: selected ? bsOnAccent(context) : BsTokens.inkLight,
+                color: selected ? bsOnAccent(context) : bsInk(context),
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
@@ -550,20 +550,20 @@ class _CertsCard extends StatelessWidget {
         children: [
           Text(
             '🪪 תעודות נהג (${certs.length})',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
           ),
           const SizedBox(height: BsTokens.space3),
           if (certs.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: BsTokens.space3),
               child: CfgText(
                 'courier.certs.empty',
                 'אין תעודות בארנק עדיין — הוסף את הראשונה.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
             )
           else
@@ -640,7 +640,7 @@ class _CertRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -653,8 +653,8 @@ class _CertRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           cert.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                           ),
@@ -723,8 +723,8 @@ class _CertRow extends StatelessWidget {
                   Text(
                     '${cert.issuer.isEmpty ? '' : '${cert.issuer} · '}'
                     'בתוקף עד ${_fmtDate(cert.expiry)}',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -752,9 +752,9 @@ class _CertRow extends StatelessWidget {
               body: 'מוחק את התעודה מהארנק לצמיתות (עם דיאלוג אישור).',
               child: IconButton(
                 tooltip: 'מחק תעודה',
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onPressed: onRemove,
               ),

@@ -152,8 +152,8 @@ class _FinHead extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 19,
                 ),
@@ -164,7 +164,7 @@ class _FinHead extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           sub,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
       ],
@@ -189,13 +189,13 @@ class _FinRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+              style: TextStyle(color: bsInk(context), fontSize: 14),
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              color: valueColor ?? BsTokens.inkLight,
+              color: valueColor ?? bsInk(context),
               fontWeight: FontWeight.w700,
               fontSize: 14,
             ),
@@ -215,15 +215,15 @@ class _FinRows extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F7F9),
+        color: bsFill(context, const Color(0xFFF6F7F9)),
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFE6E8EC)),
+        border: Border.all(color: bsFill(context, const Color(0xFFE6E8EC))),
       ),
       padding: const EdgeInsets.symmetric(horizontal: BsTokens.space4),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: Color(0xFFE6E8EC)),
+            if (i > 0) Divider(height: 1, color: bsHairline(context, const Color(0xFFE6E8EC))),
             children[i],
           ],
         ],
@@ -258,7 +258,7 @@ class _FinCallout extends StatelessWidget {
       margin: const EdgeInsets.only(top: BsTokens.space4),
       padding: const EdgeInsets.all(BsTokens.space4),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF5F4),
+        color: bsFill(context, const Color(0xFFEAF5F4)),
         borderRadius: BorderRadius.circular(cfgRadius(context)),
         border: Border.all(color: const Color(0xFFCDE7E4)),
       ),
@@ -273,7 +273,7 @@ class _FinCallout extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-              color: valueColor ?? BsTokens.inkLight,
+              color: valueColor ?? bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: big ? 26 : 18,
             ),
@@ -287,8 +287,8 @@ class _FinCallout extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               secondValue ?? '',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 26,
               ),
@@ -298,7 +298,7 @@ class _FinCallout extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               note!,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ],
@@ -409,7 +409,7 @@ class _FinTileButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFF6F7F9),
+      color: bsFill(context, const Color(0xFFF6F7F9)),
       borderRadius: BorderRadius.circular(cfgRadius(context)),
       child: InkWell(
         onTap: onTap,
@@ -418,7 +418,7 @@ class _FinTileButton extends StatelessWidget {
           padding: const EdgeInsets.all(BsTokens.space3),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(cfgRadius(context)),
-            border: Border.all(color: const Color(0xFFE6E8EC)),
+            border: Border.all(color: bsFill(context, const Color(0xFFE6E8EC))),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -428,8 +428,8 @@ class _FinTileButton extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 tile.t,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14.5,
                 ),
@@ -437,8 +437,8 @@ class _FinTileButton extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 tile.s,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 11.5,
                 ),
               ),
@@ -591,7 +591,9 @@ class _PayOpt extends StatelessWidget {
             ? 'תשלום מיידי'
             : 'התשלום מתבצע ${term.days} יום מקבלת החשבונית';
     return Material(
-      color: on ? const Color(0xFFEAF5F4) : const Color(0xFFF6F7F9),
+      color: on
+          ? bsFill(context, const Color(0xFFEAF5F4))
+          : bsFill(context, const Color(0xFFF6F7F9)),
       borderRadius: BorderRadius.circular(cfgRadius(context)),
       child: InkWell(
         onTap: onTap,
@@ -611,8 +613,8 @@ class _PayOpt extends StatelessWidget {
               Text(
                 // proto: name + (active ? ' ✓' : '')
                 on ? '${term.name} ✓' : term.name,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
                 ),
@@ -620,8 +622,8 @@ class _PayOpt extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 due,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12.5,
                 ),
               ),
@@ -701,9 +703,9 @@ class _SubRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: BsTokens.space3),
       padding: const EdgeInsets.all(BsTokens.space3),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F7F9),
+        color: bsFill(context, const Color(0xFFF6F7F9)),
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFE6E8EC)),
+        border: Border.all(color: bsFill(context, const Color(0xFFE6E8EC))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -713,8 +715,8 @@ class _SubRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   '${sub.ic} ${sub.name}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -723,7 +725,7 @@ class _SubRow extends StatelessWidget {
               Text(
                 '$pct%',
                 style: TextStyle(
-                  color: over ? _kDn : BsTokens.inkLight,
+                  color: over ? _kDn : bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
@@ -736,7 +738,7 @@ class _SubRow extends StatelessWidget {
             child: LinearProgressIndicator(
               value: (pct.clamp(0, 100)) / 100,
               minHeight: 8,
-              backgroundColor: const Color(0xFFE6E8EC),
+              backgroundColor: bsFill(context, const Color(0xFFE6E8EC)),
               valueColor: AlwaysStoppedAnimation<Color>(
                 over ? _kDn : BsTokens.brand,
               ),
@@ -745,7 +747,7 @@ class _SubRow extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'נוצל ${fMoney(sub.spent)} מתוך ${fMoney(sub.allocated)}',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
       ),
@@ -826,14 +828,14 @@ class _ApprovalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pending = item.status == 'ממתין';
     final rejected = item.status == 'נדחה';
-    final pillColor = rejected ? _kDn : (pending ? BsTokens.mutedLight : _kUp);
+    final pillColor = rejected ? _kDn : (pending ? bsMuted(context) : _kUp);
     return Container(
       margin: const EdgeInsets.only(bottom: BsTokens.space3),
       padding: const EdgeInsets.all(BsTokens.space3),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F7F9),
+        color: bsFill(context, const Color(0xFFF6F7F9)),
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFE6E8EC)),
+        border: Border.all(color: bsFill(context, const Color(0xFFE6E8EC))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -843,8 +845,8 @@ class _ApprovalCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.id,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -862,7 +864,8 @@ class _ApprovalCard extends StatelessWidget {
                 child: Text(
                   item.status,
                   style: TextStyle(
-                    color: pillColor,
+                    // pending: muted-on-muted-tint < 4.5 — use ink.
+                    color: pending ? bsInk(context) : pillColor,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
@@ -873,12 +876,12 @@ class _ApprovalCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             item.what,
-            style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+            style: TextStyle(color: bsInk(context), fontSize: 14),
           ),
           const SizedBox(height: 2),
           Text(
             '${fMoney(item.amount)} · מבקש: ${item.by}',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
           if (pending) ...[
             const SizedBox(height: BsTokens.space3),
@@ -944,7 +947,7 @@ class _CaEmpty extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         text,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+        style: TextStyle(color: bsMuted(context), fontSize: 14),
       ),
     );
   }
@@ -1041,10 +1044,14 @@ class _ThrRow extends StatelessWidget {
         vertical: BsTokens.space3,
       ),
       decoration: BoxDecoration(
-        color: hit ? const Color(0xFFFFF3E0) : const Color(0xFFF6F7F9),
+        color: hit
+            ? bsPick(context, const Color(0xFFFFF3E0), const Color(0x33FF9800))
+            : bsFill(context, const Color(0xFFF6F7F9)),
         borderRadius: BorderRadius.circular(cfgRadius(context)),
         border: Border.all(
-          color: hit ? const Color(0xFFFFCC80) : const Color(0xFFE6E8EC),
+          color: hit
+              ? const Color(0xFFFFCC80)
+              : bsHairline(context, const Color(0xFFE6E8EC)),
         ),
       ),
       child: Row(
@@ -1055,7 +1062,7 @@ class _ThrRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+              style: TextStyle(color: bsInk(context), fontSize: 13.5),
             ),
           ),
         ],
@@ -1269,10 +1276,10 @@ class _PenaltyInputState extends State<_PenaltyInput> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const CfgText(
+        CfgText(
           'finance_hub_sheets.late_days_q',
           'כמה ימי איחור?',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 12.5),
         ),
         const SizedBox(height: 6),
         TextField(
@@ -1288,11 +1295,11 @@ class _PenaltyInputState extends State<_PenaltyInput> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE6E8EC)),
+              borderSide: BorderSide(color: bsFill(context, const Color(0xFFE6E8EC))),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFE6E8EC)),
+              borderSide: BorderSide(color: bsFill(context, const Color(0xFFE6E8EC))),
             ),
           ),
           onSubmitted: (_) => _submit(),
@@ -1314,9 +1321,9 @@ class _PenaltyCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: BsTokens.space2),
       padding: const EdgeInsets.all(BsTokens.space3),
       decoration: BoxDecoration(
-        color: const Color(0xFFF6F7F9),
+        color: bsFill(context, const Color(0xFFF6F7F9)),
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFE6E8EC)),
+        border: Border.all(color: bsFill(context, const Color(0xFFE6E8EC))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1326,8 +1333,8 @@ class _PenaltyCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   p.id,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -1357,7 +1364,7 @@ class _PenaltyCard extends StatelessWidget {
           Text(
             // proto: days+' ימי איחור · '+finMoney(perDay)+' ליום · 📅 '+createdAt
             '${p.days} ימי איחור · ${fMoney(p.perDay)} ליום · 📅 ${p.createdAt}',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
       ),
@@ -1420,10 +1427,14 @@ class _FinReportView extends ConsumerWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFEDEEF0),
+        backgroundColor: bsPick(
+          context,
+          const Color(0xFFEDEEF0),
+          Theme.of(context).scaffoldBackgroundColor,
+        ),
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.surface,
-          foregroundColor: BsTokens.inkLight,
+          foregroundColor: bsInk(context),
           elevation: 0.5,
           title: const CfgText(
             'finance_hub_sheets.report_appbar',
@@ -1467,7 +1478,10 @@ class _FinReportView extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(BsTokens.space5),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
+                  // report = printed paper: its text is fixed #16191D, so
+                  // the page stays white in dark (was dark-on-dark).
+                  color: bsPick(context,
+                      Theme.of(context).colorScheme.surface, Colors.white),
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: const [
                     BoxShadow(
@@ -1801,11 +1815,11 @@ class _FxCalcState extends State<_FxCalc> {
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE6E8EC)),
+                borderSide: BorderSide(color: bsFill(context, const Color(0xFFE6E8EC))),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE6E8EC)),
+                borderSide: BorderSide(color: bsFill(context, const Color(0xFFE6E8EC))),
               ),
             ),
           ),
@@ -1821,11 +1835,11 @@ class _FxCalcState extends State<_FxCalc> {
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE6E8EC)),
+                borderSide: BorderSide(color: bsFill(context, const Color(0xFFE6E8EC))),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE6E8EC)),
+                borderSide: BorderSide(color: bsFill(context, const Color(0xFFE6E8EC))),
               ),
             ),
             items: const [

@@ -21,16 +21,21 @@ import 'package:buildsmart/screens/alt_explain_screen.dart';
 import 'package:buildsmart/screens/audit_screen.dart';
 import 'package:buildsmart/screens/business_summary_screen.dart';
 import 'package:buildsmart/screens/catalog_screen.dart' show catalogSectionProvider;
+import 'package:buildsmart/screens/catalog_settings_screen.dart';
 import 'package:buildsmart/screens/chat_settings_screen.dart';
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/coming_soon_screen.dart';
 import 'package:buildsmart/screens/consent_modal.dart';
 import 'package:buildsmart/screens/contractor_hr_sheet.dart';
+import 'package:buildsmart/screens/courier_attendance_screen.dart';
+import 'package:buildsmart/screens/courier_certs_screen.dart';
 import 'package:buildsmart/screens/courier_dashboard_screen.dart';
+import 'package:buildsmart/screens/courier_forms_screen.dart';
 import 'package:buildsmart/screens/courier_profile_screen.dart';
 import 'package:buildsmart/screens/courier_reports_tab.dart';
 import 'package:buildsmart/screens/credit_explain_screen.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart';
+import 'package:buildsmart/screens/finance_hub_sheets.dart';
 import 'package:buildsmart/screens/home_shell.dart';
 import 'package:buildsmart/screens/legal_screen.dart';
 import 'package:buildsmart/screens/lipskey_brand_screen.dart';
@@ -39,7 +44,9 @@ import 'package:buildsmart/screens/lipskey_products_screen.dart';
 import 'package:buildsmart/screens/login_sheet.dart';
 import 'package:buildsmart/screens/manager_copilot_screen.dart';
 import 'package:buildsmart/screens/manager_dashboard_screen.dart';
+import 'package:buildsmart/screens/manager_profile_screen.dart';
 import 'package:buildsmart/screens/manager_screens_sheet.dart';
+import 'package:buildsmart/screens/notif_settings_screen.dart';
 import 'package:buildsmart/screens/notifications_screen.dart';
 import 'package:buildsmart/screens/onboarding_screen.dart';
 import 'package:buildsmart/screens/org_setup_wizard_screen.dart';
@@ -51,7 +58,10 @@ import 'package:buildsmart/screens/projects_screen.dart';
 import 'package:buildsmart/screens/quote_polish_screen.dart';
 import 'package:buildsmart/screens/regression_panel_screen.dart';
 import 'package:buildsmart/screens/reject_reason_screen.dart';
+import 'package:buildsmart/screens/rewards_hub_screen.dart';
 import 'package:buildsmart/screens/role_picker_sheet.dart';
+import 'package:buildsmart/screens/site_hub_screen.dart';
+import 'package:buildsmart/screens/smart_project_screen.dart';
 import 'package:buildsmart/screens/store_dashboard_screen.dart';
 import 'package:buildsmart/screens/store_settings_screen.dart';
 import 'package:buildsmart/screens/studio/studio_screen.dart';
@@ -59,10 +69,15 @@ import 'package:buildsmart/screens/suppliers_screen.dart';
 import 'package:buildsmart/screens/tasks_screen.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/screens/worker_app_screen.dart';
+import 'package:buildsmart/screens/worker_attendance_screen.dart';
+import 'package:buildsmart/screens/worker_forms_screen.dart';
 import 'package:buildsmart/screens/worker_profile_screen.dart';
 import 'package:buildsmart/screens/worker_reports_tab.dart';
 import 'package:buildsmart/screens/worker_safety_screen.dart';
+import 'package:buildsmart/screens/worker_settings_screen.dart';
+import 'package:buildsmart/screens/worker_task_detail_sheet.dart';
 import 'package:buildsmart/state/board_auth.dart';
+import 'package:buildsmart/state/worker_attendance.dart';
 import 'package:buildsmart/state/dial_state.dart' show mainTabProvider;
 import 'package:buildsmart/state/docs_readiness.dart'
     show docsGateOverrideProvider;
@@ -929,6 +944,102 @@ final _wave9 = <String,
   ),
 };
 
+/// Wave 10 (#darkmode-ink-w10): finance / site / rewards hubs (each leaf),
+/// attendance · forms · certs · settings screens · smart project · task detail.
+/// Opener cases PROVE something opened (the visible text set changed).
+Future<void> Function(WidgetTester) _openChanged() => (t) async {
+      final before = _visibleTexts();
+      await t.tap(find.text('open'));
+      await _settle(t, 10);
+      expect(_visibleTexts(), isNot(equals(before)),
+          reason: 'the opener must actually open its surface');
+    };
+
+final _wave10 = <String,
+    (Widget, BoardRole?, Future<void> Function(WidgetTester)?, String?)>{
+  for (final id in const [
+    'fin-hub', 'fin-index', 'fin-payterms', 'fin-subs', 'fin-approvals',
+    'fin-thresh', 'fin-roi', 'fin-invsplit', 'fin-penalty', 'fin-reports',
+    'fin-fx',
+  ])
+    'finance_$id': (
+      _Opener((c, _) => id == 'fin-hub' ? openFinanceHub(c) : openFinanceLeaf(c, id)),
+      BoardRole.manager,
+      _openChanged(),
+      null,
+    ),
+  'site_hub': (_Opener((c, _) => openSiteHub(c)), null, _openChanged(), null),
+  'site_locations':
+      (_Opener((c, _) => openSiteLocations(c)), null, _openChanged(), null),
+  'site_diary': (_Opener((c, _) => openSiteDiary(c)), null, _openChanged(), null),
+  'site_safety':
+      (_Opener((c, _) => openSiteSafety(c)), null, _openChanged(), null),
+  'site_deps': (_Opener((c, _) => openSiteDeps(c)), null, _openChanged(), null),
+  'site_photos':
+      (_Opener((c, _) => openSitePhotos(c)), null, _openChanged(), null),
+  'site_inspect':
+      (_Opener((c, _) => openSiteInspect(c)), null, _openChanged(), null),
+  'rewards_hub': (const RewardsHubScreen(), null, null, null),
+  'task_detail': (
+    _Opener((c, _) => showWorkerTaskDetailSheet(c, taskId: 1)),
+    BoardRole.worker,
+    _openChanged(),
+    null,
+  ),
+  'smart_project': (const SmartProjectScreen(), null, null, null),
+  'worker_attendance':
+      (const WorkerAttendanceScreen(), BoardRole.worker, null, null),
+  'worker_forms': (const WorkerFormsScreen(), BoardRole.worker, null, null),
+  'worker_settings':
+      (const WorkerSettingsScreen(), BoardRole.worker, null, null),
+  'courier_certs': (const CourierCertsScreen(), BoardRole.courier, null, null),
+  'courier_attendance':
+      (const CourierAttendanceScreen(), BoardRole.courier, null, null),
+  'courier_forms': (const CourierFormsScreen(), BoardRole.courier, null, null),
+  'catalog_settings': (const CatalogSettingsScreen(), null, null, null),
+  'notif_settings': (const NotifSettingsScreen(), null, null, null),
+  'manager_profile':
+      (const ManagerProfileScreen(), BoardRole.manager, null, null),
+  // States the plain pump never reaches (found by review): a day marked done
+  // (tinted card) and a completed attendance day (tinted day cell).
+  'smart_project_done': (
+    const SmartProjectScreen(),
+    null,
+    (t) async {
+      await t.tap(find.text('✓ סמן יום כבוצע').first);
+      await _settle(t, 4);
+    },
+    '↩ בטל סימון',
+  ),
+  'worker_attendance_done': (
+    const WorkerAttendanceScreen(),
+    BoardRole.worker,
+    (t) async {
+      // The screen's handlers await a GPS fix (never resolves in tests) —
+      // stamp the day straight through the same notifier they call.
+      final c = ProviderScope.containerOf(
+          t.element(find.byType(WorkerAttendanceScreen)));
+      final u = c.read(boardAuthProvider)!.username;
+      c.read(workerAttendanceProvider.notifier)
+        ..clockIn(u)
+        ..clockOut(u);
+      await _settle(t, 4);
+    },
+    '✓ נרשמה נוכחות להיום',
+  ),
+  'courier_attendance_done': (
+    const CourierAttendanceScreen(),
+    BoardRole.courier,
+    (t) async {
+      await t.tap(find.text('🟢 כניסה'));
+      await _settle(t, 4);
+      await t.tap(find.text('🔴 יציאה'));
+      await _settle(t, 4);
+    },
+    '✓ נרשמה נוכחות להיום',
+  ),
+};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
@@ -1220,6 +1331,36 @@ void main() {
       in _wave9.entries) {
     for (final dark in [true, false]) {
       testWidgets('w9 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        await _pump(t, home,
+            dark: dark,
+            size: const Size(780, 1690),
+            overrides: [if (role != null) ..._as(role)]);
+        await _settle(t, 3);
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        expect(
+            _paintedTextColors(t).intersection({
+              BsTokens.inkLight, BsTokens.mutedLight,
+              BsTokens.inkDark, BsTokens.mutedDark,
+            }),
+            isNotEmpty,
+            reason: '$name rendered no ink text — the check would be vacuous');
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, role, act, must))
+      in _wave10.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w10 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
           (t) async {
         await _pump(t, home,
             dark: dark,

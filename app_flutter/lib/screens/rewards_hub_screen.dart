@@ -331,17 +331,17 @@ class _Referral extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(cfgRadius(context)),
-            border: Border.all(color: const Color(0xFFEEEEEE)),
+            border: Border.all(color: bsHairline(context, const Color(0xFFEEEEEE))),
           ),
           child: Column(
-            children: const [
+            children: [
               CfgText('rewards_hub_screen.t01', 'קוד ההזמנה שלך',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+                  style: TextStyle(color: bsMuted(context), fontSize: 13)),
               SizedBox(height: 6),
               Text(
                 kReferralCode,
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 22,
                   letterSpacing: 1.5,
@@ -471,8 +471,8 @@ PreferredSizeWidget _hubAppBar(BuildContext context, String title) => AppBar(
       titleSpacing: BsTokens.space4,
       title: Text(
         title,
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontWeight: FontWeight.w800,
           fontSize: 20,
         ),
@@ -480,10 +480,10 @@ PreferredSizeWidget _hubAppBar(BuildContext context, String title) => AppBar(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          child: const CfgText(
+          child: CfgText(
             'rewards_hub_screen.t02',
             '‹ חזרה',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+            style: TextStyle(color: bsMuted(context), fontSize: 14),
           ),
         ),
       ],
@@ -505,14 +505,14 @@ class _MdHead extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           title,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 20,
           ),
         ),
         const SizedBox(height: 2),
-        Text(sub, style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+        Text(sub, style: TextStyle(color: bsMuted(context), fontSize: 13)),
       ],
     );
   }
@@ -544,6 +544,7 @@ class _CoinBanner extends StatelessWidget {
             children: [
               Text(
                 '$coins BuildCoins',
+                // fixed warm-light banner ⇒ fixed ink (valid pair both modes).
                 style: const TextStyle(
                   color: BsTokens.inkLight,
                   fontWeight: FontWeight.w800,
@@ -552,7 +553,8 @@ class _CoinBanner extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(sub,
-                  style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+                  style: const TextStyle(
+                      color: BsTokens.mutedLight, fontSize: 13)),
             ],
           ),
         ],
@@ -586,7 +588,7 @@ class _FinTile extends StatelessWidget {
           padding: const EdgeInsets.all(BsTokens.space3),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(cfgRadius(context)),
-            border: Border.all(color: const Color(0xFFEEEEEE)),
+            border: Border.all(color: bsHairline(context, const Color(0xFFEEEEEE))),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -596,15 +598,15 @@ class _FinTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 title,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
               ),
               const SizedBox(height: 2),
               Text(sub,
-                  style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12)),
+                  style: TextStyle(color: bsMuted(context), fontSize: 12)),
             ],
           ),
         ),
@@ -651,8 +653,8 @@ class _CaTop extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 14,
             ),
@@ -676,13 +678,15 @@ class _Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: danger ? const Color(0xFFFFEBEE) : const Color(0xFFF1F1F1),
+        color: danger
+            ? const Color(0xFFFFEBEE)
+            : bsFill(context, const Color(0xFFF1F1F1)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
       ),
       child: Text(
         text,
         style: TextStyle(
-          color: danger ? const Color(0xFFC62828) : BsTokens.inkLight,
+          color: danger ? const Color(0xFFC62828) : bsInk(context),
           fontWeight: FontWeight.w700,
           fontSize: 12,
         ),
@@ -699,7 +703,7 @@ class _CaSub extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
         text,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+        style: TextStyle(color: bsMuted(context), fontSize: 13),
       );
 }
 
@@ -795,10 +799,14 @@ class _LbRow extends StatelessWidget {
         vertical: BsTokens.space3,
       ),
       decoration: BoxDecoration(
-        color: me ? const Color(0xFFFFF3E0) : Theme.of(context).colorScheme.surface,
+        color: me
+            ? bsPick(context, const Color(0xFFFFF3E0), const Color(0x33FF9800))
+            : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
         border: Border.all(
-          color: me ? const Color(0xFFFFB74D) : const Color(0xFFEEEEEE),
+          color: me
+              ? const Color(0xFFFFB74D)
+              : bsHairline(context, const Color(0xFFEEEEEE)),
         ),
       ),
       child: Row(
@@ -811,15 +819,15 @@ class _LbRow extends StatelessWidget {
             child: Text(
               name,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: me ? FontWeight.w800 : FontWeight.w600,
                 fontSize: 14,
               ),
             ),
           ),
           Text('🪙 $coins',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
               )),
@@ -840,10 +848,14 @@ class _BadgeRow extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: BsTokens.space2),
       padding: const EdgeInsets.all(BsTokens.space3),
       decoration: BoxDecoration(
-        color: badge.earned ? const Color(0xFFE8F5E9) : Theme.of(context).colorScheme.surface,
+        color: badge.earned
+            ? bsPick(context, const Color(0xFFE8F5E9), const Color(0x334CAF50))
+            : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
         border: Border.all(
-          color: badge.earned ? const Color(0xFFA5D6A7) : const Color(0xFFEEEEEE),
+          color: badge.earned
+              ? const Color(0xFFA5D6A7)
+              : bsHairline(context, const Color(0xFFEEEEEE)),
         ),
       ),
       child: Row(
@@ -855,15 +867,15 @@ class _BadgeRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(badge.name,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                     )),
                 const SizedBox(height: 2),
                 Text(badge.desc,
                     style:
-                        const TextStyle(color: BsTokens.mutedLight, fontSize: 12)),
+                        TextStyle(color: bsMuted(context), fontSize: 12)),
               ],
             ),
           ),
@@ -891,7 +903,9 @@ class _VipCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: BsTokens.space2),
       padding: const EdgeInsets.all(BsTokens.space3),
       decoration: BoxDecoration(
-        color: current ? const Color(0xFFFFF3E0) : Theme.of(context).colorScheme.surface,
+        color: current
+            ? bsPick(context, const Color(0xFFFFF3E0), const Color(0x33FF9800))
+            : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
         border: Border.all(
           color: current
@@ -929,16 +943,16 @@ class _Callout extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEEEEEE)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEEEEEE))),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+              style: TextStyle(color: bsMuted(context), fontSize: 13)),
           Text(value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 16,
               )),
@@ -963,10 +977,10 @@ class _FinRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: const TextStyle(color: BsTokens.inkLight, fontSize: 14)),
+              style: TextStyle(color: bsInk(context), fontSize: 14)),
           Text(value,
               style: TextStyle(
-                color: up ? const Color(0xFF2E7D32) : BsTokens.inkLight,
+                color: up ? const Color(0xFF2E7D32) : bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
               )),
@@ -990,7 +1004,7 @@ class _ServerNote extends StatelessWidget {
         borderRadius: BorderRadius.circular(cfgRadius(context)),
       ),
       child: Text(text,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12)),
+          style: TextStyle(color: bsMuted(context), fontSize: 12)),
     );
   }
 }
@@ -1006,7 +1020,7 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: BsTokens.space5),
       child: Text(text,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 14)),
+          style: TextStyle(color: bsMuted(context), fontSize: 14)),
     );
   }
 }

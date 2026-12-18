@@ -82,25 +82,32 @@ Widget taskPhotoWidget(String? photo, {double height = 140, BuildContext? contex
         fit: BoxFit.cover,
         gaplessPlayback: true,
         // A corrupt payload / failed fetch renders the placeholder, never a crash.
-        errorBuilder: (_, __, ___) => _photoPlaceholder(),
+        errorBuilder: (_, __, ___) => _photoPlaceholder(context),
       ),
     );
   }
-  return _photoPlaceholder();
+  return _photoPlaceholder(context);
 }
 
 /// The legacy 'demo' placeholder — kept verbatim for seeded photos (#85ב
 /// keeps pre-photo submissions honest: "הדגמה", never a fake image).
-Widget _photoPlaceholder() => Container(
+/// [context] is optional (taskPhotoWidget's own is nullable): without it the
+/// light palette is kept (byte-identical to before); with it, theme-aware.
+Widget _photoPlaceholder(BuildContext? context) => Container(
       padding: const EdgeInsets.all(BsTokens.space4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F3F5),
+        color: context == null
+            ? const Color(0xFFF2F3F5)
+            : bsFill(context, const Color(0xFFF2F3F5)),
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
       ),
       child: CfgText(
         'worker_task_detail_sheet.t01',
         '📷 תמונה מהשטח (הדגמה)',
-        style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+        style: TextStyle(
+          color: context == null ? BsTokens.mutedLight : bsMuted(context),
+          fontSize: 13,
+        ),
       ),
     );
 
@@ -149,7 +156,7 @@ Future<bool> _confirmProofPhoto(BuildContext context, String dataUrl) async {
         title: CfgText(
           'worker_task_detail_sheet.t02',
           '📸 הוכחת ביצוע',
-          style: TextStyle(color: BsTokens.inkLight),
+          style: TextStyle(color: bsInk(context)),
         ),
         // Fixed-width content: AlertDialog sizes itself with IntrinsicWidth,
         // and a stretched Column can feed it a non-finite intrinsic width
@@ -166,7 +173,7 @@ Future<bool> _confirmProofPhoto(BuildContext context, String dataUrl) async {
               CfgText(
                 'worker_task_detail_sheet.t03',
                 'לשלוח את המשימה לאישור המנהל עם התמונה הזו?',
-                style: TextStyle(color: Colors.black54, fontSize: 13.5),
+                style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13.5),
               ),
             ],
           ),
@@ -355,7 +362,7 @@ class _WorkerTaskDetailSheetState
           child: CfgText(
             'worker_task_detail_sheet.t09',
             'אין המלצת ערכת התקנה למוצרי המשימה',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+            style: TextStyle(color: bsMuted(context), fontSize: 13),
           ),
         )
       else
@@ -376,7 +383,7 @@ class _WorkerTaskDetailSheetState
             'worker_task_detail_sheet.t06',
             'המשימה לא נמצאה',
             textAlign: TextAlign.center,
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+            style: TextStyle(color: bsMuted(context), fontSize: 14),
           ),
         ],
       );
@@ -416,8 +423,8 @@ class _WorkerTaskDetailSheetState
         const SizedBox(height: BsTokens.space3),
         Text(
           t.name,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
@@ -425,7 +432,7 @@ class _WorkerTaskDetailSheetState
         const SizedBox(height: 2),
         Text(
           '🕒 ${t.days} ימים · ${t.steps.length} שלבים',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         // ⏱️ task clock (#85ו): elapsed since 'התחל עבודה'; freezes at submit.
         if (taskClockLabel(t) != null) ...[
@@ -434,7 +441,7 @@ class _WorkerTaskDetailSheetState
             t.completedAt != null
                 ? '⏱️ זמן עבודה: ${taskClockLabel(t)}'
                 : '⏱️ בעבודה: ${taskClockLabel(t)}',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
         if (t.status == 'pending') ...[
@@ -443,7 +450,7 @@ class _WorkerTaskDetailSheetState
           CfgText(
             'worker_task_detail_sheet.t07',
             'משימה בתור — תעבור לביצוע אוטומטית כשתוגש המשימה הנוכחית.',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
 
@@ -453,7 +460,7 @@ class _WorkerTaskDetailSheetState
         Text(
           t.detail.isNotEmpty ? t.detail : 'אין הוראות נוספות למשימה זו',
           style: TextStyle(
-            color: t.detail.isNotEmpty ? BsTokens.inkLight : BsTokens.mutedLight,
+            color: t.detail.isNotEmpty ? bsInk(context) : bsMuted(context),
             fontSize: 13.5,
           ),
         ),
@@ -466,7 +473,7 @@ class _WorkerTaskDetailSheetState
           CfgText(
             'worker_task_detail_sheet.t08',
             'לא הוגדרו שלבים למשימה זו',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+            style: TextStyle(color: bsMuted(context), fontSize: 13),
           )
         else
           for (var i = 0; i < t.steps.length; i++)
@@ -485,7 +492,7 @@ class _WorkerTaskDetailSheetState
                   : null,
               title: Text(
                 t.steps[i],
-                style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+                style: TextStyle(color: bsInk(context), fontSize: 13.5),
               ),
             ),
         if (t.steps.isNotEmpty) ...[
@@ -495,7 +502,7 @@ class _WorkerTaskDetailSheetState
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 8,
-              backgroundColor: const Color(0xFFEDEDED),
+              backgroundColor: bsFill(context, const Color(0xFFEDEDED)),
               valueColor: const AlwaysStoppedAnimation<Color>(BsTokens.brand),
             ),
           ),
@@ -504,7 +511,7 @@ class _WorkerTaskDetailSheetState
             submitted
                 ? (t.status == 'done' ? 'המשימה אושרה ✓' : 'הוגש לאישור המנהל')
                 : 'סומנו $stepsDone מתוך $stepsTotal שלבים',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
 
@@ -527,7 +534,7 @@ class _WorkerTaskDetailSheetState
           const _SecH('הערת העובד'),
           Text(
             '"${t.note}"',
-            style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+            style: TextStyle(color: bsInk(context), fontSize: 13.5),
           ),
         ],
 
@@ -611,12 +618,14 @@ class _WorkerTaskDetailSheetState
         minChildSize: 0.4,
         maxChildSize: 0.95,
         expand: false,
-        builder: (_, scroll) => Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(BsTokens.radiusCard)),
-          ),
+        // a Material (not a decorated Container) so the step
+        // CheckboxListTiles' ink/background paint on it — under a coloured
+        // DecoratedBox Flutter hides their splashes (debug-asserted).
+        builder: (_, scroll) => Material(
+          color: Theme.of(context).colorScheme.surface,
+          borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(BsTokens.radiusCard)),
+          clipBehavior: Clip.antiAlias,
           child: ListView(
             controller: scroll,
             padding: const EdgeInsets.all(BsTokens.space4),
@@ -677,8 +686,8 @@ class _SecH extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: BsTokens.space1),
       child: Text(
         text,
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontWeight: FontWeight.w800,
           fontSize: 14,
         ),
@@ -756,16 +765,16 @@ class _KitRow extends StatelessWidget {
               children: [
                 Text(
                   item.label,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
                 ),
                 Text(
                   item.reason,
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 12,
                   ),
                 ),
@@ -778,13 +787,13 @@ class _KitRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: isRequired
                   ? const Color(0xFFFFF0E3)
-                  : const Color(0xFFF2F3F5),
+                  : bsFill(context, const Color(0xFFF2F3F5)),
               borderRadius: BorderRadius.circular(BsTokens.radiusPill),
             ),
             child: Text(
               item.severityHe,
               style: TextStyle(
-                color: isRequired ? BsTokens.brandDark : BsTokens.mutedLight,
+                color: isRequired ? BsTokens.brandDark : bsMuted(context),
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
               ),

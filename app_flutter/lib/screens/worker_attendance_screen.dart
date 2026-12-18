@@ -106,11 +106,11 @@ class _WorkerAttendanceScreenState
           'worker_attendance_screen.title',
           '🕐 נוכחות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -356,7 +356,7 @@ class _ClockCard extends StatelessWidget {
     } else {
       // Day complete — honestly disabled (no second shift per day).
       label = '✓ נרשמה נוכחות להיום';
-      color = const Color(0xFFE9EAEC);
+      color = bsFill(context, const Color(0xFFE9EAEC));
       onTap = null;
     }
 
@@ -383,7 +383,7 @@ class _ClockCard extends StatelessWidget {
                   'worker_attendance_screen.today',
                   'היום',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -426,7 +426,7 @@ class _ClockCard extends StatelessWidget {
                       // bsOnAccent, not a hard Colors.white — high-contrast
                       // mode darkens the foreground on accent fills (F-28).
                       color: onTap == null
-                          ? BsTokens.mutedLight
+                          ? bsMuted(context)
                           : bsOnAccent(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
@@ -476,15 +476,15 @@ class _TodayStat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 17,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
       ),
@@ -584,7 +584,7 @@ class _CalendarCard extends StatelessWidget {
                 onPressed: onPrev,
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  foregroundColor: BsTokens.mutedLight,
+                  foregroundColor: bsMuted(context),
                 ),
                 child: CfgText('worker_attendance_screen.prev', '‹ הקודם',
                     style: TextStyle(fontSize: 13)),
@@ -594,8 +594,8 @@ class _CalendarCard extends StatelessWidget {
                 child: Text(
                   '${_kHebMonths[month.month - 1]} ${month.year}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -608,7 +608,7 @@ class _CalendarCard extends StatelessWidget {
                 onPressed: canGoNext ? onNext : null,
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  foregroundColor: BsTokens.mutedLight,
+                  foregroundColor: bsMuted(context),
                 ),
                 child: CfgText('worker_attendance_screen.next', 'הבא ›',
                     style: TextStyle(fontSize: 13)),
@@ -625,8 +625,8 @@ class _CalendarCard extends StatelessWidget {
                   child: Text(
                     w,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                     ),
@@ -651,10 +651,10 @@ class _CalendarCard extends StatelessWidget {
               'worker_attendance_screen.no_records',
               'אין רישומי נוכחות בחודש זה',
               textAlign: TextAlign.center,
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
           ] else ...[
-            const Divider(height: 20, color: Color(0xFFF2F3F5)),
+            Divider(height: 20, color: bsHairline(context, const Color(0xFFF2F3F5))),
             Row(
               children: [
                 Expanded(
@@ -662,7 +662,7 @@ class _CalendarCard extends StatelessWidget {
                     'worker_attendance_screen.month_total',
                     'סה"כ חודשי',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
@@ -709,7 +709,8 @@ class _DayCell extends StatelessWidget {
     final filled = rec != null;
 
     final bg = filled
-        ? const Color(0xFFFFF4EA) // brand-tinted = has a record
+        ? bsPick(context, const Color(0xFFFFF4EA), const Color(0x33FF9800))
+        // ↑ brand-tinted = has a record
         : Colors.transparent;
     final border = isToday
         ? Border.all(color: BsTokens.brand, width: 1.6)
@@ -739,7 +740,7 @@ class _DayCell extends StatelessWidget {
                 Text(
                   '$dom',
                   style: TextStyle(
-                    color: filled ? BsTokens.inkLight : BsTokens.mutedLight,
+                    color: filled ? bsInk(context) : bsMuted(context),
                     fontWeight: isToday ? FontWeight.w900 : FontWeight.w600,
                     fontSize: 13,
                   ),
@@ -807,8 +808,8 @@ class _DayDetailSheet extends StatelessWidget {
                   Expanded(
                     child: Text(
                       '🗓️ ${_fmtDateKeyLong(day.date)}',
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                       ),
@@ -821,10 +822,10 @@ class _DayDetailSheet extends StatelessWidget {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () => Navigator.of(context).maybePop(),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 48,
                         height: 48,
-                        child: Icon(Icons.close, color: BsTokens.mutedLight),
+                        child: Icon(Icons.close, color: bsMuted(context)),
                       ),
                     ),
                   ),
@@ -862,15 +863,15 @@ class _DayDetailSheet extends StatelessWidget {
                   child: CfgText(
                     'worker_attendance_screen.no_loc_day',
                     '📍 לא נרשם מיקום ביום זה',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                    style: TextStyle(color: bsMuted(context), fontSize: 13),
                   ),
                 ),
-              const Divider(height: 24, color: Color(0xFFF2F3F5)),
+              Divider(height: 24, color: bsHairline(context, const Color(0xFFF2F3F5))),
               CfgText(
                 'worker_attendance_screen.work_summary',
                 'סיכום עבודה יומי',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
@@ -881,7 +882,7 @@ class _DayDetailSheet extends StatelessWidget {
                 CfgText(
                   'worker_attendance_screen.no_work_day',
                   'אין פירוט-עבודה משויך ליום זה',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                  style: TextStyle(color: bsMuted(context), fontSize: 13),
                 )
               else
                 for (final w in work) _WorkLine(item: w),
@@ -971,7 +972,7 @@ class _WorkLine extends StatelessWidget {
             style: TextStyle(
               color: item.completedThatDay
                   ? BsTokens.successDark
-                  : BsTokens.mutedLight,
+                  : bsMuted(context),
               fontWeight: FontWeight.w800,
               fontSize: 13.5,
             ),
@@ -982,8 +983,8 @@ class _WorkLine extends StatelessWidget {
               children: [
                 Text(
                   item.name,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
                   ),
@@ -997,8 +998,8 @@ class _WorkLine extends StatelessWidget {
                       '${item.stepsDone}/${item.stepsTotal} שלבים',
                     if (!item.completedThatDay) 'התחיל ביום זה',
                   ].join(' · '),
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 12,
                   ),
                 ),
@@ -1035,7 +1036,7 @@ class _SendReportButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE9EAEC),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE9EAEC)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -1047,7 +1048,7 @@ class _SendReportButton extends StatelessWidget {
               label,
               style: TextStyle(
                 // bsOnAccent on the brand fill (F-28).
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontSize: 14.5,
                 fontWeight: FontWeight.w800,
               ),

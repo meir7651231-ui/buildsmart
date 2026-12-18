@@ -2303,3 +2303,8 @@
 - **mutation-verify:** שורת-התראה-לא-נקראה (חנות) → `const #FFF8F2` → RED (`store_notifs dark`: 1.10:1) → שחזור → GREEN. `stash -- lib` → w9: RED 10/10 בכהה → GREEN 230/230.
 - **mutation-verify (המשך גל 9):** style שדה-ההגדרות → `const inkLight` → RED (`chat_settings_typed dark`). composer → `BsTokens.chatText` → בתחילה **לא נתפס**
   (#111 לא נשפט; טקסט-מוקלד נבדק רק מול ink) → הגארד תוקן → RED (typed 1.09:1) → שחזור → GREEN 238/238.
+
+## #darkmode-ink-w10 (2026-12-18)
+- **mutation-verify:** `stash -- lib` → w10: RED 36/60 (כל מקרי-הכהה שבהם יש טקסט מומר + הערת-השרת בבהיר + חץ notif בבהיר) → `stash pop` → GREEN 298/298.
+- **mutation-verify (אחרי סקירה):** יום-כבוצע → `const #F1FAF3` + תא-נוכחות → `const #FFF4EA` → RED (`smart_project_done dark`, `worker_attendance_done dark`) → שחזור → GREEN 304/304.
+

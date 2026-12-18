@@ -94,15 +94,15 @@ class _CourierAttendanceScreenState
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'courier.attend.title',
           '🕐 נוכחות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         actions: const [HelpToggleButton()],
       ),
       body: ListView(
@@ -263,7 +263,7 @@ class _ClockCard extends StatelessWidget {
     } else {
       // Day complete — honestly disabled (no second shift per day).
       label = '✓ נרשמה נוכחות להיום';
-      color = const Color(0xFFE9EAEC);
+      color = bsFill(context, const Color(0xFFE9EAEC));
       onTap = null;
     }
 
@@ -283,11 +283,11 @@ class _ClockCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CfgText(
+          CfgText(
             'courier.attend.today',
             'היום',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -321,7 +321,7 @@ class _ClockCard extends StatelessWidget {
                         // mode darkens the foreground on accent fills (F-28).
                         color:
                             onTap == null
-                                ? BsTokens.mutedLight
+                                ? bsMuted(context)
                                 : bsOnAccent(context),
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -368,15 +368,15 @@ class _TodayStat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 17,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
       ),
@@ -456,7 +456,7 @@ class _MonthCard extends StatelessWidget {
                   onPressed: onPrev,
                   style: TextButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    foregroundColor: BsTokens.mutedLight,
+                    foregroundColor: bsMuted(context),
                   ),
                   child: const CfgText(
                     'courier.attend.prev',
@@ -470,8 +470,8 @@ class _MonthCard extends StatelessWidget {
                 child: Text(
                   '${_kHebMonths[month.month - 1]} ${month.year}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -489,7 +489,7 @@ class _MonthCard extends StatelessWidget {
                   onPressed: canGoNext ? onNext : null,
                   style: TextButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    foregroundColor: BsTokens.mutedLight,
+                    foregroundColor: bsMuted(context),
                   ),
                   child: const CfgText(
                     'courier.attend.next',
@@ -503,13 +503,13 @@ class _MonthCard extends StatelessWidget {
           ),
           const SizedBox(height: BsTokens.space2),
           if (days.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: BsTokens.space3),
               child: CfgText(
                 'courier.attend.empty',
                 'אין רישומי נוכחות בחודש זה',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
             )
           else ...[
@@ -520,7 +520,7 @@ class _MonthCard extends StatelessWidget {
               totalText: 'סה"כ שעות',
               header: true,
             ),
-            const Divider(height: 12, color: Color(0xFFF2F3F5)),
+            Divider(height: 12, color: bsHairline(context, const Color(0xFFF2F3F5))),
             for (final d in days.reversed) // newest first
               _TableRow(
                 date: _fmtDateKey(d.date),
@@ -528,15 +528,15 @@ class _MonthCard extends StatelessWidget {
                 outText: d.outTs == null ? '—' : _fmtTime(d.outTs!),
                 totalText: d.worked == null ? '—' : _fmtDur(d.worked!),
               ),
-            const Divider(height: 16, color: Color(0xFFF2F3F5)),
+            Divider(height: 16, color: bsHairline(context, const Color(0xFFF2F3F5))),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: CfgText(
                     'courier.attend.month_total',
                     'סה"כ חודשי',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
@@ -578,7 +578,7 @@ class _TableRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TextStyle(
-      color: header ? BsTokens.mutedLight : BsTokens.inkLight,
+      color: header ? bsMuted(context) : bsInk(context),
       fontSize: header ? 12 : 13.5,
       fontWeight: header ? FontWeight.w700 : FontWeight.w600,
     );
@@ -627,7 +627,7 @@ class _SendReportButton extends StatelessWidget {
         label: label,
         excludeSemantics: true,
         child: Material(
-          color: enabled ? BsTokens.brand : const Color(0xFFE9EAEC),
+          color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE9EAEC)),
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
           child: InkWell(
             borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -639,7 +639,7 @@ class _SendReportButton extends StatelessWidget {
                 label,
                 style: TextStyle(
                   // bsOnAccent on the brand fill (F-28).
-                  color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                  color: enabled ? bsOnAccent(context) : bsMuted(context),
                   fontSize: 14.5,
                   fontWeight: FontWeight.w800,
                 ),

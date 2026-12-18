@@ -125,15 +125,15 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'courier.forms.title',
           '📄 טפסים',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         actions: const [HelpToggleButton()],
       ),
       body: ListView(
@@ -161,11 +161,11 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
       title: '📄 טופס 101 — שנת $_year',
       children: [
         // HONEST framing: a structured digital form, not the official PDF.
-        const CfgText(
+        CfgText(
           'courier.forms.form101_note',
           'טופס דיגיטלי מובנה — אינו הטופס הרשמי של רשות המסים. '
           'הגשה רשמית תחובר עם חיבור השרת.',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 12.5),
         ),
         const SizedBox(height: BsTokens.space3),
         _field(_nameCtl, 'שם מלא', errorText: _errName),
@@ -398,11 +398,11 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
         ),
         if (mine.isNotEmpty) ...[
           const SizedBox(height: BsTokens.space4),
-          const CfgText(
+          CfgText(
             'courier.forms.my_requests',
             'הבקשות שלי',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 14,
             ),
@@ -473,10 +473,10 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
     return _FormCard(
       title: '🤒 אישור מחלה',
       children: [
-        const CfgText(
+        CfgText(
           'courier.forms.sicknote_hint',
           'צלם את אישור המחלה — הצילום נשמר ברשימה כאן.',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 12.5),
         ),
         const SizedBox(height: BsTokens.space3),
         HelpTarget(
@@ -489,12 +489,12 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
           ),
         ),
         if (notes.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: BsTokens.space3),
             child: CfgText(
               'courier_forms_screen.t01',
               'אין אישורים שהועלו עדיין',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+              style: TextStyle(color: bsMuted(context), fontSize: 12.5),
             ),
           )
         else ...[
@@ -523,7 +523,7 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -533,7 +533,7 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
                 height: 48,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F3F5),
+                  color: bsFill(context, const Color(0xFFF2F3F5)),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Text('📷', style: TextStyle(fontSize: 18)),
@@ -573,7 +573,7 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
                               width: 48,
                               height: 48,
                               alignment: Alignment.center,
-                              color: const Color(0xFFF2F3F5),
+                              color: bsFill(context, const Color(0xFFF2F3F5)),
                               child: const Text(
                                 '📷',
                                 style: TextStyle(fontSize: 18),
@@ -588,8 +588,8 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
             Expanded(
               child: Text(
                 'אישור מחלה · ${_fmtDate(n.ts)}',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -600,9 +600,9 @@ class _CourierFormsScreenState extends ConsumerState<CourierFormsScreen> {
               body: 'מוחק את אישור-המחלה לצמיתות (עם דיאלוג אישור).',
               child: IconButton(
                 tooltip: 'מחק אישור',
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onPressed: () => _removeSickNote(n),
               ),
@@ -707,8 +707,8 @@ class _FormCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -757,14 +757,14 @@ class _PillButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(BsTokens.radiusPill),
               border:
-                  filled ? null : Border.all(color: const Color(0xFFE2E2E2)),
+                  filled ? null : Border.all(color: bsFill(context, const Color(0xFFE2E2E2))),
             ),
             child: CfgText(
               id,
               label,
               style: TextStyle(
                 // bsOnAccent on the brand fill (F-28) — high-contrast safe.
-                color: filled ? bsOnAccent(context) : BsTokens.inkLight,
+                color: filled ? bsOnAccent(context) : bsInk(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),
@@ -806,7 +806,7 @@ class _DateField extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: BsTokens.space3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E2E2)),
+              border: Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
             ),
             child: Row(
               children: [
@@ -818,8 +818,8 @@ class _DateField extends StatelessWidget {
                     style: TextStyle(
                       color:
                           value == null
-                              ? BsTokens.mutedLight
-                              : BsTokens.inkLight,
+                              ? bsMuted(context)
+                              : bsInk(context),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -855,7 +855,7 @@ class _VacationRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -865,8 +865,8 @@ class _VacationRow extends StatelessWidget {
                 children: [
                   Text(
                     request.range,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -879,8 +879,8 @@ class _VacationRow extends StatelessWidget {
                       // instead of ballooning the card.
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),

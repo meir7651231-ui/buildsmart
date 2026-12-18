@@ -41,6 +41,7 @@ import 'package:buildsmart/screens/tasks_screen.dart';
 import 'package:buildsmart/state/keyboard_overlay.dart';
 import 'package:buildsmart/state/keyboard_screen_tools.dart';
 import 'package:buildsmart/state/site_hub_state.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -142,8 +143,8 @@ class _SiteScaffold extends StatelessWidget {
           titleSpacing: BsTokens.space4,
           title: Text(
             appTitle,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -159,7 +160,7 @@ class _SiteScaffold extends StatelessWidget {
                 child: CfgText(
                   'site_hub_screen.back',
                   '‹ חזרה',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                  style: TextStyle(color: bsMuted(context), fontSize: 14),
                 ),
               ),
             ),
@@ -205,8 +206,8 @@ class _MdHead extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           title,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w900,
             fontSize: 19,
           ),
@@ -214,7 +215,7 @@ class _MdHead extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           sub,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
       ],
     );
@@ -235,7 +236,7 @@ class _CaCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border.all(
-          color: const Color(0xFFE6E6E6),
+          color: bsFill(context, const Color(0xFFE6E6E6)),
         ),
         borderRadius: BorderRadius.circular(12),
       ),
@@ -281,8 +282,8 @@ class _CaSubTitle extends StatelessWidget {
         padding: const EdgeInsets.only(top: 6, bottom: 8),
         child: Text(
           text,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 12.5,
           ),
@@ -300,8 +301,8 @@ class _CaEmpty extends StatelessWidget {
         child: Center(
           child: Text(
             text,
-            style: const TextStyle(
-              color: BsTokens.mutedLight,
+            style: TextStyle(
+              color: bsMuted(context),
               fontWeight: FontWeight.w700,
               fontSize: 13,
             ),
@@ -330,7 +331,8 @@ class _SiteServerNote extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+        // muted on surfaceContainerHighest was 4.43:1 in light → ink.
+        style: TextStyle(color: bsInk(context), fontSize: 12),
       ),
     );
   }
@@ -354,7 +356,7 @@ class _CaPill extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
-          color: done ? BsTokens.mutedLight : _kBrandDark,
+          color: done ? bsMuted(context) : _kBrandDark,
           fontWeight: FontWeight.w800,
           fontSize: 10,
         ),
@@ -374,8 +376,8 @@ class _CardTop extends StatelessWidget {
           Expanded(
             child: Text(
               left,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
               ),
@@ -386,10 +388,10 @@ class _CardTop extends StatelessWidget {
       );
 }
 
-Text _cardSub(String text, {bool strong = false}) => Text(
+Text _cardSub(BuildContext context, String text, {bool strong = false}) => Text(
       text,
       style: TextStyle(
-        color: strong ? BsTokens.inkLight : BsTokens.mutedLight,
+        color: strong ? bsInk(context) : bsMuted(context),
         fontWeight: strong ? FontWeight.w800 : FontWeight.w700,
         fontSize: 11,
       ),
@@ -463,12 +465,12 @@ Future<String?> _promptInput(
         backgroundColor: Theme.of(ctx).colorScheme.surface,
         title: Text(
           title,
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 16),
+          style: TextStyle(color: bsInk(context), fontSize: 16),
         ),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          style: const TextStyle(color: BsTokens.inkLight),
+          style: TextStyle(color: bsInk(context)),
           textInputAction: TextInputAction.done,
           onSubmitted: (v) => Navigator.of(ctx).pop(v),
           decoration: const InputDecoration(border: OutlineInputBorder()),
@@ -481,7 +483,7 @@ Future<String?> _promptInput(
             child: TextButton(
               onPressed: () => Navigator.of(ctx).pop(null),
               child: CfgText('site_hub_screen.cancel', 'ביטול',
-                  style: TextStyle(color: BsTokens.mutedLight)),
+                  style: TextStyle(color: bsMuted(context))),
             ),
           ),
           FilledButton(
@@ -570,7 +572,7 @@ class _HubTile extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(BsTokens.space3),
           decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFFE6E6E6)),
+            border: Border.all(color: bsFill(context, const Color(0xFFE6E6E6))),
             borderRadius: BorderRadius.circular(BsTokens.radiusCard),
           ),
           child: Column(
@@ -581,8 +583,8 @@ class _HubTile extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 t,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 13.5,
                 ),
@@ -590,8 +592,8 @@ class _HubTile extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 s,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 11,
                 ),
               ),
@@ -663,7 +665,7 @@ class _SiteLocations extends StatelessWidget {
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: const Color(0xFFE6E6E6)),
+        border: Border.all(color: bsFill(context, const Color(0xFFE6E6E6))),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -698,8 +700,8 @@ class _SiteLocations extends StatelessWidget {
         children: [
           Text(
             '🚪 ${a.n}',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 11.5,
             ),
@@ -721,13 +723,13 @@ class _SiteLocations extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          border: Border.all(color: const Color(0xFFE6E6E6)),
+          border: Border.all(color: bsFill(context, const Color(0xFFE6E6E6))),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           r,
-          style: const TextStyle(
-            color: BsTokens.mutedLight,
+          style: TextStyle(
+            color: bsMuted(context),
             fontWeight: FontWeight.w700,
             fontSize: 10,
           ),
@@ -782,12 +784,12 @@ class _SiteDiary extends ConsumerWidget {
         if (diary.isEmpty)
           const _CaEmpty('אין רישומים ביומן')
         else
-          for (final d in diary) _entry(d),
+          for (final d in diary) _entry(context, d),
       ],
     );
   }
 
-  Widget _entry(DiaryEntry d) {
+  Widget _entry(BuildContext context, DiaryEntry d) {
     return _CaCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -797,9 +799,9 @@ class _SiteDiary extends ConsumerWidget {
             trailing: _CaPill('${d.workers} עובדים'),
           ),
           const SizedBox(height: 5),
-          _cardSub(d.text, strong: true),
+          _cardSub(context, d.text, strong: true),
           const SizedBox(height: 3),
-          _cardSub('מזג אוויר: ${d.weather}'),
+          _cardSub(context, 'מזג אוויר: ${d.weather}'),
         ],
       ),
     );
@@ -922,8 +924,8 @@ class _SiteSafetyState extends State<_SiteSafety> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                _cardSub('התדריך היומי אושר.'),
-                _cardSub('תאריך: ${caToday()}'),
+                _cardSub(context, 'התדריך היומי אושר.'),
+                _cardSub(context, 'תאריך: ${caToday()}'),
               ],
             ),
           )
@@ -946,8 +948,8 @@ class _SiteSafetyState extends State<_SiteSafety> {
         ),
         child: Text(
           t,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
             fontSize: 11.5,
           ),
@@ -1006,8 +1008,8 @@ class _SiteDeps extends StatelessWidget {
           children: [
             Text(
               '${d.ready ? '🟢 ' : '🔒 '}${d.task}',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 12.5,
               ),
@@ -1015,8 +1017,8 @@ class _SiteDeps extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               'דורש: ${d.needs}',
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontWeight: FontWeight.w600,
                 fontSize: 11,
               ),
@@ -1082,7 +1084,7 @@ class _SitePhotosState extends State<_SitePhotos> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        border: Border.all(color: const Color(0xFFE6E6E6)),
+        border: Border.all(color: bsFill(context, const Color(0xFFE6E6E6))),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -1090,8 +1092,8 @@ class _SitePhotosState extends State<_SitePhotos> {
         children: [
           Text(
             p.area,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 11.5,
             ),
@@ -1134,8 +1136,8 @@ class _SitePhotosState extends State<_SitePhotos> {
           const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(
-              color: BsTokens.mutedLight,
+            style: TextStyle(
+              color: bsMuted(context),
               fontWeight: FontWeight.w800,
               fontSize: 10,
             ),
@@ -1221,9 +1223,9 @@ class _SiteInspect extends ConsumerWidget {
             trailing: _CaPill(ins.status, done: done),
           ),
           const SizedBox(height: 5),
-          _cardSub(ins.what, strong: true),
+          _cardSub(context, ins.what, strong: true),
           const SizedBox(height: 3),
-          _cardSub('🗓️ ${ins.due}'),
+          _cardSub(context, '🗓️ ${ins.due}'),
           if (done)
             const _CardDone('✓ הביקורת בוצעה')
           else
@@ -1281,7 +1283,7 @@ class _SiteArchive extends StatelessWidget {
                   trailing: _CaPill(p.status, done: true),
                 ),
                 const SizedBox(height: 5),
-                _cardSub('📅 ${p.year} · ${p.units} יח״ד'),
+                _cardSub(context, '📅 ${p.year} · ${p.units} יח״ד'),
               ],
             ),
           ),

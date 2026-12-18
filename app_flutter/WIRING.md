@@ -4636,3 +4636,20 @@ supplier_onboarding: הדף בהיר-בלבד → השדה חזר ל-white. work
 המוטציה על ה-composer לא נתפסה בתחילה).
 **תיקון (2026-12-18):** הריצה המלאה תפסה כשל ב-`projects_active_cart_count_test` — "Light-fixed pills keep their light-surface ink" (החלטת-עיצוב מתועדת).
 פיל-הקישור ו-`_kvTile` ב-projects הם צמד-קבוע תקין (רקע בהיר + ink כהה, בשני המצבים) — הוחזרו. לקח: `fills.py` מסמן רק אם ה-ink בתוך הרקע **עומד להיות מומר**.
+
+### #darkmode-ink-w10 (2026-12-18)
+**גל 10 (14 קבצים):** finance_hub_sheets (11 גיליונות) · site_hub (7 מקטעים) · rewards_hub · worker_task_detail_sheet · smart_project ·
+worker attendance/forms/settings · courier certs/attendance/forms · catalog_settings · notif_settings · manager_profile.
+ink/muted/אפורים/hairlines → theme; `dangerDark` → `bsDangerText`. `fills.py` לפני ההמרה: 7 רקעים בהירים → `bsFill`; רקעי-טינט (כתום/ירוק בהיר
+מתחת לטקסט מומר: שורת-"אני" בדירוג, תג שהושג, דרגה נוכחית, סף-חריגה) → `bsPick(בהיר, טינט שקוף 0x33)`. באנר-המטבעות (גרדיאנט כתום-בהיר קבוע) —
+צמד-קבוע: הטקסט בו נשאר `inkLight`/`mutedLight`. פיל "ממתין": muted על טינט-muted (3.70) → ink. הערת "⚙️ בפרודקשן" באתר: muted על
+surfaceContainerHighest היה 4.43 **גם בבהיר** → ink. notif_settings: חץ black38 (2.68:1 בבהיר) → black54; "לחץ לביטול" #888 → muted.
+**באג קיים שתוקן:** פרטי-משימה — `CheckboxListTile` בתוך Container צבוע (assert של ListTile ב-debug) → `Material(color: surface, clip)`.
+context נוסף ל-`_cardSub`/`_entry`/`_row`/`_photoPlaceholder(BuildContext?)` (null → הצבעים הבהירים המקוריים).
+**גארד (304):** `_wave10` (66: 33 מסכים × 2 מצבים, כולל כל עלי-הכספים ומקטעי-האתר עם הוכחת-פתיחה). על הקוד הישן 36/60 נכשלים.
+**אחרי סקירה בלתי-תלויה (9 ממצאים, תוקנו):** מצבים שהגארד לא הגיע אליהם — יום-שסומן-כבוצע בפרויקט-חכם (#F1FAF3 קבוע, ~1.05:1), תא-יום-עם-רישום
+בנוכחות-עובד (#FFF4EA קבוע, ~1.05:1) → `bsPick` טינט; כפתורים כבויים/שמירה #E9EAEC (נוכחות עובד+שליח, תעודות-שליח) + צ'יפ-ערכה #F2F3F5 + "בטל סימון"
+#EDEDED → `bsFill`; "✓ הושלם" ירוק → `bsPick(#1f8a4c, #4ADE80)`; דף-הדוח הכספי (טקסט #16191D קבוע על surface — כהה-על-כהה, קיים) → נייר לבן בכהה.
+מקרים חדשים: `smart_project_done` · `worker_attendance_done` (חותמת דרך ה-notifier — ה-GPS לא נפתר בטסט) · `courier_attendance_done`.
+**פתוח (לא dark-mode):** #888 קבוע כטקסט (3.54:1 בבהיר) ב-contractor_tools_sheets · lipskey_brand · audit ועוד — מחוץ לתחום הגל.
+
