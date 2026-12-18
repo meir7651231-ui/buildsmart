@@ -14,6 +14,7 @@ import 'package:buildsmart/screens/reject_reason_screen.dart'
     show RejectReasonScreen;
 import 'package:buildsmart/state/auth_state.dart' show authStateProvider;
 import 'package:buildsmart/state/role_requests.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart' show confirmDestructive;
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -90,7 +91,7 @@ class _RoleRequestsInboxScreenState
         appBar: AppBar(
           title: CfgText('role_requests_inbox_screen.t01', 'בקשות תפקיד'),
           backgroundColor: Theme.of(context).colorScheme.surface,
-          foregroundColor: BsTokens.inkLight,
+          foregroundColor: bsInk(context),
           actions: [
             if (isOwner && count > 0)
               _clearing
@@ -188,24 +189,24 @@ class _RequestCard extends StatelessWidget {
                   children: [
                     Text(
                       who,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                       ),
                     ),
                     Text(
                       'מבקש/ת: ${persona?.title ?? role}',
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 13,
                       ),
                     ),
                     if (phone != null && phone.isNotEmpty)
                       Text(
                         phone,
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12.5,
                         ),
                       ),
@@ -252,7 +253,7 @@ class _RequestCard extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: onDeny,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: BsTokens.mutedLight,
+                        foregroundColor: bsMuted(context),
                       ),
                       icon: const Icon(Icons.close, size: 18),
                       label: CfgText('role_requests_inbox_screen.t03', 'דחייה'),
@@ -307,7 +308,7 @@ class _Empty extends StatelessWidget {
           const SizedBox(height: BsTokens.space3),
           Text(
             text,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 15),
+            style: TextStyle(color: bsMuted(context), fontSize: 15),
           ),
         ],
       ),

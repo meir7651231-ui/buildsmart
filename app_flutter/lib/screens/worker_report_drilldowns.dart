@@ -24,6 +24,7 @@ import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/org_gates.dart' show orgTermNow;
 import 'package:buildsmart/state/rewards_state.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/photo_viewer.dart';
 import 'package:flutter/material.dart';
@@ -59,7 +60,8 @@ Future<void> _showReportSheet(
 }) {
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: BsTokens.cardLight,
+    backgroundColor: bsPick(
+        context, BsTokens.cardLight, Theme.of(context).colorScheme.surface),
     isScrollControlled: true,
     showDragHandle: true,
     shape: const RoundedRectangleBorder(
@@ -90,8 +92,8 @@ Future<void> _showReportSheet(
                     Expanded(
                       child: Text(
                         title,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 17,
                         ),
@@ -104,10 +106,10 @@ Future<void> _showReportSheet(
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: () => Navigator.of(sheetCtx).pop(),
-                        child: const SizedBox(
+                        child: SizedBox(
                           width: 48,
                           height: 48,
-                          child: Icon(Icons.close, color: BsTokens.mutedLight),
+                          child: Icon(Icons.close, color: bsMuted(context)),
                         ),
                       ),
                     ),
@@ -133,27 +135,27 @@ Future<void> _showReportSheet(
 
 /// Honest empty line — every sheet falls back to this when the live query has
 /// nothing (no invented placeholder rows).
-Widget _emptyLine(String text) => Padding(
+Widget _emptyLine(BuildContext context, String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: BsTokens.space2),
       child: Text(
         text,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+        style: TextStyle(color: bsMuted(context), fontSize: 13.5),
       ),
     );
 
 /// A muted disclaimer footer (carried verbatim from the tab where required, e.g.
 /// the work-area derivation note).
-Widget _disclaimer(String text) => Padding(
+Widget _disclaimer(BuildContext context, String text) => Padding(
       padding: const EdgeInsets.only(top: BsTokens.space2),
       child: Text(
         text,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+        style: TextStyle(color: bsMuted(context), fontSize: 11.5),
       ),
     );
 
 /// One task line inside a drill-down: name + the verbatim status pill, with the
 /// inner label excluded from semantics where the row's own Semantics repeats it.
-Widget _taskLine(TaskItem t, {String? trailing}) {
+Widget _taskLine(BuildContext context, TaskItem t, {String? trailing}) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: BsTokens.space2),
     child: Row(
@@ -165,8 +167,8 @@ Widget _taskLine(TaskItem t, {String? trailing}) {
             children: [
               Text(
                 t.name,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 13.5,
                 ),
@@ -180,8 +182,8 @@ Widget _taskLine(TaskItem t, {String? trailing}) {
           const SizedBox(width: BsTokens.space2),
           Text(
             trailing,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w700,
               fontSize: 12.5,
             ),
@@ -226,25 +228,25 @@ Future<void> showFirstPassDrilldown(
     title: '🎯 אישור-ראשון — פירוט',
     children: [
       if (submitted.isEmpty)
-        _emptyLine('עוד אין הגשות — משימה שתוגש לאישור תופיע כאן.')
+        _emptyLine(context, 'עוד אין הגשות — משימה שתוגש לאישור תופיע כאן.')
       else ...[
         _GroupHeader(
             '✅ אושרו ללא דחייה (${doneClean.length}/${submitted.length})'),
         if (doneClean.isEmpty)
-          _emptyLine('אין עדיין משימות שאושרו בלי דחייה.')
+          _emptyLine(context, 'אין עדיין משימות שאושרו בלי דחייה.')
         else
-          for (final t in doneClean) _taskLine(t),
+          for (final t in doneClean) _taskLine(context, t),
         if (doneAfterReject.isNotEmpty) ...[
           const SizedBox(height: BsTokens.space2),
           _GroupHeader('🔁 אושרו אחרי תיקון (${doneAfterReject.length})'),
-          for (final t in doneAfterReject) _taskLine(t),
+          for (final t in doneAfterReject) _taskLine(context, t),
         ],
         if (rejected.isNotEmpty) ...[
           const SizedBox(height: BsTokens.space2),
           _GroupHeader('↩️ ממתינות לתיקון (${rejected.length})'),
-          for (final t in rejected) _taskLine(t),
+          for (final t in rejected) _taskLine(context, t),
         ],
-        _disclaimer(
+        _disclaimer(context, 
           'אישור-ראשון = הגשות שאושרו בלי דחייה אף פעם, מתוך כלל ההגשות. '
           'משימה שנדחתה פעם אחת ואז אושרה אינה נספרת כאישור-ראשון.',
         ),
@@ -270,13 +272,13 @@ Future<void> showCoinsDrilldown(BuildContext context, WidgetRef ref) {
         padding: const EdgeInsets.only(top: 2, bottom: BsTokens.space2),
         child: Text(
           tier.perks,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+          style: TextStyle(color: bsMuted(context), fontSize: 12),
         ),
       ),
       const SizedBox(height: BsTokens.space1),
       _GroupHeader('🎯 אתגרים חודשיים פתוחים (${rewards.challenges.length})'),
       if (rewards.challenges.isEmpty)
-        _emptyLine('אין אתגרים פתוחים — כולם הושלמו או נוצלו.')
+        _emptyLine(context, 'אין אתגרים פתוחים — כולם הושלמו או נוצלו.')
       else
         for (final c in rewards.challenges)
           _KvLine(
@@ -285,7 +287,7 @@ Future<void> showCoinsDrilldown(BuildContext context, WidgetRef ref) {
                 ? 'הושלם · +${c.reward} 🪙'
                 : '${c.progress}/${c.goal} · +${c.reward} 🪙',
           ),
-      _disclaimer(
+      _disclaimer(context, 
         'מאזן המטבעות הוא מאזן ${orgTermNow(ref, 'brand.club', AppBrand.club)} המשותף לכל התפקידים במכשיר הזה '
         '(bs.rewards.v1) — אינו נצבר לעובד בנפרד. ניהול נקודות per-עובד יחובר עם '
         'חיבור השרת.',
@@ -342,7 +344,7 @@ Future<void> showStreakDrilldown(
     title: '🔥 רצף פעילות — פירוט',
     children: [
       if (activityDays.isEmpty)
-        _emptyLine(
+        _emptyLine(context, 
             'אין עדיין פעילות מתוזמנת — הרצף נמדד מימים רצופים עם שעון משימות פעיל.')
       else ...[
         _KvLine(
@@ -352,16 +354,16 @@ Future<void> showStreakDrilldown(
         const SizedBox(height: BsTokens.space1),
         _GroupHeader('משימות תורמות לרצף (${contributing.length})'),
         if (contributing.isEmpty)
-          _emptyLine('אין משימות עם חותמת-זמן בחלון הרצף הנוכחי.')
+          _emptyLine(context, 'אין משימות עם חותמת-זמן בחלון הרצף הנוכחי.')
         else
           for (final t in contributing)
-            _taskLine(
+            _taskLine(context, 
               t,
               trailing: t.completedAt != null
                   ? _fmtDate(t.completedAt!)
                   : (t.startedAt != null ? _fmtDate(t.startedAt!) : null),
             ),
-        _disclaimer(
+        _disclaimer(context, 
           'הרצף נמדד משעון המשימות — ימים רצופים (עד היום) שבהם יש חותמת התחלה או '
           'אישור למשימה שלך.',
         ),
@@ -411,12 +413,12 @@ Future<void> showWeekDayDrilldown(
     title: '📅 ${_fmtDate(day)} — פעילות היום',
     children: [
       if (approved.isEmpty && started.isEmpty)
-        _emptyLine('אין משימות עם חותמת-זמן ביום הזה.')
+        _emptyLine(context, 'אין משימות עם חותמת-זמן ביום הזה.')
       else ...[
         if (approved.isNotEmpty) ...[
           _GroupHeader('✅ אושרו היום (${approved.length})'),
           for (final t in approved)
-            _taskLine(
+            _taskLine(context, 
               t,
               trailing: clock[t.id]?.completedAt != null
                   ? _hhmm(clock[t.id]!.completedAt!)
@@ -427,7 +429,7 @@ Future<void> showWeekDayDrilldown(
           if (approved.isNotEmpty) const SizedBox(height: BsTokens.space2),
           _GroupHeader('🔨 נפתחו לעבודה היום (${started.length})'),
           for (final t in started)
-            _taskLine(
+            _taskLine(context, 
               t,
               trailing: clock[t.id]?.startedAt != null
                   ? _hhmm(clock[t.id]!.startedAt!)
@@ -467,7 +469,7 @@ Future<void> showTaskTimeDrilldown(
           value: '${_fmtDate(started)} · ${_hhmm(started)}',
         )
       else
-        _emptyLine('אין חותמת התחלה — המשימה נפתחה לפני הפעלת שעון המשימות.'),
+        _emptyLine(context, 'אין חותמת התחלה — המשימה נפתחה לפני הפעלת שעון המשימות.'),
       if (completed != null)
         _KvLine(
           label: 'אישור',
@@ -485,10 +487,10 @@ Future<void> showTaskTimeDrilldown(
         _GroupHeader('📝 הערת עובד'),
         Text(
           '"${task.note}"',
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 13),
+          style: TextStyle(color: bsInk(context), fontSize: 13),
         ),
       ],
-      _disclaimer(
+      _disclaimer(context, 
         'הזמן נמדד אוטומטית מרגע "התחל עבודה" ועד אישור המשימה.',
       ),
     ],
@@ -518,10 +520,10 @@ Future<void> showAreaDrilldown(
     title: '📍 $area',
     children: [
       if (tasks.isEmpty)
-        _emptyLine('אין משימות באזור הזה.')
+        _emptyLine(context, 'אין משימות באזור הזה.')
       else
-        for (final t in tasks) _taskLine(t),
-      _disclaimer(
+        for (final t in tasks) _taskLine(context, t),
+      _disclaimer(context, 
         'האזור נגזר משם המשימה (אין שדה אתר במנוע המשימות). שיוך לאתרי פרויקט '
         'אמיתיים יחובר עם חיבור השרת.',
       ),
@@ -554,10 +556,10 @@ Future<void> showSubmissionDrilldown(
       if (task.note.isNotEmpty)
         Text(
           '"${task.note}"',
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 13),
+          style: TextStyle(color: bsInk(context), fontSize: 13),
         )
       else
-        _emptyLine('לא צורפה הערה להגשה.'),
+        _emptyLine(context, 'לא צורפה הערה להגשה.'),
       const SizedBox(height: BsTokens.space2),
       _GroupHeader('📷 תמונת הוכחה'),
       if (bytes != null)
@@ -578,13 +580,13 @@ Future<void> showSubmissionDrilldown(
                     (360 * MediaQuery.devicePixelRatioOf(context)).round(),
                 gaplessPlayback: true,
                 errorBuilder: (_, __, ___) =>
-                    _emptyLine('📷 לא ניתן להציג את התמונה.'),
+                    _emptyLine(context, '📷 לא ניתן להציג את התמונה.'),
               ),
             ),
           ),
         )
       else
-        _emptyLine(task.photo == null
+        _emptyLine(context, task.photo == null
             ? 'לא צורפה תמונה (או שהוסרה בעת דחייה).'
             : 'תמונת דמו — אין קובץ אמיתי להצגה.'),
     ],
@@ -613,19 +615,19 @@ Future<void> showRejectionDrilldown(
       if (reason != null)
         Text(
           '"$reason"',
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+          style: TextStyle(color: bsInk(context), fontSize: 13.5),
         )
       else
-        _emptyLine('המנהל לא צירף סיבה לדחייה.'),
+        _emptyLine(context, 'המנהל לא צירף סיבה לדחייה.'),
       if (task.detail.isNotEmpty) ...[
         const SizedBox(height: BsTokens.space2),
         _GroupHeader('פירוט המשימה'),
         Text(
           task.detail,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 12.5),
         ),
       ],
-      _disclaimer(
+      _disclaimer(context, 
         'צלם שוב ושלח לאישור כדי לתקן — הדחייה נשמרת ביומן עד לאישור.',
       ),
     ],
@@ -646,8 +648,8 @@ class _GroupHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: BsTokens.space1),
       child: Text(
         text,
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontWeight: FontWeight.w800,
           fontSize: 13.5,
         ),
@@ -678,14 +680,14 @@ class _KvLine extends StatelessWidget {
                 child: Text(
                   label,
                   style:
-                      const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                      TextStyle(color: bsMuted(context), fontSize: 13),
                 ),
               ),
               const SizedBox(width: BsTokens.space2),
               Text(
                 value,
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),
@@ -712,7 +714,7 @@ class _MiniStatusPill extends StatelessWidget {
       'rejected' => (const Color(0xFFFFE4E4), const Color(0xFFB42318)),
       'review' => (const Color(0xFFFFF0E3), BsTokens.brandDark),
       'active' => (const Color(0xFFE3F0FF), const Color(0xFF1D5FB5)),
-      _ => (const Color(0xFFF0F0F0), BsTokens.mutedLight), // pending
+      _ => (bsFill(context, const Color(0xFFF0F0F0)), bsMuted(context)), // pending
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),

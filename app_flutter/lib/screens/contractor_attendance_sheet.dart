@@ -24,6 +24,7 @@
 import 'package:buildsmart/services/nav_launch.dart';
 import 'package:buildsmart/state/board_auth.dart' show kDemoContractorId;
 import 'package:buildsmart/state/worker_attendance.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -88,12 +89,12 @@ class _ContractorAttendanceSheet extends ConsumerWidget {
               // Header row — title + a ✕ close (≥48dp tap target).
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: CfgText(
                       'contractor_attendance_sheet.header',
                       '🕒 נוכחות עובדים',
                       style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
                       ),
@@ -108,37 +109,37 @@ class _ContractorAttendanceSheet extends ConsumerWidget {
                     ),
                     tooltip: 'סגור',
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close, color: BsTokens.mutedLight),
+                    icon: Icon(Icons.close, color: bsMuted(context)),
                   ),
                 ],
               ),
               const SizedBox(height: 2),
-              const CfgText(
+              CfgText(
                 'contractor_attendance_sheet.subtitle',
                 'מי מהעובדים שלך מחותם כרגע ומי נכח היום (לצפייה בלבד)',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
               const SizedBox(height: BsTokens.space3),
 
               // ══ SECTION — 🟢 נוכחים עכשיו ══
               Text(
                 '🟢 נוכחים עכשיו (${present.length})',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
                 ),
               ),
               const SizedBox(height: BsTokens.space3),
               if (present.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
                   child: CfgText(
                     'contractor_attendance_sheet.empty_present',
                     'אין עובדים מחותמים כרגע',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -152,25 +153,25 @@ class _ContractorAttendanceSheet extends ConsumerWidget {
 
               // ══ SECTION — היום ══
               const Divider(height: 32),
-              const CfgText(
+              CfgText(
                 'contractor_attendance_sheet.today',
                 'היום',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
                 ),
               ),
               const SizedBox(height: BsTokens.space3),
               if (todayAll.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
                   child: CfgText(
                     'contractor_attendance_sheet.empty_today',
                     'אין נוכחות רשומה היום',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -205,7 +206,7 @@ class _PresentRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,8 +216,8 @@ class _PresentRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   '🟢 ${day.username}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -268,7 +269,7 @@ class _TodayRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,8 +279,8 @@ class _TodayRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   '🦺 ${day.username}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -301,7 +302,7 @@ class _TodayRow extends StatelessWidget {
           Text(
             'כניסה ${inTs == null ? '—' : _fmtTime(inTs)} · '
             'יציאה ${outTs == null ? '—' : _fmtTime(outTs)}',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
       ),

@@ -216,8 +216,8 @@ class _EquipmentChecklistSheetState
         CfgText(
           'worker_equipment_checklist_sheet.t01',
           '🧰 ציוד נדרש להיום',
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
@@ -227,7 +227,7 @@ class _EquipmentChecklistSheetState
           _items.isEmpty
               ? 'אין פריטי ציוד למשימות היום'
               : 'סומנו $checkedCount מתוך ${_items.length} פריטים',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
 
         // ── DEMO-SEED hint (clearly visible, contract §22) ──
@@ -256,7 +256,7 @@ class _EquipmentChecklistSheetState
           CfgText(
             'worker_equipment_checklist_sheet.t03',
             'אין רשימת ציוד למשימות הנוכחיות',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+            style: TextStyle(color: bsMuted(context), fontSize: 13),
           )
         else
           for (final it in _items)
@@ -279,8 +279,8 @@ class _EquipmentChecklistSheetState
               padding: const EdgeInsets.only(top: BsTokens.space1),
               child: Text(
                 'אין רשימת ציוד: ${t.name}',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 13,
                 ),
               ),
@@ -319,10 +319,11 @@ class _EquipmentChecklistSheetState
         maxChildSize: 0.95,
         expand: false,
         builder: (_, scroll) => Container(
-          decoration: const BoxDecoration(
-            color: BsTokens.cardLight,
-            borderRadius:
-                BorderRadius.vertical(top: Radius.circular(BsTokens.radiusCard)),
+          decoration: BoxDecoration(
+            color: bsPick(context, BsTokens.cardLight,
+                Theme.of(context).colorScheme.surface),
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(BsTokens.radiusCard)),
           ),
           child: ListView(
             controller: scroll,
@@ -420,16 +421,16 @@ class _EquipmentRow extends StatelessWidget {
                     const SizedBox(height: 10),
                     Text(
                       item.label,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
                     ),
                     Text(
                       item.reason,
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),
@@ -438,8 +439,8 @@ class _EquipmentRow extends StatelessWidget {
                       taskCount == 1
                           ? 'למשימה אחת'
                           : 'ל-$taskCount משימות',
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 11,
                       ),
                     ),
@@ -458,14 +459,14 @@ class _EquipmentRow extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isRequired
                         ? const Color(0xFFFFF0E3)
-                        : const Color(0xFFF2F3F5),
+                        : bsFill(context, const Color(0xFFF2F3F5)),
                     borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                   ),
                   child: Text(
                     item.severity,
                     style: TextStyle(
                       color:
-                          isRequired ? BsTokens.brandDark : BsTokens.mutedLight,
+                          isRequired ? BsTokens.brandDark : bsMuted(context),
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                     ),
@@ -505,8 +506,8 @@ class _AvailabilityChip extends StatelessWidget {
       // Honest unknown — no stock connected / no match. Muted, never green.
       StockAvailability.unknown => (
           'זמינות לא ידועה',
-          const Color(0xFFF2F3F5),
-          BsTokens.mutedLight,
+          bsFill(context, const Color(0xFFF2F3F5)),
+          bsMuted(context),
         ),
     };
     return Padding(
@@ -542,8 +543,8 @@ class _SecH extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: BsTokens.space1),
       child: Text(
         text,
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontWeight: FontWeight.w800,
           fontSize: 14,
         ),
@@ -567,7 +568,7 @@ class _PrimaryBtn extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE0E0E0),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE0E0E0)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -581,7 +582,7 @@ class _PrimaryBtn extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),

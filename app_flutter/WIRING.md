@@ -4653,3 +4653,16 @@ context נוסף ל-`_cardSub`/`_entry`/`_row`/`_photoPlaceholder(BuildContext?)
 מקרים חדשים: `smart_project_done` · `worker_attendance_done` (חותמת דרך ה-notifier — ה-GPS לא נפתר בטסט) · `courier_attendance_done`.
 **פתוח (לא dark-mode):** #888 קבוע כטקסט (3.54:1 בבהיר) ב-contractor_tools_sheets · lipskey_brand · audit ועוד — מחוץ לתחום הגל.
 
+### #darkmode-ink-w11 (2026-12-18)
+**גל 11 (16 קבצים, מסכי משתמש):** worker_report_drilldowns (8 פירוטים) · courier_portal_tab · courier_settings · worker_task_board · worker_today_strip ·
+worker_employer_stock · worker_equipment_checklist · worker_notifs · worker_payslips · contractor_attendance · contractor_material_requests · role_request ·
+role_requests_inbox · manager_role_assign · store_documents · persona_pod. ink/muted/אפורים → theme; רקעי-גיליון/כרטיס `cardLight`/`bgLight` → `bsPick(…, surface/scaffold)`;
+פילים אפורים #F2F3F5 (כולל ענפי-ternary שהסורק פספס) → `bsFill`. שורת-התראה-לא-נקראה של העובד (#FFF8F2) → `bsPick` טינט-מותג (כמו חנות/שליח).
+צ'יפי-סטטוס קבועים (רקע בהיר + `dangerDark`/`mutedLight`) — נשארו צמד-קבוע. "רשימת המלאי תוצג…" muted על surfaceContainerHighest (4.43 בבהיר) → ink.
+context נוסף ל-`_row`/`_subhead`/`_note` (courier_portal) ו-`_emptyLine`/`_disclaimer`/`_taskLine` (drilldowns).
+**גארד (350):** `_wave11` (48: 24 משטחים × 2 מצבים; כל ה-sheets עם הוכחת-פתיחה; התראות-עובד עם שורה לא-נקראה שנזרעה). על הקוד הישן 14/48 נכשלים.
+**אחרי סקירה בלתי-תלויה (3 ממצאים + 1 קל, תוקנו):** פיל "⏳ ממתינה" בפירוטים (#F0F0F0 קבוע + muted, 2.32:1) → `bsFill`; כפתורים כבויים
+בצ'קליסט-ציוד (#E0E0E0) ובשיוך-תפקיד (#E2E2E2) → `bsFill`; שורת-המאשר בבקשת-תפקיד `brandDark` → `bsPick(brandDark, brand)`. מקרה `drill_area` מגיע
+עכשיו לאזור עם משימה ממתינה (נתפס במוטציה).
+**נותר אחרי גל 11:** כלי-סטודיו ו-trade_builder (~12 קבצים, כלי-ניהול) · intel_tab · word_finder · signature_pad · camera/barcode (שחור-מכוון).
+

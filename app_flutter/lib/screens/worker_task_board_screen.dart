@@ -4,6 +4,7 @@ import 'package:buildsmart/screens/worker_profile_screen.dart'
 import 'package:buildsmart/screens/worker_task_detail_sheet.dart';
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -92,12 +93,12 @@ class WorkerTaskBoardScreen extends ConsumerWidget {
           backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,
           titleSpacing: BsTokens.space4,
-          iconTheme: const IconThemeData(color: BsTokens.mutedLight),
-          title: const CfgText(
+          iconTheme: IconThemeData(color: bsMuted(context)),
+          title: CfgText(
             'worker_task_board_screen.board_title',
             '🗂️ לוח משימות מלא',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -119,8 +120,8 @@ class WorkerTaskBoardScreen extends ConsumerWidget {
                 mine.isEmpty
                     ? 'אין משימות משויכות אליך כרגע'
                     : 'כל המשימות שלך — ${mine.length} סה"כ, מקובצות לפי מצב',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 13.5,
                 ),
               ),
@@ -190,8 +191,8 @@ class _StatusGroupState extends State<_StatusGroup> {
                     Expanded(
                       child: Text(
                         widget.title,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
                         ),
@@ -204,13 +205,13 @@ class _StatusGroupState extends State<_StatusGroup> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF2F3F5),
+                        color: bsFill(context, const Color(0xFFF2F3F5)),
                         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                       ),
                       child: Text(
                         '$count',
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 13,
                         ),
@@ -220,7 +221,7 @@ class _StatusGroupState extends State<_StatusGroup> {
                     Icon(
                       _open ? Icons.expand_less : Icons.expand_more,
                       size: 22,
-                      color: BsTokens.mutedLight,
+                      color: bsMuted(context),
                     ),
                   ],
                 ),
@@ -231,7 +232,7 @@ class _StatusGroupState extends State<_StatusGroup> {
           if (_open) ...[
             const Divider(height: 1, color: BsTokens.divider),
             if (widget.tasks.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(
                   BsTokens.space4,
                   BsTokens.space3,
@@ -241,7 +242,7 @@ class _StatusGroupState extends State<_StatusGroup> {
                 child: CfgText(
                   'worker_task_board_screen.empty_group',
                   'אין משימות במצב זה',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+                  style: TextStyle(color: bsMuted(context), fontSize: 13.5),
                 ),
               )
             else
@@ -308,8 +309,8 @@ class _TaskRow extends StatelessWidget {
                   children: [
                     Text(
                       task.name,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w700,
                         fontSize: 14.5,
                       ),
@@ -317,8 +318,8 @@ class _TaskRow extends StatelessWidget {
                     const SizedBox(height: BsTokens.space1),
                     Text(
                       '🕒 ${task.days} ימים · ${_progressHint()}',
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12.5,
                       ),
                     ),
@@ -340,10 +341,10 @@ class _TaskRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: BsTokens.space2),
-              const Icon(
+              Icon(
                 Icons.chevron_left,
                 size: 22,
-                color: BsTokens.mutedLight,
+                color: bsMuted(context),
               ),
             ],
           ),

@@ -18,6 +18,7 @@
 
 import 'package:buildsmart/state/board_auth.dart' show kDemoContractorId;
 import 'package:buildsmart/state/material_requests_engine.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -102,12 +103,12 @@ class _ContractorMaterialRequestsSheet extends ConsumerWidget {
               // ── header: title + X close ──
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: CfgText(
                       'contractor_material_requests_sheet.t01',
                       '📥 בקשות חומר',
                       style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
                       ),
@@ -116,7 +117,7 @@ class _ContractorMaterialRequestsSheet extends ConsumerWidget {
                   IconButton(
                     tooltip: 'סגירה',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close, color: BsTokens.mutedLight),
+                    icon: Icon(Icons.close, color: bsMuted(context)),
                   ),
                 ],
               ),
@@ -125,14 +126,14 @@ class _ContractorMaterialRequestsSheet extends ConsumerWidget {
               if (requests.isEmpty)
                 // Honest empty state — the inbox fills only from real worker
                 // submissions (worker_employer_stock_sheet → submit), never seeded.
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
                   child: CfgText(
                     'contractor_material_requests_sheet.t02',
                     'אין בקשות חומר עדיין.\n'
                     'כשעובד ישלח בקשת חומרים — היא תופיע כאן ותוכל לעדכן את הסטטוס.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+                    style: TextStyle(color: bsMuted(context), fontSize: 13.5),
                   ),
                 )
               else
@@ -175,7 +176,7 @@ class _RequestCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -188,8 +189,8 @@ class _RequestCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   who,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14.5,
                   ),
@@ -216,10 +217,10 @@ class _RequestCard extends StatelessWidget {
           const SizedBox(height: BsTokens.space2),
           // ── requested items (one per line) ──
           if (request.items.isEmpty)
-            const CfgText(
+            CfgText(
               'contractor_material_requests_sheet.t03',
               'ללא פריטים',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             )
           else
             for (final item in request.items)
@@ -227,8 +228,8 @@ class _RequestCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Text(
                   '• $item',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13.5,
                     height: 1.3,
                   ),
@@ -239,8 +240,8 @@ class _RequestCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               '📝 ${request.note}',
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontSize: 12.5,
                 fontStyle: FontStyle.italic,
                 height: 1.3,
@@ -269,7 +270,7 @@ class _RequestCard extends StatelessWidget {
                 ),
                 _ActionButton(
                   label: 'דחה',
-                  color: BsTokens.dangerDark,
+                  color: bsDangerText(context),
                   onTap: () => onSetStatus(kMatReqDeclined),
                 ),
               ],

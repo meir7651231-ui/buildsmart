@@ -91,8 +91,8 @@ class PersonaPodSheet extends ConsumerWidget {
             CfgText(
               'persona_pod_sheet.t01',
               'ההזמנה לא נמצאה',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
               ),
@@ -137,8 +137,8 @@ class PersonaPodSheet extends ConsumerWidget {
             CfgText(
               'persona_pod_sheet.t03',
               '📸 אישור מסירה',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 19,
               ),
@@ -147,13 +147,13 @@ class PersonaPodSheet extends ConsumerWidget {
             CfgText(
               'persona_pod_sheet.t04',
               'POD + צילום',
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
             const SizedBox(height: BsTokens.space3),
             Text(
               '📦 ${order.id} · ${order.who} · ${order.site}',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 13.5,
               ),
             ),
@@ -207,7 +207,7 @@ class PersonaPodSheet extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-                  border: Border.all(color: const Color(0xFFE0E0E0)),
+                  border: Border.all(color: bsHairline(context, const Color(0xFFE0E0E0))),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -217,8 +217,8 @@ class PersonaPodSheet extends ConsumerWidget {
                     CfgText(
                       'persona_pod_sheet.t05',
                       'אין צילום עדיין',
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontWeight: FontWeight.w700,
                         fontSize: 13,
                       ),
@@ -301,8 +301,8 @@ class PersonaPodSheet extends ConsumerWidget {
               ),
               child: Text(
                 f.podSignature == null ? '✍️ חתימה' : '✍️ חתום מחדש',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 13.5,
                 ),

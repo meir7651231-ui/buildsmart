@@ -2308,3 +2308,7 @@
 - **mutation-verify:** `stash -- lib` → w10: RED 36/60 (כל מקרי-הכהה שבהם יש טקסט מומר + הערת-השרת בבהיר + חץ notif בבהיר) → `stash pop` → GREEN 298/298.
 - **mutation-verify (אחרי סקירה):** יום-כבוצע → `const #F1FAF3` + תא-נוכחות → `const #FFF4EA` → RED (`smart_project_done dark`, `worker_attendance_done dark`) → שחזור → GREEN 304/304.
 
+## #darkmode-ink-w11 (2026-12-18)
+- **mutation-verify:** שורת-התראה-לא-נקראה (עובד) → `const #FFF8F2` → RED (`worker_notifs dark`: 1.10:1) → שחזור → GREEN. `stash -- lib` → w11: RED 14/48 → `stash pop` → GREEN 350/350.
+- **mutation-verify (אחרי סקירה):** פיל-ממתינה בפירוט-אזור → `const #F0F0F0` → RED (`drill_area dark`: 2.32:1) → שחזור → GREEN 350/350.
+

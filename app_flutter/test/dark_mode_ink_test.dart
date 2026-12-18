@@ -101,6 +101,23 @@ import 'package:flutter/services.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:buildsmart/screens/courier_portal_tab.dart';
+import 'package:buildsmart/screens/worker_report_drilldowns.dart';
+import 'package:buildsmart/screens/worker_employer_stock_sheet.dart';
+import 'package:buildsmart/screens/courier_settings_screen.dart';
+import 'package:buildsmart/screens/worker_equipment_checklist_sheet.dart';
+import 'package:buildsmart/screens/worker_task_board_screen.dart';
+import 'package:buildsmart/screens/contractor_attendance_sheet.dart';
+import 'package:buildsmart/screens/role_request_sheet.dart';
+import 'package:buildsmart/screens/worker_notifs_sheet.dart';
+import 'package:buildsmart/screens/worker_today_strip.dart';
+import 'package:buildsmart/screens/worker_payslips_sheet.dart';
+import 'package:buildsmart/screens/store_documents_sheet.dart';
+import 'package:buildsmart/screens/role_requests_inbox_screen.dart';
+import 'package:buildsmart/screens/contractor_material_requests_sheet.dart';
+import 'package:buildsmart/screens/manager_role_assign_sheet.dart';
+import 'package:buildsmart/screens/persona_pod_sheet.dart';
+import 'package:buildsmart/state/tasks_engine.dart';
 
 /// Every text color actually painted (RenderParagraph spans, recursively).
 Set<Color> _paintedTextColors(WidgetTester t) {
@@ -1040,6 +1057,61 @@ final _wave10 = <String,
   ),
 };
 
+TaskItem _t0(WidgetRef r) => r.read(tasksProvider).first;
+
+final _wave11 = <String,
+    (Widget, BoardRole?, Future<void> Function(WidgetTester)?, String?)>{
+  'courier_portal': (const Scaffold(body: CourierPortalTab()), BoardRole.courier, null, null),
+  'courier_settings': (const CourierSettingsScreen(), BoardRole.courier, null, null),
+  'worker_task_board': (const WorkerTaskBoardScreen(), BoardRole.worker, null, null),
+  'worker_today_strip': (const Scaffold(body: WorkerTodayStrip(worker: 0)), BoardRole.worker, null, null),
+  'role_requests_inbox': (const RoleRequestsInboxScreen(), BoardRole.manager, null, null),
+  'drill_firstpass': (_Opener((c, r) => showFirstPassDrilldown(c, r, worker: 0)), BoardRole.worker, _openChanged(), null),
+  'drill_streak': (_Opener((c, r) => showStreakDrilldown(c, r, worker: 0)), BoardRole.worker, _openChanged(), null),
+  'drill_weekday': (_Opener((c, r) => showWeekDayDrilldown(c, r, worker: 0, day: DateTime.now())), BoardRole.worker, _openChanged(), null),
+  'drill_tasktime': (_Opener((c, r) => showTaskTimeDrilldown(c, r, task: _t0(r))), BoardRole.worker, _openChanged(), null),
+  // An area that really holds a PENDING task of worker 0 → the drill-down
+  // renders task lines with the grey "pending" mini pill (found by review).
+  'drill_area': (
+    _Opener((c, r) {
+      final uid = r.read(boardAuthProvider)?.uid ?? '';
+      final t = r.read(tasksProvider).firstWhere(
+          (t) => workerOwnsTask(t, 0, uid) && t.status == 'pending');
+      showAreaDrilldown(c, r, worker: 0, area: taskWorkArea(t.name));
+    }),
+    BoardRole.worker,
+    _openChanged(),
+    null,
+  ),
+  'drill_submission': (_Opener((c, r) => showSubmissionDrilldown(c, task: _t0(r))), BoardRole.worker, _openChanged(), null),
+  'drill_rejection': (_Opener((c, r) => showRejectionDrilldown(c, r, task: _t0(r))), BoardRole.worker, _openChanged(), null),
+  'drill_coins': (_Opener(showCoinsDrilldown), BoardRole.worker, _openChanged(), null),
+  'employer_stock': (_Opener((c, _) => showEmployerStockSheet(c)), BoardRole.worker, _openChanged(), null),
+  'equipment_checklist': (_Opener((c, r) => showEquipmentChecklistSheet(c, r, tasks: r.read(tasksProvider))), BoardRole.worker, _openChanged(), null),
+  'contractor_attendance': (_Opener((c, _) => showContractorAttendanceSheet(c)), BoardRole.manager, _openChanged(), null),
+  'role_request': (_Opener((c, _) => showRoleRequestSheet(c)), null, _openChanged(), null),
+  'worker_notifs': (
+    _Opener((c, r) {
+      // one UNREAD row for the session user (tinted #FFF8F2 in light).
+      r.read(workerNotifsProvider.notifier).addNotification(
+            username: r.read(boardAuthProvider)!.username,
+            emoji: '🛠️',
+            title: 'משימה חדשה שובצה לך',
+            body: 'קומה 3 · דירה 7',
+          );
+      showWorkerNotifsSheet(c);
+    }),
+    BoardRole.worker,
+    _openChanged(),
+    'משימה חדשה שובצה לך',
+  ),
+  'worker_payslips': (_Opener((c, _) => showWorkerPayslipsSheet(c)), BoardRole.worker, _openChanged(), null),
+  'store_documents': (_Opener((c, _) => showStoreDocumentsSheet(c)), BoardRole.store, _openChanged(), null),
+  'material_requests': (_Opener((c, _) => showContractorMaterialRequestsSheet(c)), BoardRole.manager, _openChanged(), null),
+  'role_assign': (_Opener((c, _) => showManagerRoleAssignSheet(c)), BoardRole.manager, _openChanged(), null),
+  'pod_sheet': (_Opener((c, _) => showPodSheet(c, 'ORD-1')), BoardRole.courier, _openChanged(), null),
+};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
@@ -1361,6 +1433,36 @@ void main() {
       in _wave10.entries) {
     for (final dark in [true, false]) {
       testWidgets('w10 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        await _pump(t, home,
+            dark: dark,
+            size: const Size(780, 1690),
+            overrides: [if (role != null) ..._as(role)]);
+        await _settle(t, 3);
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        expect(
+            _paintedTextColors(t).intersection({
+              BsTokens.inkLight, BsTokens.mutedLight,
+              BsTokens.inkDark, BsTokens.mutedDark,
+            }),
+            isNotEmpty,
+            reason: '$name rendered no ink text — the check would be vacuous');
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
+      });
+    }
+  }
+
+  for (final MapEntry(key: name, value: (home, role, act, must))
+      in _wave11.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w11 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
           (t) async {
         await _pump(t, home,
             dark: dark,

@@ -1,5 +1,6 @@
 import 'package:buildsmart/screens/worker_task_detail_sheet.dart';
 import 'package:buildsmart/state/smart_project_engine.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/help_target.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -39,7 +40,8 @@ class WorkerTodayStrip extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.all(BsTokens.space4),
       decoration: BoxDecoration(
-        color: BsTokens.cardLight,
+        color: bsPick(context, BsTokens.cardLight,
+            Theme.of(context).colorScheme.surface),
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
         boxShadow: const [
           BoxShadow(
@@ -54,12 +56,12 @@ class WorkerTodayStrip extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: CfgText(
                   'worker.today.title',
                   '📅 היום שלי',
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 15,
                   ),
@@ -89,17 +91,17 @@ class WorkerTodayStrip extends ConsumerWidget {
           const SizedBox(height: BsTokens.space2),
           if (mine.isEmpty)
             // Honest: the §7 plan has no day-stage assigned to this worker.
-            const CfgText(
+            CfgText(
               'worker.today.empty',
               'אין שלבי-יום מתוכננים עבורך בפרויקט',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             )
           else if (current == null)
             // Honest: every day-stage of this worker is marked done.
-            const CfgText(
+            CfgText(
               'worker.today.alldone',
               '✅ כל שלבי-היום שלך בפרויקט הושלמו',
-              style: TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+              style: TextStyle(color: bsInk(context), fontSize: 13.5),
             )
           else ...[
             _StageRow(
@@ -142,7 +144,7 @@ class _StageRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = emphasized ? BsTokens.inkLight : BsTokens.mutedLight;
+    final ink = emphasized ? bsInk(context) : bsMuted(context);
     return Row(
       children: [
         Expanded(
@@ -171,7 +173,7 @@ class _StageRow extends StatelessWidget {
                         color:
                             emphasized
                                 ? const Color(0xFFFFF0E3)
-                                : const Color(0xFFF2F3F5),
+                                : bsFill(context, const Color(0xFFF2F3F5)),
                         borderRadius: BorderRadius.circular(
                           BsTokens.radiusPill,
                         ),
@@ -182,7 +184,7 @@ class _StageRow extends StatelessWidget {
                           color:
                               emphasized
                                   ? BsTokens.brandDark
-                                  : BsTokens.mutedLight,
+                                  : bsMuted(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 12,
                         ),
@@ -208,8 +210,8 @@ class _StageRow extends StatelessWidget {
                           ),
                           Text(
                             '${stage.dayTag} · ${stage.steps.length} שלבים',
-                            style: const TextStyle(
-                              color: BsTokens.mutedLight,
+                            style: TextStyle(
+                              color: bsMuted(context),
                               fontSize: 12,
                             ),
                           ),

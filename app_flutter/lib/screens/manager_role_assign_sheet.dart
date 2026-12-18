@@ -38,7 +38,7 @@ import 'dart:async';
 import 'package:buildsmart/data/repositories/users_lookup.dart';
 import 'package:buildsmart/state/auth_state.dart';
 import 'package:buildsmart/state/telemetry.dart';
-import 'package:buildsmart/theme/app_theme.dart' show bsOnAccent;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -280,7 +280,7 @@ class _ManagerRoleAssignSheetState
               'שיוך תפקיד למשתמש',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 20,
               ),
@@ -295,7 +295,7 @@ class _ManagerRoleAssignSheetState
                 'manager_role_assign_sheet.t02',
                 'אתר משתמש לפי טלפון (או הדבק מזהה uid) ובחר תפקיד להקצאה.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
             const SizedBox(height: BsTokens.space4),
 
@@ -333,7 +333,7 @@ class _ManagerRoleAssignSheetState
                 'manager_role_assign_sheet.t03',
                 'תפקיד',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14,
                 ),
@@ -437,13 +437,13 @@ class _TargetSubject extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-        border: Border.all(color: const Color(0xFFE2E2E2)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
       ),
       child: Text(
         '👤 $name',
         textAlign: TextAlign.center,
         style: TextStyle(
-          color: BsTokens.inkLight,
+          color: bsInk(context),
           fontSize: 15,
           fontWeight: FontWeight.w800,
         ),
@@ -488,12 +488,12 @@ class _RoleChip extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                 border:
-                    selected ? null : Border.all(color: const Color(0xFFE2E2E2)),
+                    selected ? null : Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
               ),
               child: Text(
                 '${option.emoji} ${option.label}',
                 style: TextStyle(
-                  color: selected ? bsOnAccent(context) : BsTokens.inkLight,
+                  color: selected ? bsOnAccent(context) : bsInk(context),
                   fontSize: 13.5,
                   fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
                 ),
@@ -523,7 +523,7 @@ class _AssignButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: enabled ? BsTokens.brand : const Color(0xFFE2E2E2),
+      color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE2E2E2)),
       borderRadius: BorderRadius.circular(BsTokens.radiusPill),
       child: InkWell(
         key: const ValueKey('role-assign-submit'),
@@ -547,7 +547,7 @@ class _AssignButton extends StatelessWidget {
                   'שייך תפקיד',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                    color: enabled ? bsOnAccent(context) : bsMuted(context),
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),

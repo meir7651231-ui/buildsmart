@@ -60,15 +60,15 @@ class CourierSettingsScreen extends ConsumerWidget {
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.surface,
           elevation: 0,
-          title: const CfgText(
+          title: CfgText(
             'courier.settings.title',
             'הגדרות שליח',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w700,
             ),
           ),
-          iconTheme: const IconThemeData(color: Colors.black54),
+          iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
           // 💡 מצב היכרות — בלעדיו לא ניתן להיכנס למצב ההיכרות במסך זה וכל
           // HelpTarget יהיה מת. (לא עוטפים את ה-toggle עצמו — חוק c.)
           actions: const [HelpToggleButton()],
@@ -310,14 +310,14 @@ class _CourierInfoSection extends StatelessWidget {
           body: 'פותח את מסמך תנאי-השימוש של האפליקציה.',
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            title: const CfgText(
+            title: CfgText(
               'courier.info.terms',
               'תנאי שימוש',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.chevron_left,
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
             ),
             onTap:
                 () => Navigator.of(
@@ -330,14 +330,14 @@ class _CourierInfoSection extends StatelessWidget {
           body: 'פותח את מסמך מדיניות-הפרטיות של האפליקציה.',
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            title: const CfgText(
+            title: CfgText(
               'courier.info.privacy',
               'מדיניות פרטיות',
-              style: TextStyle(color: BsTokens.inkLight),
+              style: TextStyle(color: bsInk(context)),
             ),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.chevron_left,
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
             ),
             onTap:
                 () => Navigator.of(
@@ -377,8 +377,8 @@ class _SectionTile extends StatelessWidget {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
           childrenPadding: const EdgeInsets.only(bottom: 8),
-          iconColor: Colors.black54,
-          collapsedIconColor: Colors.black54,
+          iconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
+          collapsedIconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
           leading: Text(emoji, style: const TextStyle(fontSize: 22)),
           trailing:
               _activeCount == 0
@@ -405,8 +405,8 @@ class _SectionTile extends StatelessWidget {
                   ),
           title: Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -438,7 +438,7 @@ class _SwitchRow extends StatelessWidget {
       title: CfgText(
         cfgId,
         label,
-        style: const TextStyle(color: BsTokens.inkLight),
+        style: TextStyle(color: bsInk(context)),
       ),
       value: value,
       activeColor: BsTokens.brand,
@@ -485,7 +485,7 @@ class _RadioGroupRow<T> extends StatelessWidget {
           child: CfgText(
             labelId,
             label,
-            style: const TextStyle(color: Colors.black54, fontSize: 13),
+            style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
           ),
         ),
         ...options.map(
@@ -496,7 +496,7 @@ class _RadioGroupRow<T> extends StatelessWidget {
                 Text(
                   o.label,
                   style: TextStyle(
-                    color: o.enabled ? BsTokens.inkLight : BsTokens.mutedLight,
+                    color: o.enabled ? bsInk(context) : bsMuted(context),
                   ),
                 ),
                 if (!o.enabled) ...[
@@ -510,14 +510,14 @@ class _RadioGroupRow<T> extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF2F3F5),
+                        color: bsFill(context, const Color(0xFFF2F3F5)),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const CfgText(
+                      child: CfgText(
                         'courier_settings_screen.soon',
                         'בקרוב',
                         style: TextStyle(
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
