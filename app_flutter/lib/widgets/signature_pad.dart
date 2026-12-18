@@ -34,7 +34,7 @@ const Size kSignatureCanvasSize = Size(600, 280);
 
 /// The pen color baked into the PNG (dark ink on a white card) — a plain RGB so
 /// the rendered signature is legible on any background the previews use.
-const Color _kInkColor = Color(0xFF1A1A1A); // = BsTokens.inkLight (fixed, NOT bsInk) — stroke ink on the fixed-white paper (PNG), never themed
+const Color _kInkColor = BsTokens.inkLight; // fixed on purpose (NOT bsInk) — stroke ink on the fixed-white paper (PNG), never themed
 const double _kStrokeWidth = 3;
 
 /// Rasterizes [strokes] (each a polyline of [Offset]s, in [size]'s coordinate

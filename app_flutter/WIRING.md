@@ -4670,7 +4670,7 @@ context נוסף ל-`_row`/`_subhead`/`_note` (courier_portal) ו-`_emptyLine`/`
 **גל 12 (16 קבצים + wheel_picker שהוחזר):** trade_builder (בית · הגדרת-מקצוע · מוצרים · כללי-חיבור · מאפיינים · אביזרים · עץ-קטגוריות) · סטודיו (מסך · בונה-רכיבים · כללים) ·
 intel_tab · word_finder · spec_copilot · describe_to_cart · home_content_reorder · signature_pad. ink/muted/אפורים → theme; גבולות #EDEDED/#E0E0E0/#D8D8D8 → `bsHairline`;
 כפתורים כבויים #E2E2E2 → `bsFill` (לקח גל 11); רקע word_finder `surfaceMid` → `bsPick(…, scaffold)`. import `show bsOnAccent` הורחב בקבצי הסטודיו.
-**קבוע במכוון:** נייר-החתימה הלבן + צבע-הקו (#1A1A1A, נכנס ל-PNG) · **wheel_picker הוחזר במלואו** — המארח היחיד שלו הוא ConfigCard (כרטיס לבן קבוע), כך שהדיו הקבוע הוא צמד-תקין (נתפס בסקירה; המקרה בגארד מדמה את המארח).
+**קבוע במכוון:** נייר-החתימה הלבן + צבע-הקו (`BsTokens.inkLight` קבוע, נכנס ל-PNG; hex גולמי נחסם ע"י `color_token_ratchet_test` — נתפס בריצה המלאה) · **wheel_picker הוחזר במלואו** — המארח היחיד שלו הוא ConfigCard (כרטיס לבן קבוע), כך שהדיו הקבוע הוא צמד-תקין (נתפס בסקירה; המקרה בגארד מדמה את המארח).
 "הערת כללי-אוטומציה" בסטודיו: muted על surfaceContainerHighest (4.43 בבהיר) → ink.
 **גארד (386):** `_wave12` (36; עורכי-trade עם מקצוע זרוע ב-prefs; word_finder עם הדגל `kWordFinder` דלוק). על הקוד הישן 17/36 נכשלים.
 **שינוי בגארד:** `_inDisabledControl` פוטר גם `Semantics(button: true, enabled: false)` (עד 16 אבות מעל InkWell עם handler) — כפתורי-שמירה כבויים
