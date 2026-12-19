@@ -645,11 +645,22 @@ class _StepBtn extends StatelessWidget {
   }
 }
 
+/// How many values the quantity wheel offers: 99 by default. A line that
+/// already holds more gets its real quantity plus 99 of headroom — so it is
+/// never cut, and can still be raised from the wheel.
+int qtyWheelMax(int current) => current > 99 ? current + 99 : 99;
+
 // ───────────────────────────────────────────────────────────────────────────
 /// Wheel quantity picker — tap the number to set ANY quantity in one spin
-/// instead of tapping +/− N times. [onPick] receives the chosen 1–99.
+/// instead of tapping +/− N times. [onPick] receives the chosen quantity.
+///
+/// The wheel offers 1–99, but never less than [current]: a line that already
+/// holds more (150 from two pallets, or "+" in the cart screen) opens ON its
+/// real quantity. It used to clamp to 99, so opening the wheel and pressing
+/// «אישור» silently wrote 99 over 150.
 void showQtyWheel(BuildContext context, int current, void Function(int) onPick) {
-  var sel = current < 1 ? 1 : (current > 99 ? 99 : current);
+  final maxQty = qtyWheelMax(current);
+  var sel = current < 1 ? 1 : current;
   final wheelCtrl = FixedExtentScrollController(initialItem: sel - 1);
   showModalBottomSheet<void>(
     context: context,
@@ -671,7 +682,7 @@ void showQtyWheel(BuildContext context, int current, void Function(int) onPick) 
                 controller: wheelCtrl,
                 onSelectedItemChanged: (i) => setSheet(() => sel = i + 1),
                 childDelegate: ListWheelChildBuilderDelegate(
-                  childCount: 99,
+                  childCount: maxQty,
                   builder: (_, i) => Center(
                     child: Text('${i + 1}',
                         style: const TextStyle(
@@ -1051,7 +1062,15 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
     // the cart (after a ListView recycle / re-entry / relaunch) shows its real
     // quantity — the + button only renders when NOT in cart, so it can never
     // reset an in-cart qty back to 1 (W-recycle overwrite).
-    if (inCart) _qty = max(1, cartQty ~/ _unitMult);
+    if (inCart) {
+      // The cart can change behind this card (the product sheet adds singles,
+      // the cart screen has its own +/−). When it is no longer a whole number
+      // of the chosen unit, "1 ארגז" would hide the remainder and the next
+      // "−" would write 20 over 25 (5 units lost). Fall back to «בודד» so the
+      // stepper shows — and steps — the real quantity.
+      if (cartQty % _unitMult != 0) _unit = _Unit.single;
+      _qty = max(1, cartQty ~/ _unitMult);
+    }
     final selected = inCart;
     final highlight = selected || _open;
     final surface = Theme.of(context).colorScheme.surface;
@@ -1658,17 +1677,24 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
         mainAxisSize: MainAxisSize.min,
         children: [
           btn('−', () => _setQty(_qty - 1)),
-          GestureDetector(
-            onTap: () =>
-                showQtyWheel(context, _qty, _setQty),
-            child: SizedBox(
-              width: 34,
-              child: Center(
-                  child: Text('$_qty',
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14))),
+          // Named for screen readers like the grid card's number («בחר כמות»);
+          // min-width (not fixed) so a 4-digit quantity is never clipped.
+          Semantics(
+            button: true,
+            label: 'בחר כמות',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showQtyWheel(context, _qty, _setQty),
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 30),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                alignment: Alignment.center,
+                child: Text('$_qty',
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14)),
+              ),
             ),
           ),
           btn('+', () => _setQty(_qty + 1)),
