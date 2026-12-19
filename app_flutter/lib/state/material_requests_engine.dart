@@ -275,16 +275,24 @@ class MaterialRequestsNotifier extends StateNotifier<List<MaterialRequest>> {
   /// non-terminal request moves (requested/ordered → ordered/supplied/declined).
   /// A no-op (unknown status, missing id, or terminal request) leaves state
   /// untouched.
-  void setStatus(String id, String status) {
-    if (!kMatReqStatuses.contains(status)) return;
+  ///
+  /// Returns true only on a REAL transition (the request exists, is not
+  /// terminal, and its status actually changed) — the caller notifies the
+  /// worker on `true` only, so a double-tap can't double-notify (the
+  /// vacation/training A2 idiom).
+  bool setStatus(String id, String status) {
+    if (!kMatReqStatuses.contains(status)) return false;
     // SERVER-SWAP Z — bound: delegate to the repo's verbatim port (same guards);
     // the optimistic cache mirrors back synchronously.
     final remote = _remote;
     if (remote != null) {
       _userTouched = true;
-      remote.setStatus(id, status);
-      return;
+      return remote.setStatus(id, status);
     }
+    final moves = state.any(
+      (r) => r.id == id && !_isTerminal(r.status) && r.status != status,
+    );
+    if (!moves) return false;
     _userTouched = true;
     state = [
       for (final r in state)
@@ -294,6 +302,7 @@ class MaterialRequestsNotifier extends StateNotifier<List<MaterialRequest>> {
           r,
     ];
     _persist();
+    return true;
   }
 
   static bool _isTerminal(String status) =>

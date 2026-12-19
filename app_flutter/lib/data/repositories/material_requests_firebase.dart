@@ -138,12 +138,17 @@ class FirebaseMaterialRequestsRepository
   /// CONTRACTOR write — verbatim port of `MaterialRequestsNotifier.setStatus`:
   /// guard on a known [kMatReqStatuses] value + a non-terminal request, then
   /// optimistically advance the status + background-write. No-op otherwise.
-  void setStatus(String id, String status) {
-    if (!kMatReqStatuses.contains(status)) return;
+  /// Returns true only on a REAL transition (see the engine's `setStatus`).
+  bool setStatus(String id, String status) {
+    if (!kMatReqStatuses.contains(status)) return false;
     final idx = cached().indexWhere((r) => r.id == id);
-    if (idx < 0) return;
+    if (idx < 0) return false;
     final r = cached()[idx];
-    if (r.status == kMatReqSupplied || r.status == kMatReqDeclined) return;
+    if (r.status == kMatReqSupplied || r.status == kMatReqDeclined) {
+      return false;
+    }
+    if (r.status == status) return false;
     upsert(r.copyWith(status: status), prepend: false);
+    return true;
   }
 }

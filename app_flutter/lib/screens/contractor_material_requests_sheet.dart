@@ -18,6 +18,7 @@
 
 import 'package:buildsmart/state/board_auth.dart' show kDemoContractorId;
 import 'package:buildsmart/state/material_requests_engine.dart';
+import 'package:buildsmart/state/worker_notifs.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -32,6 +33,38 @@ Future<void> showContractorMaterialRequestsSheet(BuildContext context) {
     builder: (_) => const _ContractorMaterialRequestsSheet(),
   );
 }
+
+/// The contractor's decision on a worker's material request: advance the status
+/// and — only on a REAL transition (the engine returns false for a terminal
+/// request or a repeated tap) — ring the requesting worker's 🔔. Before, the
+/// status flipped silently: the worker learned that the request was ordered /
+/// supplied / declined only by re-opening the stock sheet. Mirrors the
+/// vacation / training decisions in `contractor_hr_sheet.dart`.
+bool decideMaterialRequest(WidgetRef ref, MaterialRequest r, String status) {
+  final moved =
+      ref.read(materialRequestsProvider.notifier).setStatus(r.id, status);
+  if (!moved) return false;
+  final notif = materialRequestDecisionNotif(status);
+  // A request with no username (legacy/seed row) has no feed to land on.
+  if (notif == null || r.username.isEmpty) return true;
+  ref.read(workerNotifsProvider.notifier).addNotification(
+        username: r.username,
+        emoji: notif.emoji,
+        title: notif.title,
+        body: r.items.join(' · '),
+      );
+  return true;
+}
+
+/// The worker-facing bell line for a contractor decision, or null for a status
+/// that is not a decision ([kMatReqRequested] / unknown).
+({String emoji, String title})? materialRequestDecisionNotif(String status) =>
+    switch (status) {
+      kMatReqOrdered => (emoji: '🛒', title: 'בקשת החומרים הוזמנה'),
+      kMatReqSupplied => (emoji: '✅', title: 'בקשת החומרים סופקה'),
+      kMatReqDeclined => (emoji: '❌', title: 'בקשת החומרים נדחתה'),
+      _ => null,
+    };
 
 /// The four lifecycle statuses, surfaced as a chip — label + colors. A single
 /// source so the chip and the per-status action set never drift.
@@ -139,9 +172,8 @@ class _ContractorMaterialRequestsSheet extends ConsumerWidget {
                 for (final r in requests)
                   _RequestCard(
                     request: r,
-                    onSetStatus: (status) => ref
-                        .read(materialRequestsProvider.notifier)
-                        .setStatus(r.id, status),
+                    onSetStatus: (status) =>
+                        decideMaterialRequest(ref, r, status),
                   ),
               const SizedBox(height: BsTokens.space4),
             ],
