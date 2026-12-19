@@ -156,8 +156,9 @@ void main() {
     expect(qtyWheelMax(0), 99);
     expect(qtyWheelMax(1), 99);
     expect(qtyWheelMax(99), 99);
-    expect(qtyWheelMax(100), 100);
-    expect(qtyWheelMax(150), 150);
+    // Above 99: the real quantity is reachable AND can still be raised.
+    expect(qtyWheelMax(100), 199);
+    expect(qtyWheelMax(150), 249);
   });
 
   for (final brightness in Brightness.values) {
@@ -196,5 +197,23 @@ void main() {
     await t.pumpAndSettle();
     expect(_cart(c), lessThan(150));
     expect(_cart(c), greaterThan(140));
+  });
+
+  testWidgets('wheel can also RAISE a quantity that is already above 99', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(500, 900));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    c.read(smartCartProvider.notifier).setQtyForKey(_line(150));
+    await t.pumpWidget(_app(c));
+    await t.pumpAndSettle();
+    await t.tap(find.text('150'));
+    await t.pumpAndSettle();
+    await t.drag(find.byType(ListWheelScrollView), const Offset(0, -44));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('אישור — '));
+    await t.pumpAndSettle();
+    expect(_cart(c), greaterThan(150));
+    expect(_cart(c), lessThan(160));
   });
 }

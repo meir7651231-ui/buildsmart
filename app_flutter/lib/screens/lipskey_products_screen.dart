@@ -645,9 +645,10 @@ class _StepBtn extends StatelessWidget {
   }
 }
 
-/// How many values the quantity wheel offers: 99 by default, widened to the
-/// line's real quantity when it already exceeds that (so it is never cut).
-int qtyWheelMax(int current) => current > 99 ? current : 99;
+/// How many values the quantity wheel offers: 99 by default. A line that
+/// already holds more gets its real quantity plus 99 of headroom — so it is
+/// never cut, and can still be raised from the wheel.
+int qtyWheelMax(int current) => current > 99 ? current + 99 : 99;
 
 // ───────────────────────────────────────────────────────────────────────────
 /// Wheel quantity picker — tap the number to set ANY quantity in one spin
