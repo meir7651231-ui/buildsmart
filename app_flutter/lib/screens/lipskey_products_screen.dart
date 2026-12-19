@@ -1676,17 +1676,24 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
         mainAxisSize: MainAxisSize.min,
         children: [
           btn('−', () => _setQty(_qty - 1)),
-          GestureDetector(
-            onTap: () =>
-                showQtyWheel(context, _qty, _setQty),
-            child: SizedBox(
-              width: 34,
-              child: Center(
-                  child: Text('$_qty',
-                      style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14))),
+          // Named for screen readers like the grid card's number («בחר כמות»);
+          // min-width (not fixed) so a 4-digit quantity is never clipped.
+          Semantics(
+            button: true,
+            label: 'בחר כמות',
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showQtyWheel(context, _qty, _setQty),
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 30),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                alignment: Alignment.center,
+                child: Text('$_qty',
+                    style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14)),
+              ),
             ),
           ),
           btn('+', () => _setQty(_qty + 1)),

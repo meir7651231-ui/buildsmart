@@ -132,6 +132,26 @@ void main() {
     expect(_stepperCount(t), '1');
   });
 
+  testWidgets('a 4-digit quantity is shown whole, and the number is named '
+      'for screen readers', (t) async {
+    final handle = t.ensureSemantics();
+    await t.binding.setSurfaceSize(const Size(500, 900));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    c.read(smartCartProvider.notifier).setQtyForKey(_line(1250));
+    await t.pumpWidget(_app(c));
+    await t.pumpAndSettle();
+    expect(_stepperCount(t), '1250');
+    final text = t.renderObject<RenderBox>(find.text('1250'));
+    final box = t.renderObject<RenderBox>(
+      find.ancestor(of: find.text('1250'), matching: find.byType(Container))
+          .first,
+    );
+    expect(text.size.width, lessThanOrEqualTo(box.size.width));
+    expect(find.bySemanticsLabel(RegExp('בחר כמות')), findsOneWidget);
+    expect(t.takeException(), isNull);
+    handle.dispose();
+  });
+
   test('wheel range: 99 by default, widened to a larger current quantity', () {
     expect(qtyWheelMax(0), 99);
     expect(qtyWheelMax(1), 99);
