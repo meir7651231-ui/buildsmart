@@ -140,6 +140,19 @@ import 'package:buildsmart/features/word_finder/word_finder_flag.dart';
 import 'package:buildsmart/features/word_finder/word_finder_screen.dart';
 import 'package:buildsmart/features/catalog_config/wheel_picker.dart';
 import 'package:buildsmart/widgets/signature_pad.dart';
+import 'package:buildsmart/screens/contractor_tools_sheets.dart';
+import 'package:buildsmart/screens/stock_screen.dart';
+import 'package:buildsmart/screens/budget_screen.dart';
+import 'package:buildsmart/screens/defects_sheet.dart';
+import 'package:buildsmart/screens/trade_builder/trade_publish_sheet.dart';
+import 'package:buildsmart/screens/customer_import_sheet.dart';
+import 'package:buildsmart/screens/company_catalog_import_sheet.dart';
+import 'package:buildsmart/widgets/store_comparison_line.dart';
+import 'package:buildsmart/services/nav_launch.dart';
+import 'package:buildsmart/features/word_finder/quick_pad_screen.dart';
+import 'package:buildsmart/screens/store_screen.dart';
+import 'package:buildsmart/data/repositories/store_inventory.dart';
+import 'package:buildsmart/data/repositories/store_repo.dart';
 
 /// Every text color actually painted (RenderParagraph spans, recursively).
 Set<Color> _paintedTextColors(WidgetTester t) {
@@ -1199,6 +1212,39 @@ final _wave12 = <String,
   'signature_form': (_Opener((c, _) => showSignatureSheet(c, title: 'חתימת עובד')), null, _openChanged(), 'חתימת עובד'),
 };
 
+/// Deterministic C1 inventory for the store-comparison line (118220 has offers).
+class _W13Inventory implements StoreInventorySource {
+  @override
+  Future<List<Store>> allStores() async => kC1Stores;
+  @override
+  Future<List<InventoryItem>> inventoryForSku(String sku) async =>
+      <InventoryItem>[for (final it in c1Inventory()) if (it.sku == sku) it];
+}
+
+final _wave13 = <String,
+    (Widget, BoardRole?, Future<void> Function(WidgetTester)?, String?)>{
+  'scan_plan': (_Opener((c, _) => openScanPlanSheet(c)), BoardRole.manager, _openChanged(), null),
+  'cheaper_alts': (_Opener((c, _) => openCheaperAlternativesSheet(c)), BoardRole.manager, _openChanged(), null),
+  'price_compare': (_Opener((c, _) => openPriceCompareSheet(c)), BoardRole.manager, _openChanged(), null),
+  'ship_to': (_Opener(openShipToSheet), null, _openChanged(), null),
+  'stock': (const StockScreen(), null, null, null),
+  'budget': (const BudgetScreen(), null, null, null),
+  'defects': (_Opener((c, _) => showDefectsSheet(c)), BoardRole.manager, _openChanged(), null),
+  'trade_publish': (const TradePublishSheet(tradeId: 't.ceramics'), BoardRole.manager, null, null),
+  'customer_import': (_Opener((c, _) => showCustomerImportSheet(c)), BoardRole.store, _openChanged(), null),
+  'company_import': (_Opener((c, _) => showCompanyCatalogImportSheet(c)), BoardRole.manager, _openChanged(), null),
+  'notif_action': (_Opener((c, _) => showNotifActionSheet(c, NotifSection.budget, 'תקציב חשמל עבר 80%')), null, _openChanged(), null),
+  // departments (non-live tiles are filtered out) and card_keyboard (renders
+  // no text until a card flow runs) were converted 1:1 to bsInk/bsMuted but
+  // their ink states aren't reachable in this harness — not listed, so no
+  // vacuous pass.
+  'regression_panel': (const RegressionPanelScreen(), null, null, null),
+  'nav_sheet': (_Opener((c, _) => openNavSheet(c, label: 'אתר הבנייה')), null, _openChanged(), null),
+  'store_compare_line': (const Scaffold(body: Center(child: StoreComparisonLine(sku: '118220'))), null, null, null),
+  'quick_pad': (const QuickPadScreen(), null, null, null),
+  'catalog_config': (const Scaffold(body: CatalogConfigScreen()), null, null, null),
+};
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   // Real Heebo metrics — the default Ahem squares are ~2× wider and raise
@@ -1609,6 +1655,86 @@ void main() {
             }),
             isNotEmpty,
             reason: '$name rendered no ink text — the check would be vacuous');
+        expect(_lowContrastInk(t), isEmpty,
+            reason: '$name: ink text below WCAG AA 4.5:1');
+        expect(_lowContrastIcons(t), isEmpty,
+            reason: '$name: icon below WCAG 1.4.11 3:1');
+      });
+    }
+  }
+
+  // w13 review: status / disabled pairs the generic guard doesn't judge
+  // (not ink-family) — prove the dark values chosen for them clear AA.
+  testWidgets('w13 dark status pairs clear AA on their real surfaces',
+      (t) async {
+    final dark = AppTheme.dark().colorScheme;
+    final sheet = dark.surface; // import sheets
+    final banner = Color.alphaBlend(const Color(0x33E03131), dark.surface);
+    final pairs = <String, (Color, Color, double)>{
+      'import success': (const Color(0xFF4ADE80), sheet, 4.5),
+      'import warn': (const Color(0xFFFBBF24), sheet, 4.5),
+      'import outlined btn': (BsTokens.brand, sheet, 4.5),
+      'budget over-banner': (BsTokens.dangerOnDark, banner, 4.5),
+      'timeline pending icon': (BsTokens.mutedDark,
+          dark.surfaceContainerHighest, 3),
+      'disabled pill label': (BsTokens.mutedDark,
+          dark.surfaceContainerHighest, 3),
+    };
+    for (final MapEntry(key: n, value: (fg, bg, min)) in pairs.entries) {
+      expect(_contrast(fg, bg), greaterThanOrEqualTo(min),
+          reason: '$n: ${_contrast(fg, bg).toStringAsFixed(2)}:1');
+    }
+  });
+  for (final MapEntry(key: name, value: (home, role, act, must))
+      in _wave13.entries) {
+    for (final dark in [true, false]) {
+      testWidgets('w13 $name ${dark ? 'dark' : 'light'} — ink + icons clear AA',
+          (t) async {
+        final flag = switch (name) {
+          'quick_pad' => kWordFinderFlag,
+          _ => null,
+        };
+        if (flag != null) {
+          SharedPreferences.setMockInitialValues({
+            'bs.feature-flags.v1': [flag],
+          });
+        }
+        if (name == 'trade_publish') {
+          SharedPreferences.setMockInitialValues({
+            'bs.trades.v1':
+                jsonEncode(const TradesDoc(trades: [_w12Trade]).toJson()),
+          });
+        }
+        await _pump(t, home,
+            dark: dark,
+            size: const Size(780, 1690),
+            overrides: [
+              if (role != null) ..._as(role),
+              if (name == 'store_compare_line')
+                storeInventoryRepositoryProvider.overrideWithValue(
+                    StoreInventoryRepository(_W13Inventory())),
+            ]);
+        await _settle(t, 3);
+        if (act != null) await act(t);
+        if (must != null) {
+          expect(find.textContaining(must, findRichText: true), findsWidgets,
+              reason: '$name must actually reach its target ("$must")');
+        }
+        // Non-vacuous: ink-family TEXT or ink-family ICONS were painted (some
+        // surfaces' converted sites are icons/secondary text only; in light a
+        // converted grey keeps its original non-ink value).
+        final inkSet = {
+          BsTokens.inkLight, BsTokens.mutedLight,
+          BsTokens.inkDark, BsTokens.mutedDark,
+        };
+        final inkIcons = find.byType(Icon).evaluate().where(
+            (e) => inkSet.contains((e.widget as Icon).color));
+        expect(
+            _paintedTextColors(t).intersection(inkSet).isNotEmpty ||
+                inkIcons.isNotEmpty ||
+                !dark,
+            isTrue,
+            reason: '$name rendered no ink — the check would be vacuous');
         expect(_lowContrastInk(t), isEmpty,
             reason: '$name: ink text below WCAG AA 4.5:1');
         expect(_lowContrastIcons(t), isEmpty,

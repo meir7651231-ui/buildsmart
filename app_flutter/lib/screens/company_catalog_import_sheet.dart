@@ -24,7 +24,7 @@ import 'package:buildsmart/services/file_transfer.dart'
     show downloadTextFileProvider, pickTextFileProvider, reloadAppProvider;
 import 'package:buildsmart/state/company_catalog_store.dart'
     show persistCompanyCatalog;
-import 'package:buildsmart/theme/app_theme.dart' show bsOnAccent;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/toast.dart';
 import 'package:flutter/material.dart';
@@ -162,8 +162,9 @@ class _CompanyCatalogImportSheetState
           BsTokens.space4,
           BsTokens.space5,
         ),
-        decoration: const BoxDecoration(
-          color: BsTokens.cardLight,
+        decoration: BoxDecoration(
+          color: bsPick(context, BsTokens.cardLight,
+              Theme.of(context).colorScheme.surface),
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
         ),
         child: SafeArea(
@@ -182,23 +183,23 @@ class _CompanyCatalogImportSheetState
                     height: 4,
                     margin: const EdgeInsets.only(bottom: BsTokens.space3),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFDDDDDD),
+                      color: bsHairline(context, const Color(0xFFDDDDDD)),
                       borderRadius: BorderRadius.circular(BsTokens.radiusPill),
                     ),
                   ),
                 ),
-                const Text(
+                Text(
                   '📦 טעינת קטלוג החברה',
                   style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 19,
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Text(
+                Text(
                   'המערכת עובדת על הקטלוג שתטענו — חיפוש, סל והזמנות. מחירים והשוואת-חנויות יתווספו בשלב חיבור-השרת.',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                  style: TextStyle(color: bsMuted(context), fontSize: 13),
                 ),
                 const SizedBox(height: BsTokens.space2),
                 Text(
@@ -207,8 +208,8 @@ class _CompanyCatalogImportSheetState
                       : 'עדיין לא נטען קטלוג',
                   style: TextStyle(
                     color: resolvedCatalogProducts.isNotEmpty
-                        ? BsTokens.successDark
-                        : BsTokens.mutedLight,
+                        ? bsPick(context, BsTokens.successDark, const Color(0xFF4ADE80))
+                        : bsMuted(context),
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -218,8 +219,8 @@ class _CompanyCatalogImportSheetState
                   Text(
                     '✅ נטענו $committed מוצרים',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: BsTokens.successDark,
+                    style: TextStyle(
+                      color: bsPick(context, BsTokens.successDark, const Color(0xFF4ADE80)),
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
                     ),
@@ -234,8 +235,8 @@ class _CompanyCatalogImportSheetState
                     const SizedBox(height: BsTokens.space3),
                     Text(
                       '⚠️ ${_quality!.flagged} אזהרות איכות (לא חוסמות) — כדאי לבדוק',
-                      style: const TextStyle(
-                        color: BsTokens.warnText,
+                      style: TextStyle(
+                        color: bsPick(context, BsTokens.warnText, const Color(0xFFFBBF24)),
                         fontWeight: FontWeight.w800,
                         fontSize: 13,
                       ),
@@ -244,7 +245,7 @@ class _CompanyCatalogImportSheetState
                     Flexible(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF8EC),
+                          color: bsFill(context, const Color(0xFFFFF8EC)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: ListView.separated(
@@ -257,8 +258,8 @@ class _CompanyCatalogImportSheetState
                           ),
                           itemBuilder: (context, i) => Text(
                             _quality!.warnings[i].message,
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontSize: 12.5,
                             ),
                           ),
@@ -270,7 +271,7 @@ class _CompanyCatalogImportSheetState
                   OutlinedButton(
                     onPressed: _busy ? null : _downloadTemplate,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: BsTokens.brandDark,
+                      foregroundColor: bsPick(context, BsTokens.brandDark, BsTokens.brand),
                       side: const BorderSide(color: BsTokens.brand),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -293,8 +294,8 @@ class _CompanyCatalogImportSheetState
                     const SizedBox(height: BsTokens.space3),
                     Text(
                       'נמצאו ${errors.length} שגיאות — תקנו והעלו שוב',
-                      style: const TextStyle(
-                        color: BsTokens.dangerDark,
+                      style: TextStyle(
+                        color: bsDangerText(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 13,
                       ),
@@ -303,7 +304,7 @@ class _CompanyCatalogImportSheetState
                     Flexible(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF6F7F9),
+                          color: bsFill(context, const Color(0xFFF6F7F9)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: ListView.separated(
@@ -316,8 +317,8 @@ class _CompanyCatalogImportSheetState
                           ),
                           itemBuilder: (context, i) => Text(
                             'שורה ${errors[i].row} — ${errors[i].messageHe}',
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontSize: 12.5,
                             ),
                           ),

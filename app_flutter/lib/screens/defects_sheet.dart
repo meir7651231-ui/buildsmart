@@ -33,6 +33,7 @@ import 'package:buildsmart/screens/worker_profile_screen.dart'
 import 'package:buildsmart/screens/tasks_screen.dart' show authoringEmployerId;
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -164,7 +165,7 @@ class _DefectsSheetState extends ConsumerState<_DefectsSheet> {
                     ),
                     tooltip: 'סגור',
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close, color: BsTokens.mutedLight),
+                    icon: Icon(Icons.close, color: bsMuted(context)),
                   ),
                 ],
               ),
@@ -173,7 +174,7 @@ class _DefectsSheetState extends ConsumerState<_DefectsSheet> {
                 isContractor
                     ? 'פתח ליקוי ושייך אותו לעובד, ועקוב אחרי הליקויים הפתוחים.'
                     : 'דווח על ליקוי שמצאת — הוא יישלח לקבלן לאישור.',
-                style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
               const SizedBox(height: BsTokens.space3),
 
@@ -313,7 +314,7 @@ class _DefectRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,8 +349,8 @@ class _DefectRow extends StatelessWidget {
                   Expanded(
                     child: Text(
                       '🔧 ${defect.location}',
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12.5,
                       ),
                     ),

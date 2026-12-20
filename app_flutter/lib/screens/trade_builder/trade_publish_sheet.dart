@@ -139,14 +139,14 @@ class TradePublishSheet extends ConsumerWidget {
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
-            title: const CfgText(
+            iconTheme: IconThemeData(color: bsInk(context)),
+            title: CfgText(
               'trade_publish_sheet.t01',
               '🚀 פרסום ענף',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -166,7 +166,7 @@ class TradePublishSheet extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(cfgRadius(context)),
-                  border: Border.all(color: const Color(0xFFEDEDED)),
+                  border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,8 +189,8 @@ class TradePublishSheet extends ConsumerWidget {
               Text(
                 'קטגוריות: ${cats.length} · מוצרים: ${products.length} · '
                 'כללים: ${rules.length}',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 13,
                 ),
               ),
@@ -235,7 +235,7 @@ class _CheckRow extends StatelessWidget {
         Text(
           pass ? '✓' : '✗',
           style: TextStyle(
-            color: pass ? BsTokens.successDark : BsTokens.dangerDark,
+            color: pass ? BsTokens.successDark : bsDangerText(context),
             fontSize: 15,
             fontWeight: FontWeight.w800,
           ),
@@ -244,8 +244,8 @@ class _CheckRow extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -277,7 +277,7 @@ class _PillButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE2E2E2),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE2E2E2)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -288,7 +288,7 @@ class _PillButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),

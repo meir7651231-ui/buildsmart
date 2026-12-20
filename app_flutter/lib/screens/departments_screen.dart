@@ -275,7 +275,7 @@ class _DeptTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final fg = dept.live ? BsTokens.brand : BsTokens.mutedLight;
+    final fg = dept.live ? BsTokens.brand : bsMuted(context);
     return Material(
       color: theme.colorScheme.surface,
       borderRadius: BorderRadius.circular(cfgRadius(context)),

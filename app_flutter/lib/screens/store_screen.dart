@@ -1070,9 +1070,9 @@ class _SichaSheet extends StatelessWidget {
                       fontSize: 15,
                     ),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.phone_outlined,
-                    color: Colors.black38,
+                    color: bsPick(context, Colors.black38, BsTokens.mutedDark),
                   ),
                   onTap: () {
                     Navigator.pop(context);
@@ -1369,7 +1369,7 @@ class _GridHubCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFF0F0F0)),
+              border: Border.all(color: bsHairline(context, const Color(0xFFF0F0F0))),
             ),
             padding: const EdgeInsets.all(10),
             child: Column(
@@ -1418,7 +1418,7 @@ class _GridHubCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   item.preview,
-                  style: const TextStyle(color: Color(0xFF888888), fontSize: 11),
+                  style: TextStyle(color: bsMuted(context), fontSize: 11),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -1569,7 +1569,7 @@ class _StoreRow extends StatelessWidget {
                           color:
                               hasBadge
                                   ? BsTokens.brand
-                                  : const Color(0xFF888888),
+                                  : bsMuted(context),
                           fontSize: 12,
                         ),
                       ),
@@ -1581,8 +1581,8 @@ class _StoreRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           item.preview,
-                          style: const TextStyle(
-                            color: Color(0xFF888888),
+                          style: TextStyle(
+                            color: bsMuted(context),
                             fontSize: 13,
                           ),
                           maxLines: 1,
@@ -1644,8 +1644,8 @@ class _EmptyState extends StatelessWidget {
                       query.isEmpty
                           ? 'אין פריטים'
                           : 'לא נמצאו תוצאות\nעבור "$query"',
-                      style: const TextStyle(
-                        color: Color(0xFF888888),
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 15,
                       ),
                       textAlign: TextAlign.center,
@@ -1786,7 +1786,7 @@ class _CartViewState extends ConsumerState<_CartView> {
               CfgText(
                 'shop.emptycart.hint',
                 'הוסיפו מוצרים מהקטלוג',
-                style: TextStyle(color: Color(0xFF888888), fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
             ],
           ),
@@ -1892,12 +1892,13 @@ class _ProjectSelector extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF444444)),
+                      border: Border.all(color: bsPick(context, const Color(0xFF444444), BsTokens.mutedDark)),
                     ),
-                    child: const CfgText(
+                    child: CfgText(
                       'store_screen.proj_add_chip',
                       '+ הוסף',
-                      style: TextStyle(color: Color(0xFF888888), fontSize: 13),
+                      // ink, not muted: muted on surfaceContainerHighest is 4.43:1 in light.
+                      style: TextStyle(color: bsInk(context), fontSize: 13),
                     ),
                   ),
                 ),
@@ -1935,10 +1936,10 @@ class _ProjectSelector extends ConsumerWidget {
                 'store_screen.proj_add_cancel',
                 child: TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const CfgText(
+                  child: CfgText(
                     'store_screen.proj_add_cancel',
                     'ביטול',
-                    style: TextStyle(color: Colors.black38),
+                    style: TextStyle(color: bsPick(context, Colors.black38, BsTokens.mutedDark)),
                   ),
                 ),
               ),
@@ -2050,8 +2051,8 @@ class _SmartCartRow extends ConsumerWidget {
                     ),
                     Text(
                       line.brandName,
-                      style: const TextStyle(
-                        color: Color(0xFF888888),
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 11,
                       ),
                     ),
@@ -2089,9 +2090,9 @@ class _SmartCartRow extends ConsumerWidget {
               ),
               IconButton(
                 tooltip: 'הסר מהסל',
-                icon: const Icon(
+                icon: Icon(
                   Icons.close,
-                  color: Color(0xFF666666),
+                  color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark),
                   size: 18,
                 ),
                 onPressed:
@@ -2124,8 +2125,8 @@ class _SmartCartRow extends ConsumerWidget {
                     ),
                     Text(
                       formatNis(a.price * a.qty),
-                      style: const TextStyle(
-                        color: Color(0xFF888888),
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),
@@ -2226,10 +2227,10 @@ class _SupplierHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const CfgText(
+          CfgText(
             'store_screen.supplier_lead_time',
             'אספקה: יום-יומיים',
-            style: TextStyle(color: Color(0xFF888888), fontSize: 11),
+            style: TextStyle(color: bsMuted(context), fontSize: 11),
           ),
         ],
       ),
@@ -2286,8 +2287,8 @@ class _CartItemRow extends ConsumerWidget {
                     ),
                     Text(
                       '${_price(item.unitPrice)} / ${item.unit}',
-                      style: const TextStyle(
-                        color: Color(0xFF888888),
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),
@@ -2303,14 +2304,14 @@ class _CartItemRow extends ConsumerWidget {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setQty(0),
                     // ≥48dp tap target (a11y) — icon visuals unchanged.
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 48,
                       height: 48,
                       child: Center(
                         child: Icon(
                           Icons.close,
                           size: 16,
-                          color: Color(0xFF666666),
+                          color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark),
                         ),
                       ),
                     ),
@@ -2392,7 +2393,7 @@ class _StepBtn extends StatelessWidget {
               child: Icon(
                 icon,
                 size: 18,
-                color: onTap != null ? BsTokens.brand : const Color(0xFF444444),
+                color: onTap != null ? BsTokens.brand : bsPick(context, const Color(0xFF444444), BsTokens.mutedDark),
               ),
             ),
           ),
@@ -2447,10 +2448,10 @@ void openShipToSheet(BuildContext context, WidgetRef ref) {
                 ),
               ),
               const SizedBox(height: 6),
-              const CfgText(
+              CfgText(
                 'store_screen.shipto_hint',
                 'לא חובה — אפשר לאשר את ההזמנה גם בלי כתובת ולהשלים בהמשך.',
-                style: TextStyle(color: Colors.black54, fontSize: 13),
+                style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
               ),
               const SizedBox(height: 16),
               // APP-KEYBOARD-ONLY — ship-to address sheet. `textInputAction`
@@ -2598,7 +2599,7 @@ class _DeliveryCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               option.fee == 0 ? 'חינם' : _price(option.fee),
-              style: const TextStyle(color: Color(0xFF888888), fontSize: 11),
+              style: TextStyle(color: bsMuted(context), fontSize: 11),
             ),
           ],
         ),
@@ -2732,7 +2733,7 @@ class _SummaryLine extends StatelessWidget {
               fontSize: 15,
               fontWeight: FontWeight.w800,
             )
-            : const TextStyle(color: Color(0xFF888888), fontSize: 13);
+            : TextStyle(color: bsMuted(context), fontSize: 13);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [Text(label, style: style), Text(value, style: style)],
@@ -2818,7 +2819,7 @@ class _PaymentChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: active ? BsTokens.brand : Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(20),
-          border: active ? null : Border.all(color: const Color(0xFF444444)),
+          border: active ? null : Border.all(color: bsPick(context, const Color(0xFF444444), BsTokens.mutedDark)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -2917,7 +2918,7 @@ class _CheckoutButtonState extends ConsumerState<_CheckoutButton> {
                 content: Text(
                   'סכום ההזמנה ${_price(widget.total)} חורג מהסף שהגדרת '
                   '(${_price(s.largeOrderThreshold)}). להמשיך?',
-                  style: const TextStyle(color: Colors.black54),
+                  style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
                 ),
                 actions: [
                   // composite hide: hiding 'store_screen.large_order_cancel'
@@ -3337,7 +3338,7 @@ class _CartActionsRow extends ConsumerWidget {
               style: TextStyle(color: bsInk(context)),
               decoration: InputDecoration(
                 hintText: 'שם הרשימה',
-                hintStyle: const TextStyle(color: Color(0xFF666666)),
+                hintStyle: TextStyle(color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark)),
                 enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.black12),
                 ),
@@ -3353,10 +3354,10 @@ class _CartActionsRow extends ConsumerWidget {
                 'store_screen.save_list_cancel',
                 child: TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const CfgText(
+                  child: CfgText(
                     'store_screen.save_list_cancel',
                     'ביטול',
-                    style: TextStyle(color: Colors.black38),
+                    style: TextStyle(color: bsPick(context, Colors.black38, BsTokens.mutedDark)),
                   ),
                 ),
               ),
@@ -3473,14 +3474,14 @@ class _CartActionsRow extends ConsumerWidget {
                     const SizedBox(height: 12),
                     Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
                     if (lists.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.symmetric(vertical: 28),
                         child: CfgText(
                           'store_screen.saved_lists_empty',
                           'אין רשימות שמורות עדיין',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFF888888),
+                            color: bsMuted(context),
                             fontSize: 14,
                           ),
                         ),
@@ -3506,16 +3507,16 @@ class _CartActionsRow extends ConsumerWidget {
                                 ),
                                 subtitle: Text(
                                   '${list.items.length} פריטים',
-                                  style: const TextStyle(
-                                    color: Color(0xFF888888),
+                                  style: TextStyle(
+                                    color: bsMuted(context),
                                     fontSize: 12,
                                   ),
                                 ),
                                 trailing: IconButton(
                                   tooltip: 'מחק',
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.delete_outline,
-                                    color: Color(0xFF666666),
+                                    color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark),
                                     size: 20,
                                   ),
                                   onPressed: () async {
@@ -3571,7 +3572,7 @@ class _CartActionsRow extends ConsumerWidget {
             onPressed: () => _showSavedListsSheet(context, ref),
             icon: const Icon(Icons.folder_open_outlined, size: 16),
             label: const CfgText('store_screen.actions_lists', 'רשימות'),
-            style: TextButton.styleFrom(foregroundColor: Colors.black38),
+            style: TextButton.styleFrom(foregroundColor: bsPick(context, Colors.black38, BsTokens.mutedDark)),
           ),
         ),
         // composite hide: hiding 'store_screen.actions_save' removes the whole
@@ -3582,7 +3583,7 @@ class _CartActionsRow extends ConsumerWidget {
             onPressed: () => _showSaveDialog(context, ref),
             icon: const Icon(Icons.bookmark_border, size: 16),
             label: const CfgText('store_screen.actions_save', 'שמור'),
-            style: TextButton.styleFrom(foregroundColor: Colors.black38),
+            style: TextButton.styleFrom(foregroundColor: bsPick(context, Colors.black38, BsTokens.mutedDark)),
           ),
         ),
         // 'שיתוף סל עם צוות' (storeSettings.shareCartWithTeam) gates the cart
@@ -3616,7 +3617,7 @@ class _CartActionsRow extends ConsumerWidget {
             },
             icon: const Icon(Icons.share_outlined, size: 16),
             label: const CfgText('store_screen.actions_share', 'שתף'),
-            style: TextButton.styleFrom(foregroundColor: Colors.black38),
+            style: TextButton.styleFrom(foregroundColor: bsPick(context, Colors.black38, BsTokens.mutedDark)),
           ),
           ),
         // composite hide: an org that hides 'store_screen.actions_clear' removes
@@ -3815,7 +3816,7 @@ class _ServiceSheet extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: Text(
               svc.sub,
-              style: const TextStyle(color: Color(0xFF888888), fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
           ),
           const SizedBox(height: 12),
@@ -3824,15 +3825,15 @@ class _ServiceSheet extends StatelessWidget {
             (r) => ListTile(
               leading: Text(
                 r.emoji,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
-                  color: Color(0xFF888888),
+                  color: bsMuted(context),
                 ),
               ),
               title: Text(
                 r.label,
-                style: const TextStyle(
-                  color: Color(0xFF888888),
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 15,
                 ),
               ),
@@ -3914,7 +3915,7 @@ Color _stageColorFor(String stage) => switch (stage) {
       'ready' => const Color(0xFF2196F3),
       'pickup' => const Color(0xFF00BCD4),
       'transit' => const Color(0xFF4CAF50),
-      'delivered' => const Color(0xFF888888),
+      'delivered' => const Color(0xFF888888), // stage accent (dot/tint), not text
       _ => const Color(0xFF888888),
     };
 
@@ -4045,10 +4046,10 @@ class _OrdersHidden extends ConsumerWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 6),
-                  const CfgText(
+                  CfgText(
                     'store_screen.orders_hidden_hint',
                     'הפעלת "היסטוריית רכישות" בהגדרות תציג שוב את ההזמנות.',
-                    style: TextStyle(color: Color(0xFF888888), fontSize: 13),
+                    style: TextStyle(color: bsMuted(context), fontSize: 13),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
@@ -4123,8 +4124,8 @@ class _OrderRow extends StatelessWidget {
                       ),
                       Text(
                         order.time,
-                        style: const TextStyle(
-                          color: Color(0xFF888888),
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12,
                         ),
                       ),
@@ -4136,8 +4137,8 @@ class _OrderRow extends StatelessWidget {
                       Expanded(
                         child: Text(
                           '${order.items} · ${order.total}',
-                          style: const TextStyle(
-                            color: Color(0xFF888888),
+                          style: TextStyle(
+                            color: bsMuted(context),
                             fontSize: 13,
                           ),
                           maxLines: 1,
@@ -4263,7 +4264,7 @@ class _OrderSheet extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(
               '${order.items} · ${order.total}${order.time.isNotEmpty ? ' · ${order.time}' : ''}',
-              style: const TextStyle(color: Color(0xFF888888), fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
             // Show ship-to address if set.
             if (shipTo.isNotEmpty) ...[
@@ -4275,8 +4276,8 @@ class _OrderSheet extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       shipTo,
-                      style: const TextStyle(
-                        color: Color(0xFF555555),
+                      style: TextStyle(
+                        color: bsPick(context, const Color(0xFF555555), BsTokens.mutedDark),
                         fontSize: 12,
                       ),
                     ),
@@ -4294,8 +4295,8 @@ class _OrderSheet extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       notes,
-                      style: const TextStyle(
-                        color: Color(0xFF555555),
+                      style: TextStyle(
+                        color: bsPick(context, const Color(0xFF555555), BsTokens.mutedDark),
                         fontSize: 12,
                       ),
                     ),
@@ -4306,12 +4307,12 @@ class _OrderSheet extends ConsumerWidget {
             const SizedBox(height: 12),
             Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
             if (lines.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 16),
                 child: CfgText(
                   'store_screen.order_no_items',
                   'פרטי הפריטים אינם זמינים',
-                  style: TextStyle(color: Color(0xFF888888), fontSize: 13),
+                  style: TextStyle(color: bsMuted(context), fontSize: 13),
                   textAlign: TextAlign.center,
                 ),
               )
@@ -4337,8 +4338,8 @@ class _OrderSheet extends ConsumerWidget {
                       ),
                       Text(
                         '× ${line.qty}',
-                        style: const TextStyle(
-                          color: Color(0xFF888888),
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 13,
                         ),
                       ),
@@ -4361,11 +4362,11 @@ class _OrderSheet extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const CfgText('store_screen.order_subtotal', 'סכום ביניים',
-                      style: TextStyle(color: Color(0xFF888888), fontSize: 13)),
+                  CfgText('store_screen.order_subtotal', 'סכום ביניים',
+                      style: TextStyle(color: bsMuted(context), fontSize: 13)),
                   Text(_price(lineSubtotal),
                       style:
-                          const TextStyle(color: Color(0xFF888888), fontSize: 13)),
+                          TextStyle(color: bsMuted(context), fontSize: 13)),
                 ],
               ),
               if (extras != 0) ...[
@@ -4373,12 +4374,12 @@ class _OrderSheet extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const CfgText('store_screen.order_vat_delivery', 'מע"מ + משלוח',
+                    CfgText('store_screen.order_vat_delivery', 'מע"מ + משלוח',
                         style:
-                            TextStyle(color: Color(0xFF888888), fontSize: 13)),
+                            TextStyle(color: bsMuted(context), fontSize: 13)),
                     Text(_price(extras),
-                        style: const TextStyle(
-                            color: Color(0xFF888888), fontSize: 13)),
+                        style: TextStyle(
+                            color: bsMuted(context), fontSize: 13)),
                   ],
                 ),
               ],
@@ -4475,7 +4476,7 @@ class _OrderTimeline extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 16),
                 child: Container(
                   height: 2,
-                  color: i <= cur ? BsTokens.brand : const Color(0xFFE0E0E0),
+                  color: i <= cur ? BsTokens.brand : bsHairline(context, const Color(0xFFE0E0E0)),
                 ),
               ),
             ),
@@ -4487,13 +4488,13 @@ class _OrderTimeline extends StatelessWidget {
                 height: 34,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: i <= cur ? BsTokens.brand : const Color(0xFFEDEDED),
+                  color: i <= cur ? BsTokens.brand : bsFill(context, const Color(0xFFEDEDED)),
                 ),
                 alignment: Alignment.center,
                 child: Icon(
                   _steps[i].$3,
                   size: 18,
-                  color: i <= cur ? bsOnAccent(context) : Colors.black38,
+                  color: i <= cur ? bsOnAccent(context) : bsPick(context, Colors.black38, BsTokens.mutedDark),
                 ),
               ),
               const SizedBox(height: 5),

@@ -37,6 +37,7 @@ import 'package:buildsmart/state/product_favorites.dart';
 import 'package:buildsmart/state/recently_viewed.dart';
 import 'package:buildsmart/state/smart_cart.dart';
 import 'package:buildsmart/state/smart_input_usage.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -132,7 +133,8 @@ class _QuickPadScreenState extends ConsumerState<QuickPadScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: BsTokens.surfaceMid,
+        backgroundColor: bsPick(context, BsTokens.surfaceMid,
+            Theme.of(context).scaffoldBackgroundColor),
         body: SafeArea(
           child: picks.isEmpty
               ? _buildEmptyState()
@@ -145,7 +147,7 @@ class _QuickPadScreenState extends ConsumerState<QuickPadScreen> {
   /// Friendly empty-state when the user has no favorites / recents / frequents
   /// to surface yet — better than an empty keyboard.
   Widget _buildEmptyState() {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.all(BsTokens.space3),
       child: Center(
         child: Text(
@@ -154,7 +156,7 @@ class _QuickPadScreenState extends ConsumerState<QuickPadScreen> {
           'עדיין אין מועדפים — התחל לבחור מוצרים',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontSize: 18,
             fontWeight: FontWeight.w700,
           ),

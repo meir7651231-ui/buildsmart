@@ -4680,3 +4680,21 @@ intel_tab · word_finder · spec_copilot · describe_to_cart · home_content_reo
 כרטיס-התצוגה-המקדימה בכללים — שני הענפים ink. **מגבלה ידועה של הגארד:** צבעי-סטטוס (ירוק/ענבר) על טינט 12% אינם נשפטים (לא משפחת-ink) — ~3.1–3.5:1 בכהה ב-trade_builder (קיים, לא רגרסיה).
 **נותר:** camera_sheet/barcode_scanner/webcam (שחור-מכוון) · bs_keyboard (golden-PNG) · שאריות בודדות (1–2 אתרים) בכ-35 קבצים — רובם צמדים-קבועים.
 
+### #darkmode-ink-w13 (2026-12-20)
+**גל 13 — שאריות (17 קבצים):** contractor_tools_sheets · store_screen · stock · budget · defects · trade_publish · ייבוא-לקוחות · ייבוא-קטלוג-חברה ·
+notifications · departments · regression_panel · legal · store_comparison_line · nav_launch · catalog_config · quick_pad (word_finder) · card_keyboard.
+#888888 → `bsMuted` (מתקן גם 3.54:1 בבהיר; חריג: `_stageColorFor` ב-store_screen — נקודת-שלב, פונקציה ללא context, נשאר קבוע) ·
+`_ink`/`_muted` קבועים הוסרו מ-budget/stock → `bsInk`/`bsMuted` · גיליונות-ייבוא `cardLight` → `bsPick(…, surface)`, FFF8EC/F6F7F9 → `bsFill`, ידית DDDDDD → `bsHairline` ·
+nav_launch `cardLight` → surface · quick_pad `surfaceMid` → scaffold · budget: טינט חריגה FFF0F0 → `bsPick(…, 0x33E03131)`, גבולות → `bsHairline` ·
+שבב-הצעה בהשוואת-מחירים (לא-הזול) F4F5F7 → `bsFill` (muted עליו היה 2.42:1 בכהה); השבב "הזול" (אפרסק+כתום) צמד-קבוע.
+**אחרי סקירה בלתי-תלויה (5 ממצאים):** כפתור-פרסום כבוי ב-trade_publish — מילוי E2E2E2 → `bsFill` · ציר-ההזמנה ב-store_screen: עיגול-שלב EDEDED → `bsFill`, קו E0E0E0 → `bsHairline` ·
+גיליונות-ייבוא (רקע הפך כהה): successDark → `bsPick(…, #4ADE80)`, warnText → `bsPick(…, #FBBF24)`, כפתור brandDark → `bsPick(…, brand)` · באנר-חריגה בתקציב: `_danger` → `bsPick(…, dangerOnDark)` ·
+"+ הוסף" בעגלת-החנות: muted על surfaceContainerHighest (4.43 בבהיר, נחשף כשה-#888 הפך muted — נתפס ב-w5) → ink.
+**cfg_text — הוחזר (לא בגל):** מיפוי דריסת-ארגון 'ink'/'muted' לתמה היה הופך דריסה על טינטים בהירים קבועים (finance_hub, worker_equipment, smart_project) לבלתי-נראית (~1.05:1)
+ומנתק את edit_safety (שבודק מול משטח בהיר). פתוח — דורש קודם המרת הטינטים ל-`bsFill`/`bsPick`.
+**גארד (419):** `_wave13` (32 = 16×2 + בדיקת-פלטה לצמדי-סטטוס/כבוי בכהה, מוכחת-מוטציה: successDark 3.44:1 → RED; quick_pad עם `kWordFinder`; store_comparison_line עם מקור-מלאי מזויף `_W13Inventory`). בדיקת אי-ריקות: במצב כהה חובה שצויר טקסט/אייקון ממשפחת-ink.
+על הקוד הישן 11 מקרים נכשלים; 6 הנותרים (ייבוא×2, regression_panel, nav_sheet, quick_pad, catalog_config) — שומרי-רגרסיה (האתרים שהומרו בהם הם #888/מילויים, שהגארד לא שופט).
+departments (אריחים לא-פעילים מסוננים) ו-card_keyboard (אין טקסט לפני זרימת-כרטיס) — הוסבו 1:1 אך מצב-הדיו לא נגיש ב-harness → לא נרשמו (אין מעבר-ריק).
+**נותר:** FinderScreen/`lib/atoms/home_atoms` (חייב להישאר זהה-פיקסלים ל-AtomHomeScreen המחולל — `atom_home_parity_test`; דורש שינוי במחולל) · camera/barcode/webcam (שחור-מכוון) ·
+bs_keyboard (golden) · צבעי-סטטוס על טינט (מגבלת-גארד ידועה) · דריסת-ארגון 'ink'/'muted' בכהה (cfg_text, ראה לעיל).
+

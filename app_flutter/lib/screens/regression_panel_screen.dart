@@ -40,7 +40,7 @@ class RegressionPanelScreen extends ConsumerWidget {
           CfgText(
             'regression_panel_screen.t02',
             'בודק קטלוג · chips · מאתר · מנוע תאימות/התקנה · state · ניווט · wiring',
-            style: TextStyle(color: Color(0xFF888888), fontSize: 13),
+            style: TextStyle(color: bsMuted(context), fontSize: 13),
           ),
           const SizedBox(height: 16),
 
@@ -134,8 +134,8 @@ class _SummaryCard extends StatelessWidget {
                 .where((c) => c.total > 0)
                 .map((c) => '${c.category.he}: ${c.passed}/${c.total}')
                 .join(' · '),
-            style: const TextStyle(
-              color: Color(0xFF888888),
+            style: TextStyle(
+              color: bsMuted(context),
               fontSize: 12,
             ),
           ),
@@ -239,13 +239,13 @@ class _ResultCard extends StatelessWidget {
       child: Theme(
         data: Theme.of(context).copyWith(
           dividerColor: Colors.transparent,
-          unselectedWidgetColor: Colors.black54,
+          unselectedWidgetColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
         ),
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
           childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          iconColor: Colors.black54,
-          collapsedIconColor: Colors.black38,
+          iconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
+          collapsedIconColor: bsPick(context, Colors.black38, BsTokens.mutedDark),
           initiallyExpanded: !ok,
           title: Row(
             children: [
@@ -280,8 +280,8 @@ class _ResultCard extends StatelessWidget {
                   ),
                   child: Text(
                     result.area!,
-                    style: const TextStyle(
-                      color: Color(0xFF888888),
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 10,
                     ),
                   ),
@@ -344,8 +344,8 @@ class _CheckRow extends StatelessWidget {
                 if (check.detail != null && check.detail!.isNotEmpty)
                   Text(
                     check.detail!,
-                    style: const TextStyle(
-                      color: Color(0xFF888888),
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 11,
                     ),
                   ),

@@ -131,8 +131,6 @@ const Map<String, ({String img, String why})> _accInfo = {
   'מחברים וזוויות': (img: '🔧', why: 'חיבור והסטה של הצנרת'),
 };
 
-const _ink = BsTokens.inkLight;
-const _muted = Color(0xFF888888);
 
 // ─── screen ─────────────────────────────────────────────────────────────────
 
@@ -164,11 +162,11 @@ class StockScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         title: CfgText(
           'stock_screen.t01',
           'המלאי שלי',
-          style: const TextStyle(color: _ink, fontWeight: FontWeight.w700),
+          style: TextStyle(color: bsInk(context), fontWeight: FontWeight.w700),
         ),
         actions: [
           // 📥 בקשות חומר — the contractor's inbox of worker material requests
@@ -190,10 +188,10 @@ class StockScreen extends ConsumerWidget {
               child: CfgText(
                 'stock_screen.t02',
                 '📦 המלאי שלי',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: _ink,
+                  color: bsInk(context),
                 ),
               ),
             ),
@@ -284,7 +282,7 @@ class _StockTab extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: on ? bsOnAccent(context) : _ink,
+            color: on ? bsOnAccent(context) : bsInk(context),
           ),
         ),
       ),
@@ -331,16 +329,16 @@ class _StockRow extends StatelessWidget {
             children: [
               Text(
                 name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: _ink,
+                  color: bsInk(context),
                 ),
               ),
               if (info.why.isNotEmpty)
                 Text(
                   info.why,
-                  style: const TextStyle(fontSize: 12, color: _muted),
+                  style: TextStyle(fontSize: 12, color: bsMuted(context)),
                 ),
             ],
           ),
@@ -381,17 +379,17 @@ class _Empty extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               warehouse ? 'המחסן ריק' : 'אין פריטים באתר',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: _ink,
+                color: bsInk(context),
               ),
             ),
             const SizedBox(height: 6),
             Text(
               'סמן פריטים כ"${warehouse ? 'במחסן' : 'באתר'}" בעץ המוצרים והם יופיעו כאן',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: _muted),
+              style: TextStyle(fontSize: 13, color: bsMuted(context)),
             ),
           ],
         ),

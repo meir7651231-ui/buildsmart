@@ -2312,6 +2312,9 @@
 - **mutation-verify:** שורת-התראה-לא-נקראה (עובד) → `const #FFF8F2` → RED (`worker_notifs dark`: 1.10:1) → שחזור → GREEN. `stash -- lib` → w11: RED 14/48 → `stash pop` → GREEN 350/350.
 - **mutation-verify (אחרי סקירה):** פיל-ממתינה בפירוט-אזור → `const #F0F0F0` → RED (`drill_area dark`: 2.32:1) → שחזור → GREEN 350/350.
 
+## #darkmode-ink-w13 (2026-12-20)
+- **mutation-verify:** שבב-הצעה בהשוואת-מחירים `bsFill(…F4F5F7)` → `Color(0xFFF4F5F7)` קבוע → RED (`w13 price_compare dark`) → שחזור → GREEN. `stash -- lib` → w13: RED 11 מקרים → `stash pop` → GREEN. בדיקת-הפלטה: successDark/`_danger` במקום הערכים החדשים → RED (3.44:1) → שחזור → GREEN.
+
 ## #darkmode-ink-w12 (2026-12-18)
 - **mutation-verify:** רקע word_finder → `BsTokens.surfaceMid` קבוע → RED (`word_finder dark`) → שחזור → GREEN. `stash -- lib` → w12: RED 17/36 → `stash pop` → GREEN 386/386.
 

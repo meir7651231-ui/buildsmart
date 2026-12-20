@@ -48,6 +48,7 @@ import 'package:buildsmart/state/auth_state.dart' show currentUidProvider;
 import 'package:buildsmart/state/feature_flags.dart';
 import 'package:buildsmart/state/recently_viewed.dart'
     show recentlyViewedProvider;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -567,11 +568,11 @@ class _CardKeyboardScreenState extends ConsumerState<CardKeyboardScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
+            Text(
               'לא נמצא מוצר מתאים — נסה שוב',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
               ),
@@ -629,8 +630,8 @@ class _CardKeyboardScreenState extends ConsumerState<CardKeyboardScreen> {
                   child: Text(
                     header,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                     ),
