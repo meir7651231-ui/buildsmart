@@ -21,6 +21,7 @@
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/employer_stock.dart';
 import 'package:buildsmart/state/material_requests_engine.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -85,8 +86,8 @@ class _EmployerStockSheetState extends ConsumerState<_EmployerStockSheet> {
         CfgText(
           'worker_employer_stock_sheet.t01',
           '📦 מלאי הקבלן',
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 18,
           ),
@@ -96,7 +97,7 @@ class _EmployerStockSheetState extends ConsumerState<_EmployerStockSheet> {
           items.isEmpty
               ? 'תצוגה בלבד — המלאי של הקבלן המעסיק'
               : 'תצוגה בלבד · ${items.length} פריטים',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
         if (items.isEmpty)
@@ -114,8 +115,8 @@ class _EmployerStockSheetState extends ConsumerState<_EmployerStockSheet> {
                 CfgText(
                   'worker_employer_stock_sheet.t02',
                   'הקבלן טרם שיתף מלאי',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
@@ -124,7 +125,8 @@ class _EmployerStockSheetState extends ConsumerState<_EmployerStockSheet> {
                 CfgText(
                   'worker_employer_stock_sheet.t03',
                   'רשימת המלאי תוצג כאן כשתחובר עם השרת.',
-                  style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                  // muted on surfaceContainerHighest = 4.43:1 in light → ink.
+                  style: TextStyle(color: bsInk(context), fontSize: 13),
                 ),
               ],
             ),
@@ -150,8 +152,8 @@ class _EmployerStockSheetState extends ConsumerState<_EmployerStockSheet> {
           CfgText(
             'worker_employer_stock_sheet.t04',
             'הבקשות שלי',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -296,8 +298,8 @@ class _StockRow extends StatelessWidget {
           Expanded(
             child: Text(
               item.name,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),
@@ -309,14 +311,14 @@ class _StockRow extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: warehouse
-                  ? const Color(0xFFF2F3F5)
+                  ? bsFill(context, const Color(0xFFF2F3F5))
                   : const Color(0xFFFFF0E3),
               borderRadius: BorderRadius.circular(BsTokens.radiusPill),
             ),
             child: Text(
               warehouse ? '🏬 מחסן' : '🏗️ אתר',
               style: TextStyle(
-                color: warehouse ? BsTokens.mutedLight : BsTokens.brandDark,
+                color: warehouse ? bsMuted(context) : BsTokens.brandDark,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -380,20 +382,20 @@ class _RequestComposer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CfgText(
+          CfgText(
             'worker_employer_stock_sheet.t07',
             '🧱 בקשת חומרים מהקבלן',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
           ),
           const SizedBox(height: BsTokens.space1),
-          const CfgText(
+          CfgText(
             'worker_employer_stock_sheet.t08',
             'כתוב פריט אחד בכל שורה. הבקשה נשלחת לקבלן המעסיק — לא משנה את המלאי.',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
           const SizedBox(height: BsTokens.space3),
           TextField(
@@ -515,8 +517,8 @@ class _MyRequestRow extends StatelessWidget {
               children: [
                 Text(
                   itemsLine,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w600,
                     fontSize: 14,
                   ),
@@ -525,8 +527,8 @@ class _MyRequestRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     request.note,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12,
                     ),
                   ),

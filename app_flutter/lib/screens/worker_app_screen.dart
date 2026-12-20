@@ -154,11 +154,11 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
           elevation: 0,
           automaticallyImplyLeading: false,
           titleSpacing: BsTokens.space4,
-          title: const CfgText(
+          title: CfgText(
             'worker.section.title',
             '🦺 עובד',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -178,9 +178,9 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
                   'בתור, בבדיקה והושלמו — עם פס-התקדמות וצלילה לכל משימה.',
               child: IconButton(
                 tooltip: 'לוח משימות מלא',
-                icon: const Icon(
+                icon: Icon(
                   Icons.dashboard_outlined,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onPressed:
                     () => Navigator.of(
@@ -204,9 +204,9 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
                   'נפתח כאן בכרטיס המוצר המלא — כולל ערכת ההתקנה שלו.',
               child: IconButton(
                 tooltip: 'סרוק מוצר',
-                icon: const Icon(
+                icon: Icon(
                   Icons.qr_code_scanner,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onPressed: _scanProduct,
               ),
@@ -216,9 +216,9 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
               body: 'פותח את הגדרות הלוח המותאמות לעובד.',
               child: IconButton(
                 tooltip: 'הגדרות',
-                icon: const Icon(
+                icon: Icon(
                   Icons.settings_outlined,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
                 onPressed:
                     () => Navigator.of(
@@ -237,10 +237,10 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
                 critical: true, // exit/back — never hideable (don't trap the user)
                 child: TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: const CfgText(
+                child: CfgText(
                   'worker.action.exit',
                   '‹ יציאה',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                  style: TextStyle(color: bsMuted(context), fontSize: 14),
                 ),
               ),
               ),
@@ -948,8 +948,8 @@ class _DayAttendanceCard extends StatelessWidget {
         children: [
           Text(
             isToday ? '🕐 נוכחות היום' : '🕐 נוכחות',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -1005,7 +1005,7 @@ class _DayAttendanceCard extends StatelessWidget {
                         color:
                             hasLocation
                                 ? BsTokens.brandDark
-                                : BsTokens.mutedLight,
+                                : bsMuted(context),
                       ),
                       const SizedBox(width: BsTokens.space2),
                       Expanded(
@@ -1016,18 +1016,18 @@ class _DayAttendanceCard extends StatelessWidget {
                           style: TextStyle(
                             color:
                                 hasLocation
-                                    ? BsTokens.inkLight
-                                    : BsTokens.mutedLight,
+                                    ? bsInk(context)
+                                    : bsMuted(context),
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
                       if (hasLocation)
-                        const Icon(
+                        Icon(
                           Icons.chevron_left,
                           size: 22,
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                         ),
                     ],
                   ),
@@ -1078,14 +1078,14 @@ class _DayAttendanceCard extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 48),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: const Color(0xFFE9EAEC),
+                color: bsFill(context, const Color(0xFFE9EAEC)),
                 borderRadius: BorderRadius.circular(cfgRadius(context)),
               ),
-              child: const CfgText(
+              child: CfgText(
                 'worker_app_screen.t01',
                 '✓ נרשמה נוכחות להיום',
                 style: TextStyle(
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1095,10 +1095,10 @@ class _DayAttendanceCard extends StatelessWidget {
           ] else if (inTs == null) ...[
             const SizedBox(height: BsTokens.space2),
             // Honest empty state for a past day with no attendance record.
-            const CfgText(
+            CfgText(
               'worker_app_screen.t02',
               'לא נרשמה נוכחות ביום זה',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
           ],
         ],
@@ -1121,15 +1121,15 @@ class _DayStat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 17,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
       ),
@@ -1281,8 +1281,8 @@ class _SummaryCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             'שלום, $name 👷',
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 18,
                             ),
@@ -1300,16 +1300,16 @@ class _SummaryCard extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF2F3F5),
+                              color: bsFill(context, const Color(0xFFF2F3F5)),
                               borderRadius: BorderRadius.circular(
                                 BsTokens.radiusPill,
                               ),
                             ),
-                            child: const CfgText(
+                            child: CfgText(
                               'worker_app_screen.t03',
                               'דמו',
                               style: TextStyle(
-                                color: BsTokens.mutedLight,
+                                color: bsMuted(context),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -1322,8 +1322,8 @@ class _SummaryCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       sub,
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 13,
                       ),
                     ),
@@ -1356,7 +1356,7 @@ class _SummaryCard extends StatelessWidget {
             child: LinearProgressIndicator(
               value: total == 0 ? 0 : done / total,
               minHeight: 8,
-              backgroundColor: const Color(0xFFEDEDED),
+              backgroundColor: bsFill(context, const Color(0xFFEDEDED)),
               valueColor: const AlwaysStoppedAnimation<Color>(BsTokens.brand),
             ),
           ),
@@ -1387,15 +1387,15 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 18,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
         ],
       ),
@@ -1436,8 +1436,8 @@ class _Section extends StatelessWidget {
           ),
           child: Text(
             header,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -1453,8 +1453,8 @@ class _Section extends StatelessWidget {
             ),
             child: Text(
               emptyText!,
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontSize: 13.5,
               ),
             ),
@@ -1548,15 +1548,15 @@ class _TaskCard extends ConsumerWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF2F3F5),
+                        color: bsFill(context, const Color(0xFFF2F3F5)),
                         borderRadius: BorderRadius.circular(
                           BsTokens.radiusPill,
                         ),
                       ),
                       child: Text(
                         kTaskStatusLabel[task.status] ?? '',
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w700,
                           fontSize: 12.5,
                         ),
@@ -1565,18 +1565,18 @@ class _TaskCard extends ConsumerWidget {
                     const Spacer(),
                     // #113 chevron-צלילה — the visible dive affordance into the
                     // task's detail sheet (RTL: chevron_left points "into").
-                    const Icon(
+                    Icon(
                       Icons.chevron_left,
                       size: 22,
-                      color: BsTokens.mutedLight,
+                      color: bsMuted(context),
                     ),
                   ],
                 ),
                 const SizedBox(height: BsTokens.space2),
                 Text(
                   task.name,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                   ),
@@ -1584,8 +1584,8 @@ class _TaskCard extends ConsumerWidget {
                 const SizedBox(height: BsTokens.space1),
                 Text(
                   '🕒 ${task.days} ימים · ${task.steps.length} שלבים',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 13,
                   ),
                 ),
@@ -1595,8 +1595,8 @@ class _TaskCard extends ConsumerWidget {
                   const SizedBox(height: BsTokens.space1),
                   Text(
                     _taskClockLabel(clock)!,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -1605,8 +1605,8 @@ class _TaskCard extends ConsumerWidget {
                   const SizedBox(height: BsTokens.space1),
                   Text(
                     task.note,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -1999,20 +1999,20 @@ class _ProposeTaskSheetState extends State<_ProposeTaskSheet> {
                       ),
                     ),
                   ),
-                  const CfgText(
+                  CfgText(
                     'worker.section.proposeTitle',
                     '➕ הצעת משימה לקבלן',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 18,
                     ),
                   ),
                   const SizedBox(height: 2),
-                  const CfgText(
+                  CfgText(
                     'worker.propose.subtitle',
                     'המשימה תישלח לקבלן לאישור',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                    style: TextStyle(color: bsMuted(context), fontSize: 13),
                   ),
                   const SizedBox(height: BsTokens.space3),
                   const _ProposeSecH('שם המשימה'),
@@ -2094,8 +2094,8 @@ class _ProposeSecH extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 4),
     child: Text(
       text,
-      style: const TextStyle(
-        color: BsTokens.inkLight,
+      style: TextStyle(
+        color: bsInk(context),
         fontWeight: FontWeight.w800,
         fontSize: 13.5,
       ),
@@ -2125,7 +2125,7 @@ class _ProposePrimaryBtn extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE9EAEC),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE9EAEC)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -2136,7 +2136,7 @@ class _ProposePrimaryBtn extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
               ),

@@ -2279,3 +2279,42 @@
 ## #darkmode-ink-w3 (2026-11-20)
 - **mutation-verify:** `git stash -- lib` → קבוצת w3: RED 12/20 (10 מסכים בכהה + תפריט-ההתראות בבהיר + legal בבהיר) → `stash pop` → GREEN 100/100.
 - **mutation-verify (המשך, 2026-11-20):** שם-השיחה ב-`_ChatPage` + כותרת-תוצאות ai_finder → `BsTokens.inkLight` → RED (`chats_page dark`, `ai_finder_results dark`) → שחזור → GREEN 106/106.
+
+## #darkmode-ink-w4 (2026-12-15)
+- **mutation-verify:** `fillColor` של welcome חזר ל-`const #F5F5F7` → בתחילה **לא נתפס** (חור-גארד: טקסט מוקלד לא נבדק; רקע InputDecorator לא זוהה)
+  → הגארד תוקן → RED (`welcome_typed dark`: typed "משה כהן" 1.18:1) → שחזור → GREEN 118/118. `stash -- lib` → RED 3 (welcome · welcome_typed · profession בכהה).
+
+## #darkmode-ink-w5 (2026-12-15)
+- **mutation-verify:** `stash -- lib` → קבוצת w5: RED 6/6 (כל טאב בכהה) → `stash pop` → GREEN 132/132.
+- **mutation-verify (המשך גל 5):** `_DeliveryCard` fill חזר ל-`const #FFFFFF` → RED (`shell_store_cart dark`: "4 שעות"/"איסוף עצמי" 1.15:1) → שחזור → GREEN 134/134.
+
+## #darkmode-ink-w6 (2026-12-17)
+- **mutation-verify:** `stash -- lib` → w6: RED 4 (catalog_products/all בכהה+בהיר — גלישה + ink) → `stash pop` → GREEN 140/140. בדיקת-האפורים המחמירה
+  תפסה על הקוד-לפני-התיקון את chats (1.95:1) ו-lipskey_brand (1.04:1) — שלא נתפסו בגלים 1–5.
+- **mutation-verify (המשך גל 6):** תפריט-המיון → `Colors.white` + כותרת-המועדפים → `bsInk(context)` → RED (`catalog_sort_menu dark`, `catalog_favorites dark`) → שחזור → GREEN 146/146.
+
+## #darkmode-ink-w7 (2026-12-17)
+- **mutation-verify:** `stash -- lib` → w7: RED 7 (6 בכהה + `sheet light` — "הגדלה" שחור-על-שחור) → `stash pop` → GREEN 158/158.
+
+## #darkmode-ink-w8 (2026-12-17)
+- **mutation-verify:** `stash -- lib` → w8: RED 10/10 (כל לוח/טאב/שער בכהה) → `stash pop` → GREEN 182/182.
+
+## #darkmode-ink-w8b/w9 (2026-12-18)
+- **mutation-verify:** שורת-התראה-לא-נקראה (חנות) → `const #FFF8F2` → RED (`store_notifs dark`: 1.10:1) → שחזור → GREEN. `stash -- lib` → w9: RED 10/10 בכהה → GREEN 230/230.
+- **mutation-verify (המשך גל 9):** style שדה-ההגדרות → `const inkLight` → RED (`chat_settings_typed dark`). composer → `BsTokens.chatText` → בתחילה **לא נתפס**
+  (#111 לא נשפט; טקסט-מוקלד נבדק רק מול ink) → הגארד תוקן → RED (typed 1.09:1) → שחזור → GREEN 238/238.
+
+## #darkmode-ink-w10 (2026-12-18)
+- **mutation-verify:** `stash -- lib` → w10: RED 36/60 (כל מקרי-הכהה שבהם יש טקסט מומר + הערת-השרת בבהיר + חץ notif בבהיר) → `stash pop` → GREEN 298/298.
+- **mutation-verify (אחרי סקירה):** יום-כבוצע → `const #F1FAF3` + תא-נוכחות → `const #FFF4EA` → RED (`smart_project_done dark`, `worker_attendance_done dark`) → שחזור → GREEN 304/304.
+
+## #darkmode-ink-w11 (2026-12-18)
+- **mutation-verify:** שורת-התראה-לא-נקראה (עובד) → `const #FFF8F2` → RED (`worker_notifs dark`: 1.10:1) → שחזור → GREEN. `stash -- lib` → w11: RED 14/48 → `stash pop` → GREEN 350/350.
+- **mutation-verify (אחרי סקירה):** פיל-ממתינה בפירוט-אזור → `const #F0F0F0` → RED (`drill_area dark`: 2.32:1) → שחזור → GREEN 350/350.
+
+## #darkmode-ink-w13 (2026-12-20)
+- **mutation-verify:** שבב-הצעה בהשוואת-מחירים `bsFill(…F4F5F7)` → `Color(0xFFF4F5F7)` קבוע → RED (`w13 price_compare dark`) → שחזור → GREEN. `stash -- lib` → w13: RED 11 מקרים → `stash pop` → GREEN. בדיקת-הפלטה: successDark/`_danger` במקום הערכים החדשים → RED (3.44:1) → שחזור → GREEN.
+
+## #darkmode-ink-w12 (2026-12-18)
+- **mutation-verify:** רקע word_finder → `BsTokens.surfaceMid` קבוע → RED (`word_finder dark`) → שחזור → GREEN. `stash -- lib` → w12: RED 17/36 → `stash pop` → GREEN 386/386.
+

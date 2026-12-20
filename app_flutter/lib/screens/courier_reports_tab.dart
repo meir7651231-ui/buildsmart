@@ -297,20 +297,20 @@ class CourierReportsTab extends ConsumerWidget {
         BsTokens.space5,
       ),
       children: [
-        const CfgText(
+        CfgText(
           'courier.reports.title',
           '📊 דוחות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 22,
           ),
         ),
         const SizedBox(height: 2),
-        const CfgText(
+        CfgText(
           'courier.reports.subtitle',
           'נתונים חיים ממנוע ההזמנות המשותף — ללא המצאות',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
 
@@ -342,7 +342,7 @@ class CourierReportsTab extends ConsumerWidget {
           measuredDelivered.isEmpty
               ? 'מטבעות — מאזן ${orgTerm(ref, 'brand.club', AppBrand.club)} המשותף לכל התפקידים במכשיר (אינו נצבר לשליח בנפרד); הרצף ו-% מסירה-ראשונה נמדדים מחותמות שעון-המשלוחים — עדיין אין מסירות שנמדדו.'
               : 'מטבעות — מאזן ${orgTerm(ref, 'brand.club', AppBrand.club)} המשותף לכל התפקידים במכשיר (אינו נצבר לשליח בנפרד); הרצף נמדד מחותמות שעון-המשלוחים. מסירה-ראשונה: $firstAttempt מתוך ${measuredDelivered.length} מסירות שנמדדו — ללא ניסיון חוזר.',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 11.5),
         ),
         const SizedBox(height: BsTokens.space3),
         Container(
@@ -365,18 +365,18 @@ class CourierReportsTab extends ConsumerWidget {
               Text(
                 // F-13: רק מסירות המיוחסות לשליח המחובר (courierUser) נסכמות.
                 'סה״כ ערך שנמסר על-ידי: ${fMoney(deliveredSum)}',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
               ),
               const SizedBox(height: 4),
-              const CfgText(
+              CfgText(
                 'courier_reports_tab.t01',
                 // ביאור כן (כמו F-3): רשומות legacy בלי ייחוס לא נספרות.
                 'מסירות ישנות ללא ייחוס אינן נספרות',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+                style: TextStyle(color: bsMuted(context), fontSize: 11.5),
               ),
             ],
           ),
@@ -392,8 +392,8 @@ class CourierReportsTab extends ConsumerWidget {
                 delivered.isEmpty
                     ? 'עוד אין מסירות שהושלמו — מסירה שתסומן "נמסר ללקוח" תופיע כאן.'
                     : 'אין מסירות שנמדדו השבוע.',
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 13,
                 ),
               )
@@ -404,8 +404,8 @@ class CourierReportsTab extends ConsumerWidget {
                 Text(
                   // Honest bucket — delivered before the delivery clock landed.
                   '🗓️ ללא חותמת: $noStamp ${noStamp == 1 ? 'מסירה' : 'מסירות'} בלי חותמת-זמן (לפני הפעלת שעון-המשלוחים)',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 12,
                   ),
                 ),
@@ -420,10 +420,10 @@ class CourierReportsTab extends ConsumerWidget {
           title: '⏱️ זמן איסוף→מסירה',
           children: [
             if (timed.isEmpty)
-              const CfgText(
+              CfgText(
                 'courier_reports_tab.t02',
                 'אין עדיין מדידות זמן — הזמן נמדד אוטומטית מרגע אישור האיסוף ועד המסירה ללקוח.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               )
             else ...[
               _KvRow(
@@ -441,11 +441,11 @@ class CourierReportsTab extends ConsumerWidget {
         const SizedBox(height: BsTokens.space4),
 
         // ── ⑥ delivered history with tappable POD thumbs ──
-        const CfgText(
+        CfgText(
           'courier.reports.history_title',
           'היסטוריית מסירות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
@@ -453,7 +453,7 @@ class CourierReportsTab extends ConsumerWidget {
         const SizedBox(height: BsTokens.space2),
         if (delivered.isEmpty)
           // מצב-ריק כן: עוד לא נמסר כלום במשמרת הזו.
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
             child: Center(
               child: Column(
@@ -464,7 +464,7 @@ class CourierReportsTab extends ConsumerWidget {
                     'courier.reports.empty_title',
                     'אין עדיין מסירות שהושלמו',
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
@@ -474,7 +474,7 @@ class CourierReportsTab extends ConsumerWidget {
                     'courier_reports_tab.t03',
                     'משלוח שיסומן "נמסר ללקוח" יופיע כאן',
                     style: TextStyle(
-                      color: BsTokens.mutedLight,
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -550,11 +550,11 @@ class CourierReportsTab extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: BsTokens.space2),
-        const CfgText(
+        CfgText(
           'courier_reports_tab.t05',
           'הדוח נשלח כהודעה אמיתית לשיחת "חנות ליפסקי" (מנוע הצ׳אט המשותף — החנות משתתפת בשיחה) + התראת-פעמון לחנות. מוני המסירות והערך מיוחסים לשליח המחובר בלבד, בלי המצאות.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 11.5),
         ),
       ],
     );
@@ -801,12 +801,12 @@ class _DeliveredCardState extends State<_DeliveredCard> {
                             width: 56,
                             height: 56,
                             alignment: Alignment.center,
-                            color: const Color(0xFFF2F3F5),
-                            child: const Text(
+                            color: bsFill(context, const Color(0xFFF2F3F5)),
+                            child: Text(
                               '📷',
                               style: TextStyle(
                                 fontSize: 18,
-                                color: BsTokens.mutedLight,
+                                color: bsMuted(context),
                               ),
                             ),
                           ),
@@ -826,8 +826,8 @@ class _DeliveredCardState extends State<_DeliveredCard> {
                     Expanded(
                       child: Text(
                         '📦 ${order.id}',
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
                         ),
@@ -864,8 +864,8 @@ class _DeliveredCardState extends State<_DeliveredCard> {
                 const SizedBox(height: 4),
                 Text(
                   '👤 ${order.who} · 📍 ${order.site}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13,
                   ),
                 ),
@@ -879,8 +879,8 @@ class _DeliveredCardState extends State<_DeliveredCard> {
                       ? '📸 POD נשמר ✓'
                       : '📸 ללא POD'}'
                   '${deliveredAt != null ? ' · 🕒 ${deliveredAt.day}.${deliveredAt.month} ${deliveredAt.hour.toString().padLeft(2, '0')}:${deliveredAt.minute.toString().padLeft(2, '0')}' : ''}',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 12.5,
                   ),
                 ),
@@ -920,8 +920,8 @@ class _RStat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),
@@ -930,7 +930,7 @@ class _RStat extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),
@@ -966,8 +966,8 @@ class _RCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -997,14 +997,14 @@ class _KvRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+              style: TextStyle(color: bsInk(context), fontSize: 13.5),
             ),
           ),
           const SizedBox(width: BsTokens.space2),
           Text(
             value,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w700,
               fontSize: 13,
             ),
@@ -1042,8 +1042,8 @@ class _WeekBars extends StatelessWidget {
                   if (counts[i] > 0)
                     Text(
                       '${counts[i]}',
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 12,
                       ),
@@ -1069,7 +1069,7 @@ class _WeekBars extends StatelessWidget {
                       color:
                           i == todayIndex
                               ? BsTokens.brandDark
-                              : BsTokens.mutedLight,
+                              : bsMuted(context),
                       fontWeight:
                           i == todayIndex ? FontWeight.w800 : FontWeight.w500,
                       fontSize: 12,

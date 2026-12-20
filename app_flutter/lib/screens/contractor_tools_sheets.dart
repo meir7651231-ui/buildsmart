@@ -17,6 +17,7 @@ import 'package:buildsmart/data/repositories/claude_functions.dart'
 import 'package:buildsmart/screens/alt_explain_screen.dart'
     show AltExplainScreen;
 import 'package:buildsmart/state/smart_cart.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -92,7 +93,7 @@ class _SheetHandle extends StatelessWidget {
             label: 'סגור',
             child: IconButton(
               tooltip: 'סגור',
-              icon: const Icon(Icons.close, color: Color(0xFF888888)),
+              icon: Icon(Icons.close, color: bsMuted(context)),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ),
@@ -205,14 +206,14 @@ class _CheaperAlternativesSheetState extends State<_CheaperAlternativesSheet> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: BsTokens.inkLight,
+              color: bsInk(context),
             ),
           ),
           const SizedBox(height: 4),
           CfgText(
             'contractor_tools_sheets.cheaper_subtitle',
             'מותג חלופי זול יותר לאותו מוצר — אותה התקנה, פחות עלות.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF888888)),
+            style: TextStyle(fontSize: 13, color: bsMuted(context)),
           ),
           const SizedBox(height: 12),
           // T37 — search any specific product (not only the auto top deals).
@@ -222,14 +223,14 @@ class _CheaperAlternativesSheetState extends State<_CheaperAlternativesSheet> {
             onChanged: (v) => setState(() => _query = v),
             decoration: InputDecoration(
               hintText: 'חפש מוצר…',
-              prefixIcon: const Icon(Icons.search, color: Color(0xFF888888)),
+              prefixIcon: Icon(Icons.search, color: bsMuted(context)),
               suffixIcon:
                   _query.isEmpty
                       ? null
                       : IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: Color(0xFF888888),
+                          color: bsMuted(context),
                         ),
                         tooltip: 'נקה',
                         onPressed:
@@ -240,7 +241,7 @@ class _CheaperAlternativesSheetState extends State<_CheaperAlternativesSheet> {
                       ),
               isDense: true,
               filled: true,
-              fillColor: const Color(0xFFF6F7F9),
+              fillColor: bsFill(context, const Color(0xFFF6F7F9)),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: BsTokens.space3,
                 vertical: 12,
@@ -264,7 +265,7 @@ class _CheaperAlternativesSheetState extends State<_CheaperAlternativesSheet> {
                     ? 'אין חלופות זולות כרגע.'
                     : 'לא נמצאו חלופות תואמות.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF888888)),
+                style: TextStyle(color: bsMuted(context)),
               ),
             )
           else
@@ -282,18 +283,18 @@ class _CheaperAlternativesSheetState extends State<_CheaperAlternativesSheet> {
                     children: [
                       Text(
                         a.product,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'המלצה: ${a.recName} · ₪${groupThousands(a.recPrice)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF888888),
+                          color: bsMuted(context),
                         ),
                       ),
                       Row(
@@ -301,10 +302,10 @@ class _CheaperAlternativesSheetState extends State<_CheaperAlternativesSheet> {
                           Expanded(
                             child: Text(
                               'חלופה: ${a.altName} · ₪${groupThousands(a.altPrice)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: BsTokens.inkLight,
+                                color: bsInk(context),
                               ),
                             ),
                           ),
@@ -445,14 +446,14 @@ class _StorePriceComparisonSheet extends StatelessWidget {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: BsTokens.inkLight,
+              color: bsInk(context),
             ),
           ),
           const SizedBox(height: 4),
           CfgText(
             'contractor_tools_sheets.compare_subtitle',
             'מחירים מ-3 חנויות שותפות — הזול ביותר מסומן.',
-            style: TextStyle(fontSize: 13, color: Color(0xFF888888)),
+            style: TextStyle(fontSize: 13, color: bsMuted(context)),
           ),
           const SizedBox(height: 14),
           if (rows.isEmpty)
@@ -462,7 +463,7 @@ class _StorePriceComparisonSheet extends StatelessWidget {
                 'contractor_tools_sheets.compare_empty',
                 'אין מחירים להשוואה כרגע.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF888888)),
+                style: TextStyle(color: bsMuted(context)),
               ),
             )
           else
@@ -480,10 +481,10 @@ class _StorePriceComparisonSheet extends StatelessWidget {
                     children: [
                       Text(
                         '${r.emoji} ${r.product}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: BsTokens.inkLight,
+                          color: bsInk(context),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -526,7 +527,9 @@ class _StoreChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: best ? const Color(0xFFFFE8D6) : const Color(0xFFF4F5F7),
+        color: best
+            ? const Color(0xFFFFE8D6)
+            : bsFill(context, const Color(0xFFF4F5F7)),
         borderRadius: BorderRadius.circular(8),
         border: best ? Border.all(color: BsTokens.brand) : null,
       ),
@@ -535,7 +538,7 @@ class _StoreChip extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: best ? FontWeight.w700 : FontWeight.w500,
-          color: best ? BsTokens.brand : const Color(0xFF555555),
+          color: best ? BsTokens.brand : bsPick(context, const Color(0xFF555555), BsTokens.mutedDark),
         ),
       ),
     );
@@ -682,14 +685,14 @@ class _ScanPlanSheetState extends ConsumerState<_ScanPlanSheet> {
       style: TextStyle(
         fontSize: 18,
         fontWeight: FontWeight.w700,
-        color: BsTokens.inkLight,
+        color: bsInk(context),
       ),
     ),
     const SizedBox(height: 4),
     CfgText(
       'contractor_tools_sheets.scan_pick',
       'בחר סוג תוכנית לסריקה',
-      style: TextStyle(fontSize: 13, color: Color(0xFF888888)),
+      style: TextStyle(fontSize: 13, color: bsMuted(context)),
     ),
     const SizedBox(height: 8),
     for (final p in kPlanTypes)
@@ -698,17 +701,17 @@ class _ScanPlanSheetState extends ConsumerState<_ScanPlanSheet> {
         leading: Text(p.icon, style: const TextStyle(fontSize: 24)),
         title: Text(
           p.label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: BsTokens.inkLight,
+            color: bsInk(context),
           ),
         ),
         subtitle: Text(
           p.sub,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
+          style: TextStyle(fontSize: 12, color: bsMuted(context)),
         ),
-        trailing: const Icon(Icons.chevron_left, color: Color(0xFF888888)),
+        trailing: Icon(Icons.chevron_left, color: bsMuted(context)),
         onTap: () => _start(p),
       ),
   ];
@@ -730,14 +733,14 @@ class _ScanPlanSheetState extends ConsumerState<_ScanPlanSheet> {
       style: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w600,
-        color: BsTokens.inkLight,
+        color: bsInk(context),
       ),
     ),
     const SizedBox(height: 10),
     Text(
       p.steps[_stepIdx],
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 13, color: Color(0xFF888888)),
+      style: TextStyle(fontSize: 13, color: bsMuted(context)),
     ),
     const SizedBox(height: 18),
   ];
@@ -753,16 +756,16 @@ class _ScanPlanSheetState extends ConsumerState<_ScanPlanSheet> {
     return [
       Text(
         '✓ זוהו ${p.zones.length} ${p.summaryUnit}',
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w700,
-          color: BsTokens.inkLight,
+          color: bsInk(context),
         ),
       ),
       const SizedBox(height: 2),
       Text(
         '${lines.length} פריטים · ההצעה הזולה ₪${groupThousands(total)}',
-        style: const TextStyle(fontSize: 12, color: Color(0xFF888888)),
+        style: TextStyle(fontSize: 12, color: bsMuted(context)),
       ),
       const SizedBox(height: 6),
       CfgText(
@@ -819,10 +822,10 @@ class _ScanPlanSheetState extends ConsumerState<_ScanPlanSheet> {
           Expanded(
             child: Text(
               '${z.emoji} ${z.name}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: BsTokens.inkLight,
+                color: bsInk(context),
               ),
             ),
           ),
@@ -855,15 +858,15 @@ class _ScanPlanSheetState extends ConsumerState<_ScanPlanSheet> {
       children: [
         Text(
           '${it.emoji} ${it.name}',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: BsTokens.inkLight,
+            color: bsInk(context),
           ),
         ),
         Text(
           it.meta,
-          style: const TextStyle(fontSize: 11, color: Color(0xFF888888)),
+          style: TextStyle(fontSize: 11, color: bsMuted(context)),
         ),
         if (it.stores.isNotEmpty) ...[
           const SizedBox(height: 4),

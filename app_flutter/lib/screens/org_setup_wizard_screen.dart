@@ -372,7 +372,7 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         labelStyle:
-            const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+            TextStyle(color: bsMuted(context), fontSize: 13.5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFEDEDED)),
@@ -392,8 +392,8 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
         padding: const EdgeInsets.only(bottom: BsTokens.space2),
         child: Text(
           text,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 15,
           ),
@@ -416,15 +416,15 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
       secondary: Text(m.emoji, style: const TextStyle(fontSize: 22)),
       title: Text(
         m.label,
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
       ),
       subtitle: Text(
         sub,
-        style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+        style: TextStyle(color: bsMuted(context), fontSize: 12.5),
       ),
       value: moduleOn(_draft, m.key),
       onChanged: locked ? null : (v) => _setModule(m.key, on: v),
@@ -484,16 +484,16 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
       activeColor: BsTokens.brand,
       title: Text(
         d.labelHe,
-        style: const TextStyle(
-          color: BsTokens.inkLight,
+        style: TextStyle(
+          color: bsInk(context),
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
         ),
       ),
       subtitle: locked
-          ? const Text(
+          ? Text(
               '🔒 ליבה — נעול',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+              style: TextStyle(color: bsMuted(context), fontSize: 11.5),
             )
           : null,
       // ליבה מוצגת-תמיד (הגנת-ההצגה נאכפת גם ב-elementVisible); השאר מהטיוטה.
@@ -572,8 +572,8 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
               padding: const EdgeInsets.only(top: BsTokens.space2, bottom: 2),
               child: Text(
                 screenLabelHe(sk),
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -616,16 +616,16 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                 children: [
                   Text(
                     m.label,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
                     '${m.descHe} · $countSuffix',
-                    style: const TextStyle(
-                        color: BsTokens.mutedLight, fontSize: 12.5),
+                    style: TextStyle(
+                        color: bsMuted(context), fontSize: 12.5),
                   ),
                 ],
               ),
@@ -652,7 +652,7 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(BsTokens.radiusPill),
-                border: Border.all(color: const Color(0xFFEDEDED)),
+                border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
               ),
               child: Text(
                 '🏷️ $label → ${termOf(_draft, key, def)}',
@@ -697,7 +697,7 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -749,8 +749,8 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                             child: Text(
                               '$shown/$total',
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  color: BsTokens.mutedLight, fontSize: 12),
+                              style: TextStyle(
+                                  color: bsMuted(context), fontSize: 12),
                             ),
                           ),
                         ],
@@ -773,9 +773,9 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
               padding: const EdgeInsetsDirectional.fromSTEB(
                   BsTokens.space3, 0, BsTokens.space3, BsTokens.space3),
               child: matched.isEmpty
-                  ? const Text('אין רכיבים תואמים',
+                  ? Text('אין רכיבים תואמים',
                       style: TextStyle(
-                          color: BsTokens.mutedLight, fontSize: 12.5))
+                          color: bsMuted(context), fontSize: 12.5))
                   : _moduleBody(matched),
             ),
         ],
@@ -800,14 +800,14 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
         ),
       ),
       const SizedBox(height: BsTokens.space2),
-      const Text(
+      Text(
         'כל מודול = סקציה. פתח סקציה כדי להדליק/לכבות רכיבים. חיפוש וצ׳יפים מסננים. ליבה (ניווט/כניסה) נעולה תמיד.',
-        style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+        style: TextStyle(color: bsMuted(context), fontSize: 12.5),
       ),
       const SizedBox(height: BsTokens.space3),
       TextField(
         key: const Key('elem-search'),
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+        style: TextStyle(color: bsInk(context), fontSize: 14),
         decoration: _dec('חיפוש רכיב'),
         onChanged: (v) => setState(() => _elemQuery = v),
       ),
@@ -862,14 +862,14 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
+            iconTheme: IconThemeData(color: bsInk(context)),
             // Text רגיל בכוונה (לא CfgText) — ראה חוקי-הבית בכותרת-הקובץ.
-            title: const Text(
+            title: Text(
               '🔌 אשף הקמת חברה',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -912,7 +912,7 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                 controller: _orgName,
                 textInputAction: TextInputAction.next,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('שם החברה'),
                 onChanged: (v) =>
                     setState(() => _draft = _rebuild(orgName: v.trim())),
@@ -923,21 +923,21 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                 _draft.accessPasswordHash.isEmpty
                     ? '🔓 אין נעילה — כל אחד נכנס. הקלד סיסמה כדי לחסום.'
                     : '🔒 נעילה פעילה — צריך את הסיסמה כדי להיכנס.',
-                style: const TextStyle(color: BsTokens.inkLight, fontSize: 12),
+                style: TextStyle(color: bsInk(context), fontSize: 12),
               ),
               const SizedBox(height: BsTokens.space4),
               TextField(
                 obscureText: true,
                 style:
-                    const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                    TextStyle(color: bsInk(context), fontSize: 14),
                 decoration: _dec('סיסמה (ריק = ללא נעילה)'),
                 onChanged: _setAccessPassword,
               ),
               const SizedBox(height: BsTokens.space5),
               _sectionTitle('בחר ורטיקל (נקודת-פתיחה)'),
-              const Text(
+              Text(
                 'החלת חבילה מחליפה מודולים+מונחים במלואם — שם וזהות נשמרים.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+                style: TextStyle(color: bsMuted(context), fontSize: 12.5),
               ),
               const SizedBox(height: BsTokens.space3),
               Wrap(
@@ -967,7 +967,7 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                 TextField(
                   controller: _termCtrls[f.key],
                   style:
-                      const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+                      TextStyle(color: bsInk(context), fontSize: 14),
                   decoration: _dec(f.label),
                   onChanged: (v) => _setTerm(f.key, v),
                 ),
@@ -1048,7 +1048,7 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                 children: [
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: BsTokens.inkLight,
+                      foregroundColor: bsInk(context),
                       side: const BorderSide(color: Color(0xFFEDEDED)),
                     ),
                     onPressed: _export,
@@ -1056,7 +1056,7 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                   ),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: BsTokens.inkLight,
+                      foregroundColor: bsInk(context),
                       side: const BorderSide(color: Color(0xFFEDEDED)),
                     ),
                     onPressed: _import,
@@ -1064,7 +1064,7 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                   ),
                   TextButton(
                     style: TextButton.styleFrom(
-                      foregroundColor: BsTokens.mutedLight,
+                      foregroundColor: bsMuted(context),
                     ),
                     onPressed: _resetDraft,
                     child: const Text('איפוס טיוטה'),
@@ -1075,8 +1075,8 @@ class _OrgSetupWizardState extends ConsumerState<OrgSetupWizardScreen> {
                 const SizedBox(height: BsTokens.space3),
                 Text(
                   _note!,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
                     height: 1.3,
@@ -1248,8 +1248,8 @@ class _ElementInspectorSheetState
   Widget build(BuildContext context) {
     final previewStyle = applyCfgTextStyle(
       context,
-      const TextStyle(
-        color: BsTokens.inkLight,
+      TextStyle(
+        color: bsInk(context),
         fontSize: 15,
         fontWeight: FontWeight.w700,
       ),
@@ -1275,16 +1275,16 @@ class _ElementInspectorSheetState
             children: [
               Text(
                 '✎ ${_d.labelHe}',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: BsTokens.typeSubhead,
                 ),
               ),
               Text(
                 _d.id,
-                style: const TextStyle(
-                    color: BsTokens.mutedLight, fontSize: BsTokens.typeCaption),
+                style: TextStyle(
+                    color: bsMuted(context), fontSize: BsTokens.typeCaption),
               ),
               const SizedBox(height: BsTokens.space3),
               // תצוגה-חיה (מקומית, בלי publish) — אותו מנוע-רינדור של האפליקציה.
@@ -1294,7 +1294,7 @@ class _ElementInspectorSheetState
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surface,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFFEDEDED)),
+                  border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
                 ),
                 child: Text('$previewEmoji$previewTxt', style: previewStyle),
               ),
@@ -1495,15 +1495,15 @@ class _SectionManagerList extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-        border: Border.all(color: const Color(0xFFE0E0E0)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFE0E0E0))),
       ),
       child: Row(
         children: [
           ReorderableDragStartListener(
             index: i,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.all(BsTokens.space3),
-              child: Icon(Icons.drag_indicator, color: BsTokens.mutedLight),
+              child: Icon(Icons.drag_indicator, color: bsMuted(context)),
             ),
           ),
           Text(m?.emoji ?? '•', style: const TextStyle(fontSize: 18)),
@@ -1512,7 +1512,7 @@ class _SectionManagerList extends ConsumerWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: hidden ? BsTokens.mutedLight : BsTokens.inkLight,
+                color: hidden ? bsMuted(context) : bsInk(context),
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
                 decoration: hidden ? TextDecoration.lineThrough : null,
@@ -1688,14 +1688,14 @@ class _ScreenSectionEditor extends StatelessWidget {
                     s.id: (emoji: s.emoji, label: s.labelHe, canEnter: false),
                 },
               )
-            : const Center(
+            : Center(
                 child: Padding(
                   padding: EdgeInsets.all(BsTokens.space5),
                   child: Text(
                     'המסך הזה טרם נבנה כסקציות.\n'
                     'עריכת-הסקציות תיפתח כשהמסך יומר למבנה-סקציות (slice-5).',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: BsTokens.mutedLight, height: 1.4),
+                    style: TextStyle(color: bsMuted(context), height: 1.4),
                   ),
                 ),
               ),

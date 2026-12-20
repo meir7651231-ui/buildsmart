@@ -4563,3 +4563,138 @@ role_picker/consent. directives_ordering תוקן ב-theme_pane + בטסט.
 **תיקון:** ב-live (`useFirebaseBackend && !kSeedFreshBackend`) ה-`seed` של `_ApprovalsCacheRepo` (`finance_firebase.dart`) ושל `FirebaseTasksRepository` (`tasks_firebase.dart`) ריק — אין יותר 2 בקשות-רכש דמו (AP-201/AP-202) ב«אישורי רכש» לכל משתמש אמיתי, אין 5 משימות-דמו למנהל על אוסף `tasks` ריק, ו-`decide()`/`approve()` לא כותבים שורת דמו לאוסף האמיתי. דמו/טסטים/`SEED_FRESH_BACKEND` ללא שינוי. אותו seam כמו #150/#156 (`live`/`seedFresh`), בלי לגעת ב-`firestore_cached_repo.dart`. טסטים: `live_finance_approvals_no_demo_seed_test` + `live_tasks_no_demo_seed_test`.
 ### #ai-budget-insight — תובנת «ניצול תקציב» מהתקציב האמיתי (2026-12-13)
 **תיקון:** `computeAnalyticsInsights` קיבל `budgetTotal`/`budgetSpent` (ברירת-מחדל = זרעי-הדמו, לטסטים של לוגיקה טהורה). `ai_hub_screen` (`_Analytics`, ומשם גם «סיכום עסקי») ו-`ai_assistant_screen` (`summarizeOrders`/`checkBudget`) מעבירים את `budgetProvider` — התקציב ש«תקציב הפרויקט» עורך. לפני: תמיד «66% · נותרו ₪5,160 מתוך ₪15,000» מהקבועים `kBudgetTotal`/`kBudgetSpent`, גם למשתמש חי בלי תקציב. עכשיו: בלי תקציב (total ≤ 0) אין שורת 📊 (העוזר עונה «(אין נתוני תקציב.)»), וחריגה נכתבת «חריגה של … מעל …» במקום «נותרו ‎-₪…». טסט: `ai_budget_insight_live_test`.
+
+### #darkmode-ink-w4 — זרימת-הכניסה (2026-12-15)
+המסך הראשון שכל משתמש רואה. `bsInk`/`bsMuted` ב-welcome · profession · onboarding · login_sheet. **באג שצולם:** בכהה "רישום ראשוני"
+בלתי-נראה ושדות-הקלט #F5F5F7 קבועים ⇒ טקסט מוקלד 1.18:1 → `fillColor` brightness-aware (בהיר byte-identical) ב-welcome+login.
+משטחים: onboarding scaffold bgLight → theme · login sheet cardLight → surface. **גארד:** `_wave4` (12; סה"כ 118) + שני חורים
+שנסגרו בגארד עצמו: (1) רקע TextField (InputDecorator צובע ב-CustomPainter) נקרא מה-decoration; (2) טקסט מוקלד (EditableText,
+לא RichText) נבדק גם הוא. על הקוד הישן welcome/welcome_typed/profession נכשלים בכהה.
+**המשך גל 4 (2026-12-15, אחרי סקירה):** onboarding בבהיר חזר ל-bgLight #FAFAFA (byte-identical; כהה → scaffold). הגארד: טקסט עזרה/שגיאה
+של שדה (`_HelperError`, מצויר מתחת לקופסה) לא נמדד מול ה-fill; נוסף מקרה כניסת-מנהל (`WelcomeScreen(boardRole: manager)`). סה"כ 120.
+
+### #darkmode-ink-w5 — המעטפת + 4 הטאבים (2026-12-15)
+helpers חדשים ב-`app_theme.dart`: `bsPick(ctx, light, dark)` · `bsHairline(ctx, light)` · `bsFill(ctx, light)` — בבהיר מחזירים בדיוק את הצבע הקיים.
+home_shell: תפריטי ⋮ (PopupMenu לבן קבוע → surface), אייקוני AppBar `black54` (חיפוש/מצלמה, 1.22:1 בכהה) → `bsPick`, קווי-הפרדה → `bsHairline`,
+ink → `bsInk/bsMuted`. updates: סרגל התראות/שיחות לבן → surface. notifications/chats: עיגולי-אווטאר #F5F5F5 → `bsFill`, קווים → `bsHairline`.
+store_screen: ink (41) + קווים + אייקוני-אריחים black54 + chip #595959 → מותאמי-מצב. **גארד:** `_wave5` (12; סה"כ 132) — מגיע לטאב בלחיצה על הסרגל
+התחתון כמו משתמש; נוספה בדיקת **ניגודיות אייקונים** (WCAG 1.4.11, 3:1) + mock ל-path_provider. על הקוד הישן 6/6 מקרי-הכהה נכשלים.
+**המשך גל 5 (2026-12-15, אחרי סקירה):** 🔴 נתפס לפני commit — בורר-המשלוח בסל (`_DeliveryCard`) נשאר על לבן קבוע בעוד התווית הומרה ⇒
+1.15:1 בכהה → `colorScheme.surface` (#FFFFFF בבהיר, זהה). תוויות-הסיכום בצ'קאאוט (`black54`) וצעדי-ציר-ההזמנה העתידיים (`black38`) → `bsPick`.
+קו-ההפרדה בסרגל-העדכונים #EDEDED → `bsHairline`. **גארד (134):** מקרה סל אמיתי (הוספה לסל מהבית → חנות → סל); הוכחת מעבר-טאב דרך
+`mainTabProvider` והוכחת פתיחת-תפריט; צבעים שקופים (black54…) מעורבבים מעל הרקע לפני חישוב הניגודיות.
+
+### #darkmode-ink-w6 — catalog_screen (טאב הבית) (2026-12-17)
+`catalog_screen.dart` (7.7K שורות): ink → `bsInk/bsMuted`; אפורים קבועים שנכשלים בכהה (#666/#595959/#555/#444/#777 · black87/54/45/38)
+→ `bsPick(..., mutedDark/inkDark)`; קווים/מסגרות #F5F5F5/#EEEEEE → `bsHairline`; סרגלי-החיפוש/drill #E7E7EA → `bsFill` (חץ "חזרה" הפך
+בהיר על סרגל בהיר — נתפס בגארד). שמות-היצרנים ברשימת-המוצרים היו בלתי-נראים בכהה. **באג-פריסה קיים (גם בבהיר):** שורת מותג·מק"ט·PN
+ב-`lipskey_products_screen.dart` גלשה 4.8px ברוחב 390 → מותג `Flexible`+ellipsis. אותו תיקון-אפורים ב-chats (תצוגה-מקדימה 1.95:1) ו-lipskey_brand
+(1.04–1.10:1). שעות-בבועות-צ'אט #777→#666 (הבועות בהירות בשני המצבים; 3.9–4.48:1 → AA) — **שינוי מכוון גם בבהיר**. **גארד (140):** `_wave6`
+(drill: מחלקה → תת-קטגוריה → מוצרים, עם הוכחת-שינוי-מסך) + שיפוט אפורים-קבועים בכהה בכל הגלים.
+**המשך גל 6 (2026-12-17, אחרי סקירה — נתפס לפני commit):** ההמרה האוטומטית שברה 5 מקומות: תפריט-המיון (לבן קבוע + ink בהיר → `surface`) ·
+פס-הכמות ±/מספר על #F0F0F3 · chip "מצב פשוט" #EEEEEE · תג "אופציונלי" #EDEDED (→ `bsFill`) · **כותרות "מועדפים"/"חיפושים אחרונים":** ink שימש
+כ**רקע** פס-כהה מתחת לכותרת לבנה — ההמרה הפכה את הפס לבהיר והכותרת נעלמה → חזר ל-`BsTokens.inkLight` (קבוע, שני המצבים). סריקה רוחבית
+על כל הקבצים שהומרו: אין עוד ink-כרקע. lipskey_brand: מונה-המוצרים על הכותרת-הכחולה → `mutedDark` קבוע (היה 1.3:1 גם בבהיר).
+**גארד (146):** לבן-על-רקע-בהיר נשפט; רקע-מעבר-צבעים (gradient) מזוהה; טקסט בפקד-כבוי מוחרג (פטור WCAG 1.4.3); מקרים: תפריט-מיון ·
+מועדפים · חיפושים-אחרונים (נזרעים דרך ה-notifiers האמיתיים). **פער מתועד:** פס-הכמות ותג-האופציונלי בכרטיס-המוצר-החכם לא מרונדרים בגארד (תוקנו לפי קריאה).
+
+### #darkmode-ink-w7 — כרטיס-המוצר (lipskey_product_sheet) (2026-12-17)
+בכהה: שם-המוצר, פס-הכמות (+ 1 −) ופריטי ערכת-ההתקנה היו בלתי-נראים. ink → `bsInk/bsMuted`; black87/45/38 + אפורים → `bsPick`; מסגרות/קווים
+#EEEEEE → `bsHairline`; כרטיס-שלב-התקנה לא-פעיל #FFFFFF → `surface` (לבן זהה בבהיר). `_StripPanel` (StatelessWidget) — 16 ה-methods
+קיבלו `BuildContext`; `_SpecRow` גם. **באג קיים בשני המצבים:** תווית "הגדלה" (`_ZoomHint`) — אייקון+טקסט black54 על גלולת black54 → לבן.
+**גארד (158):** `_wave7` (כרטיס + 5 פסים נפתחים) + רקעים שקופים מעורבבים מעל הבסיס האטום (גלולת-scrim). על הקוד הישן 7/12 נכשלים (כולל בהיר).
+**המשך גל 7 (אחרי סקירה):** רמז-ההגדלה במסך-מלא יושב על מחסום שחור קבוע בשני המצבים — black38 שם היה ~1:1 גם בבהיר → `white70`.
+מסגרת כרטיס-שלב לא-פעיל #EEEEEE וקו-ההפרדה בין הפסים #F1F1F1 → `bsHairline`. **גארד (162):** מקרי-הפסים מוכיחים שהפאנל נפתח (ספירה אחרי פתיחת
+הכרטיס, לפני הלחיצה על הפס); נוספו פסי "מידע כללי" ו"חיטוי וניקוי" של מוצר פולירול.
+
+### #darkmode-ink-w8 — לוחות-הפרסונות (2026-12-17)
+manager_dashboard (77) · store_dashboard (46) · courier_dashboard (33) · worker_app (31) + docs_readiness_gate (השער שהשליח/העובד רואים ראשון) ·
+persona_portal · store_profile_screen. מסווג-עוטף (איזון-סוגריים) אימת שכל אתר הוא TextStyle/Icon — אין ink-כרקע. בכהה: תוויות-הטאבים
+של המנהל, מספרי-ה-KPI של החנות, כותרת+רשימת שער-המסמכים היו בלתי-נראים. רקעים: קופסת-הערה bgLight (portal) · chip "דמו" + קופסת-מידע
+#F2F3F5 → `bsFill`; מסגרות #EDEDED/#E2E2E2/#F0F0F0 → `bsHairline`; "יציאה מהחשבון" dangerDark → `bsDangerText`. `_row`/`_note` (portal) קיבלו
+`BuildContext`. **גארד (182):** `_wave8` (20) — session-תפקיד מוזרק ב-scope העליון; טאבי-מנהל דרך `managerTabProvider` עם הוכחת-שינוי-תוכן
+(IndexedStack בונה את כולם); על הקוד הישן 10/10 מקרי-כהה נכשלים.
+**המשך גל 8 (אחרי סקירה — נתפס לפני commit):** רקעים בהירים קבועים שנשארו מתחת לטקסט שהומר: שורת-התראה לא-נקראה #FFF8F2 (חנות+שליח, ~1.1:1)
+→ `bsPick(…, brand 12%)` · pill-סטטוס-משימה של העובד · pill הזמנה-לא-מוחזקת · "ללא POD" · "נרשמה נוכחות" · chip "דמו" · כפתור-הצעה כבוי (#F2F3F5/#E9EAEC → `bsFill`);
+מסגרת #E0E0E0 → `bsHairline`; הערת-תיעוד שהמנגנון שיבש תוקנה. **גארד (188):** מקרים מעבר לשער-המסמכים (`docsGateOverrideProvider`): בחירת-רכב ולוח
+השליח, לוח-הבית של העובד — תפס את ה-chip "דמו" לפני התיקון. **פער מתועד:** sheets של התראות-חנות, פרטי-הזמנה/לקוח, וגופי ניהול סגורים לא מרונדרים.
+
+### #darkmode-ink-w8b + w9 (2026-12-18)
+**כיסוי שהיה חסר (w8b):** sheets התראות חנות+שליח (עם התראה לא-נקראה שנזרעה דרך `addNotification`), פרטי-הזמנה ופרטי-לקוח של המנהל,
+וכל 7 אזורי 🛠️ ניהול פתוחים (חוץ מ"הקמת המערכת" — מגודר `kOrgConfigFlag`). כולם ירוקים; המוטציה על שורת-ההתראה (#FFF8F2) נתפסת (1.10:1).
+**גל 9:** tasks · courier/worker profile · worker_safety · worker/courier reports · org_setup_wizard · contractor_hr_sheet · persona_picking_sheet.
+**שיטה חדשה — ניתוח-רקעים לפני ההמרה** (`fills.py`: לכל רקע-בהיר-קבוע, האם ה-subtree שהוא צובע מכיל ink): 8 רקעים → `bsFill` *לפני* ההמרה. אותה סריקה
+על כל 59 הקבצים שהומרו בכל הגלים מצאה עוד 3: טפט-הצ'אט #ECE5DD (+ פס-ההקלדה) → בהיר/scaffold לפי מצב · כפתור ב-projects · מקום-תמונה POD.
+**שדות-קלט בכל ה-lib:** 6 `fillColor` בהירים קבועים (store/chat settings · finance · contractor tools · courier profile · supplier onboarding) → `bsFill`/surface
+(טקסט מוקלד בהיר על שדה בהיר — באג מסך-הכניסה). `dangerDark` → `bsDangerText` (פרופילים). context נוסף ל-`_dnLine`/`_decisionRow`/`_logDay`/`_RowStatus.empty`.
+**גארד (230):** `_wave9` (20); על הקוד הישן 10/10 מקרי-כהה נכשלים.
+**המשך גל 9 (אחרי סקירה — נתפס לפני commit, הכיוון ההפוך):** כשרקע הופך לתלוי-מצב (כהה בכהה), טקסט כהה **קבוע** בתוכו נהיה כהה-על-כהה.
+סריקה הפוכה חדשה (`darkfills.py`: רקע-תלוי-מצב שה-subtree שלו מכיל ink/#111 קבוע) על כל הקבצים: store_settings · chat_settings · projects הומרו במלואם
+(שדות-הקלט שלהם היו כהה-על-כהה), audit/regression_panel — 3 שאריות inkLight על רקע-theme, composer הצ'אט (`chatText` #111 על surface — באג קיים) → `bsPick`.
+supplier_onboarding: הדף בהיר-בלבד → השדה חזר ל-white. worker_safety: כפתור-שמירה-בזמן-שמירה #E9EAEC → `bsFill`. **גארד (238):** הקלדה בשדות הגדרות-חנות/צ'אט
+(כולל הפעלת מתג שמגדר את השדה) · הקלדה ב-composer · projects · הוכחת-פתיחה ל-sheets ההתראות · #111/black נשפטים בכהה גם בטקסט מוקלד (חור שנסגר:
+המוטציה על ה-composer לא נתפסה בתחילה).
+**תיקון (2026-12-18):** הריצה המלאה תפסה כשל ב-`projects_active_cart_count_test` — "Light-fixed pills keep their light-surface ink" (החלטת-עיצוב מתועדת).
+פיל-הקישור ו-`_kvTile` ב-projects הם צמד-קבוע תקין (רקע בהיר + ink כהה, בשני המצבים) — הוחזרו. לקח: `fills.py` מסמן רק אם ה-ink בתוך הרקע **עומד להיות מומר**.
+
+### #darkmode-ink-w10 (2026-12-18)
+**גל 10 (14 קבצים):** finance_hub_sheets (11 גיליונות) · site_hub (7 מקטעים) · rewards_hub · worker_task_detail_sheet · smart_project ·
+worker attendance/forms/settings · courier certs/attendance/forms · catalog_settings · notif_settings · manager_profile.
+ink/muted/אפורים/hairlines → theme; `dangerDark` → `bsDangerText`. `fills.py` לפני ההמרה: 7 רקעים בהירים → `bsFill`; רקעי-טינט (כתום/ירוק בהיר
+מתחת לטקסט מומר: שורת-"אני" בדירוג, תג שהושג, דרגה נוכחית, סף-חריגה) → `bsPick(בהיר, טינט שקוף 0x33)`. באנר-המטבעות (גרדיאנט כתום-בהיר קבוע) —
+צמד-קבוע: הטקסט בו נשאר `inkLight`/`mutedLight`. פיל "ממתין": muted על טינט-muted (3.70) → ink. הערת "⚙️ בפרודקשן" באתר: muted על
+surfaceContainerHighest היה 4.43 **גם בבהיר** → ink. notif_settings: חץ black38 (2.68:1 בבהיר) → black54; "לחץ לביטול" #888 → muted.
+**באג קיים שתוקן:** פרטי-משימה — `CheckboxListTile` בתוך Container צבוע (assert של ListTile ב-debug) → `Material(color: surface, clip)`.
+context נוסף ל-`_cardSub`/`_entry`/`_row`/`_photoPlaceholder(BuildContext?)` (null → הצבעים הבהירים המקוריים).
+**גארד (304):** `_wave10` (66: 33 מסכים × 2 מצבים, כולל כל עלי-הכספים ומקטעי-האתר עם הוכחת-פתיחה). על הקוד הישן 36/60 נכשלים.
+**אחרי סקירה בלתי-תלויה (9 ממצאים, תוקנו):** מצבים שהגארד לא הגיע אליהם — יום-שסומן-כבוצע בפרויקט-חכם (#F1FAF3 קבוע, ~1.05:1), תא-יום-עם-רישום
+בנוכחות-עובד (#FFF4EA קבוע, ~1.05:1) → `bsPick` טינט; כפתורים כבויים/שמירה #E9EAEC (נוכחות עובד+שליח, תעודות-שליח) + צ'יפ-ערכה #F2F3F5 + "בטל סימון"
+#EDEDED → `bsFill`; "✓ הושלם" ירוק → `bsPick(#1f8a4c, #4ADE80)`; דף-הדוח הכספי (טקסט #16191D קבוע על surface — כהה-על-כהה, קיים) → נייר לבן בכהה.
+מקרים חדשים: `smart_project_done` · `worker_attendance_done` (חותמת דרך ה-notifier — ה-GPS לא נפתר בטסט) · `courier_attendance_done`.
+**פתוח (לא dark-mode):** #888 קבוע כטקסט (3.54:1 בבהיר) ב-contractor_tools_sheets · lipskey_brand · audit ועוד — מחוץ לתחום הגל.
+
+### #darkmode-ink-w11 (2026-12-18)
+**גל 11 (16 קבצים, מסכי משתמש):** worker_report_drilldowns (8 פירוטים) · courier_portal_tab · courier_settings · worker_task_board · worker_today_strip ·
+worker_employer_stock · worker_equipment_checklist · worker_notifs · worker_payslips · contractor_attendance · contractor_material_requests · role_request ·
+role_requests_inbox · manager_role_assign · store_documents · persona_pod. ink/muted/אפורים → theme; רקעי-גיליון/כרטיס `cardLight`/`bgLight` → `bsPick(…, surface/scaffold)`;
+פילים אפורים #F2F3F5 (כולל ענפי-ternary שהסורק פספס) → `bsFill`. שורת-התראה-לא-נקראה של העובד (#FFF8F2) → `bsPick` טינט-מותג (כמו חנות/שליח).
+צ'יפי-סטטוס קבועים (רקע בהיר + `dangerDark`/`mutedLight`) — נשארו צמד-קבוע. "רשימת המלאי תוצג…" muted על surfaceContainerHighest (4.43 בבהיר) → ink.
+context נוסף ל-`_row`/`_subhead`/`_note` (courier_portal) ו-`_emptyLine`/`_disclaimer`/`_taskLine` (drilldowns).
+**גארד (350):** `_wave11` (48: 24 משטחים × 2 מצבים; כל ה-sheets עם הוכחת-פתיחה; התראות-עובד עם שורה לא-נקראה שנזרעה). על הקוד הישן 14/48 נכשלים.
+**אחרי סקירה בלתי-תלויה (3 ממצאים + 1 קל, תוקנו):** פיל "⏳ ממתינה" בפירוטים (#F0F0F0 קבוע + muted, 2.32:1) → `bsFill`; כפתורים כבויים
+בצ'קליסט-ציוד (#E0E0E0) ובשיוך-תפקיד (#E2E2E2) → `bsFill`; שורת-המאשר בבקשת-תפקיד `brandDark` → `bsPick(brandDark, brand)`. מקרה `drill_area` מגיע
+עכשיו לאזור עם משימה ממתינה (נתפס במוטציה).
+**נותר אחרי גל 11:** כלי-סטודיו ו-trade_builder (~12 קבצים, כלי-ניהול) · intel_tab · word_finder · signature_pad · camera/barcode (שחור-מכוון).
+
+### #darkmode-ink-w12 (2026-12-18)
+**גל 12 (16 קבצים + wheel_picker שהוחזר):** trade_builder (בית · הגדרת-מקצוע · מוצרים · כללי-חיבור · מאפיינים · אביזרים · עץ-קטגוריות) · סטודיו (מסך · בונה-רכיבים · כללים) ·
+intel_tab · word_finder · spec_copilot · describe_to_cart · home_content_reorder · signature_pad. ink/muted/אפורים → theme; גבולות #EDEDED/#E0E0E0/#D8D8D8 → `bsHairline`;
+כפתורים כבויים #E2E2E2 → `bsFill` (לקח גל 11); רקע word_finder `surfaceMid` → `bsPick(…, scaffold)`. import `show bsOnAccent` הורחב בקבצי הסטודיו.
+**קבוע במכוון:** נייר-החתימה הלבן + צבע-הקו (`BsTokens.inkLight` קבוע, נכנס ל-PNG; hex גולמי נחסם ע"י `color_token_ratchet_test` — נתפס בריצה המלאה) · **wheel_picker הוחזר במלואו** — המארח היחיד שלו הוא ConfigCard (כרטיס לבן קבוע), כך שהדיו הקבוע הוא צמד-תקין (נתפס בסקירה; המקרה בגארד מדמה את המארח).
+"הערת כללי-אוטומציה" בסטודיו: muted על surfaceContainerHighest (4.43 בבהיר) → ink.
+**גארד (386):** `_wave12` (36; עורכי-trade עם מקצוע זרוע ב-prefs; word_finder עם הדגל `kWordFinder` דלוק). על הקוד הישן 17/36 נכשלים.
+**שינוי בגארד:** `_inDisabledControl` פוטר גם `Semantics(button: true, enabled: false)` (עד 16 אבות מעל InkWell עם handler) — כפתורי-שמירה כבויים
+ב-trade_builder מצהירים על עצמם לא-פעילים אך שומרים onTap להסבר; WCAG 1.4.3 פוטר רכיב לא-פעיל. אחרי סקירה: נבדק **רק** ה-Semantics הקרוב
+מעל ה-InkWell (עוטף חיצוני לא-קשור לא פוטר).
+**אחרי סקירה בלתי-תלויה:** ✓ ירוק `successDark` (~3.4–3.8:1 בכהה) בפסיקת spec-copilot, בתוצאת בודק-החיבור וב"יובאו N מוצרים" → `bsPick(successDark, #4ADE80)`;
+כרטיס-התצוגה-המקדימה בכללים — שני הענפים ink. **מגבלה ידועה של הגארד:** צבעי-סטטוס (ירוק/ענבר) על טינט 12% אינם נשפטים (לא משפחת-ink) — ~3.1–3.5:1 בכהה ב-trade_builder (קיים, לא רגרסיה).
+**נותר:** camera_sheet/barcode_scanner/webcam (שחור-מכוון) · bs_keyboard (golden-PNG) · שאריות בודדות (1–2 אתרים) בכ-35 קבצים — רובם צמדים-קבועים.
+
+### #darkmode-ink-w13 (2026-12-20)
+**גל 13 — שאריות (17 קבצים):** contractor_tools_sheets · store_screen · stock · budget · defects · trade_publish · ייבוא-לקוחות · ייבוא-קטלוג-חברה ·
+notifications · departments · regression_panel · legal · store_comparison_line · nav_launch · catalog_config · quick_pad (word_finder) · card_keyboard.
+#888888 → `bsMuted` (מתקן גם 3.54:1 בבהיר; חריג: `_stageColorFor` ב-store_screen — נקודת-שלב, פונקציה ללא context, נשאר קבוע) ·
+`_ink`/`_muted` קבועים הוסרו מ-budget/stock → `bsInk`/`bsMuted` · גיליונות-ייבוא `cardLight` → `bsPick(…, surface)`, FFF8EC/F6F7F9 → `bsFill`, ידית DDDDDD → `bsHairline` ·
+nav_launch `cardLight` → surface · quick_pad `surfaceMid` → scaffold · budget: טינט חריגה FFF0F0 → `bsPick(…, 0x33E03131)`, גבולות → `bsHairline` ·
+שבב-הצעה בהשוואת-מחירים (לא-הזול) F4F5F7 → `bsFill` (muted עליו היה 2.42:1 בכהה); השבב "הזול" (אפרסק+כתום) צמד-קבוע.
+**אחרי סקירה בלתי-תלויה (5 ממצאים):** כפתור-פרסום כבוי ב-trade_publish — מילוי E2E2E2 → `bsFill` · ציר-ההזמנה ב-store_screen: עיגול-שלב EDEDED → `bsFill`, קו E0E0E0 → `bsHairline` ·
+גיליונות-ייבוא (רקע הפך כהה): successDark → `bsPick(…, #4ADE80)`, warnText → `bsPick(…, #FBBF24)`, כפתור brandDark → `bsPick(…, brand)` · באנר-חריגה בתקציב: `_danger` → `bsPick(…, dangerOnDark)` ·
+"+ הוסף" בעגלת-החנות: muted על surfaceContainerHighest (4.43 בבהיר, נחשף כשה-#888 הפך muted — נתפס ב-w5) → ink.
+**cfg_text — הוחזר (לא בגל):** מיפוי דריסת-ארגון 'ink'/'muted' לתמה היה הופך דריסה על טינטים בהירים קבועים (finance_hub, worker_equipment, smart_project) לבלתי-נראית (~1.05:1)
+ומנתק את edit_safety (שבודק מול משטח בהיר). פתוח — דורש קודם המרת הטינטים ל-`bsFill`/`bsPick`.
+**גארד (419):** `_wave13` (32 = 16×2 + בדיקת-פלטה לצמדי-סטטוס/כבוי בכהה, מוכחת-מוטציה: successDark 3.44:1 → RED; quick_pad עם `kWordFinder`; store_comparison_line עם מקור-מלאי מזויף `_W13Inventory`). בדיקת אי-ריקות: במצב כהה חובה שצויר טקסט/אייקון ממשפחת-ink.
+על הקוד הישן 11 מקרים נכשלים; 6 הנותרים (ייבוא×2, regression_panel, nav_sheet, quick_pad, catalog_config) — שומרי-רגרסיה (האתרים שהומרו בהם הם #888/מילויים, שהגארד לא שופט).
+departments (אריחים לא-פעילים מסוננים) ו-card_keyboard (אין טקסט לפני זרימת-כרטיס) — הוסבו 1:1 אך מצב-הדיו לא נגיש ב-harness → לא נרשמו (אין מעבר-ריק).
+**נותר:** FinderScreen/`lib/atoms/home_atoms` (חייב להישאר זהה-פיקסלים ל-AtomHomeScreen המחולל — `atom_home_parity_test`; דורש שינוי במחולל) · camera/barcode/webcam (שחור-מכוון) ·
+bs_keyboard (golden) · צבעי-סטטוס על טינט (מגבלת-גארד ידועה) · דריסת-ארגון 'ink'/'muted' בכהה (cfg_text, ראה לעיל).
+

@@ -22,6 +22,7 @@ import 'package:buildsmart/data/repositories/store_repo.dart'
     show StoreInventoryRepository;
 import 'package:buildsmart/state/app_profile.dart'
     show kProfileStoreComparisonUi;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -77,8 +78,8 @@ class StoreComparisonLine extends ConsumerWidget {
                   child: Text(
                     cmp.sheetLine,
                     key: const Key('storeComparisonLine'),
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),

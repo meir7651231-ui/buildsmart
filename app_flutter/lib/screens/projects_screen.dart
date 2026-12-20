@@ -365,6 +365,8 @@ class _LinkBtn extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Expanded(
+        // a LIGHT-FIXED pill in both themes (fixed fill + fixed ink — a
+        // valid pair; pinned by projects_active_cart_count_test).
         child: Material(
           color: const Color(0xFFF7F8FA),
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -453,8 +455,8 @@ class _StatusSheet extends ConsumerWidget {
                       isActive
                           ? '🟢 אתר פעיל עכשיו'
                           : '⚪ לא פעיל — הקש כדי להפעיל',
-                      style: const TextStyle(
-                          color: BsTokens.inkLight,
+                      style: TextStyle(
+                          color: bsInk(context),
                           fontWeight: FontWeight.w700,
                           fontSize: 14),
                     ),
@@ -482,9 +484,9 @@ class _StatusSheet extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _kv('📍 כתובת', p.addr.isEmpty ? '—' : p.addr),
+                        _kv(context, '📍 כתובת', p.addr.isEmpty ? '—' : p.addr),
                         const SizedBox(height: 6),
-                        _kv('👷 מנהל עבודה',
+                        _kv(context, '👷 מנהל עבודה',
                             p.manager.isEmpty ? '—' : p.manager),
                         const SizedBox(height: 6),
                         const CfgText('projects_screen.edit_hint', '✏️ הקש לעריכת הפרטים',
@@ -498,8 +500,8 @@ class _StatusSheet extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: BsTokens.space2),
-              _kvTile('🛒 $cartLines פריטים בעגלה'),
-              _kvTile('🌳 ${p.treeCount} עצי מוצרים בעבודה'),
+              _kvTile(context, '🛒 $cartLines פריטים בעגלה'),
+              _kvTile(context, '🌳 ${p.treeCount} עצי מוצרים בעבודה'),
               const SizedBox(height: BsTokens.space3),
               // composite hide: whole pill button gone when the org hides this element
               CfgVisible(
@@ -537,23 +539,24 @@ class _StatusSheet extends ConsumerWidget {
     );
   }
 
-  Widget _kv(String k, String v) => Row(children: [
+  Widget _kv(BuildContext context, String k, String v) => Row(children: [
         Text(k,
             style:
-                const TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+                TextStyle(color: bsMuted(context), fontSize: 13)),
         const Spacer(),
         Text(v,
-            style: const TextStyle(
-                color: BsTokens.inkLight,
+            style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w600,
                 fontSize: 13)),
       ]);
 
   // (context-less helper — keeps the fixed radius; adopt when context is threaded.)
-  Widget _kvTile(String label) => Container(
+  Widget _kvTile(BuildContext context, String label) => Container(
         margin: const EdgeInsets.only(bottom: BsTokens.space2),
         padding: const EdgeInsets.all(BsTokens.space3),
         decoration: BoxDecoration(
+          // light-fixed tile (fixed fill + fixed ink) — same as the pills.
           color: const Color(0xFFF7F8FA),
           borderRadius: BorderRadius.circular(BsTokens.radiusCard),
         ),

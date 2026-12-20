@@ -379,11 +379,11 @@ class _CourierDashboardScreenState
       elevation: 0,
       automaticallyImplyLeading: false,
       titleSpacing: BsTokens.space4,
-      title: const CfgText(
+      title: CfgText(
         'courier.dash.appbar_title',
         '🛵 שליח',
         style: TextStyle(
-          color: BsTokens.inkLight,
+          color: bsInk(context),
           fontWeight: FontWeight.w800,
           fontSize: 20,
         ),
@@ -405,7 +405,7 @@ class _CourierDashboardScreenState
           body: 'האזור האישי שלך — פרטי הנהג, תעודות, טפסים ותלושים.',
           child: IconButton(
             tooltip: 'פרופיל',
-            icon: const Icon(Icons.person_outline, color: BsTokens.mutedLight),
+            icon: Icon(Icons.person_outline, color: bsMuted(context)),
             onPressed:
                 () => Navigator.of(context).push(CourierProfileScreen.route()),
           ),
@@ -415,9 +415,9 @@ class _CourierDashboardScreenState
           body: 'הגדרות לוח-השליח — התראות, תצוגה והעדפות אישיות.',
           child: IconButton(
             tooltip: 'הגדרות',
-            icon: const Icon(
+            icon: Icon(
               Icons.settings_outlined,
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
             ),
             onPressed:
                 () => Navigator.of(context).push(CourierSettingsScreen.route()),
@@ -435,10 +435,10 @@ class _CourierDashboardScreenState
             critical: true, // exit/back — never hideable (don't trap the user)
             child: TextButton(
               onPressed: () => Navigator.of(context).maybePop(),
-              child: const CfgText(
+              child: CfgText(
                 'courier.dash.exit',
                 '‹ יציאה',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                style: TextStyle(color: bsMuted(context), fontSize: 14),
               ),
             ),
           ),
@@ -468,22 +468,22 @@ class _CourierDashboardScreenState
                 style: TextStyle(fontSize: 44),
               ),
               const SizedBox(height: BsTokens.space3),
-              const CfgText(
+              CfgText(
                 'courier.gate.vehicle_title',
                 'הרכב שלי היום',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 22,
                 ),
               ),
               const SizedBox(height: 2),
-              const CfgText(
+              CfgText(
                 'courier.gate.vehicle_sub',
                 'בחר רכב כדי להתחיל את המשמרת — רשימת המשלוחים תסונן לפי הקיבולת',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
               const SizedBox(height: BsTokens.space4),
               // #31 — explains the vehicle picker as a concept (help mode shows
@@ -586,26 +586,26 @@ class _CourierDashboardScreenState
       children: [
         Text(
           'שלום $greetName 🛵',
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 22,
           ),
         ),
         const SizedBox(height: 2),
-        const CfgText(
+        CfgText(
           'courier.dash.subtitle',
           'המשלוחים שלך להיום',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
 
         // Vehicle picker (החלפה באמצע משמרת — אותו סלקטור מהצעד הראשון).
-        const CfgText(
+        CfgText(
           'courier.dash.vehicle_title',
           'הרכב שלי היום',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
             fontSize: 14,
           ),
@@ -640,8 +640,8 @@ class _CourierDashboardScreenState
                 : active > 0
                 ? '🚚 $onRoad משלוחים בדרך — אין איסופים ממתינים'
                 : '✓ אין משלוחים שמתאימים ל$haulName כרגע',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w600,
               fontSize: 14,
             ),
@@ -667,8 +667,8 @@ class _CourierDashboardScreenState
               child: Text(
                 'אין משלוחים שמתאימים ל${haulInfo(vehicle).ic} $haulName. נסה לבחור רכב גדול יותר.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 14,
                 ),
               ),
@@ -716,19 +716,19 @@ class _CourierDashboardScreenState
               BsTokens.space4,
               BsTokens.space3,
             ),
-            iconColor: BsTokens.mutedLight,
-            collapsedIconColor: BsTokens.mutedLight,
+            iconColor: bsMuted(context),
+            collapsedIconColor: bsMuted(context),
             title: Text(
               '🚫 דורש רכב אחר (${others.length})',
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontWeight: FontWeight.w700,
                 fontSize: 14,
               ),
             ),
             subtitle: Text(
               'משלוחים פעילים שמעבר לקיבולת של ${haulInfo(vehicle).name}',
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
             children: [
               for (final o in others)
@@ -748,8 +748,8 @@ class _CourierDashboardScreenState
                       child: Text(
                         '📦 ${o.id} · ${o.who} · 📍 ${o.site}\n'
                         'דורש ${haulInfo(o.haul).ic} ${haulInfo(o.haul).name} · ${kOrderStageLabel[o.stage]}',
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 12.5,
                           height: 1.5,
                         ),
@@ -898,7 +898,7 @@ class _VehicleButton extends StatelessWidget {
                 style: TextStyle(
                   // F-28 — bsOnAccent על מילוי-מותג (לא לבן קשיח): מכבד את
                   // מתג הניגודיות-הגבוהה.
-                  color: on ? bsOnAccent(context) : BsTokens.inkLight,
+                  color: on ? bsOnAccent(context) : bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 12.5,
                 ),
@@ -1020,8 +1020,8 @@ class _CourierJobCard extends StatelessWidget {
                           children: [
                             Text(
                               '📦 ${order.id}',
-                              style: const TextStyle(
-                                color: BsTokens.inkLight,
+                              style: TextStyle(
+                                color: bsInk(context),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16,
                               ),
@@ -1077,15 +1077,15 @@ class _CourierJobCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     '👤 ${order.who}',
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 13.5,
                     ),
                   ),
                   Text(
                     '📍 ${order.site}',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -1101,8 +1101,8 @@ class _CourierJobCard extends StatelessWidget {
                   ),
                   Text(
                     '🕒 נדרש: בתיאום · ${haul.ic} ${haul.name}',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -1111,8 +1111,8 @@ class _CourierJobCard extends StatelessWidget {
                   const SizedBox(height: BsTokens.space3),
                   Text(
                     '${order.items} פריטים · ${fMoney(order.sum)} · הקש לפרטים',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -1179,7 +1179,7 @@ class _CourierJobCard extends StatelessWidget {
                             color:
                                 podCaptured
                                     ? BsTokens.successDark
-                                    : BsTokens.inkLight,
+                                    : bsInk(context),
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
                           ),
@@ -1229,7 +1229,7 @@ class _Tracker extends StatelessWidget {
               Text(
                 labels[i],
                 style: TextStyle(
-                  color: i == phase ? BsTokens.brandDark : BsTokens.mutedLight,
+                  color: i == phase ? BsTokens.brandDark : bsMuted(context),
                   fontWeight: i == phase ? FontWeight.w700 : FontWeight.w500,
                   fontSize: 11.5,
                 ),
@@ -1331,7 +1331,7 @@ class _CourierNotifsBell extends ConsumerWidget {
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
-          const Icon(Icons.notifications_outlined, color: BsTokens.mutedLight),
+          Icon(Icons.notifications_outlined, color: bsMuted(context)),
           if (unread > 0)
             PositionedDirectional(
               start: -4,
@@ -1417,12 +1417,12 @@ class _CourierNotifsSheet extends ConsumerWidget {
                   // ── header: title + X close ──
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: CfgText(
                           'courier.notifs.title',
                           '🔔 התראות',
                           style: TextStyle(
-                            color: BsTokens.inkLight,
+                            color: bsInk(context),
                             fontWeight: FontWeight.w800,
                             fontSize: 18,
                           ),
@@ -1431,9 +1431,9 @@ class _CourierNotifsSheet extends ConsumerWidget {
                       IconButton(
                         tooltip: 'סגירה',
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                         ),
                       ),
                     ],
@@ -1443,14 +1443,14 @@ class _CourierNotifsSheet extends ConsumerWidget {
                   if (notifs.isEmpty)
                     // Honest empty state — the feed fills only from real engine
                     // events (משלוח שנמסר לידיך מהחנות · משלוח שמסרת ללקוח).
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
                       child: CfgText(
                         'courier.notifs.empty',
                         'אין התראות עדיין.\nמשלוחים חדשים שנמסרים לידיך ומסירות שהשלמת יופיעו כאן.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: BsTokens.mutedLight,
+                          color: bsMuted(context),
                           fontSize: 13.5,
                         ),
                       ),
@@ -1558,7 +1558,7 @@ class _CourierNotifRow extends StatelessWidget {
       color:
           notif.read
               ? Theme.of(context).colorScheme.surface
-              : const Color(0xFFFFF8F2),
+              : bsPick(context, const Color(0xFFFFF8F2), BsTokens.brand.withValues(alpha: 0.12)),
       borderRadius: BorderRadius.circular(cfgRadius(context)),
       child: InkWell(
         borderRadius: BorderRadius.circular(cfgRadius(context)),
@@ -1581,7 +1581,7 @@ class _CourierNotifRow extends StatelessWidget {
                     Text(
                       notif.title,
                       style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                         fontWeight:
                             notif.read ? FontWeight.w600 : FontWeight.w800,
                         fontSize: 13.5,
@@ -1590,16 +1590,16 @@ class _CourierNotifRow extends StatelessWidget {
                     if (notif.body.isNotEmpty)
                       Text(
                         notif.body,
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12.5,
                         ),
                       ),
                     const SizedBox(height: 2),
                     Text(
                       workerNotifAgo(notif.ts),
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 11,
                       ),
                     ),
@@ -1655,8 +1655,8 @@ class _Stat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),
@@ -1665,7 +1665,7 @@ class _Stat extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),

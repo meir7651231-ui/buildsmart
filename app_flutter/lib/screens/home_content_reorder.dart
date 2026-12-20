@@ -3,6 +3,7 @@ import 'package:buildsmart/screens/smart_home_screen.dart'
 import 'package:buildsmart/state/home_content_order.dart';
 import 'package:buildsmart/state/screen_sections.dart'
     show screenSectionsProvider;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -43,7 +44,7 @@ class HomeContentReorder extends ConsumerWidget {
             'home_content_reorder.t01',
             '🏠 תוכן הבית',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -56,7 +57,7 @@ class HomeContentReorder extends ConsumerWidget {
               child: TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
                 child: CfgText('home_content_reorder.t02', '‹ חזרה',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 14)),
+                    style: TextStyle(color: bsMuted(context), fontSize: 14)),
               ),
             ),
           ],
@@ -99,7 +100,7 @@ class _BodyState extends ConsumerState<_Body> {
               'home_content_reorder.t03',
               'מסך הבית שלי',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -116,7 +117,7 @@ class _BodyState extends ConsumerState<_Body> {
                   showToast(context, 'הסדר וההסתרות אופסו לברירת מחדל');
                 },
                 child: CfgText('home_content_reorder.t04', 'איפוס',
-                    style: TextStyle(color: BsTokens.mutedLight)),
+                    style: TextStyle(color: bsMuted(context))),
               ),
             ),
           TextButton.icon(
@@ -217,7 +218,7 @@ class _SectionSlot extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
-        border: Border.all(color: const Color(0xFFE0E0E0)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFE0E0E0))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -231,10 +232,10 @@ class _SectionSlot extends ConsumerWidget {
                   message: 'גרור לסידור מחדש',
                   child: ReorderableDragStartListener(
                     index: index,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(BsTokens.space3),
                       child: Icon(Icons.drag_indicator,
-                          color: BsTokens.mutedLight),
+                          color: bsMuted(context)),
                     ),
                   ),
                 ),
@@ -244,7 +245,7 @@ class _SectionSlot extends ConsumerWidget {
               Expanded(
                 child: Text(meta.title,
                     style: TextStyle(
-                      color: hidden ? BsTokens.mutedLight : BsTokens.inkLight,
+                      color: hidden ? bsMuted(context) : bsInk(context),
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                       decoration:
@@ -259,7 +260,7 @@ class _SectionSlot extends ConsumerWidget {
                 icon: Icon(hidden
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined),
-                color: hidden ? BsTokens.mutedLight : BsTokens.brandDark,
+                color: hidden ? bsMuted(context) : BsTokens.brandDark,
                 tooltip: hidden ? 'הצג סקציה' : 'הסתר סקציה',
               ),
               IconButton(

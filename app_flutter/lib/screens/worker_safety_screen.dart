@@ -60,15 +60,15 @@ class WorkerSafetyScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'worker_safety_screen.appbar_title',
           '🛡️ תיק בטיחות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -234,12 +234,12 @@ class WorkerSafetyScreen extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: CfgText(
                             'worker_safety_screen.add_training_title',
                             '🎓 הוספת הדרכה',
                             style: TextStyle(
-                              color: BsTokens.inkLight,
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
                             ),
@@ -248,8 +248,8 @@ class WorkerSafetyScreen extends ConsumerWidget {
                         // Explicit X close (sheet rule).
                         IconButton(
                           tooltip: 'סגור',
-                          icon: const Icon(Icons.close,
-                              color: BsTokens.mutedLight),
+                          icon: Icon(Icons.close,
+                              color: bsMuted(context)),
                           onPressed: () => Navigator.of(sheetCtx).pop(),
                         ),
                       ],
@@ -303,9 +303,9 @@ class WorkerSafetyScreen extends ConsumerWidget {
                                   style: TextStyle(
                                     color: date == null
                                         ? (errDate == null
-                                            ? BsTokens.mutedLight
+                                            ? bsMuted(context)
                                             : BsTokens.danger)
-                                        : BsTokens.inkLight,
+                                        : bsInk(context),
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -336,11 +336,11 @@ class WorkerSafetyScreen extends ConsumerWidget {
                                 Border.all(color: const Color(0xFFE2E2E2)),
                           ),
                           child: doc == null
-                              ? const CfgText(
+                              ? CfgText(
                                   'worker_safety_screen.attach_doc',
                                   '📄 צרף מסמך הדרכה (לא חובה)',
                                   style: TextStyle(
-                                    color: BsTokens.inkLight,
+                                    color: bsInk(context),
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -348,11 +348,11 @@ class WorkerSafetyScreen extends ConsumerWidget {
                               : Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const CfgText(
+                                    CfgText(
                                       'worker_safety_screen.doc_attached',
                                       '📄 מסמך צורף ✓',
                                       style: TextStyle(
-                                        color: BsTokens.inkLight,
+                                        color: bsInk(context),
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -370,13 +370,13 @@ class WorkerSafetyScreen extends ConsumerWidget {
                                           customBorder: const CircleBorder(),
                                           onTap: () =>
                                               setSheetState(() => doc = null),
-                                          child: const SizedBox(
+                                          child: SizedBox(
                                             width: 48,
                                             height: 48,
                                             child: Icon(
                                               Icons.close,
                                               size: 18,
-                                              color: BsTokens.mutedLight,
+                                              color: bsMuted(context),
                                             ),
                                           ),
                                         ),
@@ -395,7 +395,7 @@ class WorkerSafetyScreen extends ConsumerWidget {
                       'worker_safety_screen.save_training',
                       child: Material(
                       color:
-                          saving ? const Color(0xFFE9EAEC) : BsTokens.brand,
+                          saving ? bsFill(context, const Color(0xFFE9EAEC)) : BsTokens.brand,
                       borderRadius:
                           BorderRadius.circular(BsTokens.radiusPill),
                       child: InkWell(
@@ -411,7 +411,7 @@ class WorkerSafetyScreen extends ConsumerWidget {
                             style: TextStyle(
                               // bsOnAccent on the brand fill (F-28).
                               color: saving
-                                  ? BsTokens.mutedLight
+                                  ? bsMuted(context)
                                   : bsOnAccent(ctx),
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
@@ -539,12 +539,12 @@ class WorkerSafetyScreen extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: CfgText(
                             'worker_safety_screen.add_cert_title',
                             '🪪 הוספת תעודה',
                             style: TextStyle(
-                              color: BsTokens.inkLight,
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
                             ),
@@ -553,8 +553,8 @@ class WorkerSafetyScreen extends ConsumerWidget {
                         // Explicit X close (sheet rule).
                         IconButton(
                           tooltip: 'סגור',
-                          icon: const Icon(Icons.close,
-                              color: BsTokens.mutedLight),
+                          icon: Icon(Icons.close,
+                              color: bsMuted(context)),
                           onPressed: () => Navigator.of(sheetCtx).pop(),
                         ),
                       ],
@@ -609,9 +609,9 @@ class WorkerSafetyScreen extends ConsumerWidget {
                                   style: TextStyle(
                                     color: expiry == null
                                         ? (errExpiry == null
-                                            ? BsTokens.mutedLight
+                                            ? bsMuted(context)
                                             : BsTokens.danger)
-                                        : BsTokens.inkLight,
+                                        : bsInk(context),
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -642,11 +642,11 @@ class WorkerSafetyScreen extends ConsumerWidget {
                                 Border.all(color: const Color(0xFFE2E2E2)),
                           ),
                           child: photo == null
-                              ? const CfgText(
+                              ? CfgText(
                                   'worker_safety_screen.attach_photo',
                                   '📷 צרף צילום תעודה (לא חובה)',
                                   style: TextStyle(
-                                    color: BsTokens.inkLight,
+                                    color: bsInk(context),
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -654,11 +654,11 @@ class WorkerSafetyScreen extends ConsumerWidget {
                               : Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    const CfgText(
+                                    CfgText(
                                       'worker_safety_screen.photo_attached',
                                       '📷 צילום צורף ✓',
                                       style: TextStyle(
-                                        color: BsTokens.inkLight,
+                                        color: bsInk(context),
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -676,13 +676,13 @@ class WorkerSafetyScreen extends ConsumerWidget {
                                           customBorder: const CircleBorder(),
                                           onTap: () => setSheetState(
                                               () => photo = null),
-                                          child: const SizedBox(
+                                          child: SizedBox(
                                             width: 48,
                                             height: 48,
                                             child: Icon(
                                               Icons.close,
                                               size: 18,
-                                              color: BsTokens.mutedLight,
+                                              color: bsMuted(context),
                                             ),
                                           ),
                                         ),
@@ -701,7 +701,7 @@ class WorkerSafetyScreen extends ConsumerWidget {
                       'worker_safety_screen.save_cert',
                       child: Material(
                       color: saving
-                          ? const Color(0xFFE9EAEC)
+                          ? bsFill(context, const Color(0xFFE9EAEC))
                           : BsTokens.brand,
                       borderRadius:
                           BorderRadius.circular(BsTokens.radiusPill),
@@ -718,7 +718,7 @@ class WorkerSafetyScreen extends ConsumerWidget {
                             style: TextStyle(
                               // bsOnAccent on the brand fill (F-28).
                               color: saving
-                                  ? BsTokens.mutedLight
+                                  ? bsMuted(context)
                                   : bsOnAccent(ctx),
                               fontSize: 14.5,
                               fontWeight: FontWeight.w800,
@@ -790,20 +790,20 @@ class _TrainingsCard extends StatelessWidget {
         children: [
           Text(
             '🎓 הדרכות שעברתי (${trainings.length})',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
           ),
           const SizedBox(height: BsTokens.space3),
           if (trainings.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: BsTokens.space3),
               child: CfgText(
                 'worker_safety_screen.no_trainings',
                 'אין הדרכות רשומות עדיין — הוסף את הראשונה.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
             )
           else
@@ -818,10 +818,10 @@ class _TrainingsCard extends StatelessWidget {
             const SizedBox(height: BsTokens.space1),
             // HONEST demo marker — the seeded rows are demo data, not a server
             // log; it stays until the worker removes them.
-            const CfgText(
+            CfgText(
               'worker_safety_screen.demo_hint',
               'נתוני דמו — רישום הדרכות אמיתי יחובר עם חיבור השרת.',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+              style: TextStyle(color: bsMuted(context), fontSize: 11.5),
             ),
           ],
           const SizedBox(height: BsTokens.space3),
@@ -884,7 +884,7 @@ class _TrainingRow extends StatelessWidget {
     final (pill, color) = switch (training.status) {
       kTrainingApproved => ('אושר', BsTokens.successDark),
       kTrainingPending => ('ממתין לאישור', BsTokens.warnText),
-      _ => ('נרשם', BsTokens.mutedLight),
+      _ => ('נרשם', bsMuted(context)),
     };
     final hasDoc = training.doc != null;
     return Padding(
@@ -894,7 +894,7 @@ class _TrainingRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -910,8 +910,8 @@ class _TrainingRow extends StatelessWidget {
                     children: [
                       Text(
                         training.title,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 13.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -919,8 +919,8 @@ class _TrainingRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         '${_fmtDate(training.date)} · ${training.by}',
-                        style: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        style: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 12,
                         ),
                       ),
@@ -970,8 +970,8 @@ class _TrainingRow extends StatelessWidget {
                   excludeSemantics: true,
                   child: IconButton(
                     tooltip: 'מחק הדרכה',
-                    icon: const Icon(Icons.delete_outline,
-                        color: BsTokens.mutedLight),
+                    icon: Icon(Icons.delete_outline,
+                        color: bsMuted(context)),
                     onPressed: onRemove,
                   ),
                 ),
@@ -1067,20 +1067,20 @@ class _CertsCard extends StatelessWidget {
         children: [
           Text(
             '🪪 תעודות מקצועיות (${certs.length})',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
           ),
           const SizedBox(height: BsTokens.space3),
           if (certs.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: BsTokens.space3),
               child: CfgText(
                 'worker_safety_screen.no_certs',
                 'אין תעודות בארנק עדיין — הוסף את הראשונה.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
             )
           else
@@ -1150,7 +1150,7 @@ class _CertRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -1163,8 +1163,8 @@ class _CertRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           cert.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                           ),
@@ -1216,8 +1216,8 @@ class _CertRow extends StatelessWidget {
                   Text(
                     '${cert.issuer.isEmpty ? '' : '${cert.issuer} · '}'
                     'בתוקף עד ${_fmtDate(cert.expiry)}',
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 12.5,
                     ),
                   ),
@@ -1243,8 +1243,8 @@ class _CertRow extends StatelessWidget {
             ),
             IconButton(
               tooltip: 'מחק תעודה',
-              icon: const Icon(Icons.delete_outline,
-                  color: BsTokens.mutedLight),
+              icon: Icon(Icons.delete_outline,
+                  color: bsMuted(context)),
               onPressed: onRemove,
             ),
           ],

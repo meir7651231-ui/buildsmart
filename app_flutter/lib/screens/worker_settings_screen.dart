@@ -8,6 +8,7 @@ import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/catalog_settings.dart';
 import 'package:buildsmart/state/keyboard_overlay.dart' show kKbGlobal;
 import 'package:buildsmart/state/keyboard_screen_tools.dart' show KbScreen;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -45,15 +46,15 @@ class WorkerSettingsScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        title: const CfgText(
+        title: CfgText(
           'worker_settings_screen.settings_title',
           'הגדרות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
       ),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -93,16 +94,16 @@ class _NotifRow extends StatelessWidget {
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         leading: const Text('🔔', style: TextStyle(fontSize: 22)),
-        title: const CfgText(
+        title: CfgText(
           'worker_settings_screen.notifications',
           'התראות',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
         ),
-        trailing: const Icon(Icons.chevron_left, color: Colors.black54),
+        trailing: Icon(Icons.chevron_left, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
         onTap: () => Navigator.of(context).push(NotifSettingsScreen.route()),
       ),
     );
@@ -175,16 +176,16 @@ class _LangOption extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: enabled ? BsTokens.inkLight : BsTokens.mutedLight,
+                color: enabled ? bsInk(context) : bsMuted(context),
               ),
             ),
           ),
           if (!enabled) ...[
             const SizedBox(width: 8),
-            const CfgText(
+            CfgText(
               'worker_settings_screen.coming_soon',
               'בקרוב',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ],
@@ -213,12 +214,12 @@ class _AccessibilitySection extends ConsumerWidget {
       emoji: '📱',
       title: 'ממשק ונגישות',
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: CfgText(
             'worker_settings_screen.text_size',
             'גודל טקסט (כל האפליקציה)',
-            style: TextStyle(color: Colors.black54, fontSize: 13),
+            style: TextStyle(color: bsPick(context, Colors.black54, BsTokens.mutedDark), fontSize: 13),
           ),
         ),
         // Each label renders at its own size so the difference is visible
@@ -232,7 +233,7 @@ class _AccessibilitySection extends ConsumerWidget {
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: Text(
               label,
-              style: TextStyle(color: BsTokens.inkLight, fontSize: fontSize),
+              style: TextStyle(color: bsInk(context), fontSize: fontSize),
             ),
             value: size,
             groupValue: settings.textSize,
@@ -247,10 +248,10 @@ class _AccessibilitySection extends ConsumerWidget {
           ),
         SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          title: const CfgText(
+          title: CfgText(
             'worker_settings_screen.high_contrast',
             'ניגודיות גבוהה (כל האפליקציה)',
-            style: TextStyle(color: BsTokens.inkLight),
+            style: TextStyle(color: bsInk(context)),
           ),
           value: settings.highContrast,
           activeColor: BsTokens.brand,
@@ -260,10 +261,10 @@ class _AccessibilitySection extends ConsumerWidget {
         ),
         SwitchListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          title: const CfgText(
+          title: CfgText(
             'worker_settings_screen.reduced_motion',
             'הנפשות מופחתות (כל האפליקציה)',
-            style: TextStyle(color: BsTokens.inkLight),
+            style: TextStyle(color: bsInk(context)),
           ),
           value: settings.reducedMotion,
           activeColor: BsTokens.brand,
@@ -289,23 +290,23 @@ class _InfoSection extends StatelessWidget {
       children: [
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          title: const CfgText(
+          title: CfgText(
             'worker_settings_screen.terms',
             'תנאי שימוש',
-            style: TextStyle(color: BsTokens.inkLight),
+            style: TextStyle(color: bsInk(context)),
           ),
-          trailing: const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+          trailing: Icon(Icons.chevron_left, color: bsMuted(context)),
           onTap: () => Navigator.of(context)
               .push(LegalScreen.route(initialTab: LegalTab.terms)),
         ),
         ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          title: const CfgText(
+          title: CfgText(
             'worker_settings_screen.privacy',
             'מדיניות פרטיות',
-            style: TextStyle(color: BsTokens.inkLight),
+            style: TextStyle(color: bsInk(context)),
           ),
-          trailing: const Icon(Icons.chevron_left, color: BsTokens.mutedLight),
+          trailing: Icon(Icons.chevron_left, color: bsMuted(context)),
           onTap: () => Navigator.of(context)
               .push(LegalScreen.route(initialTab: LegalTab.privacy)),
         ),
@@ -367,8 +368,8 @@ class _SectionCardState extends State<_SectionCard> {
             leading: Text(widget.emoji, style: const TextStyle(fontSize: 22)),
             title: Text(
               widget.title,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
@@ -376,7 +377,7 @@ class _SectionCardState extends State<_SectionCard> {
             trailing: AnimatedRotation(
               turns: _expanded ? 0.25 : 0.0,
               duration: const Duration(milliseconds: 200),
-              child: const Icon(Icons.chevron_left, color: Colors.black54),
+              child: Icon(Icons.chevron_left, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             ),
             onTap: _toggle,
           ),

@@ -186,12 +186,12 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
         title: CfgText(
           'worker_forms_screen.forms_title',
           '📄 טפסים',
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w700,
           ),
         ),
-        iconTheme: const IconThemeData(color: Colors.black54),
+        iconTheme: IconThemeData(color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -223,7 +223,7 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
           'worker_forms_screen.form101_note',
           'טופס דיגיטלי מובנה — אינו הטופס הרשמי של רשות המסים. '
           'הגשה רשמית תחובר עם חיבור השרת.',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 12.5),
         ),
         const SizedBox(height: BsTokens.space3),
         _field(_nameCtl, 'שם מלא', errorText: _errName),
@@ -350,7 +350,7 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,8 +358,8 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
           CfgText(
             'worker_forms_screen.employer_details',
             'פרטי המעסיק',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 13.5,
             ),
@@ -369,7 +369,7 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
             hasAny
                 ? 'פרטי המעסיק נמשכים מהקבלן'
                 : 'פרטי המעסיק יוחברו עם השרת',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+            style: TextStyle(color: bsMuted(context), fontSize: 12),
           ),
           // Render the detail rows only when at least one DISPLAYED field
           // (name/businessId/address) has a value — `hasAny` (the hint) is
@@ -382,8 +382,8 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   '${r.$1}: ${r.$2}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -588,8 +588,8 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
           CfgText(
             'worker_forms_screen.my_requests',
             'הבקשות שלי',
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 14,
             ),
@@ -701,7 +701,7 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
         CfgText(
           'worker_forms_screen.sick_hint',
           'צלם את אישור המחלה — הצילום נשמר ברשימה כאן.',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+          style: TextStyle(color: bsMuted(context), fontSize: 12.5),
         ),
         const SizedBox(height: BsTokens.space3),
         // #107 — the declaration must be ticked before attaching a photo
@@ -721,7 +721,7 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
             child: CfgText(
               'worker_forms_screen.no_uploads',
               'אין אישורים שהועלו עדיין',
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+              style: TextStyle(color: bsMuted(context), fontSize: 12.5),
             ),
           )
         else ...[
@@ -749,7 +749,7 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -759,7 +759,7 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
                 height: 48,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F3F5),
+                  color: bsFill(context, const Color(0xFFF2F3F5)),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Text('📷', style: TextStyle(fontSize: 18)),
@@ -788,7 +788,7 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
                         width: 48,
                         height: 48,
                         alignment: Alignment.center,
-                        color: const Color(0xFFF2F3F5),
+                        color: bsFill(context, const Color(0xFFF2F3F5)),
                         child: const Text('📷',
                             style: TextStyle(fontSize: 18)),
                       ),
@@ -800,8 +800,8 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
             Expanded(
               child: Text(
                 'אישור מחלה · ${_fmtDate(n.ts)}',
-                style: const TextStyle(
-                  color: BsTokens.inkLight,
+                style: TextStyle(
+                  color: bsInk(context),
                   fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -809,9 +809,9 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
             ),
             IconButton(
               tooltip: 'מחק אישור',
-              icon: const Icon(
+              icon: Icon(
                 Icons.delete_outline,
-                color: BsTokens.mutedLight,
+                color: bsMuted(context),
               ),
               onPressed: () => _removeSickNote(n),
             ),
@@ -912,11 +912,11 @@ class _WorkerFormsScreenState extends ConsumerState<WorkerFormsScreen> {
                 onChanged: (v) => onChanged(v ?? false),
                 activeColor: BsTokens.brand,
               ),
-              const Expanded(
+              Expanded(
                 child: Text(
                   kDeclarationText,
                   style: TextStyle(
-                    color: BsTokens.inkLight,
+                    color: bsInk(context),
                     fontSize: 12.5,
                     height: 1.35,
                   ),
@@ -1033,8 +1033,8 @@ class _FormCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: BsTokens.inkLight,
+            style: TextStyle(
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -1078,13 +1078,13 @@ class _PillButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(BsTokens.radiusPill),
               border:
-                  filled ? null : Border.all(color: const Color(0xFFE2E2E2)),
+                  filled ? null : Border.all(color: bsFill(context, const Color(0xFFE2E2E2))),
             ),
             child: Text(
               label,
               style: TextStyle(
                 // bsOnAccent on the brand fill (F-28) — high-contrast safe.
-                color: filled ? bsOnAccent(context) : BsTokens.inkLight,
+                color: filled ? bsOnAccent(context) : bsInk(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),
@@ -1127,7 +1127,7 @@ class _DateField extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E2E2)),
+              border: Border.all(color: bsHairline(context, const Color(0xFFE2E2E2))),
             ),
             child: Row(
               children: [
@@ -1138,8 +1138,8 @@ class _DateField extends StatelessWidget {
                     value == null ? label : _fmtDate(value!),
                     style: TextStyle(
                       color: value == null
-                          ? BsTokens.mutedLight
-                          : BsTokens.inkLight,
+                          ? bsMuted(context)
+                          : bsInk(context),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1175,7 +1175,7 @@ class _VacationRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEDEDED)),
+          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         child: Row(
           children: [
@@ -1185,8 +1185,8 @@ class _VacationRow extends StatelessWidget {
                 children: [
                   Text(
                     request.range,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1195,8 +1195,8 @@ class _VacationRow extends StatelessWidget {
                     const SizedBox(height: 1),
                     Text(
                       request.reason,
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12,
                       ),
                     ),

@@ -156,11 +156,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           elevation: 0,
           automaticallyImplyLeading: false,
           titleSpacing: BsTokens.space4,
-          title: const CfgText(
+          title: CfgText(
             'tasks_screen.title',
             '📋 משימות',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontWeight: FontWeight.w800,
               fontSize: 20,
             ),
@@ -172,8 +172,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               critical: true, // exit/back — never hideable (don't trap the user)
               child: TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
-                child: const CfgText('tasks_screen.exit', '‹ יציאה',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 14)),
+                child: CfgText('tasks_screen.exit', '‹ יציאה',
+                    style: TextStyle(color: bsMuted(context), fontSize: 14)),
               ),
             ),
           ],
@@ -266,8 +266,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         padding: const EdgeInsets.fromLTRB(BsTokens.space1, BsTokens.space4,
             BsTokens.space1, BsTokens.space2),
         child: Text('✅ אישורי עובדים (קבלן) (${pending.length})',
-            style: const TextStyle(
-                color: BsTokens.inkLight,
+            style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 15)),
       ),
@@ -319,17 +319,17 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
         padding: const EdgeInsets.fromLTRB(BsTokens.space1, BsTokens.space4,
             BsTokens.space1, BsTokens.space2),
         child: Text('📝 משימות שהעובד הציע (${proposals.length})',
-            style: const TextStyle(
-                color: BsTokens.inkLight,
+            style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 15)),
       ),
-      const Padding(
+      Padding(
         padding: EdgeInsets.fromLTRB(
             BsTokens.space1, 0, BsTokens.space1, BsTokens.space2),
         child: CfgText('tasks_screen.proposal_intro',
             'עובד הציע משימה חדשה — אשר כדי שתיכנס לביצוע, או דחה.',
-            style: TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+            style: TextStyle(color: bsMuted(context), fontSize: 13)),
       ),
       for (final t in proposals)
         _ProposalCard(
@@ -453,7 +453,7 @@ class _WorkerPick extends StatelessWidget {
                     _wk(i),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: i == selected ? bsOnAccent(context) : BsTokens.inkLight,
+                      color: i == selected ? bsOnAccent(context) : bsInk(context),
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
@@ -510,7 +510,7 @@ class _DirWorkerPick extends StatelessWidget {
                     style: TextStyle(
                       color: w.uid == selectedUid
                           ? bsOnAccent(context)
-                          : BsTokens.inkLight,
+                          : bsInk(context),
                       fontWeight: FontWeight.w700,
                       fontSize: 13.5,
                     ),
@@ -532,7 +532,7 @@ class _Intro extends StatelessWidget {
         padding: const EdgeInsets.only(top: BsTokens.space3),
         child: Text(
           text,
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
       );
 }
@@ -553,13 +553,13 @@ class _LogButton extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(cfgRadius(context)),
             onTap: onTap,
-            child: const Padding(
+            child: Padding(
               padding: EdgeInsets.all(BsTokens.space4),
               child: CfgText(
                 'tasks_screen.log_btn',
                 '📅 יומן עבודה — מה בוצע בכל יום',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
                 ),
@@ -636,14 +636,14 @@ class _ApprovalCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name,
-                    style: const TextStyle(
-                        color: BsTokens.inkLight,
+                    style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w700,
                         fontSize: 15)),
                 const SizedBox(height: 2),
                 Text('👷 $workerLabel · 📸 ממתין לאישור',
-                    style: const TextStyle(
-                        color: BsTokens.mutedLight, fontSize: 12.5)),
+                    style: TextStyle(
+                        color: bsMuted(context), fontSize: 12.5)),
                 const SizedBox(height: BsTokens.space3),
                 Row(children: [
                   Expanded(
@@ -714,20 +714,20 @@ class _ProposalCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(name,
-                    style: const TextStyle(
-                        color: BsTokens.inkLight,
+                    style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w700,
                         fontSize: 15)),
                 if (detail.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(detail,
-                      style: const TextStyle(
-                          color: BsTokens.mutedLight, fontSize: 12.5)),
+                      style: TextStyle(
+                          color: bsMuted(context), fontSize: 12.5)),
                 ],
                 const SizedBox(height: 2),
                 Text('👷 $workerLabel · ⏱️ $days ימים · 📝 ממתין לאישורך',
-                    style: const TextStyle(
-                        color: BsTokens.mutedLight, fontSize: 12.5)),
+                    style: TextStyle(
+                        color: bsMuted(context), fontSize: 12.5)),
                 const SizedBox(height: BsTokens.space3),
                 Row(children: [
                   Expanded(
@@ -766,8 +766,8 @@ class _DoneAll extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: BsTokens.inkLight,
+          style: TextStyle(
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 16,
           ),
@@ -795,8 +795,8 @@ class _Group extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(BsTokens.space1, BsTokens.space4,
               BsTokens.space1, BsTokens.space2),
           child: Text(header,
-              style: const TextStyle(
-                  color: BsTokens.inkLight,
+              style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 15)),
         ),
@@ -843,14 +843,14 @@ class _Card extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF2F3F5),
+                        color: bsFill(context, const Color(0xFFF2F3F5)),
                         borderRadius:
                             BorderRadius.circular(BsTokens.radiusPill),
                       ),
                       child: Text(
                         kTaskStatusLabel[task.status] ?? '',
-                        style: const TextStyle(
-                            color: BsTokens.inkLight,
+                        style: TextStyle(
+                            color: bsInk(context),
                             fontWeight: FontWeight.w700,
                             fontSize: 12.5),
                       ),
@@ -881,21 +881,21 @@ class _Card extends StatelessWidget {
                 ),
                 const SizedBox(height: BsTokens.space2),
                 Text(task.name,
-                    style: const TextStyle(
-                        color: BsTokens.inkLight,
+                    style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w700,
                         fontSize: 15)),
                 if (task.detail.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(task.detail,
-                      style: const TextStyle(
-                          color: BsTokens.mutedLight, fontSize: 12.5)),
+                      style: TextStyle(
+                          color: bsMuted(context), fontSize: 12.5)),
                 ],
                 const SizedBox(height: BsTokens.space1),
                 Text(
                   '👷 ${_wk(task.worker)} · 📋 ${task.steps.length} שלבים · ⏱️ ${task.days} ימים',
-                  style: const TextStyle(
-                      color: BsTokens.mutedLight, fontSize: 12.5),
+                  style: TextStyle(
+                      color: bsMuted(context), fontSize: 12.5),
                 ),
               ],
             ),
@@ -964,21 +964,21 @@ class _TaskSheetState extends ConsumerState<_TaskSheet> {
                 ),
               ),
               Text(t.name,
-                  style: const TextStyle(
-                      color: BsTokens.inkLight,
+                  style: TextStyle(
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 18)),
               const SizedBox(height: 2),
               Text('👷 ${_wk(t.worker)}',
-                  style: const TextStyle(
-                      color: BsTokens.mutedLight, fontSize: 13)),
+                  style: TextStyle(
+                      color: bsMuted(context), fontSize: 13)),
               const SizedBox(height: BsTokens.space3),
               _statusPill(t.status),
               const SizedBox(height: BsTokens.space3),
               const _SecH('תיאור המשימה'),
               Text(t.detail,
-                  style: const TextStyle(
-                      color: BsTokens.inkLight, fontSize: 13.5)),
+                  style: TextStyle(
+                      color: bsInk(context), fontSize: 13.5)),
               if (t.steps.isNotEmpty) ...[
                 const SizedBox(height: BsTokens.space3),
                 const _SecH('שלבי ביצוע'),
@@ -986,8 +986,8 @@ class _TaskSheetState extends ConsumerState<_TaskSheet> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 3),
                     child: Text('• $s',
-                        style: const TextStyle(
-                            color: BsTokens.inkLight, fontSize: 13)),
+                        style: TextStyle(
+                            color: bsInk(context), fontSize: 13)),
                   ),
               ],
               if (t.photo != null) ...[
@@ -1004,8 +1004,8 @@ class _TaskSheetState extends ConsumerState<_TaskSheet> {
                 const SizedBox(height: BsTokens.space3),
                 const _SecH('הערת העובד'),
                 Text('"${t.note}"',
-                    style: const TextStyle(
-                        color: BsTokens.inkLight, fontSize: 13.5)),
+                    style: TextStyle(
+                        color: bsInk(context), fontSize: 13.5)),
               ],
               // WORKER report block
               if (canReport) ...[
@@ -1056,10 +1056,10 @@ class _TaskSheetState extends ConsumerState<_TaskSheet> {
               // MANAGER decide block
               if (canDecide) ...[
                 const SizedBox(height: BsTokens.space3),
-                const CfgText(
+                CfgText(
                   'tasks_screen.decide_intro',
                   'העובד הגיש את המשימה. אשר אם בוצעה כראוי, או החזר לתיקון.',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                  style: TextStyle(color: bsMuted(context), fontSize: 13),
                 ),
                 const SizedBox(height: BsTokens.space3),
                 Row(children: [
@@ -1154,8 +1154,8 @@ class _SecH extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Text(text,
-            style: const TextStyle(
-                color: BsTokens.inkLight,
+            style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 13.5)),
       );
@@ -1219,16 +1219,16 @@ class _WorkLogSheet extends ConsumerWidget {
                   ),
                 ),
               ),
-              const CfgText('tasks_screen.worklog_title', 'יומן עבודה',
+              CfgText('tasks_screen.worklog_title', 'יומן עבודה',
                   style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 18)),
               const SizedBox(height: 2),
-              const CfgText('tasks_screen.worklog_sub', 'סיכום יומי — מה בוצע בפרויקט',
-                  style: TextStyle(color: BsTokens.mutedLight, fontSize: 13)),
+              CfgText('tasks_screen.worklog_sub', 'סיכום יומי — מה בוצע בפרויקט',
+                  style: TextStyle(color: bsMuted(context), fontSize: 13)),
               const SizedBox(height: BsTokens.space3),
-              for (final day in log) _logDay(day),
+              for (final day in log) _logDay(context, day),
             ],
           ),
         ),
@@ -1237,26 +1237,26 @@ class _WorkLogSheet extends ConsumerWidget {
   }
 
   // (context-less helper — keeps the fixed radius; adopt when context is threaded.)
-  Widget _logDay(WorkLogDay day) {
+  Widget _logDay(BuildContext context, WorkLogDay day) {
     final doneCount = day.items.where((i) => i.status == 'done').length;
     return Container(
       margin: const EdgeInsets.only(bottom: BsTokens.space3),
       padding: const EdgeInsets.all(BsTokens.space3),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F8FA),
+        color: bsFill(context, const Color(0xFFF7F8FA)),
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('📅 ${day.date}',
-              style: const TextStyle(
-                  color: BsTokens.inkLight,
+              style: TextStyle(
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 14)),
           Text('$doneCount משימות הושלמו',
               style:
-                  const TextStyle(color: BsTokens.mutedLight, fontSize: 12)),
+                  TextStyle(color: bsMuted(context), fontSize: 12)),
           const SizedBox(height: BsTokens.space2),
           for (final it in day.items)
             Padding(
@@ -1272,12 +1272,12 @@ class _WorkLogSheet extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(it.task,
-                            style: const TextStyle(
-                                color: BsTokens.inkLight, fontSize: 13)),
+                            style: TextStyle(
+                                color: bsInk(context), fontSize: 13)),
                         if (it.worker != '—')
                           Text('👷 ${it.worker}',
-                              style: const TextStyle(
-                                  color: BsTokens.mutedLight, fontSize: 11.5)),
+                              style: TextStyle(
+                                  color: bsMuted(context), fontSize: 11.5)),
                       ],
                     ),
                   ),
@@ -1453,8 +1453,8 @@ class _TaskAuthorSheetState extends ConsumerState<_TaskAuthorSheet> {
                 ),
               ),
               Text(_isEdit ? 'עריכת משימה' : 'משימה חדשה',
-                  style: const TextStyle(
-                      color: BsTokens.inkLight,
+                  style: TextStyle(
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 18)),
               const SizedBox(height: BsTokens.space3),

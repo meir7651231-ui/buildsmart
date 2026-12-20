@@ -24,6 +24,7 @@ import 'package:buildsmart/state/vacation_requests.dart';
 import 'package:buildsmart/state/worker_certs.dart';
 import 'package:buildsmart/state/worker_notifs.dart';
 import 'package:buildsmart/state/worker_trainings.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/reject_reason_dialog.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -220,12 +221,12 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
               // Header row — title + a ✕ close (≥48dp tap target).
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: CfgText(
                       'contractor_hr_sheet.t01',
                       '👷 חופשות עובדים',
                       style: TextStyle(
-                        color: BsTokens.inkLight,
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 18,
                       ),
@@ -240,7 +241,7 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                     ),
                     tooltip: 'סגור',
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close, color: BsTokens.mutedLight),
+                    icon: Icon(Icons.close, color: bsMuted(context)),
                   ),
                 ],
               ),
@@ -249,19 +250,19 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                 pendingCount > 0
                     ? 'בקשות חופשה של העובדים שלך — $pendingCount ממתינות להחלטה'
                     : 'בקשות חופשה של העובדים שלך',
-                style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
               const SizedBox(height: BsTokens.space3),
               if (requests.isEmpty)
                 // Honest empty state — no fake rows.
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
                   child: CfgText(
                     'contractor_hr_sheet.t02',
                     '🌴 אין בקשות חופשה מהעובדים שלך כרגע',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -289,11 +290,11 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
 
               // ══ SECTION A — הדרכות עובדים (approve-back) ══
               const Divider(height: 32),
-              const CfgText(
+              CfgText(
                 'contractor_hr_sheet.t03',
                 '🎓 הדרכות עובדים',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
                 ),
@@ -303,18 +304,18 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                 pendingTrainings.isNotEmpty
                     ? 'הדרכות שהעובדים שלך רשמו — ${pendingTrainings.length} ממתינות לאישורך'
                     : 'הדרכות הבטיחות של העובדים שלך',
-                style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
               const SizedBox(height: BsTokens.space3),
               if (trainings.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
                   child: CfgText(
                     'contractor_hr_sheet.t04',
                     '🎓 אין הדרכות מהעובדים שלך כרגע',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -358,31 +359,31 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                 ),
                 const SizedBox(height: BsTokens.space3),
               ],
-              const CfgText(
+              CfgText(
                 'contractor_hr_sheet.t05',
                 '📜 תעודות עובדים',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
                 ),
               ),
               const SizedBox(height: 2),
-              const CfgText(
+              CfgText(
                 'contractor_hr_sheet.t06',
                 'התעודות המקצועיות של העובדים שלך (לצפייה בלבד)',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
               const SizedBox(height: BsTokens.space3),
               if (certs.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: BsTokens.space5),
                   child: CfgText(
                     'contractor_hr_sheet.t07',
                     '📜 אין תעודות מהעובדים שלך כרגע',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: BsTokens.inkLight,
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 16,
                     ),
@@ -402,32 +403,32 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
               // normalizes to this name). Same cert vocabulary, so it sits right
               // after the certs section.
               const Divider(height: 32),
-              const CfgText(
+              CfgText(
                 'contractor_hr_sheet.t08',
                 '📋 מסמכים נדרשים מהעובדים',
                 style: TextStyle(
-                  color: BsTokens.inkLight,
+                  color: bsInk(context),
                   fontWeight: FontWeight.w800,
                   fontSize: 18,
                 ),
               ),
               const SizedBox(height: 2),
-              const Text(
+              Text(
                 'עובד לא יוכל להתחיל עבודה עד שתהיה לו תעודה בתוקף לכל פריט כאן '
                 '(בנוסף לטופס 101).',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+                style: TextStyle(color: bsMuted(context), fontSize: 13),
               ),
               const SizedBox(height: BsTokens.space3),
               if (required.isEmpty)
                 // Honest empty-state — the TRUE default: no extra requirement
                 // beyond the existing 101 + no-expired-cert rule. Do NOT
                 // overstate what's enforced.
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: BsTokens.space2),
                   child: Text(
                     'לא הוגדרו מסמכים נדרשים. כרגע עובד נחסם רק על טופס-101 '
                     'לא-חתום או תעודה שפגה.',
-                    style: TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+                    style: TextStyle(color: bsMuted(context), fontSize: 12.5),
                   ),
                 )
               else
@@ -437,15 +438,15 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                     decoration: BoxDecoration(
                       color: Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFEDEDED)),
+                      border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
                     ),
                     child: Row(
                       children: [
                         Expanded(
                           child: Text(
                             '📋 $name',
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 14,
                             ),
@@ -466,8 +467,8 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                                 .removeRequirement(kDemoContractorId, name);
                             showToast(context, '❌ הוסר מסמך נדרש: $name');
                           },
-                          icon: const Icon(Icons.close,
-                              color: BsTokens.mutedLight),
+                          icon: Icon(Icons.close,
+                              color: bsMuted(context)),
                         ),
                       ],
                     ),
@@ -497,15 +498,15 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
-                          color: BsTokens.inkLight.withValues(alpha: 0.06),
+                          color: bsInk(context).withValues(alpha: 0.06),
                           borderRadius:
                               BorderRadius.circular(BsTokens.radiusPill),
-                          border: Border.all(color: const Color(0xFFEDEDED)),
+                          border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
                         ),
                         child: Text(
                           '➕ $s',
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontWeight: FontWeight.w700,
                             fontSize: 12.5,
                           ),
@@ -524,14 +525,14 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                       controller: _reqDocController,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _addRequirement(context),
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 14,
                       ),
                       decoration: InputDecoration(
                         hintText: 'שם מסמך/תעודה נדרשים…',
-                        hintStyle: const TextStyle(
-                          color: BsTokens.mutedLight,
+                        hintStyle: TextStyle(
+                          color: bsMuted(context),
                           fontSize: 13.5,
                         ),
                         isDense: true,
@@ -548,8 +549,8 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: BsTokens.inkLight,
+                          borderSide: BorderSide(
+                            color: bsInk(context),
                           ),
                         ),
                       ),
@@ -618,7 +619,7 @@ class _VacationRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -630,8 +631,8 @@ class _VacationRow extends StatelessWidget {
                   // These are worker requests (role=='worker' from the query),
                   // so the 🦺 worker icon is always correct here.
                   '🦺 ${request.workerName} · ${request.range}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -644,7 +645,7 @@ class _VacationRow extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               request.reason,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+              style: TextStyle(color: bsMuted(context), fontSize: 12.5),
             ),
           ],
           if (pending) ...[
@@ -665,7 +666,7 @@ class _VacationRow extends StatelessWidget {
                     key: ValueKey('contractor-vac-reject-${request.id}'),
                     label: '❌ דחה',
                     color: Theme.of(context).colorScheme.surface,
-                    textColor: BsTokens.inkLight,
+                    textColor: bsInk(context),
                     bordered: true,
                     // Fire-and-forget the async reject (reason prompt) — the
                     // Future is intentionally unawaited (tear-off).
@@ -780,7 +781,7 @@ class _TrainingRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -790,8 +791,8 @@ class _TrainingRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   '🎓 ${training.username} · ${training.title}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -803,7 +804,7 @@ class _TrainingRow extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             '${training.by} · ${_fmtDate(training.date)}',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
           if (pending) ...[
             const SizedBox(height: BsTokens.space3),
@@ -823,7 +824,7 @@ class _TrainingRow extends StatelessWidget {
                     key: ValueKey('contractor-train-reject-${training.id}'),
                     label: '❌ דחה',
                     color: Theme.of(context).colorScheme.surface,
-                    textColor: BsTokens.inkLight,
+                    textColor: bsInk(context),
                     bordered: true,
                     onPressed: onReject,
                   ),
@@ -849,7 +850,7 @@ class _TrainingStatusChip extends StatelessWidget {
       kTrainingApproved => ('אושר', const Color(0xFF1F8A4C)),
       kTrainingRejected => ('נדחה', BsTokens.danger),
       kTrainingPending => ('ממתין', BsTokens.warnText),
-      _ => ('נרשם', BsTokens.mutedLight),
+      _ => ('נרשם', bsMuted(context)),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -891,7 +892,7 @@ class _CertRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -901,8 +902,8 @@ class _CertRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   '📜 ${cert.username} · ${cert.name}',
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
@@ -931,7 +932,7 @@ class _CertRow extends StatelessWidget {
             cert.issuer.isNotEmpty
                 ? '${cert.issuer} · בתוקף עד ${_fmtDate(cert.expiry)}'
                 : 'בתוקף עד ${_fmtDate(cert.expiry)}',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
         ],
       ),

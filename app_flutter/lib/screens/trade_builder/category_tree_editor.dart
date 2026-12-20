@@ -169,14 +169,14 @@ class _CategoryTreeEditorState extends ConsumerState<CategoryTreeEditorScreen> {
         filled: true,
         fillColor: Theme.of(context).colorScheme.surface,
         labelStyle:
-            const TextStyle(color: BsTokens.mutedLight, fontSize: 13.5),
+            TextStyle(color: bsMuted(context), fontSize: 13.5),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+          borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -201,14 +201,14 @@ class _CategoryTreeEditorState extends ConsumerState<CategoryTreeEditorScreen> {
           appBar: AppBar(
             backgroundColor: Theme.of(context).colorScheme.surface,
             elevation: 0,
-            iconTheme: const IconThemeData(color: BsTokens.inkLight),
-            title: const CfgText(
+            iconTheme: IconThemeData(color: bsInk(context)),
+            title: CfgText(
               'category_tree_editor.t01',
               '🗂️ עץ קטגוריות',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -297,8 +297,8 @@ class _CategoryTreeEditorState extends ConsumerState<CategoryTreeEditorScreen> {
                           controller: _name,
                           onChanged: (_) => setState(() {}),
                           onSubmitted: (_) => _add(),
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 14,
                           ),
                           decoration: _dec('שם קטגוריה'),
@@ -337,9 +337,9 @@ class _EmptyCategories extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(cfgRadius(context)),
-        border: Border.all(color: const Color(0xFFEDEDED)),
+        border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Text('🗂️', style: TextStyle(fontSize: 34)),
           SizedBox(height: BsTokens.space2),
@@ -348,7 +348,7 @@ class _EmptyCategories extends StatelessWidget {
             'אין עדיין קטגוריות',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: BsTokens.mutedLight,
+              color: bsMuted(context),
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -388,7 +388,7 @@ class _CategoryTile extends StatelessWidget {
             padding: const EdgeInsets.all(BsTokens.space4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(cfgRadius(context)),
-              border: Border.all(color: const Color(0xFFEDEDED)),
+              border: Border.all(color: bsHairline(context, const Color(0xFFEDEDED))),
             ),
             child: Row(
               children: [
@@ -411,8 +411,8 @@ class _CategoryTile extends StatelessWidget {
                     category.titleHe,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 15,
                     ),
@@ -427,10 +427,10 @@ class _CategoryTile extends StatelessWidget {
                     // A real tooltip: a semantics label for screen-readers AND
                     // a long-press hint — independent of semantics-tree timing.
                     tooltip: 'מחק',
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline,
                       size: 20,
-                      color: BsTokens.mutedLight,
+                      color: bsMuted(context),
                     ),
                   ),
                 ),
@@ -471,11 +471,11 @@ class _RenameCategoryDialogState extends State<_RenameCategoryDialog> {
       textDirection: TextDirection.rtl,
       child: AlertDialog(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        title: const CfgText(
+        title: CfgText(
           'category_tree_editor.t03',
           'שינוי שם',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 16,
           ),
@@ -484,13 +484,13 @@ class _RenameCategoryDialogState extends State<_RenameCategoryDialog> {
           controller: _ctl,
           autofocus: true,
           onSubmitted: (v) => Navigator.pop(context, v),
-          style: const TextStyle(color: BsTokens.inkLight, fontSize: 14),
+          style: TextStyle(color: bsInk(context), fontSize: 14),
           decoration: InputDecoration(
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFFEDEDED)),
+              borderSide: BorderSide(color: bsHairline(context, const Color(0xFFEDEDED))),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -504,10 +504,10 @@ class _RenameCategoryDialogState extends State<_RenameCategoryDialog> {
             'category_tree_editor.t04',
             child: TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const CfgText(
+              child: CfgText(
                 'category_tree_editor.t04',
                 'ביטול',
-                style: TextStyle(color: BsTokens.mutedLight),
+                style: TextStyle(color: bsMuted(context)),
               ),
             ),
           ),
@@ -551,7 +551,7 @@ class _PillButton extends StatelessWidget {
       enabled: enabled,
       label: label,
       child: Material(
-        color: enabled ? BsTokens.brand : const Color(0xFFE2E2E2),
+        color: enabled ? BsTokens.brand : bsFill(context, const Color(0xFFE2E2E2)),
         borderRadius: BorderRadius.circular(BsTokens.radiusPill),
         child: InkWell(
           borderRadius: BorderRadius.circular(BsTokens.radiusPill),
@@ -562,7 +562,7 @@ class _PillButton extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: enabled ? bsOnAccent(context) : BsTokens.mutedLight,
+                color: enabled ? bsOnAccent(context) : bsMuted(context),
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
               ),

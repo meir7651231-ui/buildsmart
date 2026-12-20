@@ -28,6 +28,7 @@ import 'package:buildsmart/logic/intel/segments.dart'
     show ActorSegment, RetentionCohort;
 import 'package:buildsmart/state/intel/intel_events.dart' show IntelEvents;
 import 'package:buildsmart/state/intel/intel_read.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -103,7 +104,7 @@ class _IntelIntro extends StatelessWidget {
           borderRadius: BorderRadius.circular(BsTokens.radiusCard),
           border: Border.all(color: BsTokens.brand.withValues(alpha: 0.25)),
         ),
-        child: const Column(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -111,7 +112,7 @@ class _IntelIntro extends StatelessWidget {
               'intel_tab.t01',
               '📡 מודיעין לקוחות',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 18,
               ),
@@ -120,7 +121,7 @@ class _IntelIntro extends StatelessWidget {
             CfgText(
               'intel_tab.t02',
               'משפך ההמרה, פלחי הלקוחות, שימור ומי מחובר כעת — חי מהמכשיר.',
-              style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+              style: TextStyle(color: bsMuted(context), fontSize: 13),
             ),
           ],
         ),
@@ -170,8 +171,8 @@ class _FunnelCard extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   _label(s.name),
-                                  style: const TextStyle(
-                                    color: BsTokens.inkLight,
+                                  style: TextStyle(
+                                    color: bsInk(context),
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -206,8 +207,8 @@ class _FunnelCard extends StatelessWidget {
                   Text(
                     'הנשירה הגדולה: ${_label(drop.fromStage)} ← '
                     '${_label(drop.toStage)} (${drop.lostPct.round()}%)',
-                    style: const TextStyle(
-                      color: BsTokens.dangerDark,
+                    style: TextStyle(
+                      color: bsDangerText(context),
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -267,8 +268,8 @@ class _SegmentsCard extends StatelessWidget {
                             '👤 ${_pseudonym(a.key)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
@@ -276,8 +277,8 @@ class _SegmentsCard extends StatelessWidget {
                         ),
                         Text(
                           '${a.sessions} סשנים',
-                          style: const TextStyle(
-                            color: BsTokens.mutedLight,
+                          style: TextStyle(
+                            color: bsMuted(context),
                             fontSize: 12,
                           ),
                         ),
@@ -333,8 +334,8 @@ class _RetentionCard extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   _day(c.cohortDay),
-                                  style: const TextStyle(
-                                    color: BsTokens.inkLight,
+                                  style: TextStyle(
+                                    color: bsInk(context),
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -342,8 +343,8 @@ class _RetentionCard extends StatelessWidget {
                               ),
                               Text(
                                 '${c.size} לקוחות',
-                                style: const TextStyle(
-                                  color: BsTokens.mutedLight,
+                                style: TextStyle(
+                                  color: bsMuted(context),
                                   fontSize: 12,
                                 ),
                               ),
@@ -409,8 +410,8 @@ class _PresenceCard extends StatelessWidget {
                               r.named ? r.name! : '👤 ${_pseudonym(r.key)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: BsTokens.inkLight,
+                              style: TextStyle(
+                                color: bsInk(context),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -419,16 +420,16 @@ class _PresenceCard extends StatelessWidget {
                           if (r.screen.isNotEmpty)
                             Text(
                               r.screen,
-                              style: const TextStyle(
-                                color: BsTokens.mutedLight,
+                              style: TextStyle(
+                                color: bsMuted(context),
                                 fontSize: 11.5,
                               ),
                             ),
                           const SizedBox(width: BsTokens.space2),
                           Text(
                             _relTime(r.lastSeen, now),
-                            style: const TextStyle(
-                              color: BsTokens.mutedLight,
+                            style: TextStyle(
+                              color: bsMuted(context),
                               fontSize: 11.5,
                             ),
                           ),
@@ -481,8 +482,8 @@ class _IntelCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -547,8 +548,8 @@ class _IntelStat extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -649,7 +650,7 @@ class _EmptyLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+      style: TextStyle(color: bsMuted(context), fontSize: 13),
     );
   }
 }

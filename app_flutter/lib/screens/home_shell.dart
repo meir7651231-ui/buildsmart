@@ -569,8 +569,8 @@ class _CartChatBubble extends StatelessWidget {
                         d.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: BsTokens.inkLight,
+                        style: TextStyle(
+                          color: bsInk(context),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           height: 1.1,
@@ -649,13 +649,17 @@ class _CartChatBubble extends StatelessWidget {
                         side: BorderSide(color: Color(0x22000000)),
                       ),
                       elevation: 2,
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 20,
                         height: 20,
                         child: Icon(
                           Icons.close,
                           size: 13,
-                          color: Colors.black54,
+                          color: bsPick(
+                            context,
+                            Colors.black54,
+                            BsTokens.mutedDark,
+                          ),
                         ),
                       ),
                     ),
@@ -864,7 +868,7 @@ class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   // ירוק (ליטוש). ה-sha משתנה בכל פריסה, כך שאפשר לוודא "אני על החדש"
                   // (לא cache ישן). ירוק שמור ל-_PulsingStatus החי.
                   // הגרסה נגזרת מ-version.g.dart (gitignored, אוטומטי — לקח #72).
-                  const Row(
+                  Row(
                     key: Key('version_chrome'),
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -874,7 +878,7 @@ class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: BsTokens.mutedLight,
+                            color: bsMuted(context),
                             fontSize: 10,
                             fontWeight: FontWeight.w500,
                           ),
@@ -898,7 +902,10 @@ class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 'מחזיר את שורת החיפוש של הטאב הפעיל (שנעלמה בגלילה) '
                 'כדי לחפש מוצר או פריט במהירות.',
             child: IconButton(
-              icon: const Icon(Icons.search, color: Colors.black54),
+              icon: Icon(
+                Icons.search,
+                color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+              ),
               tooltip: 'חיפוש',
               onPressed: () {
                 ref.read(tabHeaderHiddenProvider.notifier).state = false;
@@ -911,9 +918,9 @@ class _HomeAppBar extends ConsumerWidget implements PreferredSizeWidget {
               'פותח את הסורק: צילום ברקוד או מק"ט לזיהוי מוצר, '
               'או סריקת תוכנית כדי להפיק ממנה רשימת מוצרים — בלי להקליד ידנית.',
           child: IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.photo_camera_outlined,
-              color: Colors.black54,
+              color: bsPick(context, Colors.black54, BsTokens.mutedDark),
             ),
             tooltip: 'מצלמה',
             onPressed: () => openCameraSheet(context),
@@ -1096,9 +1103,12 @@ class _CatalogMenuButton extends ConsumerWidget {
     // list merely drops its const, a behavioral no-op; entries stay const).
     final aiOn = modOn(ref, 'ai');
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, color: Colors.black54),
+      icon: Icon(
+        Icons.more_vert,
+        color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+      ),
       tooltip: 'תפריט',
-      color: const Color(0xFFFFFFFF),
+      color: Theme.of(context).colorScheme.surface,
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       onSelected: (value) => _onSelected(context, ref, value, aiOn: aiOn),
@@ -1155,9 +1165,12 @@ class _ChatsMenuButton extends ConsumerWidget {
     // (absent=on ⇒ the all-on default keeps the menu byte-identical).
     final chatOn = modOn(ref, 'chat');
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, color: Colors.black54),
+      icon: Icon(
+        Icons.more_vert,
+        color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+      ),
       tooltip: 'תפריט',
-      color: const Color(0xFFFFFFFF),
+      color: Theme.of(context).colorScheme.surface,
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       onSelected: (value) => _onSelected(context, ref, value, chatOn: chatOn),
@@ -1260,9 +1273,12 @@ class _NotificationsMenuButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, color: Colors.black54),
+      icon: Icon(
+        Icons.more_vert,
+        color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+      ),
       tooltip: 'תפריט',
-      color: const Color(0xFFFFFFFF),
+      color: Theme.of(context).colorScheme.surface,
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       onSelected: (value) => _onSelected(context, ref, value),
@@ -1329,9 +1345,12 @@ class _StoreMenuButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return PopupMenuButton<String>(
-      icon: const Icon(Icons.more_vert, color: Colors.black54),
+      icon: Icon(
+        Icons.more_vert,
+        color: bsPick(context, Colors.black54, BsTokens.mutedDark),
+      ),
       tooltip: 'תפריט',
-      color: const Color(0xFFFFFFFF),
+      color: Theme.of(context).colorScheme.surface,
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       onSelected: (value) => _onSelected(context, ref, value),
@@ -1408,8 +1427,8 @@ class _MenuRow extends StatelessWidget {
                   ? Text(
                     label,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 15,
                     ),
                   )
@@ -1417,8 +1436,8 @@ class _MenuRow extends StatelessWidget {
                     id,
                     label,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontSize: 15,
                     ),
                   ),
@@ -1485,13 +1504,13 @@ class _NewChatSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Align(
+          Align(
             alignment: Alignment.centerRight,
             child: CfgText(
               'home.newchat.title',
               '✏️ שיחה חדשה',
               style: TextStyle(
-                color: BsTokens.inkLight,
+                color: bsInk(context),
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -1507,7 +1526,7 @@ class _NewChatSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFFF5F5F5), height: 1),
+          Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
           // #8/3b — the LIVE people-picker when the backend is on; the legacy
           // hardcoded contact TYPES when off (byte-identical demo behaviour, the
           // `else` branch is never reached with Firebase uninitialised).
@@ -1517,7 +1536,7 @@ class _NewChatSheet extends ConsumerWidget {
                 leading: Text(c.emoji, style: const TextStyle(fontSize: 24)),
                 title: Text(
                   c.label,
-                  style: const TextStyle(color: BsTokens.inkLight, fontSize: 15),
+                  style: TextStyle(color: bsInk(context), fontSize: 15),
                 ),
                 trailing: const Icon(
                   Icons.chevron_left,
@@ -1590,7 +1609,7 @@ class _NewChatSheet extends ConsumerWidget {
       leading: Text(badge.emoji, style: const TextStyle(fontSize: 24)),
       title: Text(
         e.displayName,
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 15),
+        style: TextStyle(color: bsInk(context), fontSize: 15),
       ),
       subtitle:
           badge.label.isEmpty
@@ -1715,8 +1734,8 @@ class _ProfileCard extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     name,
-                    style: const TextStyle(
-                      color: BsTokens.inkLight,
+                    style: TextStyle(
+                      color: bsInk(context),
                       fontWeight: FontWeight.w900,
                       fontSize: 22,
                     ),
@@ -1731,7 +1750,7 @@ class _ProfileCard extends ConsumerWidget {
             ),
             if (rows.isNotEmpty) ...[
               const SizedBox(height: BsTokens.space3),
-              const Divider(color: Color(0xFFF5F5F5), height: 1),
+              Divider(color: bsHairline(context, const Color(0xFFF5F5F5)), height: 1),
               const SizedBox(height: BsTokens.space2),
               for (final (icon, value) in rows)
                 Padding(
@@ -1740,13 +1759,13 @@ class _ProfileCard extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(icon, size: 18, color: BsTokens.mutedLight),
+                      Icon(icon, size: 18, color: bsMuted(context)),
                       const SizedBox(width: BsTokens.space3),
                       Expanded(
                         child: Text(
                           value,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontSize: 15,
                           ),
                         ),

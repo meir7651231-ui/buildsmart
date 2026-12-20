@@ -21,6 +21,7 @@ import 'package:buildsmart/screens/persona_portal.dart';
 import 'package:buildsmart/state/sys_chat.dart';
 import 'package:buildsmart/state/sys_orders.dart';
 import 'package:buildsmart/state/under_construction.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/help_target.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -54,7 +55,7 @@ class CourierPortalTab extends ConsumerWidget {
           'courier_portal_tab.t01',
           '🧰 פורטל השליח',
           style: TextStyle(
-            color: BsTokens.inkLight,
+            color: bsInk(context),
             fontWeight: FontWeight.w800,
             fontSize: 22,
           ),
@@ -63,7 +64,7 @@ class CourierPortalTab extends ConsumerWidget {
         CfgText(
           'courier_portal_tab.t02',
           'ניווט, צי רכב, צ׳אט ומעקב SLA',
-          style: TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
         GridView.count(
@@ -149,7 +150,7 @@ class CourierPortalTab extends ConsumerWidget {
     if (eligible.isEmpty) {
       // ביושר: אין משלוח פעיל — לא מזייפים POD.
       _sheet(context, '📸 אישור מסירה', 'POD + צילום', [
-        _row('אין כרגע משלוח בידי השליח — POD זמין משלב האיסוף (לקיחה/בדרך).'),
+        _row(context, 'אין כרגע משלוח בידי השליח — POD זמין משלב האיסוף (לקיחה/בדרך).'),
       ]);
       return;
     }
@@ -175,7 +176,7 @@ class CourierPortalTab extends ConsumerWidget {
   void _showFleetSheet(BuildContext context, PortalTileData tile) {
     _sheet(context, tile.title, tile.sub, [
       for (final h in kHaulTypes)
-        _row(
+        _row(context, 
           // fake-data-sweep: tier + price are real static config (keep, always);
           // the demo "זמינים היום" availability is gated with its label below.
           '${h.ic} ${h.name} · תוספת ${fMoney(h.extra)}'
@@ -184,15 +185,15 @@ class CourierPortalTab extends ConsumerWidget {
       // ביושר: הזמינות לעיל היא demo seed (SERVER-SWAP בקובץ זה). מוסתר
       // ל-Apple review (אין הצגת "הדגמה"); הנתונים נשארים. הפיך.
       if (!kHideUnderConstruction)
-        _note('זמינות להדגמה — תוחלף בנתוני צי חיים עם חיבור השרת'),
+        _note(context, 'זמינות להדגמה — תוחלף בנתוני צי חיים עם חיבור השרת'),
       // fake-data-sweep: kFleet (V14/V08 + named drivers) is a demo seed with no
       // live source — gate the whole section; the tiers above keep the sheet
       // non-empty in the review build.
       if (!kHideUnderConstruction) ...[
         const SizedBox(height: BsTokens.space2),
-        _subhead('רכבי הצי'),
+        _subhead(context, 'רכבי הצי'),
         for (final v in kFleet)
-          _row('${v.name} · ${v.cap} · ${v.status} · נהג ${v.driver}'),
+          _row(context, '${v.name} · ${v.cap} · ${v.status} · נהג ${v.driver}'),
       ],
     ]);
   }
@@ -204,19 +205,19 @@ class CourierPortalTab extends ConsumerWidget {
     List<SysOrder> active,
   ) {
     _sheet(context, tile.title, tile.sub, [
-      _subhead('כתובות משלוח פעילות'),
+      _subhead(context, 'כתובות משלוח פעילות'),
       if (active.isEmpty)
-        _row('✓ אין משלוחים פעילים כרגע')
+        _row(context, '✓ אין משלוחים פעילים כרגע')
       else
         for (final o in active)
-          _row('📍 ${o.site} · ${o.id} · ${kOrderStageLabel[o.stage]}'),
+          _row(context, '📍 ${o.site} · ${o.id} · ${kOrderStageLabel[o.stage]}'),
       const SizedBox(height: BsTokens.space2),
-      _subhead('אזורי שירות'),
+      _subhead(context, 'אזורי שירות'),
       for (final z in kDistZones)
-        _row('${z.name} · ${z.eta} · משלוח ${fMoney(z.fee)}'),
+        _row(context, '${z.name} · ${z.eta} · משלוח ${fMoney(z.fee)}'),
       // ביושר: רשימת אזורים בלבד (מפה/ניווט = C6 location fleet — לא נגעתי).
       // fake-data-sweep: ניסוח נקי — ההערה מוצגת גם ב-review, בלי מילת-הדגמה.
-      _note('תצוגת מפה חיה תחובר עם חיבור השרת'),
+      _note(context, 'תצוגת מפה חיה תחובר עם חיבור השרת'),
     ]);
   }
 
@@ -230,7 +231,7 @@ class CourierPortalTab extends ConsumerWidget {
       _serverPending('ניווט חי במפות (Waze / Google Maps) יחובר עם חיבור השרת'),
       const SizedBox(height: BsTokens.space2),
       if (active.isEmpty)
-        _row('✓ אין משלוחים פעילים לניווט כרגע')
+        _row(context, '✓ אין משלוחים פעילים לניווט כרגע')
       else
         for (final o in active) _DestinationCard(order: o),
     ]);
@@ -245,9 +246,9 @@ class CourierPortalTab extends ConsumerWidget {
     _sheet(context, tile.title, tile.sub, [
       _serverPending('טיימרי SLA חיים יחוברו עם חיבור השרת'),
       const SizedBox(height: BsTokens.space2),
-      _subhead('משלוחים פעילים'),
+      _subhead(context, 'משלוחים פעילים'),
       if (active.isEmpty)
-        _row('✓ אין משלוחים פעילים כרגע')
+        _row(context, '✓ אין משלוחים פעילים כרגע')
       else
         for (final o in active)
           Padding(
@@ -266,17 +267,17 @@ class CourierPortalTab extends ConsumerWidget {
                   Expanded(
                     child: Text(
                       '⏱️ ${o.id} · ${kOrderStageLabel[o.stage]}',
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontSize: 13.5,
                       ),
                     ),
                   ),
                   // פריסת הטיימר מוכנה — הערך החי מגיע מהשרת (ביושר: ללא זיוף).
-                  const Text(
+                  Text(
                     '—:—',
                     style: TextStyle(
-                      color: BsTokens.mutedLight,
+                      color: bsMuted(context),
                       fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
@@ -286,8 +287,8 @@ class CourierPortalTab extends ConsumerWidget {
             ),
           ),
       const SizedBox(height: BsTokens.space2),
-      _subhead('יעדי אספקה לפי אזור'),
-      for (final z in kDistZones) _row('${z.name} · יעד אספקה: ${z.eta}'),
+      _subhead(context, 'יעדי אספקה לפי אזור'),
+      for (final z in kDistZones) _row(context, '${z.name} · יעד אספקה: ${z.eta}'),
     ]);
   }
 
@@ -323,8 +324,8 @@ class CourierPortalTab extends ConsumerWidget {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
-                        color: BsTokens.inkLight,
+                      style: TextStyle(
+                        color: bsInk(context),
                         fontWeight: FontWeight.w800,
                         fontSize: 19,
                       ),
@@ -332,8 +333,8 @@ class CourierPortalTab extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       sub,
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 13,
                       ),
                     ),
@@ -347,7 +348,7 @@ class CourierPortalTab extends ConsumerWidget {
     );
   }
 
-  Widget _row(String text) => Padding(
+  Widget _row(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: BsTokens.space2),
     child: Container(
       width: double.infinity,
@@ -356,12 +357,13 @@ class CourierPortalTab extends ConsumerWidget {
         vertical: BsTokens.space3,
       ),
       decoration: BoxDecoration(
-        color: BsTokens.bgLight,
+        color: bsPick(context, BsTokens.bgLight,
+            Theme.of(context).scaffoldBackgroundColor),
         borderRadius: BorderRadius.circular(BsTokens.radiusCard),
       ),
       child: Text(
         text,
-        style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+        style: TextStyle(color: bsInk(context), fontSize: 13.5),
       ),
     ),
   );
@@ -388,16 +390,16 @@ class CourierPortalTab extends ConsumerWidget {
               Expanded(
                 child: Text(
                   text,
-                  style: const TextStyle(
-                    color: BsTokens.inkLight,
+                  style: TextStyle(
+                    color: bsInk(context),
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_left,
-                color: BsTokens.mutedLight,
+                color: bsMuted(context),
                 size: 20,
               ),
             ],
@@ -407,23 +409,23 @@ class CourierPortalTab extends ConsumerWidget {
     ),
   );
 
-  Widget _subhead(String text) => Padding(
+  Widget _subhead(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: BsTokens.space2),
     child: Text(
       text,
-      style: const TextStyle(
-        color: BsTokens.inkLight,
+      style: TextStyle(
+        color: bsInk(context),
         fontWeight: FontWeight.w700,
         fontSize: 14,
       ),
     ),
   );
 
-  Widget _note(String text) => Padding(
+  Widget _note(BuildContext context, String text) => Padding(
     padding: const EdgeInsets.only(bottom: BsTokens.space2),
     child: Text(
       text,
-      style: const TextStyle(color: BsTokens.mutedLight, fontSize: 11.5),
+      style: TextStyle(color: bsMuted(context), fontSize: 11.5),
     ),
   );
 
@@ -471,8 +473,8 @@ class _DestinationCard extends StatelessWidget {
           children: [
             Text(
               '📦 ${order.id} · ${order.who}',
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 14,
               ),
@@ -480,12 +482,12 @@ class _DestinationCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               '📍 ${order.site}',
-              style: const TextStyle(color: BsTokens.inkLight, fontSize: 13.5),
+              style: TextStyle(color: bsInk(context), fontSize: 13.5),
             ),
             Text(
               '${haul.ic} ${haul.name} · ${kOrderStageLabel[order.stage]}',
-              style: const TextStyle(
-                color: BsTokens.mutedLight,
+              style: TextStyle(
+                color: bsMuted(context),
                 fontSize: 12.5,
               ),
             ),

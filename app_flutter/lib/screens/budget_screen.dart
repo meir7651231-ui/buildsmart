@@ -22,6 +22,7 @@ import 'package:buildsmart/data/repositories/site_local.dart';
 import 'package:buildsmart/logic/input_validators.dart';
 import 'package:buildsmart/state/orders_engine.dart'
     show ordersEngineProvider, Order;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -203,8 +204,6 @@ String _thousands(int n) {
   return (neg ? '-' : '') + buf.toString();
 }
 
-const _ink = BsTokens.inkLight;
-const _muted = Color(0xFF888888);
 const _ok = Color(0xFF2E9E5B);
 const _danger = Color(0xFFE03131);
 
@@ -249,9 +248,10 @@ class BudgetScreen extends ConsumerWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.black54),
-        title: const CfgText('budget_screen.title', 'תקציב הפרויקט',
-            style: TextStyle(color: _ink, fontWeight: FontWeight.w700)),
+        iconTheme: IconThemeData(
+            color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
+        title: CfgText('budget_screen.title', 'תקציב הפרויקט',
+            style: TextStyle(color: bsInk(context), fontWeight: FontWeight.w700)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -263,11 +263,13 @@ class BudgetScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 22),
               decoration: BoxDecoration(
                 color: over
-                    ? const Color(0xFFFFF0F0)
+                    ? bsPick(context, const Color(0xFFFFF0F0), const Color(0x33E03131))
                     : Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                    color: over ? const Color(0xFFFFD0D0) : const Color(0xFFEAEAEA)),
+                    color: over
+                        ? const Color(0xFFFFD0D0)
+                        : bsHairline(context, const Color(0xFFEAEAEA))),
               ),
               child: Column(
                 children: [
@@ -275,11 +277,11 @@ class BudgetScreen extends ConsumerWidget {
                       style: TextStyle(
                           fontSize: 40,
                           fontWeight: FontWeight.w800,
-                          color: over ? _danger : _ink)),
+                          color: over ? _danger : bsInk(context))),
                   const SizedBox(height: 2),
                   Text(
                       (over ? 'חריגה מהתקציב' : 'מהתקציב נוצל') + ' · הקש לעריכה',
-                      style: const TextStyle(fontSize: 12, color: _muted)),
+                      style: TextStyle(fontSize: 12, color: bsMuted(context))),
                 ],
               ),
             ),
@@ -320,23 +322,23 @@ class BudgetScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF0F0),
+                color: bsPick(context, const Color(0xFFFFF0F0), const Color(0x33E03131)),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0xFFFFD0D0)),
               ),
               child: Text(
                   '⚠️ ההוצאות חרגו מהתקציב ב-${_fmt(-b.left)}. כדאי לעדכן את התקציב או לבדוק הוצאות.',
-                  style: const TextStyle(fontSize: 13, color: _danger)),
+                  style: TextStyle(fontSize: 13, color: bsPick(context, _danger, BsTokens.dangerOnDark))),
             ),
           ],
           const SizedBox(height: 20),
           // spend by category — each row taps the category editor (bd-cat)
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: CfgText('budget_screen.cat_header', 'פירוט הוצאות לפי קטגוריה',
                     style: TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w700, color: _ink)),
+                        fontSize: 14, fontWeight: FontWeight.w700, color: bsInk(context))),
               ),
               _Tappable(
                 onTap: () {
@@ -353,12 +355,12 @@ class BudgetScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           if (b.categories.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: CfgText(
                 'budget_screen.no_cats',
                 'אין קטגוריות עדיין — הקש "＋ הוסף" כדי להוסיף קטגוריה',
-                style: TextStyle(fontSize: 13, color: _muted),
+                style: TextStyle(fontSize: 13, color: bsMuted(context)),
               ),
             )
           else
@@ -370,17 +372,17 @@ class BudgetScreen extends ConsumerWidget {
               ),
           const SizedBox(height: 20),
           // spend by site — tap a site (bd-site). weight = (n-i)/(n*(n+1)/2)
-          const CfgText('budget_screen.site_header', 'הוצאות לפי אתר',
+          CfgText('budget_screen.site_header', 'הוצאות לפי אתר',
               style: TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w700, color: _ink)),
+                  fontSize: 14, fontWeight: FontWeight.w700, color: bsInk(context))),
           const SizedBox(height: 8),
           if (projects.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child: CfgText(
                 'budget_screen.no_sites',
                 'אין אתרים פעילים — הוסיפו פרויקט במסך הפרויקטים',
-                style: TextStyle(fontSize: 13, color: _muted),
+                style: TextStyle(fontSize: 13, color: bsMuted(context)),
               ),
             )
           else ...[
@@ -436,9 +438,9 @@ class BudgetScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const CfgText('budget_screen.editor_title', 'עריכת תקציב',
+            CfgText('budget_screen.editor_title', 'עריכת תקציב',
                 style: TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
+                    fontSize: 18, fontWeight: FontWeight.w700, color: bsInk(context))),
             const SizedBox(height: 14),
             _Field(
               label: 'תקציב כולל',
@@ -549,8 +551,8 @@ class BudgetScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(c.name.isEmpty ? 'קטגוריה חדשה' : 'עריכת קטגוריה',
-                style: const TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
+                style: TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.w700, color: bsInk(context))),
             const SizedBox(height: 14),
             _Field(label: 'שם הקטגוריה', controller: nameCtl, number: false),
             const SizedBox(height: 10),
@@ -629,10 +631,10 @@ class _NumBox extends StatelessWidget {
       {required this.value,
       required this.label,
       required this.onTap,
-      this.color = _ink});
+      this.color});
   final String value;
   final String label;
-  final Color color;
+  final Color? color; // null → theme ink
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Expanded(
@@ -646,7 +648,7 @@ class _NumBox extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFEAEAEA)),
+                border: Border.all(color: bsHairline(context, const Color(0xFFEAEAEA))),
               ),
               child: Column(
                 children: [
@@ -654,10 +656,10 @@ class _NumBox extends StatelessWidget {
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: color)),
+                          color: color ?? bsInk(context))),
                   const SizedBox(height: 2),
                   Text(label,
-                      style: const TextStyle(fontSize: 11, color: _muted)),
+                      style: TextStyle(fontSize: 11, color: bsMuted(context))),
                 ],
               ),
             ),
@@ -684,7 +686,7 @@ class _CategoryRow extends StatelessWidget {
                 width: 110,
                 child: Text('${cat.ic} ${cat.name}',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: _ink)),
+                    style: TextStyle(fontSize: 13, color: bsInk(context))),
               ),
               Expanded(
                 child: ClipRRect(
@@ -700,8 +702,8 @@ class _CategoryRow extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Text('${_fmt(cat.amount)} ›',
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600, color: _ink)),
+                  style: TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600, color: bsInk(context))),
             ],
           ),
         ),
@@ -720,10 +722,10 @@ class _SiteRow extends StatelessWidget {
             Expanded(
                 child: Text('🏗️ $name',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: _ink))),
+                    style: TextStyle(fontSize: 13, color: bsInk(context)))),
             Text('$value ›',
-                style: const TextStyle(
-                    fontSize: 13, fontWeight: FontWeight.w600, color: _ink)),
+                style: TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w600, color: bsInk(context))),
           ],
         ),
       );
@@ -765,10 +767,10 @@ class _Field extends StatelessWidget {
         builder: (context, value, _) => TextField(
           controller: controller,
           keyboardType: number ? TextInputType.number : TextInputType.text,
-          style: const TextStyle(color: _ink),
+          style: TextStyle(color: bsInk(context)),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(color: _muted),
+            labelStyle: TextStyle(color: bsMuted(context)),
             errorText: validator?.call(value.text),
             filled: true,
             fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,

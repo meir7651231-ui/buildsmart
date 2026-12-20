@@ -1389,7 +1389,10 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
           // brand + sku
           Row(
               children: [
-                Text(
+                // Flexible + ellipsis: at a 390-wide phone the brand · sku · PN ·
+                // variant row overflowed by ~5px; the brand label now yields.
+                Flexible(
+                  child: Text(
                     p.brand == 'AQUATEC'
                         ? '💧 AQUATEC'
                         : p.brand == kPolyrollBrand
@@ -1397,9 +1400,12 @@ class _ProductRowState extends ConsumerState<_ProductRow> {
                             : p.brand == 'חוליות'
                                 ? '🟢 ${p.brand}'
                                 : '🏭 ${p.brand}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurface.withOpacity(0.55),
                         fontSize: 10)),
+                ),
                 const SizedBox(width: 10),
                 Semantics(
                   button: true,

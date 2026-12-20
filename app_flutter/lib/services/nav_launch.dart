@@ -21,7 +21,7 @@
 // fake/blank map tile).
 
 import 'package:buildsmart/state/url_launcher_seam.dart';
-import 'package:buildsmart/theme/app_theme.dart' show bsOnAccent;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/toast.dart';
 import 'package:flutter/material.dart';
@@ -99,7 +99,8 @@ class _NavSheet extends StatelessWidget {
         margin: const EdgeInsets.all(BsTokens.space3),
         padding: const EdgeInsets.all(BsTokens.space5),
         decoration: BoxDecoration(
-          color: BsTokens.cardLight,
+          color: bsPick(context, BsTokens.cardLight,
+              Theme.of(context).colorScheme.surface),
           borderRadius: BorderRadius.circular(BsTokens.radiusCard),
         ),
         child: Column(
@@ -109,10 +110,10 @@ class _NavSheet extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: BsTokens.typeSubhead,
                 fontWeight: FontWeight.w700,
-                color: BsTokens.inkLight,
+                color: bsInk(context),
               ),
             ),
             const SizedBox(height: BsTokens.space4),

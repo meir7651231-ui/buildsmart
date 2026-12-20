@@ -652,7 +652,7 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -661,7 +661,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             'אין פריטים',
             style: TextStyle(
-              color: BsTokens.inkLight,
+              color: bsInk(context),
               fontSize: BsTokens.typeTitleSm,
               fontWeight: FontWeight.w600,
             ),

@@ -1007,7 +1007,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
         elevation: 0,
         leading: IconButton(
           tooltip: 'חזרה',
-          icon: const Icon(Icons.arrow_back, color: Colors.black54),
+          icon: Icon(Icons.arrow_back, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: CfgText(
@@ -1312,7 +1312,11 @@ class _ThreadList extends ConsumerWidget {
       itemCount: threads.length,
       separatorBuilder:
           (_, __) =>
-              const Divider(height: 1, indent: 76, color: Color(0xFFF5F5F5)),
+              Divider(
+                height: 1,
+                indent: 76,
+                color: bsHairline(context, const Color(0xFFF5F5F5)),
+              ),
       itemBuilder: (context, i) => _DismissibleThread(view: threads[i]),
     );
   }
@@ -1333,13 +1337,13 @@ class _DismissibleThread extends ConsumerWidget {
       direction: DismissDirection.endToStart,
       background: ColoredBox(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: const Align(
+        child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 20),
             child: Icon(
               Icons.archive_outlined,
-              color: Colors.black54,
+              color: bsPick(context, Colors.black54, BsTokens.mutedDark),
               size: 26,
             ),
           ),
@@ -1435,7 +1439,7 @@ class _ThreadRow extends ConsumerWidget {
                     color:
                         thread.isBot
                             ? BsTokens.brand.withValues(alpha: 0.15)
-                            : const Color(0xFFF5F5F5),
+                            : bsFill(context, const Color(0xFFF5F5F5)),
                     shape: BoxShape.circle,
                     border:
                         missed
@@ -1522,7 +1526,7 @@ class _ThreadRow extends ConsumerWidget {
                           style: TextStyle(
                             color:
                                 isUnread
-                                    ? const Color(0xFF444444)
+                                    ? bsPick(context, const Color(0xFF444444), BsTokens.mutedDark)
                                     : const Color(0xFF888888),
                             fontSize: 12,
                             fontWeight:
@@ -1988,28 +1992,28 @@ class _ChatPageState extends ConsumerState<_ChatPage> {
                       muted
                           ? Icons.notifications_active_outlined
                           : Icons.notifications_off_outlined,
-                      color: Colors.black54,
+                      color: bsPick(context, Colors.black54, BsTokens.mutedDark),
                     ),
                     title: Text(muted ? 'בטל השתקה' : 'השתק שיחה'),
                     onTap: () => Navigator.pop(sheetCtx, 'mute'),
                   ),
                   ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.archive_outlined,
-                      color: Colors.black54,
+                      color: bsPick(context, Colors.black54, BsTokens.mutedDark),
                     ),
                     title: const CfgText('chats_screen.menu_archive', 'העבר לארכיון'),
                     onTap: () => Navigator.pop(sheetCtx, 'archive'),
                   ),
                   ListTile(
-                    leading: const Icon(Icons.search, color: Colors.black54),
+                    leading: Icon(Icons.search, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
                     title: const CfgText('chats_screen.menu_search', 'חיפוש בשיחה'),
                     // Honest: in-thread search has no backing index in the demo.
                     enabled: false,
                     onTap: null,
                   ),
                   ListTile(
-                    leading: const Icon(Icons.block, color: Colors.black54),
+                    leading: Icon(Icons.block, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
                     title: const CfgText('chats_screen.menu_block', 'חסום איש קשר'),
                     // Honest: blocking requires a server contact list (not in demo).
                     enabled: false,
@@ -2058,14 +2062,18 @@ class _ChatPageState extends ConsumerState<_ChatPage> {
       messages = messages.sublist(0, messages.length - 1);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFFECE5DD),
+      backgroundColor: bsPick(
+        context,
+        const Color(0xFFECE5DD),
+        Theme.of(context).scaffoldBackgroundColor,
+      ),
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         titleSpacing: 0,
         leading: IconButton(
           tooltip: 'חזרה',
-          icon: const Icon(Icons.arrow_back, color: Colors.black54),
+          icon: Icon(Icons.arrow_back, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -2131,7 +2139,7 @@ class _ChatPageState extends ConsumerState<_ChatPage> {
         actions: [
           IconButton(
             tooltip: 'אפשרויות',
-            icon: const Icon(Icons.more_vert, color: Colors.black54),
+            icon: Icon(Icons.more_vert, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
             onPressed: () => _showChatMenu(context),
           ),
           // 📞/💬 — REAL hand-off to the dialer / WhatsApp (replaces the old
@@ -2141,7 +2149,7 @@ class _ChatPageState extends ConsumerState<_ChatPage> {
           // the profile has no phone, so the bar never shows a dead button.
           ContactActions(
             phone: ref.watch(userProfileProvider.select((p) => p.contact)),
-            iconColor: Colors.black54,
+            iconColor: bsPick(context, Colors.black54, BsTokens.mutedDark),
             compact: true,
           ),
         ],
@@ -2239,7 +2247,9 @@ class _Bubble extends ConsumerWidget {
     const bubbleMe = Color(0xFFDCF8C6);
     const bubbleOther = Color(0xFFFFFFFF);
     const textColor = BsTokens.chatText;
-    const timeColor = Color(0xFF777777);
+    // Bubble timestamps sit on the FIXED light bubbles (both themes): #777 was
+    // 4.48:1 on white / 3.9:1 on the green bubble — #666 clears AA on both.
+    const timeColor = Color(0xFF666666);
 
     return Align(
       alignment: chatBubbleAlignment(isMe: msg.isMe),
@@ -2565,19 +2575,19 @@ void _showAttachSheet(BuildContext context) {
                 // Apple review (kHideUnderConstruction) so no "לא זמין בדמו"
                 // placeholder shows; the rows stay in code (reversible).
                 if (!kHideUnderConstruction) ...[
-                  const ListTile(
+                  ListTile(
                     leading: Icon(
                       Icons.insert_drive_file_outlined,
-                      color: Colors.black38,
+                      color: bsPick(context, Colors.black38, BsTokens.mutedDark),
                     ),
                     title: CfgText('chats_screen.attach_doc', 'מסמך'),
                     subtitle: CfgText('chats_screen.attach_doc_unavail', 'לא זמין בדמו'),
                     enabled: false,
                   ),
-                  const ListTile(
+                  ListTile(
                     leading: Icon(
                       Icons.location_on_outlined,
-                      color: Colors.black38,
+                      color: bsPick(context, Colors.black38, BsTokens.mutedDark),
                     ),
                     title: CfgText('chats_screen.attach_location', 'מיקום'),
                     subtitle: CfgText('chats_screen.attach_location_unavail', 'לא זמין בדמו'),
@@ -2707,7 +2717,11 @@ class _InputBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final custom = useCustomKeyboard(ref, context);
     return Container(
-      color: const Color(0xFFECE5DD),
+      color: bsPick(
+        context,
+        const Color(0xFFECE5DD),
+        Theme.of(context).scaffoldBackgroundColor,
+      ),
       padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
       child: SafeArea(
         top: false,
@@ -2746,9 +2760,9 @@ class _InputBar extends ConsumerWidget {
                         minWidth: 48,
                         minHeight: 48,
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.camera_alt_outlined,
-                        color: Color(0xFF777777),
+                        color: bsPick(context, const Color(0xFF777777), BsTokens.mutedDark),
                         size: 22,
                       ),
                       // Real flow — opens the in-app camera/scanner sheet.
@@ -2762,9 +2776,9 @@ class _InputBar extends ConsumerWidget {
                         minWidth: 48,
                         minHeight: 48,
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.attach_file,
-                        color: Color(0xFF777777),
+                        color: bsPick(context, const Color(0xFF777777), BsTokens.mutedDark),
                         size: 22,
                       ),
                       onPressed: () => _showAttachSheet(context),
@@ -2780,8 +2794,8 @@ class _InputBar extends ConsumerWidget {
                         onSubmitted: (_) => onSend(),
                         maxLines: 5,
                         minLines: 1,
-                        style: const TextStyle(
-                          color: BsTokens.chatText,
+                        style: TextStyle(
+                          color: bsPick(context, BsTokens.chatText, BsTokens.inkDark),
                           fontSize: 15,
                         ),
                         decoration: const InputDecoration(
@@ -2805,9 +2819,9 @@ class _InputBar extends ConsumerWidget {
                         minWidth: 48,
                         minHeight: 48,
                       ),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.emoji_emotions_outlined,
-                        color: Color(0xFF777777),
+                        color: bsPick(context, const Color(0xFF777777), BsTokens.mutedDark),
                         size: 22,
                       ),
                       onPressed: () => _showEmojiPicker(context, controller),
@@ -2901,7 +2915,7 @@ class ChatsArchiveScreen extends ConsumerWidget {
         titleSpacing: 0,
         leading: IconButton(
           tooltip: 'חזרה',
-          icon: const Icon(Icons.arrow_back, color: Colors.black54),
+          icon: Icon(Icons.arrow_back, color: bsPick(context, Colors.black54, BsTokens.mutedDark)),
           onPressed: () => Navigator.pop(context),
         ),
         title: CfgText(
@@ -2976,7 +2990,7 @@ class _ArchivedRow extends ConsumerWidget {
           color:
               thread.isBot
                   ? BsTokens.brand.withValues(alpha: 0.15)
-                  : const Color(0xFFF5F5F5),
+                  : bsFill(context, const Color(0xFFF5F5F5)),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,

@@ -453,10 +453,10 @@ void showNotifActionSheet(
               ] else ...[
                 Text(preview, style: const TextStyle(fontSize: 14)),
                 const SizedBox(height: 12),
-                const CfgText(
+                CfgText(
                   'notifications_screen.budget_note',
                   'התראות תקציב מופעלות אוטומטית בעת חציית הספים:',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF666666)),
+                  style: TextStyle(fontSize: 13, color: bsPick(context, const Color(0xFF666666), BsTokens.mutedDark)),
                 ),
                 const SizedBox(height: 8),
                 for (final t in kBudgetThresholds)
@@ -583,9 +583,9 @@ class _Header extends ConsumerWidget {
               ),
             ),
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.done_all,
-                color: Color(0xFF888888),
+                color: bsMuted(context),
                 size: 22,
               ),
               tooltip: 'סמן הכל כנקרא',
@@ -597,9 +597,9 @@ class _Header extends ConsumerWidget {
           ],
           if (hasReadNotDismissed)
             IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.clear_all,
-                color: Color(0xFF888888),
+                color: bsMuted(context),
                 size: 22,
               ),
               tooltip: 'נקה נקראו',
@@ -690,8 +690,8 @@ class _NotifList extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       'מושתק עד $untilLabel',
-                      style: const TextStyle(
-                        color: Color(0xFF888888),
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 13,
                       ),
                     ),
@@ -732,11 +732,11 @@ class _NotifList extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const CfgText(
+                    CfgText(
                       'notifications_screen.quiet_sub',
                       'מושתק בשעות השקט',
                       style: TextStyle(
-                        color: Color(0xFF888888),
+                        color: bsMuted(context),
                         fontSize: 13,
                       ),
                     ),
@@ -779,7 +779,7 @@ class _NotifList extends ConsumerWidget {
                       'notifications_screen.empty_sub',
                       'כשיהיו עדכונים — הם יופיעו כאן',
                       style: TextStyle(
-                        color: Color(0xFF888888),
+                        color: bsMuted(context),
                         fontSize: 13,
                       ),
                     ),
@@ -803,10 +803,10 @@ class _NotifList extends ConsumerWidget {
           final curr = items[i];
           final next = i + 1 < items.length ? items[i + 1] : null;
           if (curr is _Notif && next is _Notif) {
-            return const Divider(
+            return Divider(
               height: 1,
               indent: 76,
-              color: Color(0xFFF5F5F5),
+              color: bsHairline(context, const Color(0xFFF5F5F5)),
             );
           }
           return const SizedBox.shrink();
@@ -837,8 +837,8 @@ class _DateHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xFF888888),
+        style: TextStyle(
+          color: bsMuted(context),
           fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
@@ -1006,7 +1006,7 @@ class _NotifRow extends ConsumerWidget {
         ? const Color(0xFF3D1515)
         : isUnread
             ? BsTokens.brand.withValues(alpha: 0.15)
-            : const Color(0xFFF5F5F5);
+            : bsFill(context, const Color(0xFFF5F5F5));
 
     return InkWell(
       onTap: () {
@@ -1066,7 +1066,7 @@ class _NotifRow extends ConsumerWidget {
                           style: TextStyle(
                             color: isUnread
                                 ? BsTokens.brand
-                                : const Color(0xFF888888),
+                                : bsMuted(context),
                             fontSize: 12,
                             fontWeight: isUnread
                                 ? FontWeight.w600
@@ -1081,8 +1081,8 @@ class _NotifRow extends ConsumerWidget {
                         Expanded(
                           child: Text(
                             notif.preview,
-                            style: const TextStyle(
-                              color: Color(0xFF888888),
+                            style: TextStyle(
+                              color: bsMuted(context),
                               fontSize: 13,
                             ),
                             maxLines: 1,
