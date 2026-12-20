@@ -170,16 +170,64 @@ String? mapsQueryForDay(AttendanceDay d) {
   return '$lat,$lng';
 }
 
+/// How long after its clock-in a still-OPEN shift that started on a PREVIOUS
+/// calendar day is still "the current shift" — the night shift that crosses
+/// midnight (22:00 → 06:00). Beyond it the open day is a forgotten clock-out,
+/// not a live shift: it is left as an honest "משמרת פתוחה" and never turned
+/// into an invented 15–30 hour working day by the next morning's tap.
+const Duration kOvernightShiftWindow = Duration(hours: 12);
+
+bool _isLiveOvernight(AttendanceDay d, DateTime now) {
+  final inTs = d.inTs;
+  if (inTs == null || d.outTs != null) return false;
+  final open = now.difference(inTs);
+  return !open.isNegative && open <= kOvernightShiftWindow;
+}
+
+/// Pure helper — the record [username]'s clock button acts on at [now]:
+/// today's record when there is one, else a shift that was opened on an
+/// earlier date and is still live ([kOvernightShiftWindow]), else null.
+///
+/// The ledger is keyed by the calendar date of the CLOCK-IN. Looking only at
+/// today's key made a shift that crosses midnight un-closable: after 00:00 the
+/// worker was offered a fresh "כניסה", the real shift stayed open forever and
+/// its hours never reached the monthly total / the report to the contractor.
+AttendanceDay? activeAttendanceDay(
+  List<AttendanceDay> all,
+  String username,
+  DateTime now,
+) {
+  final todayKey = attendanceDateKey(now);
+  AttendanceDay? overnight;
+  for (final d in all) {
+    if (d.username != username) continue;
+    if (d.date == todayKey) return d;
+    if (_isLiveOvernight(d, now) &&
+        (overnight == null || d.inTs!.isAfter(overnight.inTs!))) {
+      overnight = d;
+    }
+  }
+  return overnight;
+}
+
 /// Pure helper — the workers in [employerDays] currently CLOCKED IN: an OPEN
 /// day (today's date, `inTs` set, `outTs` still null). [todayKey] is
 /// `attendanceDateKey(now)` passed in by the caller so this stays pure (no
 /// `DateTime.now()` inside) and trivially testable with fixed date strings.
+/// With [now] given, a night shift opened yesterday and still live
+/// ([kOvernightShiftWindow]) counts too — the worker is on site after 00:00.
 /// Kept top-level so the contractor sheet and tests share one definition.
 List<AttendanceDay> clockedInNow(
-        List<AttendanceDay> employerDays, String todayKey) =>
+  List<AttendanceDay> employerDays,
+  String todayKey, {
+  DateTime? now,
+}) =>
     [
       for (final d in employerDays)
-        if (d.date == todayKey && d.inTs != null && d.outTs == null) d,
+        if (d.inTs != null &&
+            d.outTs == null &&
+            (d.date == todayKey || (now != null && _isLiveOvernight(d, now))))
+          d,
     ];
 
 class WorkerAttendanceNotifier extends StateNotifier<List<AttendanceDay>>
@@ -282,6 +330,19 @@ class WorkerAttendanceNotifier extends StateNotifier<List<AttendanceDay>>
     return null;
   }
 
+  /// The record the clock button acts on right now — today's, or a night
+  /// shift opened yesterday that is still live ([activeAttendanceDay]).
+  AttendanceDay? activeFor(String username) =>
+      activeAttendanceDay(state, username, DateTime.now());
+
+  /// [username]'s record for the date key [date], or null.
+  AttendanceDay? dayFor(String username, String date) {
+    for (final d in state) {
+      if (d.username == username && d.date == date) return d;
+    }
+    return null;
+  }
+
   /// Clock IN for today. `false` (no-op) when today already has a clock-in —
   /// one shift per calendar day, honest and simple. [lat]/[lng] are the GPS
   /// fix at clock-in; when null no location is stored (honest — no invented
@@ -291,8 +352,10 @@ class WorkerAttendanceNotifier extends StateNotifier<List<AttendanceDay>>
   /// keeps existing callers (and couriers) working unchanged.
   bool clockIn(String username,
       {double? lat, double? lng, String employerId = ''}) {
-    final today = todayFor(username);
-    if (today != null && today.inTs != null) return false;
+    // Also a no-op while a night shift from yesterday is still open: the next
+    // tap must close THAT shift, not start a second one on top of it.
+    final active = activeFor(username);
+    if (active != null && active.inTs != null) return false;
     _userTouched = true;
     final key = attendanceDateKey(DateTime.now());
     state = [
@@ -311,12 +374,15 @@ class WorkerAttendanceNotifier extends StateNotifier<List<AttendanceDay>>
     return true;
   }
 
-  /// Clock OUT for today. `false` (no-op) when there is no open clock-in.
+  /// Clock OUT of the open shift — today's, or the night shift that started
+  /// yesterday ([activeFor]); it is closed under its ORIGINAL date key, so the
+  /// hours land on the day the shift began. `false` (no-op) when there is no
+  /// open clock-in.
   /// [lat]/[lng] are the GPS fix at clock-out; when null no location is stored
   /// (honest — no invented coordinate). Existing callers that pass no location
   /// keep working.
   bool clockOut(String username, {double? lat, double? lng}) {
-    final today = todayFor(username);
+    final today = activeFor(username);
     if (today == null || today.inTs == null || today.outTs != null) {
       return false;
     }

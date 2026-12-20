@@ -33,7 +33,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // One import serves the courier screens: the providers below + the shared
 // models/helpers they expose (no duplicated model code anywhere).
 export 'package:buildsmart/state/worker_attendance.dart'
-    show AttendanceDay, attendanceDateKey, attendanceMonth, attendanceTotal;
+    show
+        AttendanceDay,
+        activeAttendanceDay,
+        attendanceDateKey,
+        attendanceMonth,
+        attendanceTotal;
 export 'package:buildsmart/state/worker_certs.dart'
     show CertExpiryStatus, WorkerCert;
 export 'package:buildsmart/state/worker_forms.dart'

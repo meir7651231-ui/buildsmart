@@ -514,15 +514,10 @@ class _PersonalAreaCard extends ConsumerWidget {
     // ── נוכחות — "נכנס HH:MM" (or "יצא" once clocked out) / "לא נרשם היום" ──
     // Watch the LEDGER (not `.notifier`) so a clock-in/out rebuilds the status
     // live; derive today's record with the store's own date-key helper.
-    final todayKey = attendanceDateKey(now);
     final ledger = ref.watch(workerAttendanceProvider);
-    AttendanceDay? today;
-    for (final d in ledger) {
-      if (d.username == username && d.date == todayKey) {
-        today = d;
-        break;
-      }
-    }
+    // Today's record — or a night shift opened yesterday that is still live,
+    // the same record the clock button acts on.
+    final today = activeAttendanceDay(ledger, username, now);
     final _RowStatus attendance;
     if (today?.outTs != null) {
       attendance = _RowStatus(

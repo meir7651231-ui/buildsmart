@@ -414,7 +414,12 @@ class _TasksTabState extends ConsumerState<_TasksTab> {
     // Attendance ledger of the logged worker (#66) — drives the week-strip dots
     // and the selected-day נוכחות/מיקום panel.
     final ledger = ref.watch(workerAttendanceProvider);
-    final selectedDay = _attendanceFor(ledger, _selected);
+    // On TODAY the panel follows the clock button's record: today's, or a
+    // night shift opened yesterday that is still live (so "יציאה" stays
+    // reachable after midnight).
+    final selectedDay = _selectedIsToday
+        ? activeAttendanceDay(ledger, widget.username, DateTime.now())
+        : _attendanceFor(ledger, _selected);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -542,7 +547,7 @@ class _TasksTabState extends ConsumerState<_TasksTab> {
   /// honest toast. One shift per day: the notifier is state-guarded.
   Future<void> _clockWithGps() async {
     final notifier = ref.read(workerAttendanceProvider.notifier);
-    final today = notifier.todayFor(widget.username);
+    final today = notifier.activeFor(widget.username);
     final clockingOut = today != null && today.outTs == null;
     // Captured BEFORE the GPS await: the clock write below is unconditional so
     // a slow fix never drops the attendance stamp when the board is closed

@@ -81,14 +81,9 @@ class _WorkerAttendanceScreenState
 
     final all = ref.watch(workerAttendanceProvider);
     final tasks = ref.watch(tasksProvider);
-    final todayKey = attendanceDateKey(DateTime.now());
-    AttendanceDay? today;
-    for (final d in all) {
-      if (d.username == username && d.date == todayKey) {
-        today = d;
-        break;
-      }
-    }
+    // Today's record — or a night shift opened yesterday that is still live,
+    // so after midnight the card still offers "יציאה" for it.
+    final today = activeAttendanceDay(all, username, DateTime.now());
     final monthDays =
         attendanceMonth(all, username, _month.year, _month.month);
     final monthTotal = attendanceTotal(monthDays);
@@ -189,13 +184,17 @@ class _WorkerAttendanceScreenState
   Future<void> _clockOut(String username) async {
     final notifier = ref.read(workerAttendanceProvider.notifier);
     final fix = await currentGeoFix();
+    // The shift being closed may have started yesterday (night shift).
+    final shiftDate = notifier.activeFor(username)?.date;
     final ok = notifier.clockOut(username, lat: fix?.lat, lng: fix?.lng);
     if (!mounted) return;
     if (!ok) {
       showToast(context, 'אין כניסה פתוחה להיום');
       return;
     }
-    final worked = notifier.todayFor(username)?.worked;
+    final worked = shiftDate == null
+        ? null
+        : notifier.dayFor(username, shiftDate)?.worked;
     showToast(
       context,
       worked == null
@@ -733,8 +732,13 @@ class _DayCell extends StatelessWidget {
               border: border,
             ),
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            // scaleDown — on a 320px phone the cell is ~33×40; a day WITH a
+            // record (number + hours + 📍) is taller than that and overflowed
+            // the cell. Wide cells are untouched (scaleDown never enlarges).
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   '$dom',
@@ -761,6 +765,7 @@ class _DayCell extends StatelessWidget {
                     ),
                 ],
               ],
+            ),
             ),
           ),
         ),
