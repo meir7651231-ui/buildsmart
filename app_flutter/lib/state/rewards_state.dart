@@ -21,6 +21,7 @@
 // onto the loaded overlay (never the board_auth "fresh write wins" guard, which
 // would write a seed-based balance over the stored one).
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:buildsmart/state/app_profile.dart' show kProfileEmptySeeds;
@@ -300,16 +301,76 @@ class RewardsNotifier extends StateNotifier<RewardsState> {
     );
   }
 
-  Future<void> _load() async {
+  /// The one authoritative server read, memoised. `true` once `rewards/{uid}`
+  /// was read (and applied); `false` when the read FAILED — the memo is then
+  /// dropped so the next [_persist] retries. Until it succeeds [_loaded] stays
+  /// false: mutations keep recording their pre-load delta and nothing is
+  /// written, so a balance the device never saw is never overwritten.
+  Future<bool>? _serverRead;
+
+  Future<bool> _ensureServerRead(RewardsRepository repo) =>
+      _serverRead ??= _readServer(repo);
+
+  Future<bool> _readServer(RewardsRepository repo) async {
     try {
-      final repo = _repo;
-      if (repo != null) {
-        // Server path: the overlay lives at `rewards/{uid}`. Absent ⇒ keep the
-        // seed (mirrors the local `raw == null` → return).
-        final m = await repo.load(repo.currentUid);
-        if (m != null) _applyOverlay(m);
-        return;
+      final m = await repo.load(repo.currentUid);
+      if (!mounted) return false;
+      // Absent doc ⇒ keep the seed (+ any pre-load delta already in state),
+      // mirroring the local `raw == null` → return.
+      if (m != null) {
+        try {
+          _applyOverlay(m);
+        } on Object catch (_) {
+          // A wrong-typed doc WAS read — it is corrupt, not unknown. Keep the
+          // seed (+ deltas) as before, rather than retrying it forever.
+        }
       }
+      _loaded = true;
+      if (_unsynced) unawaited(_persist());
+      return true;
+    } on Object catch (_) {
+      _serverRead = null; // unknown ≠ empty — retry on the next persist
+      _scheduleRetry(repo);
+      return false;
+    }
+  }
+
+  /// A mutation is live in memory but not on the server yet (its read failed).
+  bool _unsynced = false;
+
+  static const Duration _retryFirst = Duration(seconds: 5);
+  static const Duration _retryMax = Duration(minutes: 1);
+  Duration _retryIn = _retryFirst;
+  Timer? _retryTimer;
+
+  /// An award is waiting on a read that FAILED: try again on our own (5s,
+  /// doubling to 1min). Awards are sporadic — a delivery, a task approval —
+  /// so "retry on the next mutation" alone could leave it unwritten all session.
+  void _scheduleRetry(RewardsRepository repo) {
+    if (!_unsynced || !mounted || _retryTimer != null) return;
+    _retryTimer = Timer(_retryIn, () {
+      _retryTimer = null;
+      if (!mounted || _loaded) return;
+      unawaited(_ensureServerRead(repo));
+    });
+    final next = _retryIn * 2;
+    _retryIn = next > _retryMax ? _retryMax : next;
+  }
+
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final repo = _repo;
+    if (repo != null) {
+      // Server path: the overlay lives at `rewards/{uid}`.
+      await _ensureServerRead(repo);
+      return;
+    }
+    try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return;
@@ -343,7 +404,12 @@ class RewardsNotifier extends StateNotifier<RewardsState> {
     await _ready;
     final repo = _repo;
     if (repo != null) {
-      // Server path: mirror the compact overlay to `rewards/{uid}`.
+      // Server path: mirror the compact overlay to `rewards/{uid}` — but only
+      // on top of a balance we actually read. A failed read is retried here;
+      // while it keeps failing the award stays live in memory and unwritten.
+      _unsynced = true;
+      if (!await _ensureServerRead(repo) || !mounted) return;
+      _unsynced = false;
       try {
         await repo.save(repo.currentUid, _overlayMap());
       } on Object catch (_) {/* best-effort */}

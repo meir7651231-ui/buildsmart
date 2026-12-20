@@ -27,18 +27,21 @@ class RewardsRepository {
   final String currentUid;
 
   /// Read `rewards/{uid}` → the raw overlay map (`{coins, claimedChallengeIds}`);
-  /// null when absent/unreadable (never throws — the caller keeps the seed, as the
-  /// local `raw == null` → return).
+  /// null ONLY when the doc is genuinely absent (the caller keeps the seed, as
+  /// the local `raw == null` → return).
+  ///
+  /// THROWS when the read failed: "unknown" is not "absent". The old
+  /// `catch → null` made a failed read (permission / proxy error) and the
+  /// cache-EMPTY snapshot a fresh device gets with no signal look like a user
+  /// with no balance — the next award then wrote `seed + delta` over the real
+  /// server balance and reset the claimed challenges. [readConfirmed] withholds
+  /// that cache-empty snapshot and waits for the server.
   Future<Map<String, dynamic>?> load(String uid) async {
-    try {
-      final docs = await _source.snapshots().first;
-      for (final d in docs) {
-        if (d.id == uid) return d.data;
-      }
-      return null;
-    } on Object catch (_) {
-      return null;
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id == uid) return d.data;
     }
+    return null;
   }
 
   /// Merge-write the compact overlay to `rewards/{uid}` — the server twin of the
