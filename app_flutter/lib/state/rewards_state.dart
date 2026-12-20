@@ -300,16 +300,39 @@ class RewardsNotifier extends StateNotifier<RewardsState> {
     );
   }
 
-  Future<void> _load() async {
+  /// The one authoritative server read, memoised. `true` once `rewards/{uid}`
+  /// was read (and applied); `false` when the read FAILED — the memo is then
+  /// dropped so the next [_persist] retries. Until it succeeds [_loaded] stays
+  /// false: mutations keep recording their pre-load delta and nothing is
+  /// written, so a balance the device never saw is never overwritten.
+  Future<bool>? _serverRead;
+
+  Future<bool> _ensureServerRead(RewardsRepository repo) =>
+      _serverRead ??= _readServer(repo);
+
+  Future<bool> _readServer(RewardsRepository repo) async {
     try {
-      final repo = _repo;
-      if (repo != null) {
-        // Server path: the overlay lives at `rewards/{uid}`. Absent ⇒ keep the
-        // seed (mirrors the local `raw == null` → return).
-        final m = await repo.load(repo.currentUid);
-        if (m != null) _applyOverlay(m);
-        return;
-      }
+      final m = await repo.load(repo.currentUid);
+      if (!mounted) return false;
+      // Absent doc ⇒ keep the seed (+ any pre-load delta already in state),
+      // mirroring the local `raw == null` → return.
+      if (m != null) _applyOverlay(m);
+      _loaded = true;
+      return true;
+    } on Object catch (_) {
+      _serverRead = null; // unknown ≠ empty — retry on the next persist
+      return false;
+    }
+  }
+
+  Future<void> _load() async {
+    final repo = _repo;
+    if (repo != null) {
+      // Server path: the overlay lives at `rewards/{uid}`.
+      await _ensureServerRead(repo);
+      return;
+    }
+    try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return;
@@ -343,7 +366,10 @@ class RewardsNotifier extends StateNotifier<RewardsState> {
     await _ready;
     final repo = _repo;
     if (repo != null) {
-      // Server path: mirror the compact overlay to `rewards/{uid}`.
+      // Server path: mirror the compact overlay to `rewards/{uid}` — but only
+      // on top of a balance we actually read. A failed read is retried here;
+      // while it keeps failing the award stays live in memory and unwritten.
+      if (!await _ensureServerRead(repo) || !mounted) return;
       try {
         await repo.save(repo.currentUid, _overlayMap());
       } on Object catch (_) {/* best-effort */}
