@@ -16,6 +16,7 @@ import 'package:buildsmart/data/repositories/firestore_cached_repo.dart'
     show ConfirmedSnapshotSource, RemoteCollectionSource, RemoteDoc;
 import 'package:buildsmart/data/repositories/rewards_repository.dart';
 import 'package:buildsmart/state/rewards_state.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _settle() =>
@@ -130,6 +131,41 @@ void main() {
 
   test('a genuinely absent doc still starts from the seed and saves', () async {
     final src = _FlakySource({});
+    final n = RewardsNotifier(repo: RewardsRepository(src, currentUid: 'u'));
+    addTearDown(n.dispose);
+    await _settle();
+
+    n.awardCoins(20);
+    await _settle();
+
+    expect(src.docs['u']!['coins'], kBuildCoinsSeed + 20);
+  });
+
+  test('an award made during a failed read reaches the server on its own — '
+      'no second mutation needed', () {
+    fakeAsync((async) {
+      // Constructor read + the award's own retry fail; the 5s timer succeeds.
+      final src = _FlakySource(_server(), failReads: 2);
+      final n = RewardsNotifier(repo: RewardsRepository(src, currentUid: 'u'));
+      async.elapse(const Duration(seconds: 1));
+
+      n.awardCoins(20);
+      async.elapse(const Duration(seconds: 1));
+      expect(src.writes, 0);
+
+      async.elapse(const Duration(seconds: 10));
+      expect(n.state.coins, 1220);
+      expect(src.docs['u']!['coins'], 1220);
+      expect(src.docs['u']!['claimedChallengeIds'], ['ch3']);
+      n.dispose();
+    });
+  });
+
+  test('a wrong-typed doc is corrupt, not unknown: the seed is kept and '
+      'later awards are still saved (no endless retry)', () async {
+    final src = _FlakySource({
+      'u': {'coins': '1200'},
+    });
     final n = RewardsNotifier(repo: RewardsRepository(src, currentUid: 'u'));
     addTearDown(n.dispose);
     await _settle();

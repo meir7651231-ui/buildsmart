@@ -21,6 +21,7 @@
 // onto the loaded overlay (never the board_auth "fresh write wins" guard, which
 // would write a seed-based balance over the stored one).
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:buildsmart/state/app_profile.dart' show kProfileEmptySeeds;
@@ -316,13 +317,50 @@ class RewardsNotifier extends StateNotifier<RewardsState> {
       if (!mounted) return false;
       // Absent doc ⇒ keep the seed (+ any pre-load delta already in state),
       // mirroring the local `raw == null` → return.
-      if (m != null) _applyOverlay(m);
+      if (m != null) {
+        try {
+          _applyOverlay(m);
+        } on Object catch (_) {
+          // A wrong-typed doc WAS read — it is corrupt, not unknown. Keep the
+          // seed (+ deltas) as before, rather than retrying it forever.
+        }
+      }
       _loaded = true;
+      if (_unsynced) unawaited(_persist());
       return true;
     } on Object catch (_) {
       _serverRead = null; // unknown ≠ empty — retry on the next persist
+      _scheduleRetry(repo);
       return false;
     }
+  }
+
+  /// A mutation is live in memory but not on the server yet (its read failed).
+  bool _unsynced = false;
+
+  static const Duration _retryFirst = Duration(seconds: 5);
+  static const Duration _retryMax = Duration(minutes: 1);
+  Duration _retryIn = _retryFirst;
+  Timer? _retryTimer;
+
+  /// An award is waiting on a read that FAILED: try again on our own (5s,
+  /// doubling to 1min). Awards are sporadic — a delivery, a task approval —
+  /// so "retry on the next mutation" alone could leave it unwritten all session.
+  void _scheduleRetry(RewardsRepository repo) {
+    if (!_unsynced || !mounted || _retryTimer != null) return;
+    _retryTimer = Timer(_retryIn, () {
+      _retryTimer = null;
+      if (!mounted || _loaded) return;
+      unawaited(_ensureServerRead(repo));
+    });
+    final next = _retryIn * 2;
+    _retryIn = next > _retryMax ? _retryMax : next;
+  }
+
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -369,7 +407,9 @@ class RewardsNotifier extends StateNotifier<RewardsState> {
       // Server path: mirror the compact overlay to `rewards/{uid}` — but only
       // on top of a balance we actually read. A failed read is retried here;
       // while it keeps failing the award stays live in memory and unwritten.
+      _unsynced = true;
       if (!await _ensureServerRead(repo) || !mounted) return;
+      _unsynced = false;
       try {
         await repo.save(repo.currentUid, _overlayMap());
       } on Object catch (_) {/* best-effort */}
