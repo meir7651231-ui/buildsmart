@@ -57,7 +57,15 @@ class _ContractorAttendanceSheet extends ConsumerWidget {
     // night shift from yesterday that is still live).
     final present = clockedInNow(all, todayKey, now: now);
     // Everyone WITH a record today (open or closed) — the day's roster.
-    final todayAll = [for (final d in all) if (d.date == todayKey) d];
+    // A night shift that began yesterday belongs to today's roster too: while
+    // it is live, and once it was closed today (so its hours stay visible).
+    final todayAll = [
+      for (final d in all)
+        if (d.date == todayKey ||
+            present.contains(d) ||
+            (d.outTs != null && attendanceDateKey(d.outTs!) == todayKey))
+          d,
+    ];
 
     return Directionality(
       textDirection: TextDirection.rtl,

@@ -19,7 +19,8 @@ import 'dart:io';
 
 import 'package:buildsmart/screens/worker_app_screen.dart';
 import 'package:buildsmart/screens/worker_attendance_screen.dart';
-import 'package:buildsmart/state/courier_hr.dart' show courierAttendanceProvider;
+import 'package:buildsmart/state/courier_hr.dart'
+    show courierAttendanceProvider, kCourierAttendanceKey;
 import 'package:buildsmart/state/docs_readiness.dart';
 import 'package:buildsmart/state/worker_attendance.dart';
 import 'package:buildsmart/theme/app_theme.dart';
@@ -207,15 +208,34 @@ void main() {
           reason: 'no invented 15-hour day — it stays an honest open shift');
     });
 
-    test('the courier ledger (same notifier) closes a night shift too',
-        () async {
-      SharedPreferences.setMockInitialValues({});
+    test('the courier ledger (same notifier, own storage key) closes a night '
+        'shift too', () async {
+      final open = _openSince('dan', const Duration(hours: 8));
+      SharedPreferences.setMockInitialValues({
+        kCourierAttendanceKey: jsonEncode([open.toJson()]),
+      });
       final c = ProviderContainer();
       addTearDown(c.dispose);
       final n = c.read(courierAttendanceProvider.notifier);
       await _settle();
-      expect(n.clockIn('dan'), isTrue);
-      expect(n.clockOut('dan'), isTrue, reason: 'same-day path unchanged');
+
+      expect(n.clockOut('dan'), isTrue);
+      final days = c.read(courierAttendanceProvider);
+      expect(days.single.date, open.date);
+      expect(days.single.worked!.inMinutes, inInclusiveRange(479, 481));
+    });
+
+    test('PINNED product choice: an open shift up to 12h old IS the live '
+        'shift (20:00 → 07:00 closes as 11h); only older ones are left open',
+        () {
+      final in2000 = DateTime(2026, 12, 20, 20);
+      final d = _day('ran', '2026-12-20', inTs: in2000);
+      expect(
+        activeAttendanceDay([d], 'ran', DateTime(2026, 12, 21, 7)),
+        same(d),
+        reason: 'a real 20:00–07:00 night shift must be closable; the cost is '
+            'that a forgotten clock-out inside the window closes the same way',
+      );
     });
   });
 
