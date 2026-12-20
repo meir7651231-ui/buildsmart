@@ -51,9 +51,11 @@ class _ContractorAttendanceSheet extends ConsumerWidget {
     // kDemoContractorId is the demo employer id; the real uid when the backend
     // lands (mirrors the other contractor sheets).
     final all = ref.watch(attendanceForEmployer(kDemoContractorId));
-    final todayKey = attendanceDateKey(DateTime.now());
-    // Who's on-site NOW — the open days (clocked in, not out, today).
-    final present = clockedInNow(all, todayKey);
+    final now = DateTime.now();
+    final todayKey = attendanceDateKey(now);
+    // Who's on-site NOW — the open days (clocked in, not out, today — or a
+    // night shift from yesterday that is still live).
+    final present = clockedInNow(all, todayKey, now: now);
     // Everyone WITH a record today (open or closed) — the day's roster.
     final todayAll = [for (final d in all) if (d.date == todayKey) d];
 

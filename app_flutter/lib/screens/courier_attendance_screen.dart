@@ -68,14 +68,9 @@ class _CourierAttendanceScreenState
     final username = session.username;
 
     final all = ref.watch(courierAttendanceProvider);
-    final todayKey = attendanceDateKey(DateTime.now());
-    AttendanceDay? today;
-    for (final d in all) {
-      if (d.username == username && d.date == todayKey) {
-        today = d;
-        break;
-      }
-    }
+    // Today's record — or a night shift opened yesterday that is still live,
+    // so after midnight the card still offers "יציאה" for it.
+    final today = activeAttendanceDay(all, username, DateTime.now());
     final monthDays = attendanceMonth(all, username, _month.year, _month.month);
     final monthTotal = attendanceTotal(monthDays);
     final sentThisMonth = _sentMonths.contains(_monthKey);
@@ -163,12 +158,16 @@ class _CourierAttendanceScreenState
 
   void _clockOut(String username) {
     final notifier = ref.read(courierAttendanceProvider.notifier);
+    // The shift being closed may have started yesterday (night shift).
+    final shiftDate = notifier.activeFor(username)?.date;
     final ok = notifier.clockOut(username);
     if (!ok) {
       showToast(context, 'אין כניסה פתוחה להיום');
       return;
     }
-    final worked = notifier.todayFor(username)?.worked;
+    final worked = shiftDate == null
+        ? null
+        : notifier.dayFor(username, shiftDate)?.worked;
     showToast(
       context,
       worked == null
