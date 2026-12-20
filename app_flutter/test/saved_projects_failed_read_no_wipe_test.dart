@@ -19,6 +19,9 @@ import 'package:buildsmart/state/saved_projects.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+Future<void> _settle() =>
+    Future<void>.delayed(const Duration(milliseconds: 60));
+
 Map<String, dynamic> _project(String id, {int day = 1}) => {
       'id': id,
       'name': 'פרויקט $id',
@@ -152,6 +155,7 @@ void main() {
       addTearDown(n.dispose);
 
       final p = await _saveNew(n);
+      await _settle();
 
       expect(n.state.map((x) => x.id), [p.id],
           reason: 'the new project stays live in memory');
@@ -161,24 +165,45 @@ void main() {
 
     test('the read is retried on the next save and merged under the edits',
         () async {
-      // Constructor read + the first save's two attempts (before-mutation and
-      // persist) fail; the second save reaches the server.
-      final src = _FlakySource(_server(), failReads: 3);
+      // The constructor read (which the first save joins) and the persist's
+      // immediate retry both fail; the second save reaches the server.
+      final src = _FlakySource(_server(), failReads: 2);
       final n =
           SavedProjectsNotifier(SavedProjectsRepository(src, currentUid: 'u'));
       addTearDown(n.dispose);
 
       final a = await _saveNew(n);
+      await _settle();
       expect(src.writes, 0);
       final b = await _saveNew(n);
+      await _settle();
 
       expect(n.state.map((x) => x.id).toSet(), {'p1', 'p2', a.id, b.id});
       expect(_serverIds(src).toSet(), {'p1', 'p2', a.id, b.id},
           reason: 'the 2 stored projects survive next to the 2 new ones');
     });
 
-    test('offline with nothing cached: save does not hang, and is flushed '
-        'with the stored projects once the server answers', () {
+    test('a save made during a failed read reaches the server on its own — '
+        'no second edit needed', () {
+      fakeAsync((async) {
+        final src = _FlakySource(_server(), failReads: 2);
+        final n = SavedProjectsNotifier(
+            SavedProjectsRepository(src, currentUid: 'u'));
+
+        SavedProject? saved;
+        unawaited(_saveNew(n).then((p) => saved = p));
+        async.elapse(const Duration(seconds: 1));
+        expect(saved, isNotNull);
+        expect(src.writes, 0, reason: 'every read so far failed');
+
+        async.elapse(const Duration(seconds: 10)); // the 5s retry fires
+        expect(_serverIds(src).toSet(), {'p1', 'p2', saved!.id});
+        n.dispose();
+      });
+    });
+
+    test('offline with nothing cached: "שמור" answers within the 3s bound, '
+        'and is flushed with the stored projects once the server answers', () {
       fakeAsync((async) {
         final src = _FlakySource(_server(), hang: true);
         final n = SavedProjectsNotifier(
@@ -186,9 +211,11 @@ void main() {
 
         SavedProject? saved;
         unawaited(_saveNew(n).then((p) => saved = p));
-        async.elapse(const Duration(seconds: 10));
+        async.elapse(const Duration(milliseconds: 2900));
+        expect(saved, isNull, reason: 'still giving the server a chance');
+        async.elapse(const Duration(milliseconds: 200));
 
-        expect(saved, isNotNull, reason: '"שמור" completes without the server');
+        expect(saved, isNotNull, reason: 'one bounded wait — not two');
         expect(n.state.map((x) => x.id), [saved!.id]);
         expect(src.writes, 0);
 
@@ -198,6 +225,29 @@ void main() {
         expect(n.state.map((x) => x.id).toSet(), {'p1', 'p2', saved!.id});
         expect(_serverIds(src).toSet(), {'p1', 'p2', saved!.id});
         n.dispose();
+      });
+    });
+
+    test('the account changes while a save waits: no write, no throw', () {
+      fakeAsync((async) {
+        final src = _FlakySource(_server(), hang: true);
+        final n = SavedProjectsNotifier(
+            SavedProjectsRepository(src, currentUid: 'u'));
+
+        Object? error;
+        var done = false;
+        unawaited(_saveNew(n).then((_) => done = true,
+            onError: (Object e) => error = e));
+        async.elapse(const Duration(seconds: 1));
+        n.dispose(); // sign-out / account wipe invalidated the provider
+        async.elapse(const Duration(seconds: 5));
+        src.release();
+        async.elapse(const Duration(seconds: 1));
+
+        expect(error, isNull);
+        expect(done, isTrue);
+        expect(src.writes, 0);
+        expect(_serverIds(src), ['p1', 'p2']);
       });
     });
 

@@ -125,12 +125,43 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
       merged.sort((a, b) => b.savedAt.compareTo(a.savedAt));
       super.state = merged; // bypass the setter — a load is not an edit
       _loaded = true;
+      _remoteOk = true;
+      _retryIn = _retryFirst;
       if (_unsaved) unawaited(_persist());
       return true;
     } on Object catch (_) {
       _remoteRead = null; // unknown ≠ empty — retry on the next persist
+      _scheduleRetry(repo);
       return false;
     }
+  }
+
+  /// True once a server read succeeded — from then on persists write through.
+  bool _remoteOk = false;
+
+  static const Duration _retryFirst = Duration(seconds: 5);
+  static const Duration _retryMax = Duration(minutes: 1);
+  Duration _retryIn = _retryFirst;
+  Timer? _retryTimer;
+
+  /// An edit is waiting on a read that FAILED: try again on our own (5s,
+  /// doubling to 1min) instead of only when the user happens to edit again —
+  /// otherwise a single save made during a hiccup would never reach the server.
+  void _scheduleRetry(SavedProjectsRepository repo) {
+    if (!_unsaved || !mounted || _retryTimer != null) return;
+    _retryTimer = Timer(_retryIn, () {
+      _retryTimer = null;
+      if (!mounted || _remoteOk) return;
+      unawaited(_ensureRemote(repo));
+    });
+    final next = _retryIn * 2;
+    _retryIn = next > _retryMax ? _retryMax : next;
+  }
+
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
   }
 
   /// [_ensureRemote], but never waiting longer than [_remoteWait]: `false` on
@@ -182,8 +213,14 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
       // Server path: mirror the whole list to `savedProjects/{uid}` — but only
       // on top of a list we actually read. Until then the edit stays live in
       // memory and [_readRemote] flushes it once a read succeeds.
-      _unsaved = true;
-      if (!await _remoteWithin(repo) || !mounted) return;
+      // The mutator already waited (bounded) for the read — never wait twice.
+      if (!_remoteOk) {
+        _unsaved = true;
+        if (_remoteRead == null) {
+          unawaited(_ensureRemote(repo)); // the last read failed — retry now
+        }
+        return;
+      }
       _unsaved = false;
       try {
         await repo.save(repo.currentUid, state);
@@ -218,6 +255,7 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
       accessories: Set.of(accessories),
       savedAt: DateTime.now(),
     );
+    if (!mounted) return p; // the account changed while we waited
     state = [p, ...state];
     await _persist();
     return p;
@@ -225,12 +263,14 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
 
   Future<void> remove(String id) async {
     await _beforeMutation(); // never mutate before the stored list is in
+    if (!mounted) return;
     state = state.where((p) => p.id != id).toList();
     await _persist();
   }
 
   Future<void> rename(String id, String newName) async {
     await _beforeMutation(); // never mutate before the stored list is in
+    if (!mounted) return;
     state = [
       for (final p in state)
         if (p.id == id)
