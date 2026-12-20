@@ -3,9 +3,12 @@
 // optional user-chosen name. Stored as JSON in SharedPreferences under one key
 // so the user can reopen yesterday's design without rebuilding it from scratch.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/saved_projects_repository.dart';
+import 'package:buildsmart/state/remote_ledger_gate.dart'
+    show mergeRemoteUnderLocal;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -89,24 +92,67 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
     super.state = value;
   }
 
+  /// How long a mutator / persist waits for the server read before going on
+  /// with the edit in memory only. Online the read settles well inside it; a
+  /// fresh device with no signal would otherwise hang "שמור" forever.
+  static const Duration _remoteWait = Duration(seconds: 3);
+
+  /// The one authoritative server read, memoised. `true` once
+  /// `savedProjects/{uid}` was read and applied; `false` when the read FAILED —
+  /// the memo is then dropped so the next persist retries. Nothing is written
+  /// to the server until it succeeded: a list the device never saw must never
+  /// be replaced by "what we happen to hold".
+  Future<bool>? _remoteRead;
+
+  /// True once the user edited the list — a late server read is then merged
+  /// UNDER the edits (local wins per id) instead of replacing them.
+  bool _touched = false;
+
+  /// An edit is live in memory but not yet on the server (the read had not
+  /// succeeded when it was made) — flushed as soon as a read does succeed.
+  bool _unsaved = false;
+
+  Future<bool> _ensureRemote(SavedProjectsRepository repo) =>
+      _remoteRead ??= _readRemote(repo);
+
+  Future<bool> _readRemote(SavedProjectsRepository repo) async {
+    try {
+      final remote = await repo.load(repo.currentUid);
+      if (!mounted) return false;
+      final merged = _touched
+          ? mergeRemoteUnderLocal<SavedProject>(remote, state, (p) => p.id)
+          : List.of(remote);
+      merged.sort((a, b) => b.savedAt.compareTo(a.savedAt));
+      super.state = merged; // bypass the setter — a load is not an edit
+      _loaded = true;
+      if (_unsaved) unawaited(_persist());
+      return true;
+    } on Object catch (_) {
+      _remoteRead = null; // unknown ≠ empty — retry on the next persist
+      return false;
+    }
+  }
+
+  /// [_ensureRemote], but never waiting longer than [_remoteWait]: `false` on
+  /// a failed read AND on a read still pending (offline, nothing cached).
+  Future<bool> _remoteWithin(SavedProjectsRepository repo) =>
+      _ensureRemote(repo).timeout(_remoteWait, onTimeout: () => false);
+
+  /// What every mutator awaits first — the stored list. Local path: the
+  /// constructor's load. Server path: the server read, bounded.
+  Future<void> _beforeMutation() async {
+    final repo = _repo;
+    if (repo == null) return _ready;
+    await _remoteWithin(repo);
+    _touched = true;
+  }
+
   Future<void> _load() async {
     final repo = _repo;
     if (repo != null) {
-      // Server path (USER_DATA_SERVER): the projects live at `savedProjects/{uid}`.
-      // Same shape as the local path — one 0-or-1 doc read, sorted savedAt desc,
-      // seeded via super.state (bypass the setter so load never re-persists); the
-      // _loaded latch still blocks a load from clobbering an in-flight mutation.
-      // List.of makes it growable+sortable (repo.load returns const [] when empty).
-      try {
-        final list = List.of(await repo.load(repo.currentUid))
-          ..sort((a, b) => b.savedAt.compareTo(a.savedAt));
-        if (!_loaded) {
-          super.state = list;
-          _loaded = true;
-        }
-      } catch (_) {
-        _loaded = true;
-      }
+      // Server path (USER_DATA_SERVER): the projects live at `savedProjects/{uid}`
+      // — one 0-or-1 doc read, sorted savedAt desc.
+      await _ensureRemote(repo);
       return;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -133,7 +179,12 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
   Future<void> _persist() async {
     final repo = _repo;
     if (repo != null) {
-      // Server path: mirror the whole list to `savedProjects/{uid}`.
+      // Server path: mirror the whole list to `savedProjects/{uid}` — but only
+      // on top of a list we actually read. Until then the edit stays live in
+      // memory and [_readRemote] flushes it once a read succeeds.
+      _unsaved = true;
+      if (!await _remoteWithin(repo) || !mounted) return;
+      _unsaved = false;
       try {
         await repo.save(repo.currentUid, state);
       } catch (_) {
@@ -157,7 +208,7 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
     required Set<String> accessories,
     List<String> branchSkus = const [],
   }) async {
-    await _ready; // never mutate before the stored list is in
+    await _beforeMutation(); // never mutate before the stored list is in
     final p = SavedProject(
       id: '${DateTime.now().microsecondsSinceEpoch}-${_seq++}',
       name: name,
@@ -173,13 +224,13 @@ class SavedProjectsNotifier extends StateNotifier<List<SavedProject>> {
   }
 
   Future<void> remove(String id) async {
-    await _ready; // never mutate before the stored list is in
+    await _beforeMutation(); // never mutate before the stored list is in
     state = state.where((p) => p.id != id).toList();
     await _persist();
   }
 
   Future<void> rename(String id, String newName) async {
-    await _ready; // never mutate before the stored list is in
+    await _beforeMutation(); // never mutate before the stored list is in
     state = [
       for (final p in state)
         if (p.id == id)

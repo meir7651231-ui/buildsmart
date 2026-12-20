@@ -47,22 +47,23 @@ class SavedProjectsRepository {
   /// and [savedProjectsProvider] passes it back to [load]/[save].
   final String currentUid;
 
-  /// Read `savedProjects/{uid}` and decode its `projects`; the empty list when the
-  /// doc is absent / unreadable (NEVER throws — the caller starts from an empty
-  /// list, exactly like the local path's `raw == null`). A ONE-SHOT read of the
-  /// uid-scoped source (0-or-1 doc) — the async twin of the SharedPreferences
-  /// `getString` the local path performs. NOT sorted here: the notifier applies
-  /// the same `savedAt` desc sort to both paths.
+  /// Read `savedProjects/{uid}` and decode its `projects`; the empty list ONLY
+  /// when the doc is genuinely absent. A ONE-SHOT read of the uid-scoped source
+  /// (0-or-1 doc). NOT sorted here: the notifier applies the same `savedAt` desc
+  /// sort to both paths.
+  ///
+  /// THROWS when the read failed: "unknown" is not "empty". The old
+  /// `catch → []` made a failed read (permission / proxy error) and the
+  /// cache-EMPTY snapshot a fresh device gets with no signal look like a user
+  /// with no projects — the next save then wrote `[just-the-new-one]` over the
+  /// whole server list. [readConfirmed] withholds that cache-empty snapshot and
+  /// waits for the server.
   Future<List<SavedProject>> load(String uid) async {
-    try {
-      final docs = await _source.snapshots().first;
-      for (final d in docs) {
-        if (d.id == uid) return _projectsOf(d.data);
-      }
-      return const <SavedProject>[];
-    } on Object catch (_) {
-      return const <SavedProject>[];
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id == uid) return _projectsOf(d.data);
     }
+    return const <SavedProject>[];
   }
 
   /// Merge-write the WHOLE list to `savedProjects/{uid}` as `{ projects, updatedAt }`
@@ -79,13 +80,22 @@ class SavedProjectsRepository {
 
   /// Decode the `projects` array of a `savedProjects/{uid}` doc (mirrors the local
   /// path's `jsonDecode(raw) → SavedProject.fromJson`). A missing / wrong-typed
-  /// `projects` → empty; a malformed element throws up to [load]'s guard → empty.
+  /// `projects` → empty. A malformed ELEMENT is skipped on its own — one bad
+  /// row must not make the other projects read as "none" (and then be
+  /// overwritten by the next save).
   static List<SavedProject> _projectsOf(Map<String, dynamic> data) {
     final raw = data['projects'];
     if (raw is! List) return const <SavedProject>[];
-    return raw
-        .map((e) => SavedProject.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final out = <SavedProject>[];
+    for (final e in raw) {
+      if (e is! Map) continue;
+      try {
+        out.add(SavedProject.fromJson(Map<String, dynamic>.from(e)));
+      } on Object catch (_) {
+        // malformed row — drop it alone
+      }
+    }
+    return out;
   }
 }
 
