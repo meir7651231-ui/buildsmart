@@ -9,6 +9,9 @@
 // After: the repo throws on a failed read; the store stays un-settled, keeps
 // the edit pending (visible, unwritten), retries on its own (5s → 1min), and
 // replays the edit on top of what the server really holds.
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:buildsmart/data/repositories/app_settings_repository.dart';
 import 'package:buildsmart/data/repositories/catalog_settings_repository.dart';
 import 'package:buildsmart/data/repositories/chat_settings_repository.dart';
@@ -23,6 +26,7 @@ import 'package:buildsmart/state/server_read_retry.dart';
 import 'package:buildsmart/state/store_settings.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _uid = 'u1';
 
@@ -80,7 +84,13 @@ Map<String, dynamic> _flat(Map<String, dynamic> m, [String prefix = '']) => {
 
 /// One live settings store under test, type-erased.
 class _Live {
-  _Live({required this.json, required this.edit, required this.dispose});
+  _Live({
+    required this.json,
+    required this.edit,
+    required this.dispose,
+    required this.reset,
+  });
+  final void Function() reset;
   final Map<String, dynamic> Function() json;
   final void Function() edit;
   final void Function() dispose;
@@ -122,6 +132,7 @@ final _cases = <_Case>[
         json: () => _flat(n.state.toJson()),
         edit: () => n.update((x) => x.copyWith(confirmLargeOrder: false)),
         dispose: n.dispose,
+        reset: () => unawaited(n.reset()),
       );
     },
   ),
@@ -137,6 +148,7 @@ final _cases = <_Case>[
         json: () => _flat(n.state.toJson()),
         edit: () => n.update((x) => x.copyWith(express: true)),
         dispose: n.dispose,
+        reset: () => unawaited(n.reset()),
       );
     },
   ),
@@ -154,6 +166,7 @@ final _cases = <_Case>[
         json: () => _flat(n.state.toJson()),
         edit: () => n.update((x) => x.copyWith(typeOrders: false)),
         dispose: n.dispose,
+        reset: () => unawaited(n.reset()),
       );
     },
   ),
@@ -171,6 +184,7 @@ final _cases = <_Case>[
         json: () => _flat(n.state.toJson()),
         edit: () => n.update((x) => x.copyWith(typingIndicator: false)),
         dispose: n.dispose,
+        reset: () => unawaited(n.reset()),
       );
     },
   ),
@@ -188,6 +202,7 @@ final _cases = <_Case>[
         json: () => _flat(n.state.toJson()),
         edit: () => n.update((x) => x.copyWith(notifPriceDrop: false)),
         dispose: n.dispose,
+        reset: () => unawaited(n.reset()),
       );
     },
   ),
@@ -273,6 +288,36 @@ void main() {
         });
       });
 
+      test('reset after a FAILED read is held too, then written once the '
+          'server answers', () {
+        fakeAsync((async) {
+          final src = _Source(c.stored)..failReads = 1;
+          final live = c.open(src);
+          async.flushMicrotasks();
+          live.reset();
+          async.flushMicrotasks();
+          expect(src.writes, isEmpty);
+          async.elapse(ServerReadRetry.first);
+          expect(src.writes, hasLength(1));
+          // The user asked for defaults — that is what is stored now.
+          expect(server(src)[c.keptKey], isNot(storedKept));
+          live.dispose();
+        });
+      });
+
+      test('dispose while the read is in flight: nothing thrown', () {
+        fakeAsync((async) {
+          final src = _Source(c.stored)..failReads = 1;
+          final live = c.open(src);
+          live.dispose(); // before the first read even fails
+          async.flushMicrotasks();
+          async.elapse(const Duration(minutes: 5));
+          expect(src.reads, 1);
+          expect(src.writes, isEmpty);
+          expect(async.pendingTimers, isEmpty);
+        });
+      });
+
       test('dispose cancels the pending retry', () {
         fakeAsync((async) {
           final src = _Source(c.stored)..failReads = 99;
@@ -315,6 +360,26 @@ void main() {
       expect(src.docs[_uid]![c.keptKey], false);
       live.dispose();
     });
+  });
+
+  test('catalogSettings local path: a toggle BEFORE the prefs load lands keeps '
+      'the stored settings (the new gate, repo == null)', () async {
+    SharedPreferences.setMockInitialValues({
+      'bs.catalog-settings.v1':
+          jsonEncode(CatalogSettings.defaults.copyWith(showVat: false).toJson()),
+    });
+    final n = CatalogSettingsNotifier()
+      ..update((x) => x.copyWith(notifPriceDrop: false));
+    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(Duration.zero);
+    expect(n.state.showVat, isFalse);
+    expect(n.state.notifPriceDrop, isFalse);
+    final prefs = await SharedPreferences.getInstance();
+    final saved = jsonDecode(prefs.getString('bs.catalog-settings.v1')!)
+        as Map<String, dynamic>;
+    expect(saved['showVat'], isFalse);
+    expect(saved['notifPriceDrop'], isFalse);
+    n.dispose();
   });
 
   test('ServerReadRetry backs off 5s → 10s → … capped at 1min', () {
