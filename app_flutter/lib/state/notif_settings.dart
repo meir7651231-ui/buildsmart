@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/notif_settings_repository.dart';
+import 'package:buildsmart/state/server_read_retry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -530,16 +531,28 @@ class NotifSettingsNotifier extends StateNotifier<NotifSettings> {
     if (hadPending) unawaited(_persist(next));
   }
 
+  /// Re-runs [_load] after a failed server read (5s, doubling to 1min).
+  late final ServerReadRetry _retry = ServerReadRetry(_load);
+
+  @override
+  void dispose() {
+    _retry.cancel();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     final repo = _repo;
     if (repo != null) {
-      // Server path (USER_DATA_SERVER): the settings live at `notifSettings/{uid}`.
-      // Absent doc ⇒ null ⇒ keep [NotifSettings.defaults] (mirrors the local
-      // `raw == null` → return; the repo never throws).
+      // Server path: the settings live at `notifSettings/{uid}`. Absent doc ⇒
+      // null ⇒ keep the defaults. A read that FAILED is unknown, not empty:
+      // stay un-settled (edits remain pending, nothing is written) and retry.
       NotifSettings? s;
       try {
         s = await repo.load(repo.currentUid);
-      } on Object catch (_) {/* keep defaults */}
+      } on Object catch (_) {
+        if (mounted) _retry.schedule();
+        return;
+      }
       _settle(s);
       return;
     }
