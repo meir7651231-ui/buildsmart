@@ -19,7 +19,6 @@ import 'package:buildsmart/data/board_accounts_local.dart';
 import 'package:buildsmart/data/contractor_seeds.dart' show fMoney;
 import 'package:buildsmart/data/supplier_data.dart';
 import 'package:buildsmart/logic/input_validators.dart';
-import 'package:buildsmart/logic/profile_save_messages.dart';
 import 'package:buildsmart/screens/courier_attendance_screen.dart';
 import 'package:buildsmart/screens/courier_certs_screen.dart';
 import 'package:buildsmart/screens/courier_forms_screen.dart';
@@ -43,6 +42,7 @@ import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/contact_actions.dart';
 import 'package:buildsmart/widgets/help_target.dart';
 import 'package:buildsmart/widgets/photo_viewer.dart';
+import 'package:buildsmart/widgets/profile_save_toast.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -788,11 +788,10 @@ class _EditCourierProfileSheetState
     if (!mounted) return;
     if (!ok) {
       setState(() => _saving = false); // מאפשר retry עם תמונה קטנה יותר
-      showToast(
+      showProfileSaveFailedToast(
         context,
-        profileStore.lastSaveRefusedUnread
-            ? kProfileUnreadSaveMsg
-            : 'התמונה גדולה מדי — לא נשמרה',
+        refusedUnread: profileStore.lastSaveRefusedUnread,
+        otherwise: 'התמונה גדולה מדי — לא נשמרה',
       );
       return; // ה-sheet נשאר פתוח
     }

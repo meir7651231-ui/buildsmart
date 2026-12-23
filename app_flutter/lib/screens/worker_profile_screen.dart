@@ -1,6 +1,5 @@
 import 'package:buildsmart/data/board_accounts_local.dart';
 import 'package:buildsmart/logic/input_validators.dart';
-import 'package:buildsmart/logic/profile_save_messages.dart';
 import 'package:buildsmart/screens/keyboard_tool_tree.dart'
     show KbToolNode, kbWorkerProfileNodes;
 import 'package:buildsmart/screens/role_picker_sheet.dart';
@@ -26,6 +25,7 @@ import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/contact_actions.dart';
 import 'package:buildsmart/widgets/help_target.dart';
 import 'package:buildsmart/widgets/photo_viewer.dart';
+import 'package:buildsmart/widgets/profile_save_toast.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -1150,11 +1150,10 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
     if (!mounted) return;
     if (!ok) {
       setState(() => _saving = false); // מאפשר retry עם תמונה קטנה יותר
-      showToast(
+      showProfileSaveFailedToast(
         context,
-        profileStore.lastSaveRefusedUnread
-            ? kProfileUnreadSaveMsg
-            : 'התמונה גדולה מדי — לא נשמרה',
+        refusedUnread: profileStore.lastSaveRefusedUnread,
+        otherwise: 'התמונה גדולה מדי — לא נשמרה',
       );
       return; // the sheet stays open — the worker can retry a smaller photo
     }

@@ -11,7 +11,6 @@ import 'package:buildsmart/data/repositories/orders_local.dart'
     show visibleOrderIdsProvider;
 import 'package:buildsmart/data/supplier_data.dart';
 import 'package:buildsmart/logic/input_validators.dart';
-import 'package:buildsmart/logic/profile_save_messages.dart';
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/keyboard_tool_tree.dart'
     show KbToolNode, kbStoreDashboardNodes;
@@ -43,6 +42,7 @@ import 'package:buildsmart/widgets/contact_actions.dart';
 import 'package:buildsmart/widgets/help_target.dart';
 import 'package:buildsmart/widgets/order_ship_notes.dart';
 import 'package:buildsmart/widgets/photo_viewer.dart';
+import 'package:buildsmart/widgets/profile_save_toast.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -1526,14 +1526,15 @@ class _SupplierSettingsScreenState
     hoursNotifier.update((s) => s.copyWith(hours: _hours.trim()));
     if (!mounted) return;
     setState(() => _saving = false);
-    showToast(
-      context,
-      ok
-          ? '✓ הפרופיל נשמר'
-          : profileStore.lastSaveRefusedUnread
-              ? kProfileUnreadSaveMsg
-              : 'השמירה נכשלה — ייתכן שהלוגו גדול מדי',
-    );
+    if (ok) {
+      showToast(context, '✓ הפרופיל נשמר');
+    } else {
+      showProfileSaveFailedToast(
+        context,
+        refusedUnread: profileStore.lastSaveRefusedUnread,
+        otherwise: 'השמירה נכשלה — ייתכן שהלוגו גדול מדי',
+      );
+    }
   }
 
   Future<void> _captureLogo() async {
@@ -1564,14 +1565,15 @@ class _SupplierSettingsScreenState
         );
     if (!mounted) return;
     setState(() => _saving = false);
-    showToast(
-      context,
-      ok
-          ? 'הלוגו נשמר ✓'
-          : profileStore.lastSaveRefusedUnread
-              ? kProfileUnreadSaveMsg
-              : 'התמונה גדולה מדי — לא נשמרה',
-    );
+    if (ok) {
+      showToast(context, 'הלוגו נשמר ✓');
+    } else {
+      showProfileSaveFailedToast(
+        context,
+        refusedUnread: profileStore.lastSaveRefusedUnread,
+        otherwise: 'התמונה גדולה מדי — לא נשמרה',
+      );
+    }
   }
 
   Future<void> _removeLogo() async {
@@ -1602,14 +1604,15 @@ class _SupplierSettingsScreenState
         );
     if (!mounted) return;
     setState(() => _saving = false);
-    showToast(
-      context,
-      ok
-          ? 'הלוגו הוסר'
-          : profileStore.lastSaveRefusedUnread
-              ? kProfileUnreadSaveMsg
-              : 'ההסרה נכשלה — נסו שוב',
-    );
+    if (ok) {
+      showToast(context, 'הלוגו הוסר');
+    } else {
+      showProfileSaveFailedToast(
+        context,
+        refusedUnread: profileStore.lastSaveRefusedUnread,
+        otherwise: 'ההסרה נכשלה — נסו שוב',
+      );
+    }
   }
 
   @override
