@@ -1048,9 +1048,15 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
   /// מגן in-flight: double-tap על "שמור" לא מריץ save כפול / pop כפול.
   bool _saving = false;
 
+  /// Was the stored profile already read when the fields below were seeded?
+  /// False ⇒ they were seeded from blanks; the store refuses to save them over
+  /// a profile that turns out to exist (nightly 2026-12-22).
+  late final bool _basisRead;
+
   @override
   void initState() {
     super.initState();
+    _basisRead = ref.read(workerProfileProvider.notifier).profileRead;
     final p =
         ref.read(workerProfileProvider)[widget.session.username] ??
         const WorkerProfile();
@@ -1146,8 +1152,16 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
             emergencyName: _emName.text.trim(),
             emergencyPhone: emPhone,
           ),
+          basisRead: _basisRead,
         );
     if (!mounted) return;
+    if (!ok && profileStore.lastSaveRefusedUnread) {
+      // The fields were seeded from blanks — close, so the next open is
+      // seeded from the real profile (the store keeps loading it).
+      showProfileSaveFailedToast(context, refusedUnread: true, otherwise: '');
+      Navigator.of(context).pop();
+      return;
+    }
     if (!ok) {
       setState(() => _saving = false); // מאפשר retry עם תמונה קטנה יותר
       showProfileSaveFailedToast(

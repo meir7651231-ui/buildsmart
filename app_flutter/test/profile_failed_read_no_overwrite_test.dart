@@ -82,7 +82,8 @@ class _Live {
   final Map<String, dynamic>? Function() json;
 
   /// What a screen saves when it saw blanks: one edited field, the rest empty.
-  final Future<bool> Function() saveBlank;
+  /// [basisRead] is what a form captured when it seeded its fields.
+  final Future<bool> Function({bool? basisRead}) saveBlank;
   final bool Function() refused;
   final void Function() dispose;
 }
@@ -122,7 +123,8 @@ final _cases = <_Case>[
       );
       return _Live(
         json: () => n.state[_uid]?.toJson(),
-        saveBlank: () => n.save(_uid, const WorkerProfile(phone: '0529999999')),
+        saveBlank: ({bool? basisRead}) =>
+            n.save(_uid, const WorkerProfile(phone: '0529999999'), basisRead: basisRead),
         refused: () => n.lastSaveRefusedUnread,
         dispose: n.dispose,
       );
@@ -146,7 +148,8 @@ final _cases = <_Case>[
       return _Live(
         json: () => n.state[_uid]?.toJson(),
         // The dashboard's "snap a logo": every other field copied from blanks.
-        saveBlank: () => n.save(_uid, const StoreProfile(logo: 'data:logo')),
+        saveBlank: ({bool? basisRead}) =>
+            n.save(_uid, const StoreProfile(logo: 'data:logo'), basisRead: basisRead),
         refused: () => n.lastSaveRefusedUnread,
         dispose: n.dispose,
       );
@@ -167,8 +170,8 @@ final _cases = <_Case>[
       );
       return _Live(
         json: () => n.state[_uid]?.toJson(),
-        saveBlank: () =>
-            n.save(_uid, const CourierProfile(phone: '0529999999')),
+        saveBlank: ({bool? basisRead}) =>
+            n.save(_uid, const CourierProfile(phone: '0529999999'), basisRead: basisRead),
         refused: () => n.lastSaveRefusedUnread,
         dispose: n.dispose,
       );
@@ -321,6 +324,69 @@ void main() {
           expect(live.refused(), isFalse);
           expect(src.writes, hasLength(1));
           live.dispose();
+        });
+      });
+
+      test('the hole the first cut left: a form seeded from blanks stays '
+          'refused AFTER the read lands — tapping save again must not wipe', () {
+        fakeAsync((async) {
+          final src = _Source(c.stored)..failReads = 1;
+          final live = c.open(src);
+          async.flushMicrotasks();
+          // The sheet opens now: seeded from blanks (profile not read).
+          bool? ok;
+          unawaited(live.saveBlank(basisRead: false).then((v) => ok = v));
+          async.elapse(ServerReadRetry.first); // the retry reads the profile
+          expect(ok, isFalse);
+          expect(live.json()?[c.keptKey], kept);
+
+          // "נסו שוב": same open form, same blank-based record.
+          ok = null;
+          unawaited(live.saveBlank(basisRead: false).then((v) => ok = v));
+          async.flushMicrotasks();
+          expect(ok, isFalse);
+          expect(live.refused(), isTrue);
+          expect(src.writes, isEmpty);
+          expect(src.docs[_uid]![c.keptKey], kept);
+
+          // A form re-opened now is seeded from the real profile ⇒ allowed.
+          ok = null;
+          unawaited(live.saveBlank(basisRead: true).then((v) => ok = v));
+          async.flushMicrotasks();
+          expect(ok, isTrue);
+          expect(src.writes, hasLength(1));
+          live.dispose();
+        });
+      });
+
+      test('the read lands while the user is typing (no refusal yet): the '
+          'blank-seeded form is still refused', () {
+        fakeAsync((async) {
+          final src = _Source(c.stored)..hold = Completer<void>();
+          final live = c.open(src);
+          async.flushMicrotasks();
+          src.hold!.complete(); // lands after the form was seeded
+          async.flushMicrotasks();
+          bool? ok;
+          unawaited(live.saveBlank(basisRead: false).then((v) => ok = v));
+          async.flushMicrotasks();
+          expect(ok, isFalse);
+          expect(src.writes, isEmpty);
+          live.dispose();
+        });
+      });
+
+      test('dispose while the read is in flight: nothing thrown, nothing '
+          'written', () {
+        fakeAsync((async) {
+          final src = _Source(c.stored)..hold = Completer<void>();
+          final live = c.open(src);
+          async.flushMicrotasks();
+          live.dispose();
+          src.hold!.complete();
+          async.flushMicrotasks();
+          expect(src.writes, isEmpty);
+          expect(async.pendingTimers, isEmpty);
         });
       });
 

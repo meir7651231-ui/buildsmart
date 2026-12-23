@@ -11,7 +11,7 @@ import 'package:buildsmart/widgets/toast.dart';
 import 'package:flutter/material.dart';
 
 const String kProfileUnreadSaveMsg =
-    'הפרופיל עדיין לא נטען מהשרת — לא נשמר. נסו שוב בעוד רגע';
+    'הפרופיל עוד לא נטען מהשרת בזמן העריכה — לא נשמר. נסו שוב בעוד רגע';
 
 const Duration kProfileUnreadToastDuration = Duration(seconds: 5);
 

@@ -174,17 +174,25 @@ class CourierProfileStore extends StateNotifier<Map<String, CourierProfile>> {
   bool get lastSaveRefusedUnread => _lastSaveRefusedUnread;
   bool _lastSaveRefusedUnread = false;
 
-  /// Server path: may a [save] go ahead? Only on top of a profile we actually
-  /// read. If the read had not landed when the user pressed save, the record
-  /// they are saving was built on blanks — it goes ahead only when the server
-  /// turns out to hold NO profile (nothing to wipe); otherwise it is refused
-  /// (and, when the read just landed, the real profile is now on screen).
-  Future<bool> _saveAllowed() async {
+  /// True when the profile the screens read is the REAL one: always on the
+  /// local path; on the server path only once the doc was read. A form captures
+  /// this when it seeds its fields and hands it back to [save] as `basisRead`.
+  bool get profileRead => repo == null || _serverLoaded;
+
+  /// Server path: may a [save] go ahead? Only when the record was built on a
+  /// profile we actually read ([basisRead]). A record built on blanks — the
+  /// form was seeded before the read landed, even if it has landed since —
+  /// goes ahead only when the server turns out to hold NO profile (nothing to
+  /// wipe); otherwise it is refused, and the real profile is on screen as soon
+  /// as the read lands.
+  Future<bool> _saveAllowed({required bool basisRead}) async {
     final r = repo;
-    if (r == null || _serverLoaded) return true;
-    final read = await _ensureServerRead(r)
-        .timeout(saveReadTimeout, onTimeout: () => false);
-    return read && mounted && !_serverHadProfile;
+    if (r == null || basisRead) return true;
+    if (!_serverLoaded) {
+      await _ensureServerRead(r)
+          .timeout(saveReadTimeout, onTimeout: () => false);
+    }
+    return mounted && _serverLoaded && !_serverHadProfile;
   }
 
   @override
@@ -258,9 +266,18 @@ class CourierProfileStore extends StateNotifier<Map<String, CourierProfile>> {
   /// Returns false when the persist FAILED (e.g. the localStorage quota
   /// rejected an oversized photo) — the in-memory state is rolled back so
   /// the UI never shows a profile that did not actually survive a reload.
-  Future<bool> save(String username, CourierProfile profile) async {
+  ///
+  /// [basisRead] — was the form this record came from seeded AFTER the stored
+  /// profile was read ([profileRead] at seed time)? Omitted ⇒ judged now, which
+  /// is right for a caller that builds the record from the live state at call
+  /// time. A blank-based record is refused (false, [lastSaveRefusedUnread]).
+  Future<bool> save(
+    String username,
+    CourierProfile profile, {
+    bool? basisRead,
+  }) async {
     _lastSaveRefusedUnread = false;
-    if (!await _saveAllowed()) {
+    if (!await _saveAllowed(basisRead: basisRead ?? profileRead)) {
       _lastSaveRefusedUnread = true;
       return false; // nothing written, state untouched
     }

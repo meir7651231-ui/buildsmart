@@ -1480,7 +1480,15 @@ class _SupplierSettingsScreenState
   /// In-flight guard (the F-38 pattern) — no double-save / double-toast.
   bool _saving = false;
 
+  /// Was the stored profile already read when the user started typing (i.e.
+  /// when the drafts stopped re-seeding)? False ⇒ the drafts sit on blanks; the
+  /// store refuses to save them over a profile that turns out to exist.
+  bool _basisRead = true;
+
   void _draft(VoidCallback apply) {
+    if (!_touched) {
+      _basisRead = ref.read(storeProfileProvider.notifier).profileRead;
+    }
     _touched = true;
     setState(apply);
   }
@@ -1520,12 +1528,19 @@ class _SupplierSettingsScreenState
             address: _address.trim(),
             logo: current.logo,
           ),
+          // Untouched drafts mirror the live record ⇒ judged at call time.
+          basisRead: _touched ? _basisRead : null,
         );
     // Legacy hours seam — a tiny string, committed once (not per keystroke);
     // the legacy notifier persists best-effort behind its own try/catch.
     hoursNotifier.update((s) => s.copyWith(hours: _hours.trim()));
     if (!mounted) return;
-    setState(() => _saving = false);
+    setState(() {
+      _saving = false;
+      // Refused: the drafts were typed over blanks — let them re-seed from the
+      // real profile (already loaded, or as soon as it lands).
+      if (!ok && profileStore.lastSaveRefusedUnread) _touched = false;
+    });
     if (ok) {
       showToast(context, '✓ הפרופיל נשמר');
     } else {
