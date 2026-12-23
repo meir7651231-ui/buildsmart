@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:buildsmart/logic/money_format.dart' show groupThousands;
 import 'package:buildsmart/data/repositories/catalog_settings_repository.dart';
+import 'package:buildsmart/state/server_read_retry.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -376,43 +377,103 @@ class CatalogSettingsNotifier extends StateNotifier<CatalogSettings> {
   /// signed-in user; null ⇒ the SharedPreferences path.
   final CatalogSettingsRepository? _repo;
 
+  /// Load gate (same pattern as the other settings stores, #84). Until the
+  /// initial load finishes, an [update]/[reset] is applied to the visible state
+  /// and remembered in [_pending] but NOT persisted: persisting a blob built on
+  /// the constructor defaults would overwrite the user's stored settings (on the
+  /// server path, the whole `catalogSettings/{uid}` doc), and the late load would
+  /// then snap the toggle back in the UI. When the load lands, the pending edits
+  /// are REPLAYED on top of the loaded value and the merge is persisted once.
+  bool _ready = false;
+  final List<CatalogSettings Function(CatalogSettings)> _pending = [];
+
+  /// Load finished ([loaded] = stored value, or null when nothing is stored ⇒
+  /// rebase onto the defaults).
+  void _settle(CatalogSettings? loaded) {
+    if (_ready) return;
+    _ready = true;
+    var next = loaded ?? CatalogSettings.defaults;
+    final hadPending = _pending.isNotEmpty;
+    for (final op in _pending) {
+      next = op(next);
+    }
+    _pending.clear();
+    if (mounted && (loaded != null || hadPending)) state = next;
+    if (hadPending) unawaited(_persist(next));
+  }
+
+  /// Re-runs [_load] after a failed server read (5s, doubling to 1min).
+  late final ServerReadRetry _retry = ServerReadRetry(_load);
+
+  @override
+  void dispose() {
+    _retry.cancel();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     final repo = _repo;
     if (repo != null) {
-      final s = await repo.load(repo.currentUid);
-      if (s != null) state = s;
+      // Server path: the settings live at `catalogSettings/{uid}`. Absent doc ⇒
+      // null ⇒ keep the defaults. A read that FAILED is unknown, not empty:
+      // stay un-settled (edits remain pending, nothing is written) and retry.
+      CatalogSettings? s;
+      try {
+        s = await repo.load(repo.currentUid);
+      } on Object catch (_) {
+        if (mounted) _retry.schedule();
+        return;
+      }
+      _settle(s);
       return;
     }
+    CatalogSettings? loaded;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_kStorageKey);
-      if (raw == null) return;
-      final j = jsonDecode(raw) as Map<String, dynamic>;
-      state = CatalogSettings.fromJson(j);
-    } on Object catch (_) {/* keep defaults */}
+      if (raw != null) {
+        loaded =
+            CatalogSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      }
+    } on Object catch (_) {
+      // Corrupt or unavailable storage — keep defaults.
+    }
+    _settle(loaded);
   }
 
-  Future<void> _persist() async {
+  Future<void> _persist(CatalogSettings value) async {
     final repo = _repo;
     if (repo != null) {
       try {
-        await repo.save(repo.currentUid, state);
+        await repo.save(repo.currentUid, value);
       } on Object catch (_) {/* best-effort */}
       return;
     }
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kStorageKey, jsonEncode(state.toJson()));
+      await prefs.setString(_kStorageKey, jsonEncode(value.toJson()));
     } on Object catch (_) {/* best-effort */}
   }
 
   void update(CatalogSettings Function(CatalogSettings) f) {
     state = f(state);
-    unawaited(_persist());
+    if (_ready) {
+      unawaited(_persist(state));
+    } else {
+      _pending.add(f);
+    }
   }
 
   Future<void> reset() async {
     state = CatalogSettings.defaults;
+    if (!_ready) {
+      // Before the load lands: a reset supersedes earlier pending edits; the
+      // defaults blob is persisted once the load settles.
+      _pending
+        ..clear()
+        ..add((_) => CatalogSettings.defaults);
+      return;
+    }
     final repo = _repo;
     if (repo != null) {
       try {

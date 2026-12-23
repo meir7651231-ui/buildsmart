@@ -30,15 +30,21 @@ class AppSettingsRepository {
   /// Read `appSettings/{uid}` → [AppSettings]; null when absent/unreadable (never
   /// throws — the caller keeps [AppSettings.defaults], as the local `raw == null`).
   Future<AppSettings?> load(String uid) async {
-    try {
-      final docs = await _source.snapshots().first;
-      for (final d in docs) {
-        if (d.id == uid) return AppSettings.fromJson(d.data);
+    // THROWS when the read failed: "unknown" is not "absent". The old
+    // `catch → null` made a failed read — and the cache-EMPTY snapshot a fresh
+    // device gets before the server answers — look like a user with no stored
+    // settings; the next toggle then wrote a defaults-based blob over the real
+    // doc. [readConfirmed] withholds that snapshot and waits for the server.
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id != uid) continue;
+      try {
+        return AppSettings.fromJson(d.data);
+      } on Object catch (_) {
+        return null; // the doc WAS read — corrupt, not unknown ⇒ defaults
       }
-      return null;
-    } on Object catch (_) {
-      return null;
     }
+    return null;
   }
 
   /// Merge-write the whole blob to `appSettings/{uid}` as `{ …toJson, updatedAt }`
