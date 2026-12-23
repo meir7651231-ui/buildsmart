@@ -24,6 +24,7 @@
 import 'package:buildsmart/data/contractor_seeds.dart' show fMoney;
 import 'package:buildsmart/data/supplier_data.dart';
 import 'package:buildsmart/logic/input_validators.dart';
+import 'package:buildsmart/logic/profile_save_messages.dart';
 import 'package:buildsmart/screens/keyboard_tool_tree.dart'
     show KbToolNode, kbStoreProfileNodes;
 import 'package:buildsmart/screens/store_dashboard_screen.dart'
@@ -726,7 +727,8 @@ class _EditStoreProfileSheetState
     setState(() => _saving = true);
     // ה-persist הוא AWAITED: כשל quota (לוגו גדול על web localStorage)
     // מדווח בכנות + rollback ב-store — לא 'הלוגו נשמר ✓' מזויף (F-18).
-    final ok = await ref.read(storeProfileProvider.notifier).save(
+    final profileStore = ref.read(storeProfileProvider.notifier);
+    final ok = await profileStore.save(
           widget.session.username,
           StoreProfile(
             // '' = fallback כן (displayName של ה-session / seed החנות, F-20).
@@ -740,7 +742,12 @@ class _EditStoreProfileSheetState
     if (!mounted) return;
     if (!ok) {
       setState(() => _saving = false); // מאפשר retry עם תמונה קטנה יותר
-      showToast(context, 'התמונה גדולה מדי — לא נשמרה');
+      showToast(
+        context,
+        profileStore.lastSaveRefusedUnread
+            ? kProfileUnreadSaveMsg
+            : 'התמונה גדולה מדי — לא נשמרה',
+      );
       return; // ה-sheet נשאר פתוח
     }
     showToast(context, '✓ הפרופיל נשמר');

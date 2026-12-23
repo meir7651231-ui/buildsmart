@@ -11,6 +11,7 @@ import 'package:buildsmart/data/repositories/orders_local.dart'
     show visibleOrderIdsProvider;
 import 'package:buildsmart/data/supplier_data.dart';
 import 'package:buildsmart/logic/input_validators.dart';
+import 'package:buildsmart/logic/profile_save_messages.dart';
 import 'package:buildsmart/screens/chats_screen.dart';
 import 'package:buildsmart/screens/keyboard_tool_tree.dart'
     show KbToolNode, kbStoreDashboardNodes;
@@ -1509,9 +1510,8 @@ class _SupplierSettingsScreenState
     final hoursNotifier = ref.read(supplierSettingsProvider.notifier);
     // ONE awaited commit (F-18) — the store rolls back and returns false on
     // a persist failure (web localStorage quota), so '✓' is never faked.
-    final ok = await ref
-        .read(storeProfileProvider.notifier)
-        .save(
+    final profileStore = ref.read(storeProfileProvider.notifier);
+    final ok = await profileStore.save(
           session.username,
           StoreProfile(
             businessName: _businessName.trim(),
@@ -1528,7 +1528,11 @@ class _SupplierSettingsScreenState
     setState(() => _saving = false);
     showToast(
       context,
-      ok ? '✓ הפרופיל נשמר' : 'השמירה נכשלה — ייתכן שהלוגו גדול מדי',
+      ok
+          ? '✓ הפרופיל נשמר'
+          : profileStore.lastSaveRefusedUnread
+              ? kProfileUnreadSaveMsg
+              : 'השמירה נכשלה — ייתכן שהלוגו גדול מדי',
     );
   }
 
@@ -1547,9 +1551,8 @@ class _SupplierSettingsScreenState
         const StoreProfile();
     // F-18 — the heavy field is AWAITED: a quota failure rolls back in the
     // store and reports honestly (no fake 'הלוגו נשמר ✓' that vanishes on F5).
-    final ok = await ref
-        .read(storeProfileProvider.notifier)
-        .save(
+    final profileStore = ref.read(storeProfileProvider.notifier);
+    final ok = await profileStore.save(
           session.username,
           StoreProfile(
             businessName: current.businessName,
@@ -1561,7 +1564,14 @@ class _SupplierSettingsScreenState
         );
     if (!mounted) return;
     setState(() => _saving = false);
-    showToast(context, ok ? 'הלוגו נשמר ✓' : 'התמונה גדולה מדי — לא נשמרה');
+    showToast(
+      context,
+      ok
+          ? 'הלוגו נשמר ✓'
+          : profileStore.lastSaveRefusedUnread
+              ? kProfileUnreadSaveMsg
+              : 'התמונה גדולה מדי — לא נשמרה',
+    );
   }
 
   Future<void> _removeLogo() async {
@@ -1579,9 +1589,8 @@ class _SupplierSettingsScreenState
     final current =
         ref.read(storeProfileProvider)[session.username] ??
         const StoreProfile();
-    final ok = await ref
-        .read(storeProfileProvider.notifier)
-        .save(
+    final profileStore = ref.read(storeProfileProvider.notifier);
+    final ok = await profileStore.save(
           session.username,
           StoreProfile(
             businessName: current.businessName,
@@ -1593,7 +1602,14 @@ class _SupplierSettingsScreenState
         );
     if (!mounted) return;
     setState(() => _saving = false);
-    showToast(context, ok ? 'הלוגו הוסר' : 'ההסרה נכשלה — נסו שוב');
+    showToast(
+      context,
+      ok
+          ? 'הלוגו הוסר'
+          : profileStore.lastSaveRefusedUnread
+              ? kProfileUnreadSaveMsg
+              : 'ההסרה נכשלה — נסו שוב',
+    );
   }
 
   @override

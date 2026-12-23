@@ -37,6 +37,7 @@ import 'package:buildsmart/data/board_accounts_local.dart';
 import 'package:buildsmart/data/repositories/store_profile_repository.dart';
 import 'package:buildsmart/data/repositories/worker_certs_repository.dart';
 import 'package:buildsmart/state/board_auth.dart' show BoardRole;
+import 'package:buildsmart/state/server_read_retry.dart';
 import 'package:buildsmart/state/worker_certs.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -182,6 +183,68 @@ class StoreProfileStore extends StateNotifier<Map<String, StoreProfile>> {
         'demo',
       ];
 
+  /// Server path only: true once `storeProfiles/{uid}` was actually READ (found
+  /// or genuinely absent). While false the profile on the server is UNKNOWN —
+  /// the screens show blanks/fallbacks, and a [save] built on them would wipe
+  /// the stored fields, so [save] refuses (see there).
+  bool _serverLoaded = false;
+
+  /// The one authoritative server read, memoised; `false` when it FAILED (the
+  /// memo is dropped and [_retry] asks again — 5s, doubling to 1min).
+  Future<bool>? _serverRead;
+  late final ServerReadRetry _retry = ServerReadRetry(() async {
+    final r = repo;
+    if (r != null && mounted && !_serverLoaded) await _ensureServerRead(r);
+  });
+
+  Future<bool> _ensureServerRead(StoreProfileRepository r) =>
+      _serverRead ??= _readServer(r);
+
+  /// True when the read landed AND there was a stored profile (now in state).
+  bool _serverHadProfile = false;
+
+  Future<bool> _readServer(StoreProfileRepository r) async {
+    try {
+      final p = await r.load();
+      if (!mounted) return false;
+      _serverLoaded = true;
+      _serverHadProfile = p != null;
+      if (p != null && !_userTouched) state = {r.uid: p};
+      return true;
+    } on Object catch (_) {
+      _serverRead = null; // unknown ≠ empty — ask again
+      if (mounted) _retry.schedule();
+      return false;
+    }
+  }
+
+  /// How long a [save] waits for a server read that has not landed yet.
+  static const Duration saveReadTimeout = Duration(seconds: 6);
+
+  /// True when the LAST [save] was refused because the stored profile could
+  /// not be read first (so the screen can say so instead of blaming the photo).
+  bool get lastSaveRefusedUnread => _lastSaveRefusedUnread;
+  bool _lastSaveRefusedUnread = false;
+
+  /// Server path: may a [save] go ahead? Only on top of a profile we actually
+  /// read. If the read had not landed when the user pressed save, the record
+  /// they are saving was built on blanks — it goes ahead only when the server
+  /// turns out to hold NO profile (nothing to wipe); otherwise it is refused
+  /// (and, when the read just landed, the real profile is now on screen).
+  Future<bool> _saveAllowed() async {
+    final r = repo;
+    if (r == null || _serverLoaded) return true;
+    final read = await _ensureServerRead(r)
+        .timeout(saveReadTimeout, onTimeout: () => false);
+    return read && mounted && !_serverHadProfile;
+  }
+
+  @override
+  void dispose() {
+    _retry.cancel();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     final r = repo;
     if (r != null) {
@@ -190,13 +253,8 @@ class StoreProfileStore extends StateNotifier<Map<String, StoreProfile>> {
       // (== map[uid] for a real store) resolves. NO legacy-global seed — a real
       // store starts from its own server doc (the F-18.3 device migration is a
       // local-only affordance). Absent ⇒ keep the empty map (honest fallback).
-      try {
-        final p = await r.load();
-        if (!mounted || _userTouched || p == null) return;
-        state = {r.uid: p};
-      } on Object catch (_) {
-        // Absent/unreadable — keep the empty map.
-      }
+      // A FAILED read is unknown, not empty — see [_ensureServerRead].
+      await _ensureServerRead(r);
       return;
     }
     try {
@@ -287,6 +345,11 @@ class StoreProfileStore extends StateNotifier<Map<String, StoreProfile>> {
   /// rejected an oversized logo) — the in-memory state is rolled back so the
   /// UI never shows a profile that did not actually survive a reload.
   Future<bool> save(String username, StoreProfile profile) async {
+    _lastSaveRefusedUnread = false;
+    if (!await _saveAllowed()) {
+      _lastSaveRefusedUnread = true;
+      return false; // nothing written, state untouched
+    }
     _userTouched = true;
     final before = state;
     state = {...state, username: profile};

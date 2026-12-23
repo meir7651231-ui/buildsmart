@@ -1,5 +1,6 @@
 import 'package:buildsmart/data/board_accounts_local.dart';
 import 'package:buildsmart/logic/input_validators.dart';
+import 'package:buildsmart/logic/profile_save_messages.dart';
 import 'package:buildsmart/screens/keyboard_tool_tree.dart'
     show KbToolNode, kbWorkerProfileNodes;
 import 'package:buildsmart/screens/role_picker_sheet.dart';
@@ -1130,9 +1131,8 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
         const WorkerProfile();
     // #17 — the persist is AWAITED: a quota failure (an oversized photo on
     // web localStorage) reports honestly instead of a fake '✓ נשמר'.
-    final ok = await ref
-        .read(workerProfileProvider.notifier)
-        .save(
+    final profileStore = ref.read(workerProfileProvider.notifier);
+    final ok = await profileStore.save(
           widget.session.username,
           WorkerProfile(
             // Storing '' keeps the honest fallback to the session displayName.
@@ -1150,7 +1150,12 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
     if (!mounted) return;
     if (!ok) {
       setState(() => _saving = false); // מאפשר retry עם תמונה קטנה יותר
-      showToast(context, 'התמונה גדולה מדי — לא נשמרה');
+      showToast(
+        context,
+        profileStore.lastSaveRefusedUnread
+            ? kProfileUnreadSaveMsg
+            : 'התמונה גדולה מדי — לא נשמרה',
+      );
       return; // the sheet stays open — the worker can retry a smaller photo
     }
     showToast(context, '✓ הפרופיל נשמר');

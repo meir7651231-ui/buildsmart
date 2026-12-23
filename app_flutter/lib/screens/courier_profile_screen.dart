@@ -19,6 +19,7 @@ import 'package:buildsmart/data/board_accounts_local.dart';
 import 'package:buildsmart/data/contractor_seeds.dart' show fMoney;
 import 'package:buildsmart/data/supplier_data.dart';
 import 'package:buildsmart/logic/input_validators.dart';
+import 'package:buildsmart/logic/profile_save_messages.dart';
 import 'package:buildsmart/screens/courier_attendance_screen.dart';
 import 'package:buildsmart/screens/courier_certs_screen.dart';
 import 'package:buildsmart/screens/courier_forms_screen.dart';
@@ -773,9 +774,8 @@ class _EditCourierProfileSheetState
     final name = _name.text.trim();
     // ה-persist הוא AWAITED: כשל quota (תמונה גדולה על web localStorage)
     // מדווח בכנות + rollback ב-store — לא '✓ נשמר' מזויף.
-    final ok = await ref
-        .read(courierProfileProvider.notifier)
-        .save(
+    final profileStore = ref.read(courierProfileProvider.notifier);
+    final ok = await profileStore.save(
           widget.session.username,
           CourierProfile(
             // שמירת '' משמרת את ה-fallback הכן ל-displayName של ה-session.
@@ -788,7 +788,12 @@ class _EditCourierProfileSheetState
     if (!mounted) return;
     if (!ok) {
       setState(() => _saving = false); // מאפשר retry עם תמונה קטנה יותר
-      showToast(context, 'התמונה גדולה מדי — לא נשמרה');
+      showToast(
+        context,
+        profileStore.lastSaveRefusedUnread
+            ? kProfileUnreadSaveMsg
+            : 'התמונה גדולה מדי — לא נשמרה',
+      );
       return; // ה-sheet נשאר פתוח
     }
     showToast(context, '✓ הפרופיל נשמר');
