@@ -39,19 +39,25 @@ class StoreProfileRepository {
   /// back to [save].
   final String uid;
 
-  /// Read `storeProfiles/{uid}` and decode the profile; null when the doc is
-  /// absent / unreadable (never throws) — the caller then keeps the empty map so
+  /// Read `storeProfiles/{uid}` and decode the profile; null ONLY when the doc is
+  /// absent (a FAILED read throws — see below) — the caller then keeps the empty map so
   /// every field falls back honestly, exactly like the local `raw == null`.
   Future<StoreProfile?> load() async {
-    try {
-      final docs = await _source.snapshots().first;
-      for (final d in docs) {
-        if (d.id == uid) return StoreProfile.fromJson(d.data);
+    // THROWS when the read failed: "unknown" is not "absent". The old
+    // `catch → null` made a failed read — and the cache-EMPTY snapshot a fresh
+    // device gets before the server answers — look like a user with no profile;
+    // the next save then wrote a record built on blanks over the real doc.
+    // [readConfirmed] withholds that snapshot and waits for the server.
+    final docs = await readConfirmed(_source);
+    for (final d in docs) {
+      if (d.id != uid) continue;
+      try {
+        return StoreProfile.fromJson(d.data);
+      } on Object catch (_) {
+        return null; // the doc WAS read — corrupt, not unknown
       }
-      return null;
-    } on Object catch (_) {
-      return null;
     }
+    return null;
   }
 
   /// Merge-write the store's profile to `storeProfiles/{uid}` as

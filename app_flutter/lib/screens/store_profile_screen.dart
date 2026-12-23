@@ -42,6 +42,7 @@ import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/contact_actions.dart';
 import 'package:buildsmart/widgets/photo_viewer.dart';
+import 'package:buildsmart/widgets/profile_save_toast.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
 import 'package:buildsmart/widgets/toast.dart';
@@ -675,9 +676,15 @@ class _EditStoreProfileSheetState
   /// מגן in-flight (F-38): double-tap על "שמור" לא מריץ save כפול / pop כפול.
   bool _saving = false;
 
+  /// Was the stored profile already read when the fields below were seeded?
+  /// False ⇒ they were seeded from blanks; the store refuses to save them over
+  /// a profile that turns out to exist (nightly 2026-12-22).
+  late final bool _basisRead;
+
   @override
   void initState() {
     super.initState();
+    _basisRead = ref.read(storeProfileProvider.notifier).profileRead;
     final p = ref.read(storeProfileProvider)[widget.session.username] ??
         const StoreProfile();
     _name = TextEditingController(text: p.businessName);
@@ -726,7 +733,8 @@ class _EditStoreProfileSheetState
     setState(() => _saving = true);
     // ה-persist הוא AWAITED: כשל quota (לוגו גדול על web localStorage)
     // מדווח בכנות + rollback ב-store — לא 'הלוגו נשמר ✓' מזויף (F-18).
-    final ok = await ref.read(storeProfileProvider.notifier).save(
+    final profileStore = ref.read(storeProfileProvider.notifier);
+    final ok = await profileStore.save(
           widget.session.username,
           StoreProfile(
             // '' = fallback כן (displayName של ה-session / seed החנות, F-20).
@@ -736,11 +744,23 @@ class _EditStoreProfileSheetState
             businessId: bid,
             logo: _logo,
           ),
+          basisRead: _basisRead,
         );
     if (!mounted) return;
+    if (!ok && profileStore.lastSaveRefusedUnread) {
+      // The fields were seeded from blanks — close, so the next open is
+      // seeded from the real profile (the store keeps loading it).
+      showProfileSaveFailedToast(context, refusedUnread: true, otherwise: '');
+      Navigator.of(context).pop();
+      return;
+    }
     if (!ok) {
       setState(() => _saving = false); // מאפשר retry עם תמונה קטנה יותר
-      showToast(context, 'התמונה גדולה מדי — לא נשמרה');
+      showProfileSaveFailedToast(
+        context,
+        refusedUnread: profileStore.lastSaveRefusedUnread,
+        otherwise: 'התמונה גדולה מדי — לא נשמרה',
+      );
       return; // ה-sheet נשאר פתוח
     }
     showToast(context, '✓ הפרופיל נשמר');
