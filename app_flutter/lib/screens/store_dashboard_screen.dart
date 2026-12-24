@@ -169,6 +169,24 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
     return out;
   }
 
+  /// [inventory] plus a row for every out-of-stock name it lacks (sorted, so
+  /// the order is stable across rebuilds), enriched with the catalog מק"ט and
+  /// category when the name is a real catalog product.
+  List<_InvItem> _withMarkedOut(List<_InvItem> inventory, Set<String> oos) {
+    final have = {for (final i in inventory) i.name};
+    final extra = oos.where((n) => !have.contains(n)).toList()..sort();
+    if (extra.isEmpty) return inventory;
+    return [
+      ...inventory,
+      for (final n in extra)
+        _InvItem(
+          name: n,
+          sku: _catalogByName[n]?.sku,
+          category: _catalogByName[n]?.categoryHe,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     // task #65 · חוק: מבחוץ לא רואים כלום — without a store [BoardSession]
@@ -812,10 +830,15 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
   Widget _stockTab() {
     final oos = ref.watch(storeOosProvider);
     final oosNotifier = ref.read(storeOosProvider.notifier);
-    final base = _inventory;
+    // A product the supplier marked «אזל» through the catalog search is not in
+    // the trading inventory (order lines + own products). Fold every such name
+    // in, so it stays listed after the search is cleared — otherwise «אזלו»
+    // counted a product no chip could show, and there was no row to flip it
+    // back from. Counters, chips and rows all derive from this one list.
+    final base = _withMarkedOut(_inventory, oos);
     final total = base.length;
-    final outN = oos.length;
-    final inN = base.where((i) => !oos.contains(i.name)).length;
+    final outN = base.where((i) => oos.contains(i.name)).length;
+    final inN = total - outN;
     final q = _stockSearch;
 
     bool textMatch(_InvItem i) {
@@ -945,13 +968,13 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
         ),
         const SizedBox(height: BsTokens.space3),
         if (shown.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: BsTokens.space5),
             child: Center(
               child: CfgText(
                 'store_dashboard_screen.t04',
                 'לא נמצאו מוצרים תואמים.',
-                style: TextStyle(color: BsTokens.mutedLight, fontSize: 14),
+                style: TextStyle(color: bsMuted(context), fontSize: 14),
               ),
             ),
           )
@@ -998,8 +1021,8 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
               child: Text(
                 'מוצגות ${shown.length} תוצאות ראשונות (עוד $hiddenCount בקטלוג) — דייקו את החיפוש',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: BsTokens.mutedLight,
+                style: TextStyle(
+                  color: bsMuted(context),
                   fontSize: 12.5,
                 ),
               ),
@@ -2390,8 +2413,8 @@ class _Stat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),
@@ -2400,7 +2423,7 @@ class _Stat extends StatelessWidget {
             Text(
               label,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12),
+              style: TextStyle(color: bsMuted(context), fontSize: 12),
             ),
           ],
         ),
@@ -2458,7 +2481,7 @@ class _Chip extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: on ? bsOnAccent(context) : BsTokens.inkLight,
+              color: on ? bsOnAccent(context) : bsInk(context),
               fontWeight: FontWeight.w700,
               fontSize: 13,
             ),
@@ -2965,8 +2988,8 @@ class _StockRow extends StatelessWidget {
                       Flexible(
                         child: Text(
                           item.name,
-                          style: const TextStyle(
-                            color: BsTokens.inkLight,
+                          style: TextStyle(
+                            color: bsInk(context),
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
@@ -3002,8 +3025,8 @@ class _StockRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     idLine,
-                    style: const TextStyle(
-                      color: BsTokens.mutedLight,
+                    style: TextStyle(
+                      color: bsMuted(context),
                       fontSize: 11.5,
                     ),
                   ),
@@ -3025,15 +3048,19 @@ class _StockRow extends StatelessWidget {
               IconButton(
                 tooltip: 'הסר מוצר',
                 onPressed: onRemove,
-                icon: const Icon(
+                icon: Icon(
                   Icons.delete_outline,
-                  color: BsTokens.mutedLight,
+                  color: bsMuted(context),
                 ),
               ),
-            Switch(
-              value: available,
-              activeColor: BsTokens.brand,
-              onChanged: (_) => onToggle(),
+            // Named for screen readers — a bare switch announced no product.
+            Semantics(
+              label: 'זמין במלאי — ${item.name}',
+              child: Switch(
+                value: available,
+                activeColor: BsTokens.brand,
+                onChanged: (_) => onToggle(),
+              ),
             ),
           ],
         ),
