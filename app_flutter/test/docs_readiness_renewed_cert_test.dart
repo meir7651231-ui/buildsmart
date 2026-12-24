@@ -140,4 +140,35 @@ void main() {
       expect(r.missing, ['תעודה פגה: רישיון רכב']);
     });
   });
+
+  // The worker-profile row and the contractor HR banner count expired certs
+  // through this same predicate, so they cannot contradict the gate.
+  group('certRenewed (shared with the summaries)', () {
+    final old = _cert('ran', 'היתר עבודה בגובה', past, 'old');
+    final fresh = _cert('ran', 'היתר עבודה בגובה', future, 'new');
+
+    test('true only with a non-expired cert of the same user and name', () {
+      expect(certRenewed(old, [old, fresh], now), isTrue);
+      expect(certRenewed(old, [old], now), isFalse);
+      expect(
+        certRenewed(
+          old,
+          [old, _cert('omer', 'היתר עבודה בגובה', future, 'o')],
+          now,
+        ),
+        isFalse,
+      );
+    });
+
+    test('an employer-wide list: each worker is judged on their own certs', () {
+      final omerOld = _cert('omer', 'היתר עבודה בגובה', past, 'o-old');
+      final all = [old, fresh, omerOld];
+      final stillExpired = all.where(
+        (c) =>
+            c.statusAt(now) == CertExpiryStatus.expired &&
+            !certRenewed(c, all, now),
+      );
+      expect(stillExpired.map((c) => c.id), ['o-old']);
+    });
+  });
 }

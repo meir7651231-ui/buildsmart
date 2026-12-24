@@ -11,6 +11,7 @@ import 'package:buildsmart/screens/worker_safety_screen.dart';
 import 'package:buildsmart/screens/worker_settings_screen.dart';
 import 'package:buildsmart/services/task_photo.dart';
 import 'package:buildsmart/state/board_auth.dart';
+import 'package:buildsmart/state/docs_readiness.dart' show certRenewed;
 import 'package:buildsmart/state/keyboard_overlay.dart' show kKbGlobal;
 import 'package:buildsmart/state/keyboard_screen_tools.dart' show KbScreen;
 import 'package:buildsmart/state/tasks_engine.dart';
@@ -572,9 +573,15 @@ class _PersonalAreaCard extends ConsumerWidget {
     if (certs.isEmpty) {
       safety = _RowStatus.empty('אין תעודות');
     } else {
+      // A renewed cert (a valid one of the same name) is not «פג תוקף» — the
+      // same rule the docs gate applies, so this row never contradicts it.
       final expired =
           certs
-              .where((c) => c.statusAt(now) == CertExpiryStatus.expired)
+              .where(
+                (c) =>
+                    c.statusAt(now) == CertExpiryStatus.expired &&
+                    !certRenewed(c, certs, now),
+              )
               .length;
       final soon =
           certs

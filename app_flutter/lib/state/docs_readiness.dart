@@ -49,11 +49,11 @@ class DocsReadiness {
 /// the same type (name by [normalizeDocName], NORMALIZED-EXACT) that is not
 /// expired at [now]. The wallet only adds and deletes — a renewal is a NEW cert
 /// under the same name — so without this the old record kept the board locked
-/// until the user thought of deleting it by hand.
-bool _renewed(WorkerCert c, List<WorkerCert> certs, DateTime now) {
+/// until the user thought of deleting it by hand. Public so the summaries that
+/// count expired certs (worker profile, contractor HR) agree with the gate.
+bool certRenewed(WorkerCert c, Iterable<WorkerCert> certs, DateTime now) {
   final key = normalizeDocName(c.name);
   return certs.any((o) =>
-      !identical(o, c) &&
       o.username == c.username &&
       normalizeDocName(o.name) == key &&
       o.statusAt(now) != CertExpiryStatus.expired);
@@ -66,7 +66,8 @@ bool _renewed(WorkerCert c, List<WorkerCert> certs, DateTime now) {
 /// the worker is `ready` ⟺
 ///   • a [Form101] for `now.year` EXISTS, its [Form101.signature] is non-empty,
 ///     and [Form101.declared] is true (a signed, declared current-year 101); AND
-///   • NONE of this user's certificates is [CertExpiryStatus.expired].
+///   • NONE of this user's certificates is [CertExpiryStatus.expired] — except
+///     one that was renewed ([certRenewed]).
 /// A cert that is [CertExpiryStatus.expiringSoon] is a WARNING only — it is
 /// added to [DocsReadiness.expiring] and does NOT block. [DocsReadiness.missing]
 /// is populated honestly from the real state.
@@ -100,7 +101,7 @@ DocsReadiness workerDocsReadiness({
     if (c.username != username) continue;
     switch (c.statusAt(now)) {
       case CertExpiryStatus.expired:
-        if (_renewed(c, certs, now)) break;
+        if (certRenewed(c, certs, now)) break;
         missing.add('תעודה פגה: ${c.name}');
       case CertExpiryStatus.expiringSoon:
         expiring.add('תעודה תפוג בקרוב: ${c.name}');
@@ -135,7 +136,8 @@ DocsReadiness workerDocsReadiness({
 /// REQUIRED-SET (⚠️ DEMO / SERVER-SWAP product rule — server-defined for real):
 /// the courier is `ready` ⟺ EACH of the three [kCourierCertPresets] names
 /// (רישיון נהיגה · ביטוח רכב · רישיון רכב) is present among this courier's
-/// certificates AND NONE of the courier's certs is [CertExpiryStatus.expired].
+/// certificates AND NONE of the courier's certs is [CertExpiryStatus.expired]
+/// (a renewed one — [certRenewed] — does not count).
 /// A missing preset → its name in [DocsReadiness.missing]; an expired cert is
 /// BLOCKING (its 'תעודה פגה: …' line in [DocsReadiness.missing]); expiringSoon is a warning
 /// in [DocsReadiness.expiring].
@@ -160,7 +162,7 @@ DocsReadiness courierDocsReadiness({
   for (final c in mine) {
     switch (c.statusAt(now)) {
       case CertExpiryStatus.expired:
-        if (_renewed(c, mine, now)) break;
+        if (certRenewed(c, mine, now)) break;
         missing.add('תעודה פגה: ${c.name}');
       case CertExpiryStatus.expiringSoon:
         expiring.add('תעודה תפוג בקרוב: ${c.name}');

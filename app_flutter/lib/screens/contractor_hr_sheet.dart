@@ -18,6 +18,7 @@
 // worker-management surface (no home_shell surgery). RTL, light tokens.
 
 import 'package:buildsmart/state/board_auth.dart' show kDemoContractorId;
+import 'package:buildsmart/state/docs_readiness.dart' show certRenewed;
 import 'package:buildsmart/state/required_docs_policy.dart';
 import 'package:buildsmart/state/sys_chat.dart';
 import 'package:buildsmart/state/vacation_requests.dart';
@@ -181,7 +182,8 @@ class _ContractorHrSheetState extends ConsumerState<_ContractorHrSheet> {
     for (final c in certs) {
       switch (c.statusAt(now)) {
         case CertExpiryStatus.expired:
-          expiredCount++;
+          // A renewed cert is not counted — same rule as the docs gate.
+          if (!certRenewed(c, certs, now)) expiredCount++;
         case CertExpiryStatus.expiringSoon:
           expiringCount++;
         case CertExpiryStatus.valid:
