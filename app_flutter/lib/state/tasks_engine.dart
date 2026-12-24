@@ -403,6 +403,33 @@ int nextTaskId(Iterable<int> ids, {required bool shared, required int nowMs}) {
   return nowMs > next ? nowMs : next;
 }
 
+/// The done marks of [t] re-pointed at an edited [steps] list. A mark follows
+/// its step's text: a step that is still in the list stays ticked at its new
+/// position, a removed step drops its mark, and a new step starts unticked.
+///
+/// Steps that did not move keep their mark first, so saving an unchanged list
+/// (the edit sheet always sends the steps) never shifts a tick between two
+/// steps with the same text. The rest are matched in order, one mark per step.
+Set<int> carryDoneSteps(TaskItem t, List<String> steps) {
+  final done = t.doneSteps.where((i) => i >= 0 && i < t.steps.length).toList()
+    ..sort();
+  final taken = <int>{};
+  final moved = <int>[];
+  for (final i in done) {
+    if (i < steps.length && steps[i] == t.steps[i]) {
+      taken.add(i);
+    } else {
+      moved.add(i);
+    }
+  }
+  for (final i in moved) {
+    for (var j = 0; j < steps.length; j++) {
+      if (steps[j] == t.steps[i] && taken.add(j)) break;
+    }
+  }
+  return taken;
+}
+
 class TasksNotifier extends StateNotifier<List<TaskItem>> {
   TasksNotifier({this.persist = true, Ref? ref})
       : _ref = ref,
@@ -1042,6 +1069,11 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
   /// directly because [TaskItem.copyWith] (the worker-runtime patcher)
   /// intentionally does not expose these authored fields.
   ///
+  /// New [steps] carry the worker's done marks over by step TEXT (see
+  /// [carryDoneSteps]) — the marks are stored by index, so keeping them as-is
+  /// after a step was removed or inserted ticked the wrong step, or left
+  /// «3/2 שלבים» that the worker could not untick.
+  ///
   /// 📅 GANTT (Wave G2a): a non-null [scheduledStart] SETS / re-anchors the
   /// task's planned start; null keeps the current value. To CLEAR a date back to
   /// unscheduled, use [TaskItem.copyWith] (`scheduledStart: null`, sentinel-guarded).
@@ -1072,7 +1104,7 @@ class TasksNotifier extends StateNotifier<List<TaskItem>> {
         note: t.note,
         startedAt: t.startedAt,
         completedAt: t.completedAt,
-        doneSteps: t.doneSteps,
+        doneSteps: steps == null ? t.doneSteps : carryDoneSteps(t, steps),
         orderId: t.orderId,
         employerId: t.employerId,
         assignedWorkerUid: t.assignedWorkerUid,
