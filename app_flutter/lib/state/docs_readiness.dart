@@ -45,6 +45,20 @@ class DocsReadiness {
   final List<String> expiring;
 }
 
+/// True when the expired [c] was renewed: the same user holds another cert of
+/// the same type (name by [normalizeDocName], NORMALIZED-EXACT) that is not
+/// expired at [now]. The wallet only adds and deletes — a renewal is a NEW cert
+/// under the same name — so without this the old record kept the board locked
+/// until the user thought of deleting it by hand.
+bool _renewed(WorkerCert c, List<WorkerCert> certs, DateTime now) {
+  final key = normalizeDocName(c.name);
+  return certs.any((o) =>
+      !identical(o, c) &&
+      o.username == c.username &&
+      normalizeDocName(o.name) == key &&
+      o.statusAt(now) != CertExpiryStatus.expired);
+}
+
 /// PURE — the WORKER readiness rule (no Ref / no I/O, unit-tested directly).
 ///
 /// REQUIRED-SET (⚠️ DEMO / SERVER-SWAP product rule — the employer will define
@@ -86,6 +100,7 @@ DocsReadiness workerDocsReadiness({
     if (c.username != username) continue;
     switch (c.statusAt(now)) {
       case CertExpiryStatus.expired:
+        if (_renewed(c, certs, now)) break;
         missing.add('תעודה פגה: ${c.name}');
       case CertExpiryStatus.expiringSoon:
         expiring.add('תעודה תפוג בקרוב: ${c.name}');
@@ -145,6 +160,7 @@ DocsReadiness courierDocsReadiness({
   for (final c in mine) {
     switch (c.statusAt(now)) {
       case CertExpiryStatus.expired:
+        if (_renewed(c, mine, now)) break;
         missing.add('תעודה פגה: ${c.name}');
       case CertExpiryStatus.expiringSoon:
         expiring.add('תעודה תפוג בקרוב: ${c.name}');
