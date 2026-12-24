@@ -176,14 +176,17 @@ class _StoreDashboardScreenState extends ConsumerState<StoreDashboardScreen> {
     final have = {for (final i in inventory) i.name};
     final extra = oos.where((n) => !have.contains(n)).toList()..sort();
     if (extra.isEmpty) return inventory;
+    // The ACTIVE catalog, read now — the same source the search row came from
+    // (`_catalogByName` is built once and can predate a company catalog).
+    final wanted = extra.toSet();
+    final live = {
+      for (final p in resolvedCatalogProducts)
+        if (wanted.contains(p.nameHe)) p.nameHe: p,
+    };
     return [
       ...inventory,
       for (final n in extra)
-        _InvItem(
-          name: n,
-          sku: _catalogByName[n]?.sku,
-          category: _catalogByName[n]?.categoryHe,
-        ),
+        _InvItem(name: n, sku: live[n]?.sku, category: live[n]?.categoryHe),
     ];
   }
 

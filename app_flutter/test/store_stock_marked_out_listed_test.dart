@@ -4,6 +4,8 @@
 // inventory (order lines + the supplier's own products). Once the search was
 // cleared it vanished from the list: «אזלו» still counted it, the «אזלו» chip
 // showed «לא נמצאו מוצרים תואמים.», and there was no row to flip it back from.
+import 'package:buildsmart/data/catalog_source.dart'
+    show resolvedCatalogProducts;
 import 'package:buildsmart/screens/store_dashboard_screen.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
@@ -108,5 +110,29 @@ void main() {
       findsWidgets,
     );
     handle.dispose();
+  });
+
+  testWidgets('a real catalog product keeps its מק"ט after the search is cleared',
+      (t) async {
+    final p = resolvedCatalogProducts.first;
+    SharedPreferences.setMockInitialValues({
+      'bs.board-auth.v1':
+          '{"role":"store","username":"shop","displayName":"חנות","demo":false}',
+      'bs.store-oos.v1': <String>[p.nameHe],
+    });
+    await t.binding.setSurfaceSize(const Size(390, 1400));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: StoreDashboardScreen())),
+    );
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 120));
+    await t.tap(find.text('מלאי').last);
+    await t.pump();
+    await t.tap(find.text('אזלו').last);
+    await t.pump();
+    // Exactly one row for it (never duplicated), carrying the catalog מק"ט.
+    expect(find.text(p.nameHe), findsOneWidget);
+    expect(find.textContaining('מק"ט ${p.sku}'), findsOneWidget);
   });
 }
