@@ -406,12 +406,23 @@ int nextTaskId(Iterable<int> ids, {required bool shared, required int nowMs}) {
 /// The done marks of [t] re-pointed at an edited [steps] list. A mark follows
 /// its step's text: a step that is still in the list stays ticked at its new
 /// position, a removed step drops its mark, and a new step starts unticked.
-/// Identical texts are matched in order, so each mark lands on one step only.
+///
+/// Steps that did not move keep their mark first, so saving an unchanged list
+/// (the edit sheet always sends the steps) never shifts a tick between two
+/// steps with the same text. The rest are matched in order, one mark per step.
 Set<int> carryDoneSteps(TaskItem t, List<String> steps) {
-  final taken = <int>{};
   final done = t.doneSteps.where((i) => i >= 0 && i < t.steps.length).toList()
     ..sort();
+  final taken = <int>{};
+  final moved = <int>[];
   for (final i in done) {
+    if (i < steps.length && steps[i] == t.steps[i]) {
+      taken.add(i);
+    } else {
+      moved.add(i);
+    }
+  }
+  for (final i in moved) {
     for (var j = 0; j < steps.length; j++) {
       if (steps[j] == t.steps[i] && taken.add(j)) break;
     }

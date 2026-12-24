@@ -56,13 +56,27 @@ void main() {
     expect(task(n, id).doneSteps, {3});
   });
 
-  test('duplicate step texts: one tick marks one step', () {
+  test('duplicate step texts: an unchanged save keeps the tick where it was',
+      () {
     final n = TasksNotifier(persist: false);
-    final id = n.createTask(name: 'בדיקה', steps: const ['בדיקה', 'בדיקה', 'סיום']);
+    final id =
+        n.createTask(name: 'בדיקה', steps: const ['בדיקה', 'בדיקה', 'סיום']);
     n
       ..toggleStep(id, 1)
-      ..editTask(id, steps: const ['בדיקה', 'בדיקה']);
-    expect(task(n, id).doneSteps, hasLength(1));
+      ..editTask(id, name: 'שם חדש', steps: const ['בדיקה', 'בדיקה', 'סיום']);
+    expect(task(n, id).doneSteps, {1});
+  });
+
+  test('duplicate step texts: one tick marks exactly one remaining step', () {
+    final n = TasksNotifier(persist: false);
+    final id =
+        n.createTask(name: 'בדיקה', steps: const ['בדיקה', 'בדיקה', 'סיום']);
+    n
+      ..toggleStep(id, 1)
+      ..toggleStep(id, 2)
+      ..editTask(id, steps: const ['סיום', 'בדיקה', 'בדיקה']);
+    // «סיום» moved to 0; the ticked «בדיקה» kept its place at 1.
+    expect(task(n, id).doneSteps, {0, 1});
   });
 
   test('saving the same steps keeps every tick', () {
