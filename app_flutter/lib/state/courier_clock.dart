@@ -21,6 +21,7 @@
 // the backend lands (stamps then come from the server's authoritative clock);
 // the helper's call sites stay the swap seam.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/courier_clock_repository.dart';
@@ -57,6 +58,10 @@ void stampClockEntry(
   map[orderId] = entry;
 }
 
+/// How long [stampCourierClock] waits for the server before letting the
+/// delivery advance go on without the ack (offline: the write stays queued).
+const Duration kCourierClockServerWait = Duration(seconds: 2);
+
 /// Stamp the delivery clock for [orderId]: `pickedUp: true` writes
 /// `pickedUpAt` (pickup→transit), `delivered: true` writes `deliveredAt`
 /// (transit→delivered). Read-modify-write.
@@ -69,21 +74,34 @@ void stampClockEntry(
 /// storage/server failure must NEVER break the delivery advance itself — the
 /// reports then honestly show the entry as unmeasured, exactly like the
 /// pre-clock era.
+///
+/// BOUNDED on the server path: a Firestore write only completes on the server's
+/// ack, so with no reception (a basement, a parking garage) `repo.save` stays
+/// pending until the network returns. The callers `await` this BEFORE advancing
+/// the order, so an unbounded wait left "נמסר" doing nothing. After
+/// [serverWait] we stop waiting — the SDK keeps the write queued and sends it
+/// when the device is back online — and the advance proceeds.
 Future<void> stampCourierClock(
   String orderId, {
   bool pickedUp = false,
   bool delivered = false,
   CourierClockRepository? repo,
+  Duration serverWait = kCourierClockServerWait,
 }) async {
   if (!pickedUp && !delivered) return; // nothing to stamp
   if (repo != null) {
     // Server path: read-modify-write the courier's own courierClock/{uid} doc.
-    try {
+    Future<void> stamp() async {
       final map = await repo.load();
       stampClockEntry(map, orderId, pickedUp: pickedUp, delivered: delivered);
       await repo.save(map);
+    }
+
+    try {
+      await stamp().timeout(serverWait);
     } on Object catch (_) {
       // Swallowed by design — best-effort measurement (see the doc comment).
+      // A TimeoutException lands here too: the write is still queued.
     }
     return;
   }
