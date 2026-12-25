@@ -41,6 +41,7 @@ import 'package:buildsmart/screens/tasks_screen.dart';
 import 'package:buildsmart/state/keyboard_overlay.dart';
 import 'package:buildsmart/state/keyboard_screen_tools.dart';
 import 'package:buildsmart/state/site_hub_state.dart';
+import 'package:buildsmart/state/tasks_engine.dart' show defectsProvider;
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:buildsmart/widgets/studio/cfg_visible.dart';
@@ -809,13 +810,15 @@ class _SiteDiary extends ConsumerWidget {
   /// open/fixed snags + planned/done inspections) into a progress summary the
   /// contractor can send. The numbers are the engines'; Claude only phrases them.
   void _openSiteSummary(BuildContext context, WidgetRef ref) {
+    // The defects line counts the LIVE defects (the same list + employer scope
+    // the «רשימת ליקויים» tile opens) — not the orphaned snag seed.
     // Lines built by the pure, unit-tested `siteSummaryReportLines` (swarm:
     // the status-string bridge is now guarded by narrate_bridge_test).
     Navigator.of(context).push(DailyReportScreen.route(
       title: 'סיכום אתר',
       reportLines: siteSummaryReportLines(
         ref.read(siteDiaryProvider),
-        ref.read(siteSnagsProvider),
+        siteLiveDefectCounts(ref),
         ref.read(siteInspectionsProvider),
       ),
     ));
@@ -832,6 +835,18 @@ class _SiteDiary extends ConsumerWidget {
     ref.read(siteDiaryProvider.notifier).add(text);
     if (context.mounted) showToast(context, 'רישום נוסף ליומן ✓');
   }
+}
+
+/// Open / handled counts of the contractor's LIVE defects — the same
+/// [defectsProvider] list and employer scope `showDefectsSheet` shows the
+/// contractor, so the AI summary and the «רשימת ליקויים» tile always agree.
+@visibleForTesting
+SiteDefectCounts siteLiveDefectCounts(WidgetRef ref) {
+  final employer = authoringEmployerId(ref);
+  return SiteDefectCounts.fromStatuses([
+    for (final d in ref.read(defectsProvider))
+      if (d.employerId == employer || d.employerId.isEmpty) d.status,
+  ]);
 }
 
 // ═════════════════════════════════════════════════════════════════════════════
