@@ -222,6 +222,20 @@ class ProjectsNotifier extends StateNotifier<ProjectsState>
   }) {
     if (id == state.activeId) return null;
     if (!state.projects.any((p) => p.id == id)) return null;
+    // No project owns the live cart (the server board starts with no active
+    // id, or the active id points at nothing): there is nowhere to stash
+    // [outgoingCart], and returning the incoming project's empty snapshot made
+    // the caller WIPE the live cart. The incoming project adopts it instead.
+    if (!_hasActiveProject) {
+      state = state.copyWith(
+        projects: [
+          for (final p in state.projects)
+            if (p.id == id) p.copyWith(cart: outgoingCart) else p,
+        ],
+        activeId: id,
+      );
+      return outgoingCart;
+    }
     final updated = [
       for (final p in state.projects)
         if (p.id == state.activeId) p.copyWith(cart: outgoingCart) else p,
@@ -250,6 +264,10 @@ class ProjectsNotifier extends StateNotifier<ProjectsState>
     ]);
   }
 
+  /// True when [ProjectsState.activeId] names a project that is on the board.
+  bool get _hasActiveProject =>
+      state.projects.any((p) => p.id == state.activeId);
+
   /// saveProject (proto :7613) — add a new site. `PRJ-<seq>` id; addr/manager
   /// default to "—" exactly like the prototype. Returns the new id (or null on
   /// an empty name).
@@ -261,7 +279,12 @@ class ProjectsNotifier extends StateNotifier<ProjectsState>
     final n = name.trim();
     if (n.isEmpty) return null;
     final id = 'PRJ-${state.seq}';
+    // The first project on a board with no active project becomes the active
+    // one — the cart the user is already building belongs to it (otherwise no
+    // card is «פעיל עכשיו» and the first switch has no project to stash onto).
+    final adopt = !_hasActiveProject;
     state = state.copyWith(
+      activeId: adopt ? id : null,
       projects: [
         ...state.projects,
         LiveProject(
