@@ -349,23 +349,51 @@ const List<SitePhotoPair> kSitePhotoPairs = [
   SitePhotoPair(area: 'סלון — קומה 3', before: '🪵', after: '🛋️'),
 ];
 
+/// Open / handled counts of the site's LIVE defects (ליקויים) for the AI site
+/// summary. A defect is a task (`kind == 'defect'`), so the counts come from the
+/// task statuses: `done` (the contractor approved the fix) is "טופל"; every
+/// other status is still an open defect.
+class SiteDefectCounts {
+  const SiteDefectCounts({required this.open, required this.fixed});
+
+  /// Fold the defects' task statuses into open / handled.
+  factory SiteDefectCounts.fromStatuses(Iterable<String> statuses) {
+    var open = 0;
+    var fixed = 0;
+    for (final s in statuses) {
+      if (s == 'done') {
+        fixed++;
+      } else {
+        open++;
+      }
+    }
+    return SiteDefectCounts(open: open, fixed: fixed);
+  }
+
+  final int open;
+  final int fixed;
+}
+
 /// #ai-site-summary — the REAL report lines for the AI site-progress narrator,
-/// extracted from the screen so the status-string bridge (`'פתוח'`/`'טופל'` ·
+/// extracted from the screen so the status-string bridge (task `done` ·
 /// `'מתוכננת'`/`'בוצעה'` — a typo would silently zero a count) is unit-testable.
 /// Pure: counts derive only from the live engine lists; Claude only phrases these.
+///
+/// [defects] are the LIVE defects the «רשימת ליקויים» tile shows (the tasks
+/// engine) — NOT [siteSnagsProvider], whose screen was removed: nothing writes
+/// to it any more, so it stayed frozen on its seed and the summary reported
+/// "2 פתוחים · 0 טופלו" whatever the contractor really opened or closed.
 List<String> siteSummaryReportLines(
   List<DiaryEntry> diary,
-  List<SiteSnag> snags,
+  SiteDefectCounts defects,
   List<SiteInspection> inspections,
 ) {
-  final openSnags = snags.where((s) => s.status == 'פתוח').length;
-  final fixedSnags = snags.where((s) => s.status == 'טופל').length;
   final plannedInsp = inspections.where((i) => i.status == 'מתוכננת').length;
   final doneInsp = inspections.where((i) => i.status == 'בוצעה').length;
   return [
     '📓 רישומי-יומן: ${diary.length}',
     if (diary.isNotEmpty) '📅 רישום אחרון: ${diary.first.text}',
-    '🔧 ליקויים: $openSnags פתוחים · $fixedSnags טופלו',
+    '🔧 ליקויים: ${defects.open} פתוחים · ${defects.fixed} טופלו',
     '🔍 ביקורות: $plannedInsp מתוכננות · $doneInsp בוצעו',
   ];
 }
