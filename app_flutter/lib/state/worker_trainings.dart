@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/backend.dart';
@@ -294,6 +295,15 @@ class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>>
     }
   }
 
+  /// True when [_persist] goes to the SERVER. That write is optimistic (it can
+  /// never report `false`) and completes only on the server's ack — after the
+  /// authoritative read. With no signal neither arrives, so a caller that
+  /// awaited it left the «שומר…» sheet stuck for good: [add] / [attachDoc]
+  /// start the write and return at once (sent when back online). LIMIT: until
+  /// the first server read lands the edit lives in memory only — closing the
+  /// app before the signal returns loses it (as it did while the sheet hung).
+  bool get _persistIsRemote => repo != null && debugPersistOverride == null;
+
   /// [username]'s trainings, newest first.
   List<WorkerTraining> forUser(String username) =>
       state.where((t) => t.username == username).toList()
@@ -323,6 +333,10 @@ class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>>
     );
     final before = state;
     state = [...state, t];
+    if (_persistIsRemote) {
+      unawaited(_persist());
+      return t;
+    }
     final ok = await _persist();
     if (!ok) {
       if (mounted) state = before;
@@ -354,6 +368,10 @@ class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>>
       for (final t in before)
         if (t.id == id) t.copyWith(doc: dataUrl) else t,
     ];
+    if (_persistIsRemote) {
+      unawaited(_persist());
+      return true;
+    }
     final ok = await _persist();
     if (!ok) {
       if (mounted) state = before;
