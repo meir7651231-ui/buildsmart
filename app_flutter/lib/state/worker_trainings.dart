@@ -299,7 +299,9 @@ class WorkerTrainingsNotifier extends StateNotifier<List<WorkerTraining>>
   /// never report `false`) and completes only on the server's ack — after the
   /// authoritative read. With no signal neither arrives, so a caller that
   /// awaited it left the «שומר…» sheet stuck for good: [add] / [attachDoc]
-  /// queue the write and return at once (the SDK sends it when back online).
+  /// start the write and return at once (sent when back online). LIMIT: until
+  /// the first server read lands the edit lives in memory only — closing the
+  /// app before the signal returns loses it (as it did while the sheet hung).
   bool get _persistIsRemote => repo != null && debugPersistOverride == null;
 
   /// [username]'s trainings, newest first.

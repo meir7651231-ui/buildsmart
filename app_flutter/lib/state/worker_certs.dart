@@ -238,8 +238,10 @@ class WorkerCertsNotifier extends StateNotifier<List<WorkerCert>>
       // Server path: the write is optimistic (it can never report `false`), and
       // it completes only on the SERVER's ack — after the authoritative read.
       // With no signal neither arrives, so awaiting here left the caller's
-      // «שומר…» sheet stuck for good. Queue the write and return now; the SDK
-      // sends it once the device is back online.
+      // «שומר…» sheet stuck for good. Start the write and return now: it is
+      // sent once the device is back online. LIMIT: until the first server
+      // read lands the edit lives in memory only — closing the app before the
+      // signal returns loses it (as it did while the sheet was stuck).
       unawaited(_persist());
       return cert;
     }
