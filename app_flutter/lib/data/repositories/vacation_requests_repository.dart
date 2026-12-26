@@ -43,6 +43,13 @@ class VacationRequestsRepository {
     }
   }
 
+  /// The LIVE session-scoped slice of the queue — one event per change on the
+  /// server (a new request, a decision). A one-shot [loadScoped] left the
+  /// requester on «ממתין» after the manager decided, and the manager without
+  /// the requests filed since the board opened, until the app was restarted.
+  Stream<List<VacationRequest>> watchScoped() =>
+      _source.snapshots().map(decodeDocs);
+
   /// WORKER/COURIER write — create the request at `vacationRequests/{r.id}` with
   /// its whole payload ([VacationRequest.toJson] already carries id/username/
   /// employerId/status=='pending'). The rule proves `username == auth.uid`.
