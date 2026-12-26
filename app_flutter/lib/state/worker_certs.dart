@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/backend.dart';
@@ -233,6 +234,15 @@ class WorkerCertsNotifier extends StateNotifier<List<WorkerCert>>
     );
     final before = state;
     state = [...state, cert];
+    if (repo != null) {
+      // Server path: the write is optimistic (it can never report `false`), and
+      // it completes only on the SERVER's ack — after the authoritative read.
+      // With no signal neither arrives, so awaiting here left the caller's
+      // «שומר…» sheet stuck for good. Queue the write and return now; the SDK
+      // sends it once the device is back online.
+      unawaited(_persist());
+      return cert;
+    }
     final ok = await _persist();
     if (!ok) {
       if (mounted) state = before;
