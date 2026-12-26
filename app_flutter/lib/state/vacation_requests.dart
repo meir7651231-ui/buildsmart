@@ -216,10 +216,14 @@ class VacationRequestsNotifier extends StateNotifier<List<VacationRequest>> {
       // be read once, so a decision made on another device never reached the
       // requester's list (and a new request never reached the manager's) until
       // the app restarted. A failed stream keeps the queue as it is.
-      _remoteSub = r.watchScoped().listen(
-        _applyRemote,
-        onError: (Object _) {},
-      );
+      try {
+        _remoteSub = r.watchScoped().listen(
+          _applyRemote,
+          onError: (Object _) {},
+        );
+      } on Object catch (_) {
+        // Could not subscribe — keep the queue as it is.
+      }
       return;
     }
     final prefs = await SharedPreferences.getInstance();
