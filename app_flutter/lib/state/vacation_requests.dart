@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:buildsmart/data/repositories/backend.dart';
@@ -197,20 +198,28 @@ class VacationRequestsNotifier extends StateNotifier<List<VacationRequest>> {
   /// BOTH requests; caught by the 'decision touches ONLY the given id' test).
   int _seq = 0;
 
+  /// The live server subscription (server path only) — see [_applyRemote].
+  StreamSubscription<List<VacationRequest>>? _remoteSub;
+
+  /// Requests filed / decided on THIS device that the server has not echoed
+  /// back yet. A snapshot that predates the write must not drop the new request
+  /// or flip the decision back to pending; once the server shows the write the
+  /// entry is dropped and the server is the truth again.
+  final Map<String, VacationRequest> _unsentSubmits = {};
+  final Map<String, VacationRequest> _unsentDecisions = {};
+
   Future<void> _load() async {
     final r = repo;
     if (r != null) {
-      // Server path (USER_DATA_SERVER): load the session-scoped slice of the
-      // shared queue (own for a worker/courier, all for a manager). The
-      // _userTouched guard still blocks a load from clobbering a submit/decision
-      // that landed before the read resolved.
-      try {
-        final list = await r.loadScoped();
-        if (!mounted || _userTouched) return;
-        state = list;
-      } on Object catch (_) {
-        // Absent/unreadable — keep the empty queue.
-      }
+      // Server path (USER_DATA_SERVER): FOLLOW the session-scoped slice of the
+      // shared queue (own for a worker/courier, all for a manager). It used to
+      // be read once, so a decision made on another device never reached the
+      // requester's list (and a new request never reached the manager's) until
+      // the app restarted. A failed stream keeps the queue as it is.
+      _remoteSub = r.watchScoped().listen(
+        _applyRemote,
+        onError: (Object _) {},
+      );
       return;
     }
     final prefs = await SharedPreferences.getInstance();
@@ -227,6 +236,30 @@ class VacationRequestsNotifier extends StateNotifier<List<VacationRequest>> {
     } on Object catch (_) {
       // Corrupt payload — keep the empty queue.
     }
+  }
+
+  /// Replace the queue with a server snapshot, keeping this device's writes
+  /// the server has not echoed yet (see [_unsentSubmits]).
+  void _applyRemote(List<VacationRequest> remote) {
+    if (!mounted) return;
+    final next = <VacationRequest>[];
+    for (final r in remote) {
+      _unsentSubmits.remove(r.id);
+      final mine = _unsentDecisions[r.id];
+      if (mine != null && r.status == kVacationPending) {
+        next.add(mine);
+      } else {
+        _unsentDecisions.remove(r.id);
+        next.add(r);
+      }
+    }
+    state = [...next, ..._unsentSubmits.values];
+  }
+
+  @override
+  void dispose() {
+    _remoteSub?.cancel();
+    super.dispose();
   }
 
   Future<void> _persist() async {
@@ -274,6 +307,7 @@ class VacationRequestsNotifier extends StateNotifier<List<VacationRequest>> {
     state = [...state, r];
     final repo0 = repo;
     if (repo0 != null) {
+      _unsentSubmits[r.id] = r;
       repo0.submit(r); // server: create vacationRequests/{r.id}
     } else {
       _persist();
@@ -309,6 +343,7 @@ class VacationRequestsNotifier extends StateNotifier<List<VacationRequest>> {
     ];
     final repo0 = repo;
     if (repo0 != null) {
+      _unsentDecisions[id] = state.firstWhere((r) => r.id == id);
       // server: MANAGER/EMPLOYER merges the status flip onto the request doc.
       repo0.decide(id, status, decidedTs);
     } else {
