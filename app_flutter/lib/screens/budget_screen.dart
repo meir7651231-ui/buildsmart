@@ -22,6 +22,7 @@ import 'package:buildsmart/data/repositories/site_local.dart';
 import 'package:buildsmart/logic/input_validators.dart';
 import 'package:buildsmart/state/orders_engine.dart'
     show ordersEngineProvider, Order;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -606,8 +607,10 @@ class _CategoryEditorSheetState extends ConsumerState<_CategoryEditorSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(_title,
-              style: const TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: bsInk(context))),
           const SizedBox(height: 14),
           _Field(label: 'שם הקטגוריה', controller: _nameCtl, number: false),
           const SizedBox(height: 10),
@@ -824,7 +827,7 @@ class _Field extends StatelessWidget {
         builder: (context, value, _) => TextField(
           controller: controller,
           keyboardType: number ? TextInputType.number : TextInputType.text,
-          style: const TextStyle(color: _ink),
+          style: TextStyle(color: bsInk(context)),
           decoration: InputDecoration(
             labelText: label,
             labelStyle: const TextStyle(color: _muted),

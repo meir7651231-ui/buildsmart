@@ -4,12 +4,14 @@
 // the only category it could not be deleted («keep at least one»).
 // Now nothing is added until «שמירה».
 import 'package:buildsmart/screens/budget_screen.dart';
+import 'package:buildsmart/theme/app_theme.dart';
+import 'package:buildsmart/theme/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Future<ProviderContainer> pump(WidgetTester t) async {
+  Future<ProviderContainer> pump(WidgetTester t, {bool dark = false}) async {
     t.view.physicalSize = const Size(1080, 4200);
     t.view.devicePixelRatio = 2.0;
     addTearDown(t.view.reset);
@@ -17,9 +19,9 @@ void main() {
     addTearDown(c.dispose);
     await t.pumpWidget(UncontrolledProviderScope(
       container: c,
-      child: const MaterialApp(
-        locale: Locale('he'),
-        home: Directionality(
+      child: MaterialApp(
+        theme: dark ? AppTheme.dark() : AppTheme.light(),
+        home: const Directionality(
             textDirection: TextDirection.rtl, child: BudgetScreen()),
       ),
     ));
@@ -98,5 +100,17 @@ void main() {
     expect(cats, hasLength(before + 1));
     expect(cats.last.name, 'פיגומים');
     expect(cats.last.amount, 1200);
+  });
+
+  testWidgets('dark mode: the editor title and typed text are not light-only ink',
+      (t) async {
+    await pump(t, dark: true);
+    await t.tap(find.text('＋ הוסף'));
+    await t.pumpAndSettle();
+    final title = t.widget<Text>(find.text('קטגוריה חדשה'));
+    expect(title.style?.color, isNot(BsTokens.inkLight));
+    for (final f in t.widgetList<TextField>(find.byType(TextField))) {
+      expect(f.style?.color, isNot(BsTokens.inkLight));
+    }
   });
 }
