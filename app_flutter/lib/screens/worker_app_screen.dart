@@ -31,6 +31,7 @@ import 'package:buildsmart/state/smart_project_engine.dart';
 import 'package:buildsmart/state/sys_chat.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
 import 'package:buildsmart/state/worker_attendance.dart';
+import 'package:buildsmart/state/worker_profile_store.dart';
 import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/config_theme.dart' show cfgRadius;
 import 'package:buildsmart/theme/tokens.dart';
@@ -258,7 +259,12 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
             3 => const WorkerProfileScreen(embedded: true),
             _ => _TasksTab(
               worker: worker,
-              name: workerNameForSession(session),
+              name: workerNameForSession(
+                session,
+                profileName:
+                    ref.watch(workerProfileProvider)[session.username]?.name ??
+                        '',
+              ),
               username: session.username,
               demo: session.demo,
               onSubmit: _submit,

@@ -47,6 +47,7 @@ import 'package:buildsmart/state/org_gates.dart' show orgTerm;
 import 'package:buildsmart/state/rewards_state.dart';
 import 'package:buildsmart/state/sys_chat.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
+import 'package:buildsmart/state/worker_profile_store.dart';
 import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/help_target.dart';
@@ -255,13 +256,21 @@ class WorkerReportsTab extends ConsumerWidget {
   static const String kContractorThreadId = 'th-worker-contractor';
 
   /// The logged worker's own name (a real account is not the seed «רן»).
-  String _workerName(BoardSession? session) => session == null
-      ? workerShortName(worker)
-      : workerNameForSession(session);
+  String _workerName(WidgetRef ref) {
+    final session = ref.read(boardAuthProvider);
+    if (session == null) return workerShortName(worker);
+    return workerNameForSession(
+      session,
+      profileName:
+          ref.read(workerProfileProvider)[session.username]?.name ?? '',
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(boardAuthProvider);
+    // Rebuild when the worker edits their profile name.
+    ref.watch(workerProfileProvider);
     final wuid = session?.uid ?? '';
     final mine = ref
         .watch(tasksProvider)
@@ -372,7 +381,7 @@ class WorkerReportsTab extends ConsumerWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'נתונים חיים מהמשימות של ${_workerName(session)} — ללא המצאות',
+          'נתונים חיים מהמשימות של ${_workerName(ref)} — ללא המצאות',
           style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
@@ -739,7 +748,7 @@ class WorkerReportsTab extends ConsumerWidget {
 
     final now = DateTime.now();
     final text =
-        'דוח יומי — ${_workerName(ref.read(boardAuthProvider))} '
+        'דוח יומי — ${_workerName(ref)} '
         '(${now.day}.${now.month}):\n'
         '✅ אושרו: $done\n'
         '📸 הוגשו וממתינות לאישור: $review\n'
@@ -772,7 +781,7 @@ class WorkerReportsTab extends ConsumerWidget {
         .toList();
     int count(String s) => mine.where((t) => t.status == s).length;
     Navigator.of(context).push(DailyReportScreen.route(
-      title: 'דוח-יום — ${_workerName(ref.read(boardAuthProvider))}',
+      title: 'דוח-יום — ${_workerName(ref)}',
       reportLines: [
         '✅ אושרו: ${count('done')}',
         '📸 הוגשו וממתינות לאישור: ${count('review')}',

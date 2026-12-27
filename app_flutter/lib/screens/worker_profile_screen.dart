@@ -53,12 +53,19 @@ int workerIndexForSession(BoardSession session) =>
 /// to fall through [workerIndexForSession] to index 0 and was greeted, and
 /// signed its daily report to the contractor, as the seed worker «רן». Demo
 /// and seed logins keep the seed name (רן / עומר), unchanged.
-String workerNameForSession(BoardSession session) {
-  final own = session.displayName.trim();
-  if (session.demo || session.uid.isEmpty || own.isEmpty) {
+/// [profileName] is the name the worker edited in their profile
+/// (`WorkerProfile.name`) — it wins for a real account, exactly as the profile
+/// header resolves it, so the greeting and the profile never disagree.
+String workerNameForSession(BoardSession session, {String profileName = ''}) {
+  if (session.demo || session.uid.isEmpty) {
     return workerShortName(workerIndexForSession(session));
   }
-  return own;
+  final edited = profileName.trim();
+  if (edited.isNotEmpty) return edited;
+  final own = session.displayName.trim();
+  return own.isNotEmpty
+      ? own
+      : workerShortName(workerIndexForSession(session));
 }
 
 /// #104ב · התמחות — ONE source of truth. טופס 101 (`worker_forms`) is the

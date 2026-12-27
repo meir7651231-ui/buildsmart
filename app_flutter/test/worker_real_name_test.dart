@@ -29,6 +29,20 @@ void main() {
       expect(workerNameForSession(s), 'יוסי כהן');
     });
 
+    test('the name the worker edited in their profile wins (real account)',
+        () {
+      const s = BoardSession(
+          role: BoardRole.worker,
+          username: 'uid-yossi',
+          displayName: 'יוסי כהן',
+          uid: 'uid-yossi');
+      expect(workerNameForSession(s, profileName: ' יוסי '), 'יוסי');
+      const ran = BoardSession(
+          role: BoardRole.worker, username: 'ran', displayName: 'רן');
+      expect(workerNameForSession(ran, profileName: 'אחר'), 'רן',
+          reason: 'seed logins are unchanged');
+    });
+
     test('seed logins keep the seed names (ran → רן · omer → עומר)', () {
       const ran = BoardSession(
           role: BoardRole.worker, username: 'ran', displayName: 'רן');
