@@ -31,6 +31,7 @@ import 'package:buildsmart/state/smart_project_engine.dart';
 import 'package:buildsmart/state/sys_chat.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
 import 'package:buildsmart/state/worker_attendance.dart';
+import 'package:buildsmart/state/worker_profile_store.dart';
 import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/config_theme.dart' show cfgRadius;
 import 'package:buildsmart/theme/tokens.dart';
@@ -258,6 +259,12 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
             3 => const WorkerProfileScreen(embedded: true),
             _ => _TasksTab(
               worker: worker,
+              name: workerNameForSession(
+                session,
+                profileName:
+                    ref.watch(workerProfileProvider)[session.username]?.name ??
+                        '',
+              ),
               username: session.username,
               demo: session.demo,
               onSubmit: _submit,
@@ -326,12 +333,16 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
 class _TasksTab extends ConsumerStatefulWidget {
   const _TasksTab({
     required this.worker,
+    required this.name,
     required this.username,
     required this.demo,
     required this.onSubmit,
   });
 
   final int worker;
+
+  /// The greeting name — see `workerNameForSession`.
+  final String name;
 
   /// Board login username — the attendance ledger's identity key (#66).
   final String username;
@@ -451,7 +462,7 @@ class _TasksTabState extends ConsumerState<_TasksTab> {
         WorkerTodayStrip(worker: widget.worker),
         const SizedBox(height: BsTokens.space4),
         _SummaryCard(
-          name: workerShortName(widget.worker),
+          name: widget.name,
           demo: widget.demo,
           done: done,
           total: total,
@@ -1281,8 +1292,8 @@ class _SummaryCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             'שלום, $name 👷',
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 18,
                             ),

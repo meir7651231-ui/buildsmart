@@ -1,4 +1,5 @@
 import 'package:buildsmart/data/board_accounts_local.dart';
+import 'package:buildsmart/data/persona_data.dart' show workerShortName;
 import 'package:buildsmart/logic/input_validators.dart';
 import 'package:buildsmart/screens/keyboard_tool_tree.dart'
     show KbToolNode, kbWorkerProfileNodes;
@@ -46,6 +47,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// SERVER-SWAP: becomes the server's user↔worker mapping with Firebase Auth.
 int workerIndexForSession(BoardSession session) =>
     session.username == 'omer' ? 1 : 0;
+
+/// The name the worker board greets / signs with. A REAL account (signed in,
+/// carries a uid) is shown under its own [BoardSession.displayName] — it used
+/// to fall through [workerIndexForSession] to index 0 and was greeted, and
+/// signed its daily report to the contractor, as the seed worker «רן». Demo
+/// and seed logins keep the seed name (רן / עומר), unchanged.
+/// [profileName] is the name the worker edited in their profile
+/// (`WorkerProfile.name`) — it wins for a real account, exactly as the profile
+/// header resolves it, so the greeting and the profile never disagree.
+String workerNameForSession(BoardSession session, {String profileName = ''}) {
+  if (session.demo || session.uid.isEmpty) {
+    return workerShortName(workerIndexForSession(session));
+  }
+  final edited = profileName.trim();
+  if (edited.isNotEmpty) return edited;
+  final own = session.displayName.trim();
+  return own.isNotEmpty
+      ? own
+      : workerShortName(workerIndexForSession(session));
+}
 
 /// #104ב · התמחות — ONE source of truth. טופס 101 (`worker_forms`) is the
 /// form that actually collects the worker's מקצוע/התמחות, so the profile

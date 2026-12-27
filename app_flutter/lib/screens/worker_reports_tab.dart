@@ -39,12 +39,15 @@ import 'package:buildsmart/data/repositories/claude_functions.dart'
 import 'package:buildsmart/logic/calendar_days.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart'
     show DailyReportScreen;
+import 'package:buildsmart/screens/worker_profile_screen.dart'
+    show workerNameForSession;
 import 'package:buildsmart/screens/worker_report_drilldowns.dart';
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/org_gates.dart' show orgTerm;
 import 'package:buildsmart/state/rewards_state.dart';
 import 'package:buildsmart/state/sys_chat.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
+import 'package:buildsmart/state/worker_profile_store.dart';
 import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/help_target.dart';
@@ -252,9 +255,23 @@ class WorkerReportsTab extends ConsumerWidget {
   /// `sys_chat.dart`) the daily report is posted into.
   static const String kContractorThreadId = 'th-worker-contractor';
 
+  /// The logged worker's own name (a real account is not the seed «רן»).
+  String _workerName(WidgetRef ref) {
+    final session = ref.read(boardAuthProvider);
+    if (session == null) return workerShortName(worker);
+    return workerNameForSession(
+      session,
+      profileName:
+          ref.read(workerProfileProvider)[session.username]?.name ?? '',
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final wuid = ref.watch(boardAuthProvider)?.uid ?? '';
+    final session = ref.watch(boardAuthProvider);
+    // Rebuild when the worker edits their profile name.
+    ref.watch(workerProfileProvider);
+    final wuid = session?.uid ?? '';
     final mine = ref
         .watch(tasksProvider)
         .where((t) => workerOwnsTask(t, worker, wuid))
@@ -364,7 +381,7 @@ class WorkerReportsTab extends ConsumerWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'נתונים חיים מהמשימות של ${workerShortName(worker)} — ללא המצאות',
+          'נתונים חיים מהמשימות של ${_workerName(ref)} — ללא המצאות',
           style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
@@ -731,7 +748,8 @@ class WorkerReportsTab extends ConsumerWidget {
 
     final now = DateTime.now();
     final text =
-        'דוח יומי — ${workerShortName(worker)} (${now.day}.${now.month}):\n'
+        'דוח יומי — ${_workerName(ref)} '
+        '(${now.day}.${now.month}):\n'
         '✅ אושרו: $done\n'
         '📸 הוגשו וממתינות לאישור: $review\n'
         '↩️ נדחו לתיקון: $rejected\n'
@@ -763,7 +781,7 @@ class WorkerReportsTab extends ConsumerWidget {
         .toList();
     int count(String s) => mine.where((t) => t.status == s).length;
     Navigator.of(context).push(DailyReportScreen.route(
-      title: 'דוח-יום — ${workerShortName(worker)}',
+      title: 'דוח-יום — ${_workerName(ref)}',
       reportLines: [
         '✅ אושרו: ${count('done')}',
         '📸 הוגשו וממתינות לאישור: ${count('review')}',
