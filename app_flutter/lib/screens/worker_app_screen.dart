@@ -258,6 +258,7 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
             3 => const WorkerProfileScreen(embedded: true),
             _ => _TasksTab(
               worker: worker,
+              name: workerNameForSession(session),
               username: session.username,
               demo: session.demo,
               onSubmit: _submit,
@@ -326,12 +327,16 @@ class _WorkerAppScreenState extends ConsumerState<WorkerAppScreen> {
 class _TasksTab extends ConsumerStatefulWidget {
   const _TasksTab({
     required this.worker,
+    required this.name,
     required this.username,
     required this.demo,
     required this.onSubmit,
   });
 
   final int worker;
+
+  /// The greeting name — see `workerNameForSession`.
+  final String name;
 
   /// Board login username — the attendance ledger's identity key (#66).
   final String username;
@@ -451,7 +456,7 @@ class _TasksTabState extends ConsumerState<_TasksTab> {
         WorkerTodayStrip(worker: widget.worker),
         const SizedBox(height: BsTokens.space4),
         _SummaryCard(
-          name: workerShortName(widget.worker),
+          name: widget.name,
           demo: widget.demo,
           done: done,
           total: total,

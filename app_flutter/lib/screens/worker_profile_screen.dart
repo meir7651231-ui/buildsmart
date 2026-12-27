@@ -1,4 +1,5 @@
 import 'package:buildsmart/data/board_accounts_local.dart';
+import 'package:buildsmart/data/persona_data.dart' show workerShortName;
 import 'package:buildsmart/logic/input_validators.dart';
 import 'package:buildsmart/screens/keyboard_tool_tree.dart'
     show KbToolNode, kbWorkerProfileNodes;
@@ -46,6 +47,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// SERVER-SWAP: becomes the server's user↔worker mapping with Firebase Auth.
 int workerIndexForSession(BoardSession session) =>
     session.username == 'omer' ? 1 : 0;
+
+/// The name the worker board greets / signs with. A REAL account (signed in,
+/// carries a uid) is shown under its own [BoardSession.displayName] — it used
+/// to fall through [workerIndexForSession] to index 0 and was greeted, and
+/// signed its daily report to the contractor, as the seed worker «רן». Demo
+/// and seed logins keep the seed name (רן / עומר), unchanged.
+String workerNameForSession(BoardSession session) {
+  final own = session.displayName.trim();
+  if (session.demo || session.uid.isEmpty || own.isEmpty) {
+    return workerShortName(workerIndexForSession(session));
+  }
+  return own;
+}
 
 /// #104ב · התמחות — ONE source of truth. טופס 101 (`worker_forms`) is the
 /// form that actually collects the worker's מקצוע/התמחות, so the profile

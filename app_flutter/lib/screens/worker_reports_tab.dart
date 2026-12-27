@@ -39,6 +39,8 @@ import 'package:buildsmart/data/repositories/claude_functions.dart'
 import 'package:buildsmart/logic/calendar_days.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart'
     show DailyReportScreen;
+import 'package:buildsmart/screens/worker_profile_screen.dart'
+    show workerNameForSession;
 import 'package:buildsmart/screens/worker_report_drilldowns.dart';
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/org_gates.dart' show orgTerm;
@@ -252,9 +254,15 @@ class WorkerReportsTab extends ConsumerWidget {
   /// `sys_chat.dart`) the daily report is posted into.
   static const String kContractorThreadId = 'th-worker-contractor';
 
+  /// The logged worker's own name (a real account is not the seed «רן»).
+  String _workerName(BoardSession? session) => session == null
+      ? workerShortName(worker)
+      : workerNameForSession(session);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final wuid = ref.watch(boardAuthProvider)?.uid ?? '';
+    final session = ref.watch(boardAuthProvider);
+    final wuid = session?.uid ?? '';
     final mine = ref
         .watch(tasksProvider)
         .where((t) => workerOwnsTask(t, worker, wuid))
@@ -364,7 +372,7 @@ class WorkerReportsTab extends ConsumerWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'נתונים חיים מהמשימות של ${workerShortName(worker)} — ללא המצאות',
+          'נתונים חיים מהמשימות של ${_workerName(session)} — ללא המצאות',
           style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
         ),
         const SizedBox(height: BsTokens.space4),
@@ -731,7 +739,8 @@ class WorkerReportsTab extends ConsumerWidget {
 
     final now = DateTime.now();
     final text =
-        'דוח יומי — ${workerShortName(worker)} (${now.day}.${now.month}):\n'
+        'דוח יומי — ${_workerName(ref.read(boardAuthProvider))} '
+        '(${now.day}.${now.month}):\n'
         '✅ אושרו: $done\n'
         '📸 הוגשו וממתינות לאישור: $review\n'
         '↩️ נדחו לתיקון: $rejected\n'
@@ -763,7 +772,7 @@ class WorkerReportsTab extends ConsumerWidget {
         .toList();
     int count(String s) => mine.where((t) => t.status == s).length;
     Navigator.of(context).push(DailyReportScreen.route(
-      title: 'דוח-יום — ${workerShortName(worker)}',
+      title: 'דוח-יום — ${_workerName(ref.read(boardAuthProvider))}',
       reportLines: [
         '✅ אושרו: ${count('done')}',
         '📸 הוגשו וממתינות לאישור: ${count('review')}',
