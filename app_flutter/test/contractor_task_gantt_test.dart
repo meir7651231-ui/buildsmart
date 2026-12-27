@@ -249,6 +249,39 @@ void main() {
             reason: '2 of 4 steps ticked = 50% (steps beat the status fallback)');
       });
 
+      test(
+          'done / review with un-ticked steps → 100 (submitting does not '
+          'require ticking steps — the bar must not read 0%)', () {
+        final layout = buildTasksGantt([
+          _task(
+            id: 1,
+            status: 'done',
+            scheduledStart: DateTime(2026, 6, 20),
+            steps: const ['a', 'b', 'c', 'd'],
+          ),
+          _task(
+            id: 2,
+            status: 'review',
+            scheduledStart: DateTime(2026, 6, 20),
+            steps: const ['a', 'b', 'c', 'd'],
+            doneSteps: const {0},
+          ),
+          _task(
+            id: 3,
+            status: 'rejected',
+            scheduledStart: DateTime(2026, 6, 20),
+            steps: const ['a', 'b', 'c', 'd'],
+            doneSteps: const {0},
+          ),
+        ]);
+        int pct(int id) =>
+            layout.bars.firstWhere((b) => b.taskId == id).donePercent;
+        expect(pct(1), 100, reason: 'approved → 100 even with 0/4 ticked');
+        expect(pct(2), 100, reason: 'submitted → 100 even with 1/4 ticked');
+        expect(pct(3), 25,
+            reason: 'returned for a fix → back to the real checklist progress');
+      });
+
       test('no steps → status fallback: done→100, active→50, pending→0', () {
         final layout = buildTasksGantt([
           _task(id: 1, status: 'done', scheduledStart: DateTime(2026, 6, 20)),
