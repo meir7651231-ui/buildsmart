@@ -1286,8 +1286,8 @@ class _SummaryCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             'שלום, $name 👷',
-                            style: const TextStyle(
-                              color: BsTokens.inkLight,
+                            style: TextStyle(
+                              color: bsInk(context),
                               fontWeight: FontWeight.w800,
                               fontSize: 18,
                             ),
