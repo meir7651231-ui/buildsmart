@@ -100,15 +100,8 @@ int _donePercent(TaskItem t) {
     final pct = (t.doneSteps.length / t.steps.length * 100).round();
     return pct < 0 ? 0 : (pct > 100 ? 100 : pct);
   }
-  switch (t.status) {
-    case 'done':
-    case 'review':
-      return 100;
-    case 'active':
-      return 50;
-    default: // pending · rejected · proposed
-      return 0;
-  }
+  // pending · rejected · proposed → 0.
+  return t.status == 'active' ? 50 : 0;
 }
 
 /// Lay [tasks] onto a whole-day gantt timeline (PURE — the G2a cross-file

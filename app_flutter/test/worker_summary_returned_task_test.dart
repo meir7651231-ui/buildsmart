@@ -55,4 +55,41 @@ void main() {
     expect(find.text('יש לך משימה פעילה'), findsOneWidget);
     expect(find.text('אין משימות פתוחות'), findsNothing);
   });
+
+  testWidgets(
+      'a returned task that is the worker\'s ONLY open task is not reported '
+      'as «אין משימות פתוחות · פעילה: 0»', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'bs.board-auth.v1': '{"role":"worker","username":"omer",'
+          '"displayName":"עומר","demo":false}',
+    });
+    final c = ProviderContainer(
+      overrides: [docsGateOverrideProvider.overrideWith((ref) => true)],
+    );
+    addTearDown(c.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(
+      container: c,
+      child: const MaterialApp(home: WorkerAppScreen()),
+    ));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    // עומר has no active / queued task — only one in review. The contractor
+    // returns it for a fix.
+    final omer = c.read(tasksProvider).where((t) => t.worker == 1).toList();
+    expect(omer.where((t) => t.status == 'active' || t.status == 'pending'),
+        isEmpty);
+    final inReview = omer.firstWhere((t) => t.status == 'review');
+    c.read(tasksProvider.notifier).reject(inReview.id);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final label = find.text('פעילה');
+    await tester.scrollUntilVisible(label, 120,
+        scrollable: find.byType(Scrollable).first);
+    final stat = find.ancestor(of: label, matching: find.byType(Column)).first;
+    expect(find.descendant(of: stat, matching: find.text('1')), findsOneWidget);
+    expect(find.text('אין משימות פתוחות'), findsNothing);
+    expect(find.text('יש לך משימה פעילה'), findsOneWidget);
+  });
 }
