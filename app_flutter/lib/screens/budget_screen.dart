@@ -138,6 +138,8 @@ class BudgetNotifier extends StateNotifier<BudgetState> {
   }
 
   // addBudgetCategory(:7254) — push a blank category, returns its index.
+  // No longer called by the screen («＋ הוסף» uses [addNamedCategory]); kept
+  // for the proto-parity unit tests.
   int addCategory() {
     state = state
         .copyWith(categories: [...state.categories, const BudgetCat('', '📦', 0)]);
@@ -158,6 +160,7 @@ class BudgetNotifier extends StateNotifier<BudgetState> {
   // deleteCategory(:7273) — keep at least one.
   void deleteCategory(int i) {
     if (state.categories.length <= 1) return;
+    if (i < 0 || i >= state.categories.length) return;
     final next = [...state.categories]..removeAt(i);
     state = state.copyWith(categories: next);
     _persist();
