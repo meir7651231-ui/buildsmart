@@ -335,7 +335,7 @@ crash: **0 קריסות** (tryParse+guards · 25 jsonDecode ב-try/catch) · כ�
 | ~~`buildTreeInstallation` בלי `loop` → **מים-חמים-במחזור על מניפולד מאבד את כל פריטי-הבטיחות**~~ ✅ **תוקן 2026-08-15**: `buildTreeInstallation` קיבל פרמטר `loop` שמושחל ל-`_autoAddCompliance` (מראה את המסלול הליניארי), וה-caller (`install_studio_screen:1254`) מעביר `loop: _loop`. טסטים 11-12 ב-`auto_compliance_test` (present-when-loop / absent-when-not) · mutation-verified | `install_engine:1499/1619` | ~~HIGH~~ ✅ |
 | ~~`+` quick-add **מכפיל שורת-עגלה**~~ ✅ **כבר תוקן** (2026-08 · שני מסלולי-ה-add משתמשים ב-`setQtyForKey` idempotent, מתועד בקוד W5) | `lipskey_products` | ~~P2~~ ✅ |
 | ~~טבלת-ריתוך PPR על מפתח שגוי~~ ✅ **כבר תוקן** (`pprWeldDn` תומך גם ב-'קוטר חיצוני' וגם 'dn נומינלי', pinned ב-`ppr_weld_dn_test`) | `lipskey_product_sheet` | ~~P2~~ ✅ |
-| `+הוסף` תקציב יוצר קטגוריה-ריקה — **by-design** (proto `addBudgetCategory:7254` דוחף blank → נערך/נמחק; מוצג "קטגוריה חדשה"). לא-באג. | `budget_screen` | ⏭️ |
+| `+הוסף` תקציב יוצר קטגוריה-ריקה — **by-design** (proto `addBudgetCategory:7254` דוחף blank → נערך/נמחק; מוצג "קטגוריה חדשה"). לא-באג. **עדכון 2026-12-26 (PR טיוטה, ממתין לאישור מאיר):** סטייה מכוונת מה-proto — הקטגוריה נוספת רק ב«שמירה», כי ביטול העורך השאיר שורה ריקה שנשמרת, מודפסת ב-PDF, ולא ניתנת למחיקה כשהיא היחידה. | `budget_screen` | ⏭️ |
 | toggle **"התראות תקציב" כותב `typePriceDrops`** (תווית שגויה) | `catalog_settings:192` | MED |
 | `onRoad` סופר pickup+transit (proto=transit) → **"בדרך" מנופח** | `courier_dashboard:47` | MED |
 | ~~יחידה (ארגז/משטח) **נשמרת בהחלפת-variant**~~ ✅ **תוקן 2026-08-15**: `_switchByChip` מאפס `_unit=single` (כמו שאר ה-resets באותה מתודה) | `lipskey_product_sheet:701` | ~~P3~~ ✅ |

@@ -22,6 +22,7 @@ import 'package:buildsmart/data/repositories/site_local.dart';
 import 'package:buildsmart/logic/input_validators.dart';
 import 'package:buildsmart/state/orders_engine.dart'
     show ordersEngineProvider, Order;
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/confirm_dialog.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
@@ -137,6 +138,8 @@ class BudgetNotifier extends StateNotifier<BudgetState> {
   }
 
   // addBudgetCategory(:7254) — push a blank category, returns its index.
+  // No longer called by the screen («＋ הוסף» uses [addNamedCategory]); kept
+  // for the proto-parity unit tests.
   int addCategory() {
     state = state
         .copyWith(categories: [...state.categories, const BudgetCat('', '📦', 0)]);
@@ -144,9 +147,20 @@ class BudgetNotifier extends StateNotifier<BudgetState> {
     return state.categories.length - 1;
   }
 
+  /// Commits a category the user actually filled in (the «＋ הוסף» editor).
+  /// The blank row is NOT pushed when the editor opens: a dismissed editor
+  /// used to leave a nameless ₪0 category behind — persisted, printed in the
+  /// finance PDF, and undeletable when it was the only one.
+  void addNamedCategory(String name, int amount) {
+    state = state.copyWith(
+        categories: [...state.categories, BudgetCat(name, '📦', amount)]);
+    _persist();
+  }
+
   // deleteCategory(:7273) — keep at least one.
   void deleteCategory(int i) {
     if (state.categories.length <= 1) return;
+    if (i < 0 || i >= state.categories.length) return;
     final next = [...state.categories]..removeAt(i);
     state = state.copyWith(categories: next);
     _persist();
@@ -340,8 +354,9 @@ class BudgetScreen extends ConsumerWidget {
               ),
               _Tappable(
                 onTap: () {
-                  final i = ref.read(budgetProvider.notifier).addCategory();
-                  _openCategoryEditor(context, ref, i);
+                  // One past the end = «new»: nothing is added until «שמירה».
+                  _openCategoryEditor(context, ref,
+                      ref.read(budgetProvider).categories.length);
                 },
                 child: const CfgText('budget_screen.add', '＋ הוסף',
                     style: TextStyle(
@@ -525,88 +540,138 @@ class BudgetScreen extends ConsumerWidget {
 
   // openCategoryEditor (:7242) / saveCategoryEdit (:7259) / deleteCategory.
   void _openCategoryEditor(BuildContext context, WidgetRef ref, int i) {
-    final cats = ref.read(budgetProvider).categories;
-    final exists = i >= 0 && i < cats.length;
-    final c = exists ? cats[i] : const BudgetCat('', '📦', 0);
-    final nameCtl = TextEditingController(text: c.name);
-    final amtCtl =
-        TextEditingController(text: c.amount == 0 ? '' : c.amount.toString());
-    final canDelete = exists && cats.length > 1;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Theme.of(context).colorScheme.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 16,
-            bottom: 16 + MediaQuery.of(ctx).viewInsets.bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(c.name.isEmpty ? 'קטגוריה חדשה' : 'עריכת קטגוריה',
-                style: const TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
-            const SizedBox(height: 14),
-            _Field(label: 'שם הקטגוריה', controller: nameCtl, number: false),
-            const SizedBox(height: 10),
-            _Field(label: 'סכום (₪)', controller: amtCtl),
-            const SizedBox(height: 16),
+      builder: (ctx) => _CategoryEditorSheet(index: i, rootContext: context),
+    );
+  }
+}
+
+/// The category editor sheet. [index] one past the end = a NEW category —
+/// nothing is added to the budget until «שמירה». Owns its text controllers so
+/// they live until the sheet's exit animation ends (disposing them when the
+/// route future completed tripped "used after being disposed" on save).
+class _CategoryEditorSheet extends ConsumerStatefulWidget {
+  const _CategoryEditorSheet({required this.index, required this.rootContext});
+  final int index;
+
+  /// The screen's context — the confirmation toast outlives the sheet.
+  final BuildContext rootContext;
+
+  @override
+  ConsumerState<_CategoryEditorSheet> createState() =>
+      _CategoryEditorSheetState();
+}
+
+class _CategoryEditorSheetState extends ConsumerState<_CategoryEditorSheet> {
+  late final bool _exists;
+  late final bool _canDelete;
+  late final String _title;
+  late final TextEditingController _nameCtl;
+  late final TextEditingController _amtCtl;
+
+  @override
+  void initState() {
+    super.initState();
+    final cats = ref.read(budgetProvider).categories;
+    final i = widget.index;
+    _exists = i >= 0 && i < cats.length;
+    final c = _exists ? cats[i] : const BudgetCat('', '📦', 0);
+    _canDelete = _exists && cats.length > 1;
+    _title = c.name.isEmpty ? 'קטגוריה חדשה' : 'עריכת קטגוריה';
+    _nameCtl = TextEditingController(text: c.name);
+    _amtCtl =
+        TextEditingController(text: c.amount == 0 ? '' : c.amount.toString());
+  }
+
+  @override
+  void dispose() {
+    _nameCtl.dispose();
+    _amtCtl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i = widget.index;
+    final root = widget.rootContext;
+    return Padding(
+      padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 16,
+          bottom: 16 + MediaQuery.of(context).viewInsets.bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(_title,
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: bsInk(context))),
+          const SizedBox(height: 14),
+          _Field(label: 'שם הקטגוריה', controller: _nameCtl, number: false),
+          const SizedBox(height: 10),
+          _Field(label: 'סכום (₪)', controller: _amtCtl),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: BsTokens.brand),
+              onPressed: () {
+                final name = _nameCtl.text.trim();
+                final amt = int.tryParse(_amtCtl.text.trim());
+                if (name.isEmpty) {
+                  showToast(context, 'יש להזין שם קטגוריה');
+                  return;
+                }
+                if (amt == null || amt < 0) {
+                  showToast(context, 'יש להזין סכום תקין');
+                  return;
+                }
+                final budget = ref.read(budgetProvider.notifier);
+                if (_exists) {
+                  budget.saveCategory(i, name, amt);
+                } else {
+                  budget.addNamedCategory(name, amt);
+                }
+                Navigator.pop(context);
+                if (root.mounted) showToast(root, 'הקטגוריה נשמרה');
+              },
+              child: const CfgText('budget_screen.save_cat', 'שמירה'),
+            ),
+          ),
+          if (_canDelete) ...[
+            const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: BsTokens.brand),
-                onPressed: () {
-                  final name = nameCtl.text.trim();
-                  final amt = int.tryParse(amtCtl.text.trim());
-                  if (name.isEmpty) {
-                    showToast(ctx, 'יש להזין שם קטגוריה');
-                    return;
-                  }
-                  if (amt == null || amt < 0) {
-                    showToast(ctx, 'יש להזין סכום תקין');
-                    return;
-                  }
-                  ref.read(budgetProvider.notifier).saveCategory(i, name, amt);
-                  Navigator.pop(ctx);
-                  showToast(context, 'הקטגוריה נשמרה');
+              child: TextButton(
+                onPressed: () async {
+                  final ok = await confirmDestructive(
+                    context,
+                    title: 'מחיקת קטגוריה?',
+                    message: 'הקטגוריה תימחק מהתקציב לצמיתות.',
+                    confirmLabel: 'מחק',
+                  );
+                  if (!ok || !context.mounted) return;
+                  ref.read(budgetProvider.notifier).deleteCategory(i);
+                  Navigator.pop(context);
+                  if (root.mounted) showToast(root, 'הקטגוריה נמחקה');
                 },
-                child: const CfgText('budget_screen.save_cat', 'שמירה'),
+                child: const CfgText(
+                    'budget_screen.delete_cat', '🗑️ מחיקת קטגוריה',
+                    style: TextStyle(color: _danger)),
               ),
             ),
-            if (canDelete) ...[
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: TextButton(
-                  onPressed: () async {
-                    final ok = await confirmDestructive(
-                      ctx,
-                      title: 'מחיקת קטגוריה?',
-                      message: 'הקטגוריה תימחק מהתקציב לצמיתות.',
-                      confirmLabel: 'מחק',
-                    );
-                    if (!ok || !ctx.mounted) return;
-                    ref.read(budgetProvider.notifier).deleteCategory(i);
-                    Navigator.pop(ctx);
-                    showToast(context, 'הקטגוריה נמחקה');
-                  },
-                  child: const CfgText('budget_screen.delete_cat', '🗑️ מחיקת קטגוריה',
-                      style: TextStyle(color: _danger)),
-                ),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
-    ).whenComplete(() {
-      nameCtl.dispose();
-      amtCtl.dispose();
-    });
+    );
   }
 }
 
@@ -765,7 +830,7 @@ class _Field extends StatelessWidget {
         builder: (context, value, _) => TextField(
           controller: controller,
           keyboardType: number ? TextInputType.number : TextInputType.text,
-          style: const TextStyle(color: _ink),
+          style: TextStyle(color: bsInk(context)),
           decoration: InputDecoration(
             labelText: label,
             labelStyle: const TextStyle(color: _muted),
