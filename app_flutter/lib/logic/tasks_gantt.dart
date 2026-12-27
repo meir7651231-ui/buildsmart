@@ -86,12 +86,16 @@ class TasksGanttLayout {
 DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
 /// Progress 0..100 for a task. RULE (documented + unit-tested):
+///   • `done`/`review` → 100 always — a submitted task is complete from the
+///     worker's side even when no step was ticked (ticking steps is not a
+///     condition for submitting; the worker board shows it as full too); else
 ///   • if the task has steps → `(doneSteps.length / steps.length * 100).round()`,
 ///     clamped to 0..100 (the real checklist progress); else
-///   • status-based fallback: `done`/`review` → 100, `active` → 50,
+///   • status-based fallback: `active` → 50,
 ///     everything else (`pending`/`rejected`/`proposed`) → 0.
 /// Pure — no clock, no now(); a render-time bar fill, not an invented metric.
 int _donePercent(TaskItem t) {
+  if (t.status == 'done' || t.status == 'review') return 100;
   if (t.steps.isNotEmpty) {
     final pct = (t.doneSteps.length / t.steps.length * 100).round();
     return pct < 0 ? 0 : (pct > 100 ? 100 : pct);

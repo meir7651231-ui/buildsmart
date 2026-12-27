@@ -409,7 +409,10 @@ class _TasksTabState extends ConsumerState<_TasksTab> {
     final proposed = _bucket(all, {'proposed'});
     final total = mine.where((t) => t.status != 'proposed').length;
     final done = _bucket(all, {'done'}).length;
-    final hasActive = _bucket(all, {'active'}).isNotEmpty;
+    // The summary card mirrors the «המשימה הנוכחית שלך» list right below it:
+    // a task returned for a fix ('rejected') is open work too. Counting only
+    // 'active' showed «אין משימות פתוחות · פעילה: 0» above a returned task.
+    final hasActive = current.isNotEmpty;
 
     // Attendance ledger of the logged worker (#66) — drives the week-strip dots
     // and the selected-day נוכחות/מיקום panel.
@@ -455,7 +458,7 @@ class _TasksTabState extends ConsumerState<_TasksTab> {
           demo: widget.demo,
           done: done,
           total: total,
-          activeCount: hasActive ? 1 : 0,
+          activeCount: current.length,
           queueCount: queue.length,
           submittedCount: submitted.length,
           hasActive: hasActive,
