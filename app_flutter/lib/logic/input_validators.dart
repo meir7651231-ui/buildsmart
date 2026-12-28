@@ -40,7 +40,9 @@ bool validBusinessId(String input) {
 /// Normalize a free-text Israeli phone to a CANONICAL LOCAL form for storage
 /// and dedup/lookup: digits only, a single leading `0`, no separators. Pure.
 ///   • strip everything that isn't a digit (spaces, dashes, parens, `+`);
-///   • an international `972…` / `00972…` / `+972…` maps back to a local `0…`;
+///   • an international `972…` / `00972…` / `+972…` maps back to a local `0…`
+///     (a redundant trunk `0` after the country code — `+972 (0)50…` — is
+///     dropped, so both spellings give the same key);
 ///   • an already-local `05…` keeps its shape.
 /// Returns `''` when there are no digits (the caller decides what empty means).
 /// This is the CRM key [waMeDigits] is NOT — waMeDigits produces the outbound
@@ -49,7 +51,13 @@ String normalizePhone(String input) {
   var digits = input.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) return '';
   if (digits.startsWith('00')) digits = digits.substring(2);
-  if (digits.startsWith('972')) digits = '0${digits.substring(3)}';
+  if (digits.startsWith('972')) {
+    // `+972 (0)50-…` / `+972-050-…` — הקידומת הבינלאומית נכתבת לעיתים יחד עם
+    // ספרת ה-trunk `0`; בלי להסיר אותה יוצא `0050…`, מספר שלא תואם לאף לקוח.
+    var rest = digits.substring(3);
+    if (rest.startsWith('0')) rest = rest.substring(1);
+    digits = '0$rest';
+  }
   return digits;
 }
 
@@ -68,7 +76,8 @@ bool validBoardCode(String input) {
 ///   • a `00`-prefixed international form drops the `00` (→ bare country code);
 ///   • an Israeli LOCAL number (leading `0`, e.g. `050-123 4567`) maps its
 ///     trunk `0` to the `972` country code → `972501234567`;
-///   • an already-international number (`+972…` / `972…`) keeps its digits.
+///   • an already-international number (`+972…` / `972…`) keeps its digits,
+///     minus a redundant trunk `0` after the country code (`+972 (0)50…`).
 /// Returns `''` when there are no digits at all (→ the caller hides the
 /// WhatsApp button rather than opening `wa.me/`).
 String waMeDigits(String input) {
@@ -82,6 +91,10 @@ String waMeDigits(String input) {
   // (A `972…` that happens to start with no `0` is left untouched.)
   if (digits.startsWith('0')) {
     digits = '972${digits.substring(1)}';
+  } else if (digits.startsWith('9720')) {
+    // `+972 (0)50-…` — ספרת ה-trunk `0` נשארה אחרי קידומת המדינה; wa.me
+    // דורש `97250…`, אחרת הקישור נפתח למספר שלא קיים.
+    digits = '972${digits.substring(4)}';
   }
   return digits;
 }
