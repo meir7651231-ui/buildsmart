@@ -426,7 +426,7 @@ class _WorkerTaskDetailSheetState
         const SizedBox(height: 2),
         Text(
           '🕒 ${heDays(t.days)} · ${t.steps.length} שלבים',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         // ⏱️ task clock (#85ו): elapsed since 'התחל עבודה'; freezes at submit.
         if (taskClockLabel(t) != null) ...[

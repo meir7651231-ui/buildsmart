@@ -4879,7 +4879,7 @@ class _ApprovalRow extends ConsumerWidget {
           const SizedBox(height: 2),
           Text(
             '🦺 ${kWorkers[(task.worker >= 0 && task.worker < kWorkers.length) ? task.worker : 0]} · 🕒 ${heDays(task.days)} · ${task.steps} שלבים',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
           if (photo != null) ...[
             const SizedBox(height: BsTokens.space2),

@@ -1585,8 +1585,8 @@ class _TaskCard extends ConsumerWidget {
                 const SizedBox(height: BsTokens.space1),
                 Text(
                   '🕒 ${heDays(task.days)} · ${task.steps.length} שלבים',
-                  style: const TextStyle(
-                    color: BsTokens.mutedLight,
+                  style: TextStyle(
+                    color: bsMuted(context),
                     fontSize: 13,
                   ),
                 ),

@@ -727,8 +727,8 @@ class _ProposalCard extends StatelessWidget {
                 ],
                 const SizedBox(height: 2),
                 Text('👷 $workerLabel · ⏱️ ${heDays(days)} · 📝 ממתין לאישורך',
-                    style: const TextStyle(
-                        color: BsTokens.mutedLight, fontSize: 12.5)),
+                    style: TextStyle(
+                        color: bsMuted(context), fontSize: 12.5)),
                 const SizedBox(height: BsTokens.space3),
                 Row(children: [
                   Expanded(
@@ -895,8 +895,8 @@ class _Card extends StatelessWidget {
                 const SizedBox(height: BsTokens.space1),
                 Text(
                   '👷 ${_wk(task.worker)} · 📋 ${task.steps.length} שלבים · ⏱️ ${heDays(task.days)}',
-                  style: const TextStyle(
-                      color: BsTokens.mutedLight, fontSize: 12.5),
+                  style: TextStyle(
+                      color: bsMuted(context), fontSize: 12.5),
                 ),
               ],
             ),
