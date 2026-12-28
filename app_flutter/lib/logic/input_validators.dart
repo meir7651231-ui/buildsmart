@@ -88,7 +88,7 @@ String waMeDigits(String input) {
     digits = digits.substring(2);
   }
   // Israeli local form: a single leading trunk `0` → the 972 country code.
-  // (A `972…` that happens to start with no `0` is left untouched.)
+  // (A `972…` with no trunk `0` after it is left untouched.)
   if (digits.startsWith('0')) {
     digits = '972${digits.substring(1)}';
   } else if (digits.startsWith('9720')) {
