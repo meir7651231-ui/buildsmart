@@ -153,8 +153,12 @@ void main() {
     expect(taskClockLabel(at(const Duration(hours: 2))), '2 שע׳');
     expect(
         taskClockLabel(at(const Duration(hours: 2, minutes: 5))), '2 שע׳ 5 דק׳');
+    // יחיד בעברית: «יום אחד», לא «1 ימים».
     expect(taskClockLabel(at(const Duration(days: 1, hours: 3))),
-        '1 ימים 3 שע׳');
+        'יום אחד 3 שע׳');
+    expect(taskClockLabel(at(const Duration(days: 1))), 'יום אחד');
+    expect(taskClockLabel(at(const Duration(days: 2, hours: 3))),
+        '2 ימים 3 שע׳');
     // a clock that went backwards (clock skew) clamps to zero, never negative.
     expect(taskClockLabel(at(const Duration(minutes: -10))), 'פחות מדקה');
   });

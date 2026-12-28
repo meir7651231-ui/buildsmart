@@ -7,6 +7,7 @@ import 'package:buildsmart/data/repositories/claude_functions.dart'
     show claudeGatewayProvider;
 import 'package:buildsmart/data/task_skus_local.dart' show catalogSiblingsFor;
 import 'package:buildsmart/logic/ai_hub_logic.dart';
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/barcode_scanner.dart';
 import 'package:buildsmart/screens/budget_screen.dart' show budgetProvider;
 import 'package:buildsmart/screens/catalog_screen.dart'
@@ -499,7 +500,7 @@ class _PredictStock extends ConsumerWidget {
                 children: [
                   AiCardTop(
                     title: p.name,
-                    pill: '${p.urgent ? '⚠️ ' : ''}עוד ${p.days} ימים',
+                    pill: '${p.urgent ? '⚠️ ' : ''}עוד ${heDays(p.days)}',
                     danger: p.urgent,
                   ),
                   const SizedBox(height: 4),

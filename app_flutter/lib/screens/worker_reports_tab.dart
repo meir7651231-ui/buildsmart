@@ -37,6 +37,7 @@ import 'package:buildsmart/data/persona_data.dart';
 import 'package:buildsmart/data/repositories/claude_functions.dart'
     show claudeGatewayProvider;
 import 'package:buildsmart/logic/calendar_days.dart';
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart'
     show DailyReportScreen;
 import 'package:buildsmart/screens/worker_report_drilldowns.dart';
@@ -232,7 +233,7 @@ String _fmtDuration(Duration d) {
     return m == 0 ? '${d.inHours} שע׳' : '${d.inHours} שע׳ $m דק׳';
   }
   final h = d.inHours % 24;
-  return h == 0 ? '${d.inDays} ימים' : '${d.inDays} ימים $h שע׳';
+  return h == 0 ? heDays(d.inDays) : '${heDays(d.inDays)} $h שע׳';
 }
 
 String _hhmm(DateTime t) =>
@@ -316,7 +317,7 @@ class WorkerReportsTab extends ConsumerWidget {
     )) {
       streak++;
     }
-    final streakLabel = activityDays.isEmpty ? '—' : '$streak ימים';
+    final streakLabel = activityDays.isEmpty ? '—' : heDays(streak);
 
     // ② first-pass approval — approved-without-ever-being-rejected / submitted.
     final firstPass =

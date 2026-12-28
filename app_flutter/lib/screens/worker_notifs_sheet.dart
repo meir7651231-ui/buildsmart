@@ -24,7 +24,7 @@ String workerNotifAgo(DateTime ts) {
   if (d.inMinutes < 1) return 'עכשיו';
   if (d.inMinutes < 60) return 'לפני ${d.inMinutes} דק׳';
   if (d.inHours < 24) return 'לפני ${d.inHours} שע׳';
-  return 'לפני ${d.inDays} ימים';
+  return d.inDays == 1 ? 'אתמול' : 'לפני ${d.inDays} ימים';
 }
 
 /// The AppBar bell: unread badge off [currentWorkerUnreadCountProvider], tap
