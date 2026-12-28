@@ -85,15 +85,29 @@ List<KitItem> recommendedKitForProduct(LipskeyCatalogProduct p) {
     ];
   }
   // Huliot SmartLock — PP drainage with snap-fit/bayonet nuts. The system is
-  // intentionally tool-light (a single bayonet wrench tightens every nut), but
+  // intentionally tool-light (one bayonet wrench per nut-size bracket), but
   // pipe segments still need a clean perpendicular cut and the field uses a
   // dedicated cutter rather than a generic saw. Size-bucket the wrench by DN.
   if (p.brand == 'חוליות') {
-    final dn = double.tryParse(p.dims?['DN']?.toString() ?? '') ?? 0;
+    // אביזר מעבר (ברך/מסעף מצרים, מאסף) נושא את המידות ב-DN1/DN2/DN3 ולא
+    // ב-DN, וטווח נכתב '40-50'. קוראים את כל המידות: מפתח 32-40 לכל אום עד
+    // 40, מפתח 50-63 לכל אום מעל 40 — אביזר 40/50 צריך את שניהם. בלי מידה
+    // קריאה בכלל נשאר המפתח הקטן (ההתנהגות הקודמת).
+    final sizes = <double>[
+      for (final key in const ['DN', 'DN1', 'DN2', 'DN3'])
+        for (final m in RegExp(r'\d+(?:\.\d+)?')
+            .allMatches(p.dims?[key]?.toString() ?? ''))
+          double.parse(m.group(0)!),
+    ];
+    final needsSmall = sizes.isEmpty || sizes.any((d) => d <= 40);
+    final needsLarge = sizes.any((d) => d > 40);
     final isPipe = p.categoryHe.contains('צינור');
-    final wrenchLabel = dn <= 40
-        ? 'מפתח לאום SmartLock 32-40 (מק"ט 61040360)'
-        : 'מפתח לאום SmartLock 50-63 (מק"ט 61060560)';
+    KitItem wrench(String label) => KitItem(
+          kind: KitKind.tool,
+          label: label,
+          reason: 'הידוק/שחרור אום SmartLock — מפתח ייעודי מבטיח מומנט נכון',
+          severity: Severity.recommended,
+        );
     return [
       if (isPipe)
         const KitItem(
@@ -101,12 +115,8 @@ List<KitItem> recommendedKitForProduct(LipskeyCatalogProduct p) {
           label: 'חותך צינורות SmartLock',
           reason: 'חיתוך ניצב ונקי לצינור PP במידות 32-63',
         ),
-      KitItem(
-        kind: KitKind.tool,
-        label: wrenchLabel,
-        reason: 'הידוק/שחרור אום SmartLock — מפתח ייעודי מבטיח מומנט נכון',
-        severity: Severity.recommended,
-      ),
+      if (needsSmall) wrench('מפתח לאום SmartLock 32-40 (מק"ט 61040360)'),
+      if (needsLarge) wrench('מפתח לאום SmartLock 50-63 (מק"ט 61060560)'),
     ];
   }
   if (spec == null) return const [];
