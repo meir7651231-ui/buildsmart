@@ -98,8 +98,10 @@ enum KitStrategy {
   pprSocketFusion,
 
   /// Huliot — snap-fit: SmartLock pipe cutter (only when categoryHe contains
-  /// 'צינור') + DN-bucketed bayonet nut wrench (DN ≤ 40 → '32-40' מק"ט
-  /// 61040360, else '50-63' מק"ט 61060560) — install_kit.dart:91-110.
+  /// 'צינור') + bayonet nut wrench(es) bucketed over DN/DN1/DN2/DN3 (any
+  /// size ≤ 40 → '32-40' מק"ט 61040360; any size > 40 → '50-63' מק"ט
+  /// 61060560; a reducing fitting gets both; no readable size → '32-40') —
+  /// install_kit.dart, the `brand == 'חוליות'` arm.
   smartLockSnapFit,
 
   /// else — kit derived from the verified spec's connector ends (empty when

@@ -85,7 +85,7 @@ List<KitItem> recommendedKitForProduct(LipskeyCatalogProduct p) {
     ];
   }
   // Huliot SmartLock — PP drainage with snap-fit/bayonet nuts. The system is
-  // intentionally tool-light (a single bayonet wrench tightens every nut), but
+  // intentionally tool-light (one bayonet wrench per nut-size bracket), but
   // pipe segments still need a clean perpendicular cut and the field uses a
   // dedicated cutter rather than a generic saw. Size-bucket the wrench by DN.
   if (p.brand == 'חוליות') {
