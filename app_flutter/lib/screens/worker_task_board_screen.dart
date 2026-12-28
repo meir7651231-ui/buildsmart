@@ -1,9 +1,11 @@
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/screens/worker_profile_screen.dart'
     show workerIndexForSession;
 import 'package:buildsmart/screens/worker_task_detail_sheet.dart';
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/tasks_engine.dart';
+import 'package:buildsmart/theme/app_theme.dart';
 import 'package:buildsmart/theme/tokens.dart';
 import 'package:buildsmart/widgets/studio/cfg_text.dart';
 import 'package:flutter/material.dart';
@@ -316,9 +318,9 @@ class _TaskRow extends StatelessWidget {
                     ),
                     const SizedBox(height: BsTokens.space1),
                     Text(
-                      '🕒 ${task.days} ימים · ${_progressHint()}',
-                      style: const TextStyle(
-                        color: BsTokens.mutedLight,
+                      '🕒 ${heDays(task.days)} · ${_progressHint()}',
+                      style: TextStyle(
+                        color: bsMuted(context),
                         fontSize: 12.5,
                       ),
                     ),

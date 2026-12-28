@@ -17,6 +17,7 @@ import 'package:buildsmart/logic/date_picker_window.dart';
 // the single-device demo, SERVER-SWAP to the real contractor uid) + reads the
 // LIVE review queue projection for the parallel contractor-approval surface.
 // apple-readiness (merge): the _TaskSheet photo uses the shared taskPhotoWidget.
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/keyboard_tool_tree.dart';
 import 'package:buildsmart/screens/worker_task_detail_sheet.dart'
     show taskPhotoWidget;
@@ -725,9 +726,9 @@ class _ProposalCard extends StatelessWidget {
                           color: BsTokens.mutedLight, fontSize: 12.5)),
                 ],
                 const SizedBox(height: 2),
-                Text('👷 $workerLabel · ⏱️ $days ימים · 📝 ממתין לאישורך',
-                    style: const TextStyle(
-                        color: BsTokens.mutedLight, fontSize: 12.5)),
+                Text('👷 $workerLabel · ⏱️ ${heDays(days)} · 📝 ממתין לאישורך',
+                    style: TextStyle(
+                        color: bsMuted(context), fontSize: 12.5)),
                 const SizedBox(height: BsTokens.space3),
                 Row(children: [
                   Expanded(
@@ -893,9 +894,9 @@ class _Card extends StatelessWidget {
                 ],
                 const SizedBox(height: BsTokens.space1),
                 Text(
-                  '👷 ${_wk(task.worker)} · 📋 ${task.steps.length} שלבים · ⏱️ ${task.days} ימים',
-                  style: const TextStyle(
-                      color: BsTokens.mutedLight, fontSize: 12.5),
+                  '👷 ${_wk(task.worker)} · 📋 ${task.steps.length} שלבים · ⏱️ ${heDays(task.days)}',
+                  style: TextStyle(
+                      color: bsMuted(context), fontSize: 12.5),
                 ),
               ],
             ),

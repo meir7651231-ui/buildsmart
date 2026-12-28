@@ -46,6 +46,7 @@ import 'package:buildsmart/data/repositories/claude_functions.dart'
 import 'package:buildsmart/data/repositories/courier_clock_repository.dart';
 import 'package:buildsmart/data/supplier_data.dart';
 import 'package:buildsmart/logic/calendar_days.dart';
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/daily_report_screen.dart'
     show DailyReportScreen;
 import 'package:buildsmart/state/board_auth.dart';
@@ -168,7 +169,7 @@ String _fmtDuration(Duration d) {
     return m == 0 ? '${d.inHours} שע׳' : '${d.inHours} שע׳ $m דק׳';
   }
   final h = d.inHours % 24;
-  return h == 0 ? '${d.inDays} ימים' : '${d.inDays} ימים $h שע׳';
+  return h == 0 ? heDays(d.inDays) : '${heDays(d.inDays)} $h שע׳';
 }
 
 // ─── the tab ─────────────────────────────────────────────────────────────────
@@ -242,7 +243,7 @@ class CourierReportsTab extends ConsumerWidget {
     )) {
       streak++;
     }
-    final streakLabel = activityDays.isEmpty ? '—' : '$streak ימים';
+    final streakLabel = activityDays.isEmpty ? '—' : heDays(streak);
 
     // ── ③ first-attempt % — over MEASURED deliveries only (deliveredAt stamp
     // exists); attempts defaults to 1 (no re-attempt flow in the engine yet).
@@ -920,8 +921,8 @@ class _RStat extends StatelessWidget {
           children: [
             Text(
               value,
-              style: const TextStyle(
-                color: BsTokens.inkLight,
+              style: TextStyle(
+                color: bsInk(context),
                 fontWeight: FontWeight.w800,
                 fontSize: 17,
               ),

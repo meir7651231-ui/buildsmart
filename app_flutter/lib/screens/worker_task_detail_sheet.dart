@@ -2,6 +2,7 @@ import 'package:buildsmart/data/persona_data.dart';
 import 'package:buildsmart/data/task_skus_local.dart';
 import 'package:buildsmart/features/global_search/global_search.dart'
     show kGlobalSearch;
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/logic/install_kit.dart';
 import 'package:buildsmart/screens/lipskey_product_sheet.dart';
 import 'package:buildsmart/services/task_photo.dart';
@@ -424,8 +425,8 @@ class _WorkerTaskDetailSheetState
         ),
         const SizedBox(height: 2),
         Text(
-          '🕒 ${t.days} ימים · ${t.steps.length} שלבים',
-          style: const TextStyle(color: BsTokens.mutedLight, fontSize: 13),
+          '🕒 ${heDays(t.days)} · ${t.steps.length} שלבים',
+          style: TextStyle(color: bsMuted(context), fontSize: 13),
         ),
         // ⏱️ task clock (#85ו): elapsed since 'התחל עבודה'; freezes at submit.
         if (taskClockLabel(t) != null) ...[

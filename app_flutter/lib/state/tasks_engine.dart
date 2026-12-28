@@ -23,6 +23,7 @@ import 'dart:convert';
 import 'package:buildsmart/data/persona_data.dart';
 import 'package:buildsmart/data/phaseb_seeds.dart';
 import 'package:buildsmart/data/repositories/tasks_firebase.dart';
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/state/orders_engine.dart';
 import 'package:buildsmart/state/rewards_state.dart';
 import 'package:buildsmart/state/worker_notifs.dart';
@@ -1254,7 +1255,7 @@ String? taskClockLabel(TaskItem t) {
     return m == 0 ? '${d.inHours} שע׳' : '${d.inHours} שע׳ $m דק׳';
   }
   final h = d.inHours % 24;
-  return h == 0 ? '${d.inDays} ימים' : '${d.inDays} ימים $h שע׳';
+  return h == 0 ? heDays(d.inDays) : '${heDays(d.inDays)} $h שע׳';
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

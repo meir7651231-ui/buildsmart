@@ -23,6 +23,7 @@ import 'package:buildsmart/logic/customer_score.dart' show CustomerScore;
 import 'package:buildsmart/logic/fuzzy_match.dart' show fuzzyNameMatch;
 import 'package:buildsmart/logic/delivery_note.dart'
     show buildDeliveryNoteRows, deliveryNoteTitle;
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/logic/invoice.dart'
     show buildInvoiceRows, invoiceTitle;
 import 'package:buildsmart/logic/manager_dashboard.dart';
@@ -4877,8 +4878,8 @@ class _ApprovalRow extends ConsumerWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            '🦺 ${kWorkers[(task.worker >= 0 && task.worker < kWorkers.length) ? task.worker : 0]} · 🕒 ${task.days} ימים · ${task.steps} שלבים',
-            style: const TextStyle(color: BsTokens.mutedLight, fontSize: 12.5),
+            '🦺 ${kWorkers[(task.worker >= 0 && task.worker < kWorkers.length) ? task.worker : 0]} · 🕒 ${heDays(task.days)} · ${task.steps} שלבים',
+            style: TextStyle(color: bsMuted(context), fontSize: 12.5),
           ),
           if (photo != null) ...[
             const SizedBox(height: BsTokens.space2),

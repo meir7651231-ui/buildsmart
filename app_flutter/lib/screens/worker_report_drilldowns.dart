@@ -19,6 +19,7 @@
 
 import 'package:buildsmart/config/app_brand.dart';
 import 'package:buildsmart/data/persona_data.dart';
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/worker_reports_tab.dart';
 import 'package:buildsmart/state/board_auth.dart';
 import 'package:buildsmart/state/org_gates.dart' show orgTermNow;
@@ -46,7 +47,7 @@ String fmtDurationReport(Duration d) {
     return m == 0 ? '${d.inHours} שע׳' : '${d.inHours} שע׳ $m דק׳';
   }
   final h = d.inHours % 24;
-  return h == 0 ? '${d.inDays} ימים' : '${d.inDays} ימים $h שע׳';
+  return h == 0 ? heDays(d.inDays) : '${heDays(d.inDays)} $h שע׳';
 }
 
 /// The single RTL modal-sheet scaffold every drill-down uses: a forced
@@ -347,7 +348,7 @@ Future<void> showStreakDrilldown(
       else ...[
         _KvLine(
           label: 'רצף נוכחי',
-          value: streak == 1 ? 'יום אחד' : '$streak ימים',
+          value: heDays(streak),
         ),
         const SizedBox(height: BsTokens.space1),
         _GroupHeader('משימות תורמות לרצף (${contributing.length})'),

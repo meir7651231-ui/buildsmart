@@ -1,3 +1,4 @@
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/courier_reports_tab.dart'
     show CourierReportsTab;
 import 'package:buildsmart/screens/welcome_screen.dart';
@@ -543,7 +544,7 @@ class _MonthCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${days.length} ימים · ${_fmtDur(total)} שעות',
+                  '${heDays(days.length)} · ${_fmtDur(total)} שעות',
                   style: const TextStyle(
                     color: BsTokens.brandDark,
                     fontWeight: FontWeight.w800,
