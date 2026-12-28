@@ -1,4 +1,5 @@
 import 'package:buildsmart/data/persona_data.dart';
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/screens/worker_profile_screen.dart';
 import 'package:buildsmart/services/geo.dart';
@@ -669,7 +670,7 @@ class _CalendarCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '$dayCount ימים · ${_fmtDur(total)} שעות',
+                  '${heDays(dayCount)} · ${_fmtDur(total)} שעות',
                   style: const TextStyle(
                     color: BsTokens.brandDark,
                     fontWeight: FontWeight.w800,

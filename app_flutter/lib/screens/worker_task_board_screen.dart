@@ -1,3 +1,4 @@
+import 'package:buildsmart/logic/he_plural.dart';
 import 'package:buildsmart/screens/welcome_screen.dart';
 import 'package:buildsmart/screens/worker_profile_screen.dart'
     show workerIndexForSession;
@@ -316,7 +317,7 @@ class _TaskRow extends StatelessWidget {
                     ),
                     const SizedBox(height: BsTokens.space1),
                     Text(
-                      '🕒 ${task.days} ימים · ${_progressHint()}',
+                      '🕒 ${heDays(task.days)} · ${_progressHint()}',
                       style: const TextStyle(
                         color: BsTokens.mutedLight,
                         fontSize: 12.5,

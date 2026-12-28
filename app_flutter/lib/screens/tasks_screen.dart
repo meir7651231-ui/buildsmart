@@ -726,7 +726,7 @@ class _ProposalCard extends StatelessWidget {
                           color: BsTokens.mutedLight, fontSize: 12.5)),
                 ],
                 const SizedBox(height: 2),
-                Text('👷 $workerLabel · ⏱️ $days ימים · 📝 ממתין לאישורך',
+                Text('👷 $workerLabel · ⏱️ ${heDays(days)} · 📝 ממתין לאישורך',
                     style: const TextStyle(
                         color: BsTokens.mutedLight, fontSize: 12.5)),
                 const SizedBox(height: BsTokens.space3),
