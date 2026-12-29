@@ -93,3 +93,22 @@ bool validPositiveAmount(num? value) =>
 
 /// Date range: [end] must be strictly after [start].
 bool validDateRange(DateTime start, DateTime end) => end.isAfter(start);
+
+/// The number a `tel:` URI should dial for a free-text [input] phone. Pure.
+///
+/// The dialer copes with separators, so an ordinary phone is returned as
+/// typed (trimmed) — `050-123 4567`, `*2800`, an extension after `,` all
+/// survive. The ONE spelling it cannot cope with is an international number
+/// that keeps the local trunk `0` — `+972 (0)50-123 4567`, `+972-050…`,
+/// `00972 (0)50…`: the dialer drops the parentheses and calls
+/// `+9720501234567`, a number that does not exist. For that spelling only we
+/// rebuild `+972` + the digits without the trunk `0`.
+String telTarget(String input) {
+  final raw = input.trim();
+  final international = raw.startsWith('+') || raw.startsWith('00');
+  if (!international) return raw;
+  var digits = raw.replaceAll(RegExp(r'\D'), '');
+  if (digits.startsWith('00')) digits = digits.substring(2);
+  if (!digits.startsWith('9720')) return raw;
+  return '+972${digits.substring(4)}';
+}

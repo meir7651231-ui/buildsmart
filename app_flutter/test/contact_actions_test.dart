@@ -60,6 +60,16 @@ void main() {
       expect(Uri.decodeFull(uri.toString()), 'tel:050-123 4567');
     });
 
+    testWidgets('📞 on «+972 (0)50…» dials without the redundant trunk 0',
+        (tester) async {
+      final fake = await _pump(tester, '+972 (0)50-123 4567');
+
+      await tester.tap(find.byIcon(Icons.call));
+      await tester.pumpAndSettle();
+
+      expect(fake.launched.single.toString(), 'tel:+972501234567');
+    });
+
     testWidgets('tapping 💬 launches https://wa.me/<international digits>',
         (tester) async {
       final fake = await _pump(tester, '0501234567');
