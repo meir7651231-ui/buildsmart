@@ -59,6 +59,34 @@ import 'package:shared_preferences/shared_preferences.dart';
       : (brandPrice: total, qty: 1);
 }
 
+/// The cart lines a saved [list] puts back into the cart. A list saved with its
+/// full lines returns them as they were (quantity, unit price, brand, product
+/// key and accessories intact); a list from before that field existed is
+/// rebuilt from its display summary — one line per item via
+/// [savedLineReconstruct], accessories and brand unknown.
+List<SmartCartLine> savedListCartLines(CartList list) {
+  final saved = list.lines;
+  if (saved != null && saved.isNotEmpty) return saved;
+  return [
+    for (final item in list.items)
+      () {
+        // Strip the '₪' (and any separators) from the saved total string.
+        final total =
+            int.tryParse(item.price.replaceAll(RegExp('[^0-9]'), '')) ?? 0;
+        final r = savedLineReconstruct(total, item.qty);
+        return SmartCartLine(
+          productKey: 'saved:${item.name}',
+          productName: item.name,
+          productEmoji: item.emoji,
+          brandName: 'רשימה שמורה',
+          brandPrice: r.brandPrice,
+          productQty: r.qty,
+          accessories: const [],
+        );
+      }(),
+  ];
+}
+
 /// Store section tabs.
 enum StoreSection { all, cart, orders, services }
 
@@ -3359,7 +3387,7 @@ class _CartActionsRow extends ConsumerWidget {
                           .toList();
                   ref
                       .read(cartListsProvider.notifier)
-                      .saveCart(controller.text.trim(), items);
+                      .saveCart(controller.text.trim(), items, lines: lines);
                   Navigator.pop(context);
                   showToast(context, 'הרשימה נשמרה בהצלחה');
                 },
@@ -3373,28 +3401,6 @@ class _CartActionsRow extends ConsumerWidget {
             ],
           ),
     ).whenComplete(() => controller.dispose());
-  }
-
-  /// Re-add a saved [CartItem] to the live smart cart via the existing
-  /// [SmartCartNotifier.add] path. The saved model only keeps
-  /// {emoji, name, qty, price} (brand/key/accessories are lost on save), so we
-  /// reconstruct one line whose [SmartCartLine.total] matches the saved price:
-  /// brandPrice is the per-unit share of the parsed total, accessories empty.
-  static void _loadItem(WidgetRef ref, CartItem item) {
-    // Strip the '₪' (and any separators) from the saved total string.
-    final total = int.tryParse(item.price.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    final r = savedLineReconstruct(total, item.qty);
-    ref.read(smartCartProvider.notifier).add(
-          SmartCartLine(
-            productKey: 'saved:${item.name}',
-            productName: item.name,
-            productEmoji: item.emoji,
-            brandName: 'רשימה שמורה',
-            brandPrice: r.brandPrice,
-            productQty: r.qty,
-            accessories: const [],
-          ),
-        );
   }
 
   /// Saved-cart-lists load UI: lists every persisted [CartList] so the
@@ -3504,8 +3510,13 @@ class _CartActionsRow extends ConsumerWidget {
                                 ),
                                 // Load every saved line back into the live cart.
                                 onTap: () {
-                                  for (final item in list.items) {
-                                    _loadItem(ref, item);
+                                  final cart = ref.read(
+                                    smartCartProvider.notifier,
+                                  );
+                                  for (final line in savedListCartLines(
+                                    list,
+                                  )) {
+                                    cart.add(line);
                                   }
                                   Navigator.pop(context);
                                   showToast(
