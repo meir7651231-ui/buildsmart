@@ -186,4 +186,30 @@ void main() {
       false,
     );
   });
+
+  group('telTarget — the number the 📞 button dials', () {
+    test('an ordinary phone is dialed as typed (only trimmed)', () {
+      expect(telTarget(' 050-123 4567 '), '050-123 4567');
+      expect(telTarget('+972 50-123 4567'), '+972 50-123 4567');
+      expect(telTarget('*2800'), '*2800');
+      expect(telTarget('03-5551234,12'), '03-5551234,12');
+      expect(telTarget(''), '');
+    });
+
+    test('+972 with the redundant trunk 0 dials without it', () {
+      // לפני התיקון החייגן קיבל `+972 (0)50-123 4567` ⇒ +9720501234567.
+      expect(telTarget('+972 (0)50-123 4567'), '+972501234567');
+      expect(telTarget('+972-050-1234567'), '+972501234567');
+      expect(telTarget('00972 (0)50 123 4567'), '+972501234567');
+      expect(telTarget('+972 (0)3-555 1234'), '+97235551234');
+      // שלוחה אחרי פסיק נשארת שלוחה — לא נבלעת במספר.
+      expect(telTarget('+972 (0)3-5551234,12'), '+97235551234,12');
+      expect(telTarget('+972 (0)3-5551234;12'), '+97235551234;12');
+    });
+
+    test('a foreign or non-international number is left alone', () {
+      expect(telTarget('+44 (0)20 7946 0958'), '+44 (0)20 7946 0958');
+      expect(telTarget('9720501234567'), '9720501234567');
+    });
+  });
 }

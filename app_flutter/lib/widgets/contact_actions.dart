@@ -37,9 +37,9 @@ class ContactActions extends ConsumerWidget {
   /// Tighter visual constraints for dense rows (e.g. the chat app bar).
   final bool compact;
 
-  /// `tel:` accepts the raw phone (the dialer copes with separators); we only
-  /// strip surrounding whitespace so an empty/blank string is caught by [_has].
-  String get _telTarget => phone.trim();
+  /// `tel:` accepts the raw phone (the dialer copes with separators) — except
+  /// `+972 (0)50…`, where the redundant trunk `0` must go ([telTarget]).
+  String get _telTarget => telTarget(phone);
 
   /// True when there is at least one digit to dial — drives the empty guard.
   bool get _has => RegExp(r'\d').hasMatch(phone);
