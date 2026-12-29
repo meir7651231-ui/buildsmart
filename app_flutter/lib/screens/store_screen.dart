@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 
+import 'package:buildsmart/logic/he_count.dart';
 import 'package:buildsmart/config/app_brand.dart';
 import 'package:buildsmart/data/product_images.dart';
 import 'package:buildsmart/data/repositories/backend.dart' show kUserSystem;
@@ -661,7 +662,7 @@ class _SummaryRow extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           _SummaryChip(
-            label: '📦 $openOrders הזמנות פתוחות',
+            label: '📦 ${heOpenOrders(openOrders)}',
             color: const Color(0xFF4CAF50),
           ),
           // 📨 supplier-offers chip: a fake const (_kSupplierOffersCount) with no

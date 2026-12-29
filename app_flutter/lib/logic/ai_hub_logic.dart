@@ -15,6 +15,7 @@
 //
 // All numbers/strings are VERBATIM from the prototype (R8).
 
+import 'package:buildsmart/logic/he_count.dart';
 import 'package:buildsmart/data/contractor_seeds.dart'
     show
         BrandTier,
@@ -369,7 +370,7 @@ List<Insight> computeAnalyticsInsights(
   if (orderCount > 0) {
     out.add(Insight(
       ic: '📦',
-      title: '$orderCount הזמנות · ${fMoney(totalSpend)} סה״כ רכש',
+      title: '${heOrders(orderCount)} · ${fMoney(totalSpend)} סה״כ רכש',
       sub: 'מתוך מנוע ההזמנות המשותף',
     ));
     final avg = (totalSpend / orderCount).round();
@@ -381,7 +382,7 @@ List<Insight> computeAnalyticsInsights(
       ))
       ..add(Insight(
         ic: '🚚',
-        title: '$openCount הזמנות פתוחות · $deliveredCount סופקו',
+        title: '${heOpenOrders(openCount)} · $deliveredCount סופקו',
         sub: 'לפי שלב ההזמנה הנוכחי',
       ));
   }

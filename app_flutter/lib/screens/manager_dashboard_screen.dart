@@ -1,3 +1,4 @@
+import 'package:buildsmart/logic/he_count.dart';
 import 'package:buildsmart/config/org_config.dart'
     show kOrgConfigFlag, moduleOn;
 import 'package:buildsmart/data/board_accounts_local.dart';
@@ -2837,7 +2838,7 @@ class _CustomerCard extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              '${c.orderCount} הזמנות · ${view.sites} אתרים',
+                              '${heOrders(c.orderCount)} · ${heSites(view.sites)}',
                               style: const TextStyle(
                                 color: BsTokens.mutedLight,
                                 fontSize: 13,
