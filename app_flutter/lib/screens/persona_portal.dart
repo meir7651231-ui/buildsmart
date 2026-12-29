@@ -1,3 +1,4 @@
+import 'package:buildsmart/logic/he_count.dart';
 import 'package:buildsmart/data/contractor_seeds.dart' show fMoney;
 import 'package:buildsmart/data/supplier_data.dart';
 import 'package:buildsmart/screens/chats_screen.dart';
@@ -251,7 +252,7 @@ class _PortalSheet extends ConsumerWidget {
         return [
           if (!kHideUnderConstruction) ...[
             for (final r in kSupplierRatings)
-              _row('⭐ ${r.score} · ${r.orders} הזמנות · ${r.onTime}% בזמן'),
+              _row('⭐ ${r.score} · ${heOrders(r.orders)} · ${r.onTime}% בזמן'),
             _note('נתוני הדגמה (seed מהפרוטוטייפ) — יוחלפו בנתונים חיים עם חיבור השרת'),
           ] else
             _row('דירוגי ספקים חיים יתווספו עם חיבור השרת'),

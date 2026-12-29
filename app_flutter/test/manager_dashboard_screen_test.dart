@@ -540,14 +540,17 @@ void main() {
         // Each seed buyer's name renders on exactly one card (names are unique).
         expect(find.text(cust.name), findsOneWidget, reason: '${cust.name} card');
         // Their "N הזמנות · M אתרים" sub-line is present (the four seed buyers
-        // all read "1 הזמנות · 1 אתרים", so this is findsWidgets, not one).
+        // all read "הזמנה אחת · אתר אחד", so this is findsWidgets, not one).
         final sites = orders
             .where((o) => o.who == cust.name)
             .map((o) => o.site)
             .toSet()
             .length;
         expect(
-          find.text('${cust.orderCount} הזמנות · $sites אתרים'),
+          find.text(
+            '${cust.orderCount == 1 ? 'הזמנה אחת' : '${cust.orderCount} הזמנות'}'
+            ' · ${sites == 1 ? 'אתר אחד' : '$sites אתרים'}',
+          ),
           findsWidgets,
           reason: '${cust.name} meta line',
         );

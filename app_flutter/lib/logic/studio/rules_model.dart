@@ -465,4 +465,6 @@ String ruleSummaryHe(Rule r) {
 }
 
 /// The §9 advisory line: "כרגע N הזמנות תואמות".
-String advisoryHe(int matches) => 'כרגע $matches הזמנות תואמות';
+String advisoryHe(int matches) => matches == 1
+    ? 'כרגע הזמנה אחת תואמת'
+    : 'כרגע $matches הזמנות תואמות';
