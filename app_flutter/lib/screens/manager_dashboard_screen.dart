@@ -2830,8 +2830,8 @@ class _CustomerCard extends ConsumerWidget {
                           children: [
                             Text(
                               c.name,
-                              style: const TextStyle(
-                                color: BsTokens.inkLight,
+                              style: TextStyle(
+                                color: bsInk(context),
                                 fontWeight: FontWeight.w800,
                                 fontSize: 15,
                               ),
@@ -2839,8 +2839,8 @@ class _CustomerCard extends ConsumerWidget {
                             const SizedBox(height: 2),
                             Text(
                               '${heOrders(c.orderCount)} · ${heSites(view.sites)}',
-                              style: const TextStyle(
-                                color: BsTokens.mutedLight,
+                              style: TextStyle(
+                                color: bsMuted(context),
                                 fontSize: 13,
                               ),
                             ),
