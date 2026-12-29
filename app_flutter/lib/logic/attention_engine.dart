@@ -98,7 +98,7 @@ List<AttentionItem> attentionItems(AttentionInput inp, {required OrgConfig cfg})
       key: 'order:more',
       tag: tagOrder,
       title: aging.length - 3 == 1
-          ? '+ הזמנה נוספת אחת ממתינה'
+          ? '+ הזמנה אחת נוספת ממתינה'
           : '+${aging.length - 3} הזמנות נוספות ממתינות',
       sev: AttentionSev.warn,
       navTab: 1,

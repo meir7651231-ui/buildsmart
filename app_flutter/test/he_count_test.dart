@@ -31,14 +31,14 @@ void main() {
     expect('$volume $flow', isNot(contains('1 הזמנות')));
   });
 
-  test('«דורש טיפול»: 4 הזמנות מתיישנות ⇒ «+ הזמנה נוספת אחת ממתינה»', () {
+  test('«דורש טיפול»: 4 הזמנות מתיישנות ⇒ «+ הזמנה אחת נוספת ממתינה»', () {
     List<AgingOrder> aging(int n) =>
         [for (var i = 0; i < n; i++) AgingOrder('BS-$i', 4 + i)];
     String more(int n) => attentionItems(
           AttentionInput(agingOrders: aging(n)),
           cfg: const OrgConfig(),
         ).firstWhere((i) => i.key == 'order:more').title;
-    expect(more(4), '+ הזמנה נוספת אחת ממתינה');
+    expect(more(4), '+ הזמנה אחת נוספת ממתינה');
     expect(more(5), '+2 הזמנות נוספות ממתינות');
   });
 
