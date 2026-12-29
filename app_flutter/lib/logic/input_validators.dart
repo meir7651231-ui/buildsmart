@@ -107,8 +107,13 @@ String telTarget(String input) {
   final raw = input.trim();
   final international = raw.startsWith('+') || raw.startsWith('00');
   if (!international) return raw;
-  var digits = raw.replaceAll(RegExp(r'\D'), '');
+  // A pause/extension suffix (`,12` / `;12`) is not part of the number: keep
+  // it as typed and rebuild only the part before it.
+  final cut = raw.indexOf(RegExp('[,;]'));
+  final main = cut < 0 ? raw : raw.substring(0, cut);
+  final tail = cut < 0 ? '' : raw.substring(cut);
+  var digits = main.replaceAll(RegExp(r'\D'), '');
   if (digits.startsWith('00')) digits = digits.substring(2);
   if (!digits.startsWith('9720')) return raw;
-  return '+972${digits.substring(4)}';
+  return '+972${digits.substring(4)}$tail';
 }

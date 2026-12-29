@@ -202,6 +202,9 @@ void main() {
       expect(telTarget('+972-050-1234567'), '+972501234567');
       expect(telTarget('00972 (0)50 123 4567'), '+972501234567');
       expect(telTarget('+972 (0)3-555 1234'), '+97235551234');
+      // שלוחה אחרי פסיק נשארת שלוחה — לא נבלעת במספר.
+      expect(telTarget('+972 (0)3-5551234,12'), '+97235551234,12');
+      expect(telTarget('+972 (0)3-5551234;12'), '+97235551234;12');
     });
 
     test('a foreign or non-international number is left alone', () {
